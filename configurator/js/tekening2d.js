@@ -127,6 +127,10 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true } = {}
     const shade = vulling ? Math.round(255 - 18 * (1 - Math.abs(dot(v.n, V.d)))) : 255;
     out += `<polygon points='${pts}' fill='rgb(${shade},${shade},${Math.max(shade - 4, 0)})' stroke='#111' stroke-width='0.3' stroke-linejoin='round'/>`;
   }
+  for (const k of res.model.kettingen ?? []) {
+    const pts = k.map(map).map(([x, y]) => `${f(x)},${f(y)}`).join(' ');
+    out += `<polyline points='${pts}' fill='none' stroke='#555' stroke-width='0.35' stroke-dasharray='1.2 0.6'/>`;
+  }
   if (bevestiging) {
     // verborgen? kijk vanaf de kop richting kijker of er hout tussen zit
     const binnenDeel = (p) => res.model.delen.some((d) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) < -0.5));
@@ -277,7 +281,7 @@ function bladOverzicht(res, blad, totaal) {
     const px = oxI + a * si, py = oyI - b * si;
     let dx = px - cI[0], dy = py - cI[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
     let bx = px + dx * 14, by = py + dy * 10;
-    for (let k = 0; k < 6 && geplaatst.some(([gx, gy]) => Math.hypot(gx - bx, gy - by) < 7); k++) { bx += dx * 4 - dy * 4; by += dy * 4 + dx * 4; }
+    for (let k = 0; k < 16 && geplaatst.some(([gx, gy]) => Math.hypot(gx - bx, gy - by) < 7.5); k++) { const hoek = k * 0.9; bx += Math.cos(hoek) * 4 + dx * 1.5; by += Math.sin(hoek) * 4 + dy * 1.5; }
     bx = Math.min(Math.max(bx, isoX0 + 5), isoX1 - 5); by = Math.min(Math.max(by, isoY0 + 8), isoY1 - 3);
     geplaatst.push([bx, by]);
     out += line(px, py, bx, by, 0.15) + `<circle cx='${f(px)}' cy='${f(py)}' r='0.5' fill='#111'/>`;
@@ -465,16 +469,16 @@ function bladZaagplan(res, blad) {
     }
     y += 2;
   }
-  for (const p of res.zaagplan.platen) {
-    out += txt(16, y + 3, `Plaat pos ${p.pos}: ${p.naam} ${p.dikte}×${rnd(p.b)}×${rnd(p.l)} uit standaardplaat ${p.formaat ? `${p.dikte}×${p.formaat.b}×${p.formaat.l}` : '—'} (${p.aantal}×)`, { size: 2.5 });
-    y += 5;
+  for (const p of res.zaagplan.platen.filter((x) => !x.fout)) {
+    out += txt(16, y + 3, `${p.aantal}× plaat ${p.dikte}×${p.formaat.b}×${p.formaat.l}: ${p.stroken.map((st) => st.stukken.map((x) => `${x.pos}:${rnd(x.b)}×${rnd(x.l)}`).join(' + ')).join(' | ')}`.slice(0, 150), { size: 2.3 });
+    y += 4.5;
   }
   // inkooplijst + kosten rechts
   const tx = 290; let ty = 18;
   out += txt(tx, ty, 'INKOOPLIJST HOUT', { size: 3, weight: 'bold' }); ty += 2;
   const rows = [];
   for (const s of res.zaagplan.secties) for (const i of s.inkoop) rows.push([`${s.doorsnede.replace('x', '×')} ${res.cat.naamGroep(s.groep).split(/[,(]/)[0]}`.slice(0, 40), `${i.aantal}× ${nl(i.lengte / 1000)} m${i.kort ? ' kort' : ''}`, kr(i.aantal * i.lengte / 1000 * i.prijsPerM)]);
-  for (const p of res.zaagplan.platen) rows.push([`Limfog/plaat ${p.dikte}×${p.formaat?.b}×${p.formaat?.l}`, `${p.aantal}×`, kr(p.prijs)]);
+  for (const p of res.zaagplan.platen.filter((x) => !x.fout)) rows.push([`Plaat ${p.dikte}×${p.formaat.b}×${p.formaat.l}`, `${p.aantal}×`, kr(p.prijs)]);
   let t = tabel(tx, ty, [{ t: 'Artikel', w: 70 }, { t: 'Aantal', w: 22 }, { t: 'Prijs*', w: 20, r: true }], rows, { size: 2.2, rijH: 3.9 });
   out += t.svg; ty = t.y + 7;
   out += txt(tx, ty, 'KOSTENRAMING*', { size: 3, weight: 'bold' }); ty += 2;
@@ -522,6 +526,12 @@ function svgDoc(inner) { return inner; }
 
 /** Geeft een lijst van SVG-strings (één per blad). */
 export function maakTekeningen(res) {
+  if (!res.model.delen.length) {
+    const fout = res.model.meldingen.filter((m) => m.type === 'fout').map((m) => m.tekst);
+    let inner = kader() + txt(30, 60, 'Geen tekening: deze configuratie kan niet gebouwd worden.', { size: 6, weight: 'bold' });
+    fout.forEach((f, i) => (inner += txt(30, 75 + i * 8, '• ' + f.slice(0, 120), { size: 3.5 })));
+    return [`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' width='${W}mm' height='${H}mm'>${inner}</svg>`];
+  }
   const b1 = bladOverzicht(res, 1, '{T}');
   const onder = bladenOnderdelen(res, 2);
   const zaag = bladZaagplan(res, 2 + onder.length);

@@ -63,6 +63,7 @@ export class Viewer {
       g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
       g.clear();
     }
+    if (!res.model.delen.length) { this.render(); return; }
     const { min, max } = res.grenzen;
     this.centrum = new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     const lijnMat = new THREE.LineBasicMaterial({ color: 0x3b2f22, transparent: true, opacity: 0.45 });
@@ -105,6 +106,16 @@ export class Viewer {
       kop.quaternion.copy(q);
       kop.position.set(...b.pos).addScaledVector(dir, b.soort === 'bout' ? -2.5 : -0.5);
       this.bev.add(kop);
+    }
+    // kettingen
+    const ketMat = new THREE.MeshStandardMaterial({ color: 0x6f7880, metalness: 0.8, roughness: 0.4 });
+    for (const k of res.model.kettingen ?? []) for (let i = 1; i < k.length; i++) {
+      const a = new THREE.Vector3(...k[i - 1]), c = new THREE.Vector3(...k[i]);
+      const lengte = a.distanceTo(c);
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(4, 4, lengte, 8), ketMat);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), c.clone().sub(a).normalize());
+      m.position.copy(a).add(c).multiplyScalar(0.5);
+      this.bev.add(m);
     }
     // vloer
     const R = Math.hypot(max[0] - min[0], max[1] - min[1]) * 0.9;

@@ -59,6 +59,22 @@ export function controleer(res) {
     if (d > 1) melding('fout', `Controle: ${naam(a)} en ${naam(b)} overlappen ${Math.round(d)} mm.`);
     buren[i].add(j); buren[j].add(i); // raken of overlappen
   }
+  // kettingen verbinden de onderdelen bij hun eindpunten (ketting-netwerk als één verbinding)
+  const kettingen = res.model.kettingen ?? [];
+  if (kettingen.length) {
+    const sleutel = (q) => q.map((v) => Math.round(v)).join(',');
+    const ouder = new Map();
+    const zoek = (k) => { while (ouder.get(k) !== k) k = ouder.get(k); return k; };
+    const voeg = (a, c) => { for (const k of [a, c]) if (!ouder.has(k)) ouder.set(k, k); ouder.set(zoek(a), zoek(c)); };
+    for (const k of kettingen) for (let i = 1; i < k.length; i++) voeg(sleutel(k[i - 1]), sleutel(k[i]));
+    const perNet = new Map();
+    for (const k of kettingen) for (const q of k) {
+      const net = zoek(sleutel(q));
+      const i = delen.findIndex((d) => binnen(d, q, 25));
+      if (i >= 0) { if (!perNet.has(net)) perNet.set(net, new Set()); perNet.get(net).add(i); }
+    }
+    for (const set of perNet.values()) { const lijst = [...set]; for (const i of lijst) for (const j of lijst) if (i !== j) buren[i].add(j); }
+  }
   const gezien = new Set(delen.length ? [0] : []), stapel = delen.length ? [0] : [];
   while (stapel.length) for (const j of buren[stapel.pop()]) if (!gezien.has(j)) { gezien.add(j); stapel.push(j); }
   if (!res.model.afgebroken && delen.length && gezien.size < delen.length) {

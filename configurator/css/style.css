@@ -61,7 +61,7 @@ input[type="number"] { width: 84px; text-align: right; font-variant-numeric: tab
 input[type="range"] { accent-color: var(--accent); width: 100%; }
 input[type="checkbox"] { accent-color: var(--accent); width: 16px; height: 16px; }
 
-.indeling { display: grid; grid-template-columns: 340px 1fr; min-height: calc(100vh - 64px); }
+.indeling { display: grid; grid-template-columns: 340px 1fr; height: calc(100vh - var(--kop, 64px)); min-height: 480px; }
 .paneel { padding: 16px 18px 28px; border-right: 1px solid var(--lijn); background: var(--vlak); overflow-y: auto; }
 .beschrijving { color: var(--zacht); margin: 0 0 12px; }
 fieldset { border: 0; margin: 0 0 14px; padding: 0; }
@@ -104,13 +104,13 @@ textarea { width: 100%; font: 13px/1.4 ui-monospace, monospace; background: var(
 .knop:hover { filter: brightness(1.05); }
 .knop.stil:hover { background: var(--vlak-2); }
 
-.werkvlak { display: flex; flex-direction: column; min-width: 0; }
+.werkvlak { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
 .tabs { display: flex; gap: 2px; padding: 8px 16px 0; border-bottom: 1px solid var(--lijn); background: var(--vlak); overflow-x: auto; align-items: flex-end; }
 .tabs button { border: 0; background: none; padding: 9px 12px; border-bottom: 2px solid transparent; cursor: pointer; color: var(--zacht); white-space: nowrap; font-weight: 550; }
 .tabs button[aria-selected="true"] { color: var(--tekst); border-bottom-color: var(--accent); }
 .tabs .totaal { margin-left: auto; padding: 0 4px 9px 12px; white-space: nowrap; font-weight: 650; font-variant-numeric: tabular-nums; }
 .tabs .totaal small { color: var(--zacht); font-weight: 450; }
-.tab { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.tab { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: auto; }
 .tab[hidden] { display: none; }
 .balk { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--lijn); background: var(--vlak); }
 .balk .ruimte { flex: 1; }
@@ -149,7 +149,9 @@ ol.stappen li { margin: 0 0 10px; padding-left: 4px; }
 .printbladen { display: none; }
 
 @media (max-width: 860px) {
-  .indeling { grid-template-columns: 1fr; }
+  .indeling { grid-template-columns: 1fr; height: auto; }
+  .werkvlak { overflow: visible; }
+  .tab { overflow: visible; }
   .paneel { border-right: 0; border-bottom: 1px solid var(--lijn); padding: 14px 16px 24px; }
   .kop { padding: 10px 16px; }
   .ontwerpkeuze, .ontwerpkeuze select { width: 100%; min-width: 0; }

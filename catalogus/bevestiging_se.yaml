@@ -83,6 +83,13 @@ bouten:
     prijs_st: {rvs_a2: 2.0, rvs_a4: 3.0, varmforzinkad: 1.0, forzinkad: 0.6}
   hoogte_moer_ring_mm: 12
 
+beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-prijzen = indicatief
+  lyftogla:   {naam_nl: "Oogbout M12 met moer, thermisch verzinkt (DIN 580)", naam_sv: "Lyftögla LT varmförzinkad FAST", prijs_st: 45, opmerking: "Byggmax 'från 33 kr' - M12 indicatief"}
+  karbinhake: {naam_nl: "Karabijnhaak met schroefsluiting", naam_sv: "Karbinhake Habo 245", prijs_st: 110}
+  katting8:   {naam_nl: "Ketting 8 mm verzinkt, 2 m, max 320 kg", naam_sv: "Kätting 8 mm Habo J8LL varmgalv", prijs_st: 319}
+  vinkel70:   {naam_nl: "Hoekbeslag versterkt 70×70×55", naam_sv: "Vinkelbeslag med förstärkning", prijs_st: 8.95}
+  fotplatta:  {naam_nl: "Grondanker / verankeringsset (5 st)", naam_sv: "Förankringssats Hestraplattan", prijs_st: 26}
+
 overig:
   lijm_buiten: {naam_nl: "Houtlijm buiten D3 (trälim ute)", inhoud_ml: 750, prijs: 79.95, ml_per_verbinding: 5}
   lijm_binnen: {naam_nl: "Houtlijm binnen (trälim inne)", inhoud_ml: 750, prijs: 59.95, ml_per_verbinding: 5}

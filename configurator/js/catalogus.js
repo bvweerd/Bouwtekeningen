@@ -74,11 +74,19 @@ export class Catalogus {
   // ---------- platen ----------
   plaat(soort) { return this.virke.platen[soort]; }
 
+  /** Standaardformaten [b, l] voor een plaatsoort en dikte. */
+  plaatFormaten(soort, dikte) {
+    const p = this.virke.platen[soort];
+    const f = p.formaten_per_dikte?.[dikte] ?? p.formaten ?? p.breedtes.flatMap((bb) => p.lengtes.map((ll) => [bb, ll]));
+    return f.map(([x, y]) => [Math.min(x, y), Math.max(x, y)]);
+  }
+  plaatIsStroken(soort) { const p = this.virke.platen[soort]; return !!(p.formaten || p.formaten_per_dikte); }
+
   /** Kies het goedkoopste standaardformaat waar b x l uit gezaagd kan worden. */
   kiesPlaatformaat(soort, dikte, b, l) {
     const p = this.virke.platen[soort];
     if (!p) return null;
-    let formaten = p.formaten;
+    let formaten = p.formaten_per_dikte?.[dikte] ?? p.formaten;
     if (!formaten) {
       formaten = [];
       for (const bb of p.breedtes) for (const ll of p.lengtes) formaten.push([bb, ll]);

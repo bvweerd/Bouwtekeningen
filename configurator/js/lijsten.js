@@ -136,12 +136,9 @@ export function maakZaagplan(stuklijst, cat, voorraadLijst = []) {
       benutting: gekocht ? nettoGekocht / gekocht : 1,
     });
   }
-  // platen: één standaardplaat per stuk (geen 2D-nesting in v1)
-  const platen = [];
-  for (const r of stuklijst.filter((r) => r.soort === 'plaat')) {
-    const fmt = cat.kiesPlaatformaat(r.plaat.soort, r.plaat.dikte, r.plaat.b, r.plaat.l);
-    platen.push({ pos: r.pos, naam: r.naam, soort: r.plaat.soort, dikte: r.plaat.dikte, b: r.plaat.b, l: r.plaat.l, aantal: r.aantal, formaat: fmt, prijs: fmt ? fmt.prijs * r.aantal : 0, restM2: fmt ? ((fmt.b * fmt.l - r.plaat.b * r.plaat.l) / 1e6) * r.aantal : 0 });
-  }
+  // platen: per stuk de smalste passende plaatbreedte (limfog) of stroken uit een
+  // plaat (multiplex); daarna de lengtes FFD over de borden/stroken verdelen
+  const platen = maakPlaatplan(stuklijst, cat);
   const som = (f) => resultaat.reduce((t, x) => t + f(x), 0);
   const totaal = {
     gekochtM: som((x) => x.totaalM), nodigM: som((x) => x.nodigM),
@@ -150,6 +147,88 @@ export function maakZaagplan(stuklijst, cat, voorraadLijst = []) {
     uitVoorraadM: som((x) => x.verlies.uitVoorraad) / 1000,
   };
   return { secties: resultaat, platen, totaal, voorraadGebruikt };
+}
+
+// ---------- plaatplan ----------
+function maakPlaatplan(stuklijst, cat) {
+  const kerf = cat.zaagsnede;
+  const groepen = new Map();
+  for (const r of stuklijst.filter((r) => r.soort === 'plaat')) {
+    const k = `${r.plaat.soort}|${r.plaat.dikte}`;
+    if (!groepen.has(k)) groepen.set(k, { soort: r.plaat.soort, dikte: r.plaat.dikte, stukken: [] });
+    for (let i = 0; i < r.aantal; i++) groepen.get(k).stukken.push({ pos: r.pos, naam: r.naam, b: Math.min(r.plaat.b, r.plaat.l), l: Math.max(r.plaat.b, r.plaat.l) });
+  }
+  const uit = [];
+  for (const g of groepen.values()) {
+    // formaten [breedte, lengte]
+    const formaten = cat.plaatFormaten(g.soort, g.dikte);
+    const strokenModel = cat.plaatIsStroken(g.soort); // multiplex: stroken naast elkaar uit één plaat
+    if (strokenModel) {
+      // multiplex: per formaat stroken maken (per breedte, lengtes FFD), daarna
+      // stroken van verschillende breedte naast elkaar op platen verdelen (FFD)
+      let beste = null;
+      for (const [fb, fl] of formaten) {
+        const stukken = g.stukken.slice().sort((a, b) => b.b - a.b || b.l - a.l);
+        if (stukken.some((s) => s.b > fb || s.l > fl)) continue;
+        const perB = new Map();
+        for (const s of stukken) { if (!perB.has(s.b)) perB.set(s.b, []); perB.get(s.b).push(s); }
+        const stroken = [];
+        for (const [sb, lijst] of perB) {
+          const eigen = [];
+          for (const s of lijst) {
+            let st = eigen.find((x) => x.gebruikt + s.l <= fl + 1e-6);
+            if (!st) { st = { b: sb, gebruikt: 0, stukken: [] }; eigen.push(st); }
+            st.stukken.push({ ...s, offset: st.gebruikt }); st.gebruikt += s.l + kerf;
+          }
+          stroken.push(...eigen);
+        }
+        stroken.sort((a, b) => b.b - a.b);
+        const platen = [];
+        for (const st of stroken) {
+          let pl = platen.find((x) => x.gebruikt + st.b <= fb + 1e-6);
+          if (!pl) { pl = { gebruikt: 0, stroken: [] }; platen.push(pl); }
+          pl.stroken.push({ ...st, offsetB: pl.gebruikt }); pl.gebruikt += st.b + kerf;
+        }
+        const prijs = platen.length * cat.plaatPrijs(g.soort, g.dikte, fb, fl);
+        if (!beste || prijs < beste.prijs) beste = { b: fb, l: fl, aantal: platen.length, prijs, platen, stroken };
+      }
+      if (!beste) { for (const s of g.stukken) uit.push({ soort: g.soort, dikte: g.dikte, fout: true, stukken: [s], aantal: 0, prijs: 0, borden: [] }); continue; }
+      const rest = (beste.aantal * beste.b * beste.l - g.stukken.reduce((t, s) => t + s.b * s.l, 0)) / 1e6;
+      uit.push({
+        soort: g.soort, dikte: g.dikte, formaat: { b: beste.b, l: beste.l }, aantal: beste.aantal, prijs: beste.prijs,
+        strookBreedte: Math.max(...beste.stroken.map((x) => x.b)), perPlaat: Math.max(...beste.platen.map((x) => x.stroken.length)),
+        stroken: beste.stroken, platenIndeling: beste.platen, restM2: rest, posities: [...new Set(g.stukken.map((s) => s.pos))], stukken: g.stukken,
+      });
+      continue;
+    }
+    // limfog (vaste breedtes): per stuk de smalste passende breedte, lengtes FFD
+    const perB = new Map();
+    for (const s of g.stukken.sort((a, b) => b.l - a.l)) {
+      const kand = formaten.filter(([fb, fl]) => fb >= s.b && fl >= s.l);
+      if (!kand.length) { uit.push({ soort: g.soort, dikte: g.dikte, fout: true, stukken: [s], aantal: 0, prijs: 0, borden: [] }); continue; }
+      const sb = Math.min(...kand.map(([fb]) => fb));
+      if (!perB.has(sb)) perB.set(sb, []);
+      perB.get(sb).push(s);
+    }
+    for (const [sb, stukken] of perB) {
+      let beste = null;
+      for (const [fb, fl] of formaten.filter(([fb]) => fb === sb)) {
+        if (stukken.some((s) => s.l > fl)) continue;
+        const stroken = [];
+        for (const s of stukken) {
+          let st = stroken.find((x) => x.gebruikt + s.l <= fl + 1e-6);
+          if (!st) { st = { b: sb, gebruikt: 0, stukken: [] }; stroken.push(st); }
+          st.stukken.push({ ...s, offset: st.gebruikt }); st.gebruikt += s.l + kerf;
+        }
+        const prijs = stroken.length * cat.plaatPrijs(g.soort, g.dikte, fb, fl);
+        if (!beste || prijs < beste.prijs) beste = { b: fb, l: fl, aantal: stroken.length, prijs, stroken };
+      }
+      if (!beste) continue;
+      const rest = (beste.aantal * beste.b * beste.l - stukken.reduce((t, s) => t + s.b * s.l, 0)) / 1e6;
+      uit.push({ soort: g.soort, dikte: g.dikte, formaat: { b: beste.b, l: beste.l }, aantal: beste.aantal, prijs: beste.prijs, strookBreedte: sb, perPlaat: 1, stroken: beste.stroken, restM2: rest, posities: [...new Set(stukken.map((s) => s.pos))], stukken });
+    }
+  }
+  return uit;
 }
 
 // ---------- bevestiging ----------

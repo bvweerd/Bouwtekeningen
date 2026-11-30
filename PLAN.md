@@ -172,7 +172,7 @@ Bouwtekeningen/
 - [x] Ontwerpen: **picknicktafel** en **bijzettafel/salontafel**.
 - [ ] GitHub Pages aanzetten (Settings → Pages → branch, map `/`).
 
-### Fase 2: Meer ontwerpen
+### Fase 2: Meer ontwerpen – klaar ✅
 Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 1. Werkbank (#78)
 2. Plantenbak / moestuinbak (#21/#22)
@@ -183,6 +183,7 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 7. **Schommelbank** (#7): sterkteberekening en ophangpunten.
 
 ### Fase 3: Uitbreidingen configurator
+- [ ] Volgende ontwerpen uit IDEEEN.md: eettafel + eetbank, boekenkast/vakkenkast, kussenkist, verhoogde bak met bankje, haardhoutrek, ladderrek, bedframe
 - [ ] Uitsparingen, inkepingen en halfhoutse verbindingen (niet-convexe contouren).
 - [ ] 2D-nesting voor plaatmateriaal (meerdere delen uit één plaat).
 - [ ] STEP-export (OpenCascade.js).
@@ -194,6 +195,8 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
   - plaat (limfog, multiplex);
   - losse planken met een instelbare spleet;
   - zelf verlijmde planken, met rippen tot de exacte maat, deuvels, en berekening van lijm, klemmen en werktijd.
+- [x] Platen indelen: limfog per breedte, multiplex in stroken naast elkaar op één plaat.
+- [x] Beslag in de catalogus (oogbouten, kettingen, karabijnhaken, hoekbeslag) en kettingen in 3D en op de tekening.
 - [x] Verkoopprijs-suggestie (hobby): tijdschatting, uurtarief, opslag, slijtage, marktvergelijking.
 - [ ] Winkelkeuze: prijzen per winkel in de catalogus.
 - [ ] Na het bouwen: foto's en lessen bij elk ontwerp.

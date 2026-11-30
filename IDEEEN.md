@@ -9,21 +9,21 @@ of hangend).
 De maten in de laatste kolom zijn een eerste voorstel en komen uit
 `catalogus/virke_se.yaml`.
 
-Status: 💡 idee · 📐 in ontwerp · ✅ tekening klaar · 🔨 gebouwd
+Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 
 ## Tuin en terras: zitten en eten
 
 | # | Meubel | ★ | Waar | Hoofdmaterialen (voorstel) | Status |
 |---|---|---|---|---|---|
-| 1 | **Picknicktafel** (klassiek, banken vast) | ★★ | U | 45×145 blad/zitting, 45×95 poten/regels | 💡 |
+| 1 | **Picknicktafel** (klassiek, banken vast) | ★★ | U | 45×145 blad/zitting, 45×95 poten/regels | ✅ |
 | 2 | Picknicktafel voor kinderen | ★★ | U | 28×120 trall, 45×70 | 💡 |
 | 3 | Picknicktafel die je omklapt tot twee banken | ★★★ | U | 45×95, 28×120 | 💡 |
 | 4 | Losse tuintafel met X-poten | ★★ | U | 45×95, 28×145 | 💡 |
 | 5 | Tuinbank zonder leuning (*bänk*) | ★ | U | 45×145, 45×95 | 💡 |
-| 6 | Tuinbank met rugleuning | ★★ | U | 45×95, 28×95 | 💡 |
-| 7 | **Schommelbank** met A-frame (*hammockgunga*) | ★★★ | U | 95×95 stolpe, 45×145, 45×95 | 💡 |
+| 6 | Tuinbank met rugleuning | ★★ | U | 45×95, 28×95 | ✅ |
+| 7 | **Schommelbank** met A-frame (*hammockgunga*) | ★★★ | U | 95×95 stolpe, 45×145, 45×95 | ✅ |
 | 8 | Hangende schommelbank (aan pergola/veranda) | ★★ | U | 45×95, 28×95, kettingen | 💡 |
-| 9 | **Loungebank** (laag, breed, met kussens) | ★★ | U | 45×95 frame, 28×120 trall | 💡 |
+| 9 | **Loungebank** (laag, breed, met kussens) | ★★ | U | 45×95 frame, 28×120 trall | ✅ |
 | 10 | Lounge-hoekbank (modulair: hoek + rechte delen) | ★★ | U | 45×95, 28×120 | 💡 |
 | 11 | Loungestoel / "Adirondack"-achtige stoel | ★★★ | U | 22×95, 45×70 | 💡 |
 | 12 | Loungetafel / lage salontafel buiten | ★ | U | 45×95, 28×120 | 💡 |
@@ -40,8 +40,8 @@ Status: 💡 idee · 📐 in ontwerp · ✅ tekening klaar · 🔨 gebouwd
 
 | # | Meubel | ★ | Waar | Hoofdmaterialen | Status |
 |---|---|---|---|---|---|
-| 21 | Plantenbak / moestuinbak (*odlingslåda*/pallkrage-stijl) | ★ | U | 22×95, 45×45 | 💡 |
-| 22 | Verhoogde moestuinbak op poten (werkhoogte) | ★★ | U | 45×95, 22×145 | 💡 |
+| 21 | Plantenbak / moestuinbak (*odlingslåda*/pallkrage-stijl) | ★ | U | 22×95, 45×45 | ✅ |
+| 22 | Verhoogde moestuinbak op poten (werkhoogte) | ★★ | U | 45×95, 22×145 | ✅ |
 | 23 | Plantentrap / etagère | ★ | U | 22×95, 45×45 | 💡 |
 | 24 | Pottafel / *planteringsbord* met rooster | ★★ | U | 45×70, 22×95 | 💡 |
 | 25 | Kussenkist / tuinkist | ★★ | U | 22×95 panel, 45×45 | 💡 |
@@ -65,11 +65,11 @@ Status: 💡 idee · 📐 in ontwerp · ✅ tekening klaar · 🔨 gebouwd
 
 | # | Meubel | ★ | Waar | Hoofdmaterialen | Status |
 |---|---|---|---|---|---|
-| 41 | **Bijzettafel** (vierkant, 4 poten) | ★ | B | 45×45, 22×95 | 💡 |
+| 41 | **Bijzettafel** (vierkant, 4 poten) | ★ | B | 45×45, 22×95 | ✅ |
 | 42 | Bijzettafel C-vorm (schuift over de bank) | ★★ | B | limfog 18 mm | 💡 |
-| 43 | Salontafel met onderplank | ★ | B | 45×70, 22×120 | 💡 |
+| 43 | Salontafel met onderplank | ★ | B | 45×70, 22×120 | ✅ |
 | 44 | Salontafel met opbergvak/klep | ★★ | B | limfog 18/28 mm | 💡 |
-| 45 | **TV-meubel** laag, open vakken | ★★ | B | limfog 28 mm / 22×145 | 💡 |
+| 45 | **TV-meubel** laag, open vakken | ★★ | B | limfog 28 mm / 22×145 | ✅ |
 | 46 | TV-meubel met schuifdeuren of kleppen | ★★★ | B | limfog 18 mm, plywood | 💡 |
 | 47 | Wandplank / zwevende plank | ★ | B | 22×145, 28 mm limfog | 💡 |
 | 48 | Ladderrek (leunend tegen de muur) | ★ | B | 45×45, 22×95 | 💡 |
@@ -87,7 +87,7 @@ Status: 💡 idee · 📐 in ontwerp · ✅ tekening klaar · 🔨 gebouwd
 
 | # | Meubel | ★ | Waar | Hoofdmaterialen | Status |
 |---|---|---|---|---|---|
-| 58 | **Wijnrek** (gestapeld, met gaten of uitsparingen) | ★★ | B | 22×95, 45×45 | 💡 |
+| 58 | **Wijnrek** (gestapeld, met gaten of uitsparingen) | ★★ | B | 22×95, 45×45 | ✅ |
 | 59 | Wijnrek wandmodel (flessen schuin) | ★★ | B | 22×145 | 💡 |
 | 60 | Wijnrek-kast (grid, ~30 flessen) | ★★ | B | 22×95 met inkepingen | 💡 |
 | 61 | Eettafel (vurenhout, robuust) | ★★ | B | 45×95, 45×145 | 💡 |
@@ -117,7 +117,7 @@ Status: 💡 idee · 📐 in ontwerp · ✅ tekening klaar · 🔨 gebouwd
 
 | # | Meubel | ★ | Waar | Hoofdmaterialen | Status |
 |---|---|---|---|---|---|
-| 78 | **Werkbank** (eerste project: daarop bouw je alles!) | ★★ | B | 45×95, 45×145 blad | 💡 |
+| 78 | **Werkbank** (eerste project: daarop bouw je alles!) | ★★ | B | 45×95, 45×145 blad | ✅ |
 | 79 | Gereedschapswand (*french cleat*) | ★ | B | 22×95, plywood | 💡 |
 | 80 | Opbergstelling schuur/kelder (*förrådshylla*) | ★ | B | 45×70, 22×95 | 💡 |
 | 81 | Afkortzaagtafel met verlenging | ★★ | B | 45×95, plywood 18 | 💡 |
@@ -149,7 +149,7 @@ espen (*asp*) of els (*al*) gebruikelijk.
 | 94 | Sneeuwschuiver-/skiwas-werkbankje | ★ | B | 45×70 | 💡 |
 | 95 | Kreeftenfeesttafel (*kräftskiva*): extra lange klaptafel | ★★ | U | 45×95, 28×120 | 💡 |
 
-## Eerste selectie (fase 2 uit het plan)
+## Eerste selectie (fase 2 uit het plan) – klaar ✅
 
 1. #78 Werkbank: het nuttigste eerste project.
 2. #21 Plantenbak

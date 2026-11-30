@@ -32,8 +32,15 @@ Online kan het via GitHub Pages: Settings → Pages → deploy from branch, map 
 
 | Ontwerp | Instelbaar |
 |---|---|
-| Picknicktafel | lengte, aantal bladplanken, tafel- en zithoogte, overstek, hoek van de poten, houtsoort, plankmaten, blad (losse planken of verlijmd), RVS/verzinkt, afwerking |
-| Bijzettafel / salontafel | L × B × H, overstek, blad (verlijmde planken, losse planken of plaat: limfog/multiplex), richting van de planken, rippen, deuvels, poten, zarge, onderplank, afwerking |
+| Werkbank | L × D × H, overstek, blad (verlijmd/planken/plaat), poten, regels, onderplank |
+| Picknicktafel | lengte, bladplanken, tafel- en zithoogte, overstek, hoek van de poten, hout, blad (losse planken of verlijmd) |
+| Bijzettafel / salontafel | L × B × H, overstek, blad (verlijmd/planken/plaat), richting van de planken, poten, zarge, onderplank |
+| Plantenbak / moestuinbak | L × B, aantal plankrijen, verhoogd op poten (met latten-bodem), planken, palen |
+| Wijnrek | flessen per rij, rijen, diepte, staanders, latten |
+| Tuinbank met rugleuning | lengte, zithoogte/-diepte, rughoek, rughoogte, armleuningen, planken |
+| Loungebank buiten | idem, lager/dieper/schuiner, brede armleuningen |
+| TV-meubel | L × D × H, vakken, legplanken, achterwand, plaatmateriaal, poten |
+| Schommelbank | banklengte, zitting, rug, hoogte bovenbalk, spreiding poten (A-frame + kettingen) |
 
 Het blad is een gedeeld onderdeel (`configurator/js/ontwerpen/blad.js`) dat elk nieuw ontwerp kan gebruiken.
 

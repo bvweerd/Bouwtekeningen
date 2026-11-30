@@ -178,7 +178,8 @@ function toonZaag() {
     ${s.planken.map((p) => `<div class="plank"><div class="stok${p.voorraad ? ' voorraad' : ''}" style="width:${(p.lengte / max) * 78}%">${p.stukken.map((st) => stukHtml(st, p)).join('')}</div>
       <span class="label${p.restBruikbaar ? ' bruikbaar' : ''}">${p.voorraad ? 'eigen reststuk ' : ''}${m(p.lengte)} · rest ${Math.round(p.rest)} mm ${p.rest < 1 ? '' : p.restBruikbaar ? '→ bewaren' : '→ afval'}</span></div>`).join('')}`).join('');
   const resten = res.zaagplan.secties.flatMap((s) => s.planken.filter((p) => p.restBruikbaar).map((p) => `${s.doorsnede} ${Math.round(p.rest)}`));
-  const platen = res.zaagplan.platen.map((p) => `<tr><td class="n">${p.pos}</td><td>${esc(p.naam)}</td><td class="n">${p.dikte} × ${Math.round(p.b)} × ${Math.round(p.l)}</td><td>${p.formaat ? `${p.dikte} × ${p.formaat.b} × ${p.formaat.l}` : '<strong>past niet</strong>'}</td><td class="n">${nl(p.restM2.toFixed(2))} m²</td><td class="n">${p.aantal}</td></tr>`).join('');
+  const platen = res.zaagplan.platen.map((p) => p.fout ? `<tr><td colspan="4"><strong>Past op geen standaardplaat:</strong> pos ${p.stukken[0].pos} (${Math.round(p.stukken[0].b)} × ${Math.round(p.stukken[0].l)})</td></tr>` :
+    `<tr><td>${esc(cat.plaat(p.soort)?.naam_nl ?? p.soort)} ${p.dikte} × ${p.formaat.b} × ${p.formaat.l}</td><td class="n">${p.aantal}×</td><td>${p.stroken.map((st) => st.stukken.map((x) => `${x.pos}: ${Math.round(x.b)}×${Math.round(x.l)}`).join(' + ')).join('<br>')}${p.perPlaat > 1 ? `<br><small>${p.perPlaat} stroken van ${Math.round(p.strookBreedte)} mm per plaat</small>` : p.strookBreedte < p.formaat.b ? `<br><small>op breedte zagen: ${Math.round(p.strookBreedte)} mm</small>` : ''}</td><td class="n">${nl(p.restM2.toFixed(2))} m²</td></tr>`).join('');
   $('#zaag').innerHTML = `
     <h2>Stuklijst</h2>
     <div class="tabelwrap"><table><thead><tr><th class="n">Pos</th><th class="n">Aantal</th><th>Onderdeel</th><th>Doorsnede</th><th class="n">Lengte mm</th><th>Afkorthoek</th><th>Hout</th></tr></thead><tbody>${rijen}</tbody></table></div>
@@ -196,14 +197,14 @@ function toonZaag() {
     <p class="hint" style="color:var(--zacht)">Elke balk is een plank zoals je hem koopt (gestreept = rest). Schuine stukken zijn in elkaar gepast zodat ze één zaagsnede delen. Begin elke plank met ${cat.afkortverlies} mm haaks afkorten.</p>
     <div class="zaagplan">${plan}</div>
     ${resten.length ? `<h2>Reststukken na dit project</h2><p>Bewaar deze en vul ze in bij <em>Eigen reststukken gebruiken</em> voor je volgende project:</p><pre><code>${esc(resten.join('\n'))}</code></pre>` : ''}
-    ${platen ? `<h2>Plaatmateriaal</h2><div class="tabelwrap"><table><thead><tr><th class="n">Pos</th><th>Onderdeel</th><th class="n">Maat</th><th>Uit standaardplaat</th><th class="n">Rest</th><th class="n">Aantal</th></tr></thead><tbody>${platen}</tbody></table></div>` : ''}`;
+    ${platen ? `<h2>Plaatmateriaal – indeling</h2><div class="tabelwrap"><table><thead><tr><th>Plaat (kopen)</th><th class="n">Aantal</th><th>Onderdelen per plaat/strook (pos: b × l)</th><th class="n">Rest</th></tr></thead><tbody>${platen}</tbody></table></div>` : ''}`;
 }
 
 function toonInkoop() {
   const hout = [];
   for (const s of res.zaagplan.secties) for (const i of s.inkoop)
     hout.push(`<tr><td>${esc(s.doorsnede.replace('x', ' × '))} ${esc(kort(cat.naamGroep(s.groep)))}<br><small>${esc(cat.groep(s.groep)?.naam_sv ?? '')} · ${esc(cat.bron(s.groep))}</small></td><td class="n">${i.aantal}×</td><td class="n">${m(i.lengte)}${i.kort ? '<br><small>kortregel</small>' : ''}</td><td class="n">${nl(i.prijsPerM)} kr/m</td><td class="n">${kr(i.aantal * i.lengte / 1000 * i.prijsPerM)}</td></tr>`);
-  for (const p of res.zaagplan.platen)
+  for (const p of res.zaagplan.platen.filter((x) => !x.fout))
     hout.push(`<tr><td>${esc(cat.plaat(p.soort)?.naam_nl ?? p.soort)}<br><small>${esc(cat.plaat(p.soort)?.naam_sv ?? '')} · ${esc(cat.bron(p.soort))}</small></td><td class="n">${p.aantal}×</td><td class="n">${p.dikte} × ${p.formaat?.b} × ${p.formaat?.l}</td><td class="n"></td><td class="n">${kr(p.prijs)}</td></tr>`);
   const bev = res.bevestiging.map((b) => `<tr><td>${esc(b.naam)}${b.sv ? ` <small>(${esc(b.sv)})</small>` : ''}<br><small>${esc(b.toelichting)}</small></td><td>${esc(kort(b.mat))}</td><td class="n">${b.aantal}</td><td class="n">${esc(b.kopen)}</td><td class="n">${kr(b.prijs)}</td></tr>`).join('');
   const afw = res.afwerking.regels.map((a) => `<tr><td>${esc(a.naam)}<br><small>${esc(a.toelichting)}</small></td><td class="n">${esc(a.aantal)}</td><td class="n">${esc(a.kopen)}</td><td class="n">${kr(a.prijs)}</td></tr>`).join('');
@@ -295,7 +296,7 @@ function zaagCsv() {
 function inkoopCsv() {
   const r = [['Categorie', 'Artikel', 'Zweeds', 'Aantal', 'Kopen', 'Prijs (SEK)']];
   for (const s of res.zaagplan.secties) for (const i of s.inkoop) r.push(['Hout', `${s.doorsnede} ${kort(cat.naamGroep(s.groep))} ${i.lengte} mm${i.kort ? ' (kortregel)' : ''}`, cat.groep(s.groep)?.naam_sv, i.aantal, `${i.aantal} x ${i.lengte}`, Math.round(i.aantal * i.lengte / 1000 * i.prijsPerM)]);
-  for (const p of res.zaagplan.platen) r.push(['Plaat', `${p.dikte}x${p.formaat?.b}x${p.formaat?.l}`, cat.plaat(p.soort)?.naam_sv, p.aantal, p.aantal, p.prijs]);
+  for (const p of res.zaagplan.platen.filter((x) => !x.fout)) r.push(['Plaat', `${p.dikte}x${p.formaat?.b}x${p.formaat?.l}`, cat.plaat(p.soort)?.naam_sv, p.aantal, p.aantal, p.prijs]);
   for (const b of res.bevestiging) r.push(['Bevestiging', `${b.naam} ${b.mat}`, b.sv, b.aantal, b.kopen, b.prijs]);
   for (const a of res.afwerking.regels) r.push(['Afwerking', a.naam, '', a.aantal, a.kopen, a.prijs]);
   r.push(['Totaal', '', '', '', '', res.kosten.totaal]);
@@ -306,6 +307,8 @@ function inkoopCsv() {
 async function start() {
   try { cat = await laadCatalogus(); }
   catch (e) { document.body.innerHTML = `<div style="padding:24px;max-width:640px"><h2>Kan niet starten</h2><p>${esc(e.message)}</p></div>`; return; }
+  const kopHoogte = () => document.documentElement.style.setProperty('--kop', `${document.querySelector('.kop').offsetHeight}px`);
+  kopHoogte(); window.addEventListener('resize', kopHoogte);
   viewer = new Viewer($('#viewer'));
   const sel = $('#ontwerp');
   sel.innerHTML = ontwerpen.map((o) => `<option value="${o.id}">${esc(o.naam)}</option>`).join('');

@@ -254,6 +254,18 @@ export class Bouwer {
    *  (C24 24 N/mm² × kmod 0,8 / γM 1,3 ≈ 14,8, afgerond voor C14/onbekende klasse),
    *  belastingfactor 1,5. Doorbuiging max L/200 (overspanning) of L/100 (uitkraging).
    */
+  /** Ketting (alleen weergave): polylijn van punten. */
+  ketting(punten) { (this.kettingen ??= []).push(punten); }
+
+  /** Los artikel uit catalogus bevestiging.beslag (oogbout, ketting, ...). */
+  artikel(id, aantal, toelichting = '') {
+    const a = this.cat.bev.beslag?.[id];
+    if (!a) { this.melding('fout', `Artikel ${id} niet in catalogus.`); return; }
+    const bestaand = this.overig.find((o) => o.id === id);
+    if (bestaand) { bestaand.aantal += aantal; return; }
+    this.overig.push({ id, naam: a.naam_nl, sv: a.naam_sv, aantal, prijsSt: a.prijs_st, toelichting: toelichting || a.opmerking || '' });
+  }
+
   buiging({ naam, L, t, w, n = 1, P = 1000, soort = 'midden', E = 9000, fmd = 12 }) {
     if (!(L > 0)) return;
     const I = (n * w * t ** 3) / 12, W = (n * w * t ** 2) / 6;

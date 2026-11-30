@@ -135,7 +135,10 @@ platen:
     bron: Byggmax 2026-11-30
     kleur: "#dcc08a"
     diktes: [9, 12, 15]
-    formaten: [[1200, 2500], [900, 2500], [600, 1200], [1220, 1220]]
+    formaten_per_dikte:               # zoals Byggmax ze verkoopt
+      9: [[1220, 1220]]
+      12: [[1200, 2500], [600, 1200]]
+      15: [[900, 2500], [600, 1200]]
     prijs_per_m2: {9: 235, 12: 133, 15: 204}
     referentieprijzen_sek_2026:
       12x1200x2500: 399
