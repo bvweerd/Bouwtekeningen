@@ -15,6 +15,13 @@ import * as kasten from './kasten.js';
 import * as kisten from './kisten.js';
 import * as rekken from './rekken.js';
 import kledingrek from './kledingrek.js';
+import bedframe from './bedframe.js';
+import * as vlonders from './vlonder.js';
+import * as werkplaats from './werkplaats.js';
+import * as wand from './wand.js';
+import * as tuin from './tuin.js';
+import * as decoratie from './decoratie.js';
+import * as varianten from './varianten.js';
 
 const cat = (o, c) => (o.categorie ? o : { ...o, categorie: c });
 
@@ -28,6 +35,8 @@ export const ontwerpen = [
   ...Object.values(kasten),
   ...Object.values(kisten),
   ...Object.values(rekken), kledingrek,
+  bedframe, ...Object.values(vlonders), ...Object.values(werkplaats), ...Object.values(wand),
+  ...Object.values(tuin), ...Object.values(decoratie), ...Object.values(varianten),
 ];
 
 export const CATEGORIEEN = ['Tuin & terras', 'Woonkamer', 'Keuken & eetkamer', 'Slaapkamer & kinderkamer', 'Opbergen', 'Werkplaats', 'Badkamer & sauna', 'Seizoen & decoratie'];

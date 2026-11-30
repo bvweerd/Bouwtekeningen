@@ -1,0 +1,114 @@
+// Bedframe met lattenbodem: zijbalken en kopbalken 45×145 tussen vier poten,
+// middenbalk met middenpoten, latregels aan de binnenkant, latten 34×70,
+// optioneel hoofdeinde van verticale planken op verlengde hoofdpoten.
+import { parseMaat } from '../catalogus.js';
+
+export default {
+  id: 'bedframe', naam: 'Bedframe met lattenbodem', sv: 'Sängram med ribbotten', categorie: 'Slaapkamer & kinderkamer', buiten: false,
+  beschrijving: 'Stevig bedframe van constructiehout voor een matras van 90–180 × 200 cm, met lattenbodem en optioneel hoofdeinde.',
+  parameters: [
+    { id: 'matrasB', label: 'Matrasbreedte', groep: 'Afmetingen', type: 'keuze', standaard: '1600', opties: ['900', '1200', '1400', '1600', '1800'].map((m) => ({ waarde: m, label: `${m / 10} cm` })) },
+    { id: 'matrasL', label: 'Matraslengte', groep: 'Afmetingen', type: 'keuze', standaard: '2000', opties: ['2000', '2100'].map((m) => ({ waarde: m, label: `${m / 10} cm` })) },
+    { id: 'hoogte', label: 'Hoogte bovenkant latten', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 200, max: 450, stap: 10, standaard: 300, hint: 'met matras van 20 cm: zithoogte ± 500' },
+    { id: 'hoofdeinde', label: 'Hoofdeinde', groep: 'Afmetingen', type: 'vink', standaard: true },
+    { id: 'hoofdHoogte', label: 'Hoogte hoofdeinde', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 700, max: 1300, stap: 10, standaard: 1000, zichtbaar: (p) => p.hoofdeinde },
+    { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: '70x70', opties: [{ waarde: '70x70', label: '70 × 70' }, { waarde: '95x95', label: '95 × 95' }] },
+    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+  ],
+  groepen: () => ['konstruktionsvirke', 'planhyvlat', 'panel'],
+  bevMat: () => 'forzinkad',
+  bouw(p, b) {
+    const MB = +p.matrasB, ML = +p.matrasL;
+    const { t: pt } = parseMaat(p.poot);
+    const balk = '45x145', { t: tb, w: wb } = parseMaat(balk);
+    const latregel = '45x45', lat = '34x70', { t: tl, w: wl } = parseMaat(lat);
+    const ruimte = 10;                                     // speling matras
+    const Xi = ML / 2 + ruimte, Yi = MB / 2 + ruimte;      // binnenkant balken (X = lengte, Y = breedte)
+    const Xo = Xi + tb, Yo = Yi + tb;
+    const zLat = p.hoogte;                                 // bovenkant latten
+    const zBalkTop = zLat + 40, zBalkBot = zBalkTop - wb;   // balk steekt 40 mm boven de latten uit (matras blijft liggen)
+    const zRegelTop = zLat - tl, zRegelBot = zRegelTop - 45;
+    if (zBalkBot < 60) { b.melding('fout', 'Bed te laag voor balken van 145 mm.'); b.afgebroken = true; return; }
+    const hHoofd = p.hoofdeinde ? p.hoofdHoogte : zBalkTop;
+    // poten in de hoeken, binnen de balken
+    for (const sx of [1, -1]) for (const sy of [1, -1]) {
+      const x0 = sx > 0 ? Xi - pt : -Xi, y0 = sy > 0 ? Yi - pt : -Yi;
+      const hoofd = sx < 0;                                // hoofdeinde aan -X
+      b.blok({ naam: hoofd && p.hoofdeinde ? 'Poot hoofdeinde' : 'Poot', doorsnede: p.poot, min: [x0, y0, 0], max: [x0 + pt, y0 + pt, hoofd ? hHoofd : zBalkTop] });
+    }
+    // zijbalken (langs X) en kopbalken (langs Y) aan de buitenkant van de poten
+    for (const s of [1, -1]) {
+      const y0 = s > 0 ? Yi : -Yo;
+      b.blok({ naam: 'Zijbalk', doorsnede: balk, min: [-Xo, y0, zBalkBot], max: [Xo, y0 + tb, zBalkTop] });
+      const x0 = s > 0 ? Xi : -Xo;
+      b.blok({ naam: 'Kopbalk', doorsnede: balk, min: [x0, -Yi, zBalkBot], max: [x0 + tb, Yi, zBalkTop] });
+      for (const e of [1, -1]) for (const dz of [-0.25, 0.25]) {
+        const z = (zBalkTop + zBalkBot) / 2 + dz * wb;
+        b.schroef({ pos: [e * (Xi - pt / 2), s * Yo, z], dir: [0, -s, 0], door: tb, ontvang: pt, type: 'konstruktionsskruv6', label: 'zijbalk–poot' });
+        b.schroef({ pos: [s * Xo, e * (Yi - pt / 2), z], dir: [-s, 0, 0], door: tb, ontvang: pt, type: 'konstruktionsskruv6', label: 'kopbalk–poot' });
+      }
+      // latregel aan de binnenkant van de zijbalk, tussen de poten
+      const yr = s > 0 ? Yi - 45 : -Yi;
+      b.blok({ naam: 'Latregel', doorsnede: latregel, min: [-(Xi - pt), yr, zRegelBot], max: [Xi - pt, yr + 45, zRegelTop] });
+      const n = Math.max(2, Math.round((2 * (Xi - pt)) / 300));
+      for (let i = 0; i < n; i++) b.schroef({ pos: [-(Xi - pt) + 50 + (i * (2 * (Xi - pt) - 100)) / (n - 1), s > 0 ? yr : yr + 45, zRegelBot + 22.5], dir: [0, s, 0], door: 45, ontvang: tb, type: 'konstruktionsskruv5', label: 'latregel–zijbalk (+ lijm)' });
+    }
+    // middenbalk met middenpoten (breedte ≥ 1200)
+    const midden = MB >= 1200;
+    if (midden) {
+      b.blok({ naam: 'Middenbalk', doorsnede: balk, min: [-Xi, -tb / 2, zRegelTop - wb], max: [Xi, tb / 2, zRegelTop] });
+      const zo0 = Math.max(zBalkBot, zRegelTop - wb), zo1 = Math.min(zBalkTop, zRegelTop);   // overlap kopbalk/middenbalk
+      for (const s of [1, -1]) for (const dz of [-0.25, 0.25]) b.schroef({ pos: [s * Xo, 0, (zo0 + zo1) / 2 + dz * (zo1 - zo0)], dir: [-s, 0, 0], door: tb, ontvang: 80, type: 'konstruktionsskruv6', label: 'kopbalk–middenbalk' });
+      for (const x of [-ML / 4, ML / 4]) {
+        b.blok({ naam: 'Middenpoot', doorsnede: p.poot, min: [x - pt / 2, tb / 2, 0], max: [x + pt / 2, tb / 2 + pt, zRegelTop] });
+        for (const dz of [-25, 25]) b.schroef({ pos: [x, -tb / 2, zRegelTop - wb / 2 + dz], dir: [0, 1, 0], door: tb, ontvang: pt, type: 'konstruktionsskruv6', label: 'middenbalk–middenpoot' });
+      }
+    }
+    // latten dwars (langs Y) op de latregels, ± 70 mm tussenruimte
+    const xa = -(Xi - pt), xb = Xi - pt;
+    const nLat = Math.floor((xb - xa + 70) / (wl + 70));
+    const sp = (xb - xa - nLat * wl) / (nLat - 1);
+    for (let i = 0; i < nLat; i++) {
+      const x0 = xa + i * (wl + sp);
+      b.blok({ naam: 'Lat', doorsnede: lat, min: [x0, -Yi, zRegelTop], max: [x0 + wl, Yi, zLat] });
+      for (const y of [-(Yi - 22.5), Yi - 22.5, ...(midden ? [0] : [])]) b.schroef({ pos: [x0 + wl / 2, y, zLat], dir: [0, 0, -1], door: tl, ontvang: 45, type: 'traskruv', label: 'lat–regel' });
+    }
+    // hoofdeinde: verticale planken tussen de hoofdpoten, op twee dwarsregels
+    if (p.hoofdeinde) {
+      const x0 = -Xi;                                       // tegen de binnenkant van de hoofdpoten? → buitenkant kopbalk-zijde
+      const zr = [zBalkTop + 40, hHoofd - 120];
+      for (const z of zr) {
+        b.blok({ naam: 'Regel hoofdeinde', doorsnede: '45x70', min: [x0, -(Yi - pt), z], max: [x0 + 45, Yi - pt, z + 70] });
+        for (const s of [1, -1]) b.schroef({ pos: [x0 + 22.5, s * Yi, z + 35], dir: [0, -s, 0], door: pt, ontvang: 80, inslag: 60, type: 'konstruktionsskruv6', label: 'hoofdpoot–regel' }) ;
+      }
+      const pl = '21x95', { t: tp, w: wp } = parseMaat(pl);
+      const breed = 2 * (Yi - pt), gap = 8;
+      const n = Math.max(1, Math.floor((breed + gap) / (wp + gap)));
+      const sp2 = (breed - n * wp) / Math.max(1, n - 1);
+      for (let i = 0; i < n; i++) {
+        const y0 = -(Yi - pt) + i * (wp + sp2);
+        // planken aan de buitenkant (muurzijde); binnen ligt de matras
+        b.blok({ naam: 'Plank hoofdeinde', doorsnede: pl, min: [x0 - tp, y0, zBalkTop + 20], max: [x0, y0 + wp, hHoofd - 20] });
+        for (const z of zr) b.schroef({ pos: [x0 - tp, y0 + wp / 2, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
+      }
+      void sp2;
+    }
+    // sterkte
+    b.buiging({ naam: 'Lat (2 personen, 200 kg verdeeld)', L: midden ? Yi : 2 * Yi, t: tl, w: wl, n: 1, P: (2000 / nLat) * 2 });
+    b.buiging({ naam: 'Zijbalk (staand, persoon op de rand)', L: 2 * (Xi - pt), t: wb, w: tb, n: 1, P: 1000 });
+    if (midden) b.buiging({ naam: 'Middenbalk', L: ML / 2, t: wb, w: tb, n: 1, P: 2000 * 0.625 });
+
+    b.maat('voor', [-Xo, 0, zBalkTop], [Xo, 0, zBalkTop], 'h', 'boven', 0);
+    b.maat('voor', [-Xo, 0, 0], [-Xo, 0, hHoofd], 'v', 'links', 0);
+    b.maat('voor', [-Xo, 0, 0], [-Xo, 0, zLat], 'v', 'links', 1);
+    b.maat('zij', [0, -Yo, zBalkTop], [0, Yo, zBalkTop], 'h', 'boven', 0);
+    b.infoRegel('Buitenmaat (L × B)', `${Math.round(2 * Xo)} × ${Math.round(2 * Yo)} mm`);
+    b.infoRegel('Matras', `${MB / 10} × ${ML / 10} cm, rand steekt 40 mm boven de latten uit`);
+    b.infoRegel('Latten', `${nLat} stuks 34 × 70, tussenruimte ${Math.round(sp)} mm`);
+    b.stap('Zaag poten, balken, latregels en latten op lengte (zaaglijst). Rond de bovenranden van de balken af.');
+    b.stap('Schroef de kopbalken op de poten (2 constructieschroeven per poot, voorboren), dan de zijbalken. Meet de diagonalen.');
+    b.stap('Lijm en schroef de latregels aan de binnenkant van de zijbalken.' + (midden ? ' Plaats de middenbalk met middenpoten.' : ''));
+    b.stap('Leg de latten met gelijke tussenruimte (afstandsklosje) en schroef ze vast.');
+    if (p.hoofdeinde) b.stap('Schroef de regels tussen de hoofdpoten en de planken van het hoofdeinde erop.');
+  },
+};

@@ -22,6 +22,7 @@ export default {
     { id: 'zithoogte', label: 'Zithoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 320, max: 480, stap: 10, standaard: 440 },
     { id: 'overstek', label: 'Overstek blad buiten poten', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 150, max: 450, stap: 10, standaard: 260 },
     { id: 'pootHoek', label: 'Hoek poten', groep: 'Constructie', type: 'getal', eenheid: '°', min: 15, max: 30, stap: 1, standaard: 22 },
+    { id: 'persoonKg', label: 'Gewicht zwaarste persoon', groep: 'Constructie', type: 'getal', eenheid: 'kg', min: 30, max: 150, stap: 5, standaard: 100, hint: 'voor de sterkte- en kantelberekening' },
     { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
     { id: 'bladDoorsnede', label: 'Planken blad + zitting', groep: 'Materiaal', type: 'keuze', standaard: '45x145', opties: ['45x145', '45x120', '45x195', '34x145', '28x145', '28x120'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     ...bladParameters({ binnen: false, standaardType: 'planken', doorsneden: [], richting: false, groep: 'Blad' }).filter((x) => !['bladPlaat', 'bladDoorsnede'].includes(x.id)),
@@ -134,14 +135,15 @@ export default {
     if (beta * 180 / Math.PI > 50) b.melding('let op', 'Schoorhoek > 50°: lastig op een afkortzaag.');
 
     // ---- sterkte en stabiliteit ----
+    const Pp = (p.persoonKg ?? 100) * 10;
     const xs = xf - 1.5 * tf;              // hart bankdrager / bladregel
     const uitk = L / 2 - xs;
-    b.buiging({ naam: 'Zitplanken (1 persoon midden)', L: 2 * xs, t: tb, w: wb, n: 2, P: 1000 });
-    b.buiging({ naam: 'Zitplanken (iemand op het uiteinde)', L: uitk, t: tb, w: wb, n: 2, P: 1000, soort: 'uitkraging' });
-    b.buiging({ naam: verlijmd ? 'Blad (leunen/zitten op blad)' : 'Bladplank (leunen/zitten op blad)', L: xs, t: tb, w: blad.wSterkte, n: 1, P: 1000 });
-    b.buiging({ naam: verlijmd ? 'Blad uiteinde (leunen)' : 'Bladplank uiteinde (leunen)', L: uitk, t: tb, w: blad.wSterkte, n: 1, P: 600, soort: 'uitkraging' });
-    (b.kantel ??= []).push({ naam: 'zitten op het uiteinde van de bank', P: 1000, armLast: L / 2 - xf, armGewicht: xf });
-    (b.kantel ??= []).push({ naam: 'zitten op de buitenrand van de bank (dwars)', P: 1000, armLast: Math.max(0, yo - (yF + d)), armGewicht: yF + d });
+    b.buiging({ naam: 'Zitplanken (1 persoon midden)', L: 2 * xs, t: tb, w: wb, n: 2, P: Pp });
+    b.buiging({ naam: 'Zitplanken (iemand op het uiteinde)', L: uitk, t: tb, w: wb, n: 2, P: Pp, soort: 'uitkraging' });
+    b.buiging({ naam: verlijmd ? 'Blad (leunen/zitten op blad)' : 'Bladplank (leunen/zitten op blad)', L: xs, t: tb, w: blad.wSterkte, n: 1, P: Pp });
+    b.buiging({ naam: verlijmd ? 'Blad uiteinde (leunen)' : 'Bladplank uiteinde (leunen)', L: uitk, t: tb, w: blad.wSterkte, n: 1, P: 0.6 * Pp, soort: 'uitkraging' });
+    (b.kantel ??= []).push({ naam: 'zitten op het uiteinde van de bank', P: Pp, armLast: L / 2 - xf, armGewicht: xf });
+    (b.kantel ??= []).push({ naam: 'zitten op de buitenrand van de bank (dwars)', P: Pp, armLast: Math.max(0, yo - (yF + d)), armGewicht: yF + d });
 
     // ---- maatvoering ----
     b.maat('voor', [-L / 2, 0, H], [L / 2, 0, H], 'h', 'boven', 0);

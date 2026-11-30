@@ -21,8 +21,9 @@ export default {
     { id: 'zithoogte', label: 'Zithoogte (hangend)', groep: 'Bank', type: 'getal', eenheid: 'mm', min: 380, max: 520, stap: 10, standaard: 450 },
     { id: 'rughoek', label: 'Rughoek', groep: 'Bank', type: 'getal', eenheid: '°', min: 100, max: 115, stap: 1, standaard: 106 },
     { id: 'rughoogte', label: 'Hoogte rugleuning', groep: 'Bank', type: 'getal', eenheid: 'mm', min: 300, max: 600, stap: 10, standaard: 450 },
+    { id: 'metFrame', label: 'Met A-frame', groep: 'Frame', type: 'vink', standaard: true, hint: 'uit: ophangen aan veranda/pergola' },
     { id: 'balkhoogte', label: 'Hoogte bovenbalk', groep: 'Frame', type: 'getal', eenheid: 'mm', min: 1900, max: 2500, stap: 50, standaard: 2150 },
-    { id: 'pootHoek', label: 'Spreiding poten', groep: 'Frame', type: 'getal', eenheid: '°', min: 15, max: 28, stap: 1, standaard: 20, hint: 'groter = stabieler, maar meer ruimte nodig' },
+    { id: 'pootHoek', label: 'Spreiding poten', groep: 'Frame', type: 'getal', eenheid: '°', min: 15, max: 28, stap: 1, standaard: 20, hint: 'groter = stabieler, maar meer ruimte nodig', zichtbaar: (p) => p.metFrame },
     { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
     { id: 'plank', label: 'Zit- en rugplanken', groep: 'Materiaal', type: 'keuze', standaard: '28x120', opties: ['28x120', '28x145', '34x145', '45x95'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'Thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] },
@@ -43,7 +44,7 @@ export default {
     const yc = (z) => yF + (yT - yF) * (z / Hb);
 
     // ================= A-frames =================
-    for (const s of [1, -1]) {
+    if (p.metFrame) for (const s of [1, -1]) {
       const x0 = s > 0 ? Xp - pw : -Xp;                    // paal
       const xr = s > 0 ? Xp - pw - 45 : -Xp + pw;          // regels aan de binnenkant
       for (const sy of [1, -1]) {
@@ -63,11 +64,11 @@ export default {
       b.artikel('vinkel70', 4, 'bovenbalk aan kopregel en palen (2 per zijde)');
     }
     // ================= bovenbalk (dubbel) =================
-    for (const sy of [1, -1]) {
+    if (p.metFrame) for (const sy of [1, -1]) {
       const y0 = sy > 0 ? 0 : -45;
       b.blok({ naam: 'Bovenbalk', doorsnede: balk, min: [-Xbalk, y0, Hb], max: [Xbalk, y0 + 45, Hb + 195] });
     }
-    const nb = Math.max(4, Math.round((2 * Xbalk) / 400));
+    const nb = p.metFrame ? Math.max(4, Math.round((2 * Xbalk) / 400)) : 0;
     for (let i = 0; i < nb; i++) {
       const x = -Xbalk + 100 + (i * (2 * Xbalk - 200)) / (nb - 1);
       for (const z of [Hb + 50, Hb + 145]) b.schroef({ pos: [x, -45, z], dir: [0, 1, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'balkdelen aan elkaar' });
@@ -150,30 +151,32 @@ export default {
       totaal += lengteZijde([0, voor[1] - knoop[1], voor[2] - knoop[2]]) + lengteZijde([0, achter[1] - knoop[1], achter[2] - knoop[2]]) + (Hb - knoop[2]);
     }
     const nKetting = Math.ceil((totaal * 1.1) / 2000);
-    b.artikel('lyftogla', 6, '4 in de zitregels (verticaal, met ring + moer), 2 door de bovenbalk');
+    b.artikel('lyftogla', 6, '4 in de zitregels (verticaal, met ring + moer), 2 door de (boven)balk');
     b.artikel('karbinhake', 4, 'bij de bovenbalk en bij de knoop (V-splitsing)');
     b.artikel('katting8', nKetting, `± ${(totaal / 1000).toFixed(1).replace('.', ',')} m nodig, 8 mm, max 320 kg per ketting`);
     void kettingLengte;
 
     // ================= sterkte =================
-    b.buiging({ naam: 'Bovenbalk (2 personen + bank, schommelen ×1,5)', L: 2 * (Xp - pw / 2), t: 195, w: 45, n: 2, P: 1.5 * (1600 + 400) * 0.75 });
+    if (p.metFrame) b.buiging({ naam: 'Bovenbalk (2 personen + bank, schommelen ×1,5)', L: 2 * (Xp - pw / 2), t: 195, w: 45, n: 2, P: 1.5 * (1600 + 400) * 0.75 });
     b.buiging({ naam: 'Zitplanken (1 persoon midden)', L: midden ? xR : 2 * xR, t: tz, w: wz, n: 2, P: 1000 });
     b.buiging({ naam: 'Zitplank uiteinde (persoon op rand)', L: Lb / 2 - xR + 22, t: tz, w: wz, n: 2, P: 1000, soort: 'uitkraging' });
     b.buiging({ naam: 'Rugplank (achterover leunen)', L: 2 * xR, t: tz, w: wz, n: 2, P: 400 });
     const perKetting = ((1600 + 400) * 2) / 4 / 10;
     b.infoRegel('Belasting per ketting', `± ${Math.round(perKetting)} kg (2 personen, dynamisch ×2) – ketting max 320 kg`);
-    b.melding('let op', 'Veiligheid: veranker de palen (grondpennen of op poeren), controleer kettingen en oogbouten elk voorjaar, en houd 2 m vrije ruimte voor en achter de schommel.');
+    if (!p.metFrame) b.melding('let op', `Ophangen aan een bestaande balk: die moet ± ${Math.round(perKetting * 4)} kg (dynamisch) kunnen dragen. Twee oogbouten M12 dóór de balk (niet erin geschroefd), ${Math.round(2 * (xR - 22.5))} mm uit elkaar.`);
+    if (p.metFrame) b.melding('let op', 'Veiligheid: veranker de palen (grondpennen of op poeren), controleer kettingen en oogbouten elk voorjaar, en houd 2 m vrije ruimte voor en achter de schommel.');
 
     // ================= maten =================
-    b.maat('voor', [-Xbalk, 0, Hb + 195], [Xbalk, 0, Hb + 195], 'h', 'boven', 0);
-    b.maat('voor', [-Xp, 0, 0], [Xp, 0, 0], 'h', 'onder', 0);
+    if (p.metFrame) b.maat('voor', [-Xbalk, 0, Hb + 195], [Xbalk, 0, Hb + 195], 'h', 'boven', 0);
+    if (p.metFrame) b.maat('voor', [-Xp, 0, 0], [Xp, 0, 0], 'h', 'onder', 0);
     b.maat('voor', [-Lb / 2, 0, Hs], [Lb / 2, 0, Hs], 'h', 'onder', 1);
-    b.maat('voor', [-Xbalk, 0, 0], [-Xbalk, 0, Hb + 195], 'v', 'links', 0);
-    b.maat('voor', [-Xbalk, 0, 0], [-Xbalk, 0, Hs], 'v', 'links', 1);
-    b.maat('zij', [0, -(yF + d), 0], [0, yF + d, 0], 'h', 'onder', 0);
-    b.tekst('zij', [0, -(yF + d) - 60, 150], `${p.pootHoek}°`);
-
-    b.infoRegel('Buitenmaat (L × D × H)', `${Math.round(2 * Xbalk)} × ${Math.round(2 * (yF + d))} × ${Hb + 195} mm`);
+    if (p.metFrame) {
+      b.maat('voor', [-Xbalk, 0, 0], [-Xbalk, 0, Hb + 195], 'v', 'links', 0);
+      b.maat('voor', [-Xbalk, 0, 0], [-Xbalk, 0, Hs], 'v', 'links', 1);
+      b.maat('zij', [0, -(yF + d), 0], [0, yF + d, 0], 'h', 'onder', 0);
+      b.tekst('zij', [0, -(yF + d) - 60, 150], `${p.pootHoek}°`);
+      b.infoRegel('Buitenmaat (L × D × H)', `${Math.round(2 * Xbalk)} × ${Math.round(2 * (yF + d))} × ${Hb + 195} mm`);
+    } else b.maat('voor', [-Lb / 2, 0, 0], [-Lb / 2, 0, Hs], 'v', 'links', 0);
     b.infoRegel('Bank', `${Lb} × ${Math.round(yA - yV)} mm, ${nz} zitplanken, ${nr} rugplanken`);
 
     b.stap('Zaag de palen: beide uiteinden parallel onder de spreidingshoek. Zaag er één, controleer die, en gebruik hem als mal.');
