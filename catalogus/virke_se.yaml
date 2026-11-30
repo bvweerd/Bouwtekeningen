@@ -1,34 +1,39 @@
 # Zweedse standaardmaten hout en plaatmateriaal (bouwmarkten: Byggmax, Bauhaus,
 # Beijer, XL-Bygg, Hornbach, lokale brädgård).
 #
-# Alle maten in mm. "doorsnede" = dikte x breedte (gehyvelde, echte maat).
-# zekerheid: hoog   = algemeen verkrijgbaar, bevestigd in online assortiment
-#            middel = gangbaar, maar niet overal / per winkel controleren
-#            laag   = aanname, controleren vóór gebruik
-# prijs_sek_per_m: in te vullen na verhuizing (prijs per löpmeter).
+# Dit bestand wordt direct door de configurator gelezen (configurator/).
 #
-# Status: eerste versie (2026-11). Controleren bij verhuizing (zie PLAN.md fase 0).
+# Alle maten in mm. "maat" = dikte x breedte (gehyvelde, echte maat).
+# zekerheid: hoog   = algemeen verkrijgbaar, bevestigd in online assortiment
+#            middel = gangbaar, maar niet overal - per winkel controleren
+#            laag   = aanname, controleren vóór gebruik
+#
+# Prijzen: als een doorsnede geen eigen `prijs_per_m` heeft, schat de
+# configurator die als: dikte x breedte x kr_per_mm2_per_m x prijsfactor groep.
+# Ijkpunt: Bauhaus 2026, regel C24 45x145 = 51,65 kr/m -> 0,0079 kr/mm2/m.
+# INDICATIEF - na verhuizing invullen met echte prijzen uit je eigen winkel.
 
-standaardlengtes_mm:
-  # Gangbaar in Zweden in stappen van 300 mm. Kortere lengtes zijn soms
-  # verkrijgbaar als "kapat".
-  lang: [2400, 2700, 3000, 3300, 3600, 3900, 4200, 4500, 4800, 5100, 5400]
-  kort: [900, 1200, 1800, 2100]   # zekerheid: middel
-zaagsnede_mm: 3
+standaardlengtes_mm: [1800, 2100, 2400, 2700, 3000, 3300, 3600, 3900, 4200, 4500, 4800, 5100, 5400]
+zaagsnede_mm: 3          # dikte zaagblad
+afkortverlies_mm: 10     # per plank: haaks afkorten van een beschadigd/krom uiteinde
+prijsindicatie:
+  kr_per_mm2_per_m: 0.0079
 
 groepen:
 
   konstruktionsvirke:
-    naam_nl: Constructiehout C24, gehyveld (vuren/gran), afgeronde randen
+    naam_nl: Constructiehout C24, gehyveld (vuren), afgeronde randen
     naam_sv: Konstruktionsvirke / regel, hyvlat C24
-    gebruik: [frame, poten, regels, binnen, buiten (geverfd of afgedekt)]
+    buiten: false            # buiten alleen geverfd én niet in contact met grond
+    prijsfactor: 1.0
+    kleur: "#e6c88f"
     doorsneden:
       - {maat: 34x45,  zekerheid: middel}
       - {maat: 45x45,  zekerheid: hoog}
       - {maat: 45x70,  zekerheid: hoog}
       - {maat: 45x95,  zekerheid: hoog}   # bevestigd: Bauhaus "regel Vida 45x95x3000"
       - {maat: 45x120, zekerheid: middel}
-      - {maat: 45x145, zekerheid: hoog}   # bevestigd: Vida 45x145x4200
+      - {maat: 45x145, zekerheid: hoog, prijs_per_m: 51.65}   # bevestigd: Vida 45x145x4200
       - {maat: 45x170, zekerheid: middel}
       - {maat: 45x195, zekerheid: hoog}
       - {maat: 45x220, zekerheid: middel}
@@ -36,7 +41,9 @@ groepen:
   hyvlat_virke:
     naam_nl: Gehyveld hout / planken (vuren of grenen)
     naam_sv: Hyvlat virke, hyvlad gran/furu
-    gebruik: [bladen, zittingen, planken, lijstwerk, binnen]
+    buiten: false
+    prijsfactor: 1.2
+    kleur: "#ecd3a0"
     doorsneden:
       - {maat: 12x45,  zekerheid: laag}
       - {maat: 15x45,  zekerheid: laag}
@@ -55,7 +62,9 @@ groepen:
   sagat_virke:
     naam_nl: Ruw gezaagd hout (ongeschaafd)
     naam_sv: Sågat virke / oråat
-    gebruik: [rustieke buitenmeubels, verborgen frames]
+    buiten: false
+    prijsfactor: 0.8
+    kleur: "#d9b77e"
     doorsneden:
       - {maat: 22x100, zekerheid: middel}
       - {maat: 22x150, zekerheid: middel}
@@ -65,9 +74,11 @@ groepen:
       - {maat: 50x150, zekerheid: middel}
 
   tryckimpregnerat:
-    naam_nl: Geïmpregneerd hout (groen/bruin), buiten
-    naam_sv: Tryckimpregnerat virke, NTR/AB (ovan mark) - NTR/A (markkontakt)
-    gebruik: [buiten]
+    naam_nl: Geïmpregneerd hout, buiten (NTR/AB boven grond)
+    naam_sv: Tryckimpregnerat virke NTR/AB (ovan mark) - NTR/A (markkontakt)
+    buiten: true
+    prijsfactor: 1.15
+    kleur: "#b9a46a"
     doorsneden:
       - {maat: 45x45,   zekerheid: middel}
       - {maat: 45x70,   zekerheid: hoog}
@@ -80,9 +91,11 @@ groepen:
       - {maat: 120x120, zekerheid: middel, type: stolpe}
 
   trall:
-    naam_nl: Terrasplanken (vlonder)
+    naam_nl: Terrasplanken (vlonder), geïmpregneerd
     naam_sv: Trall (tryckimpregnerad), räfflad of slät
-    gebruik: [buiten, zittingen, bladen]
+    buiten: true
+    prijsfactor: 1.0
+    kleur: "#ad9a62"
     doorsneden:
       - {maat: 28x95,  zekerheid: hoog}
       - {maat: 28x120, zekerheid: hoog}
@@ -93,45 +106,41 @@ groepen:
   panel:
     naam_nl: Gevelbekleding/panelen
     naam_sv: Ytterpanel / innerpanel / råspont
-    gebruik: [kasten, kisten, achterwanden]
+    buiten: true
+    prijsfactor: 0.9
+    kleur: "#e3c590"
     doorsneden:
-      - {maat: 22x95,  zekerheid: hoog, type: ytterpanel/råspont}  # bevestigd: Bauhaus Moelven 22x95
+      - {maat: 22x95,  zekerheid: hoog, type: ytterpanel/råspont, prijs_per_m: 16.95}  # bevestigd: Bauhaus Moelven 22x95
       - {maat: 22x120, zekerheid: middel, type: ytterpanel}
       - {maat: 22x145, zekerheid: middel, type: ytterpanel}
       - {maat: 14x95,  zekerheid: laag,   type: innerpanel}
-    lengtes: [3000, 3600, 4200, 4500, 4800, 5400]
 
-  plaatmateriaal:
-    limfog_furu:
-      naam_nl: Verlijmd grenen paneel (meubelpaneel)
-      naam_sv: Limfogskiva / hyllplan limfog furu
-      dikte: [18, 28]                   # 18 bevestigd; 28 zekerheid middel
-      breedte: [200, 250, 300, 400, 600]
-      lengte: [800, 1200, 2000, 2400]   # bevestigd voor 18 mm bij Bauhaus
-      zekerheid: hoog
-      referentieprijzen_sek_2026:       # Bauhaus, indicatief
-        18x400x800: 199
-        18x400x1200: 279
-        18x400x2400: 549
-        18x600x2400: 799
-    plywood:
-      naam_sv: Plywood (gran/björk)
-      dikte: [9, 12, 15, 18, 21]
-      formaat: [1220x2440, 1200x2400, 1220x610]
-      zekerheid: middel
-    osb:
-      dikte: [12, 15, 18, 22]
-      formaat: [1200x2400]
-      zekerheid: middel
-
-  rondhout:
-    naam_sv: Rundstav (furu/bok)
-    diameter: [6, 8, 10, 12, 16, 20, 25, 28, 32]
-    lengte: [900, 1000, 2400]
+platen:
+  limfog_furu:
+    naam_nl: Verlijmd grenen paneel (meubelpaneel)
+    naam_sv: Limfogskiva / hyllplan limfog furu
+    kleur: "#efd29b"
+    diktes: [18, 28]                  # 18 bevestigd; 28 zekerheid middel
+    breedtes: [200, 250, 300, 400, 600]
+    lengtes: [800, 1200, 2000, 2400]  # bevestigd voor 18 mm bij Bauhaus
+    prijs_per_m2: {18: 580, 28: 900}  # indicatief, afgeleid uit onderstaande
+    referentieprijzen_sek_2026:       # Bauhaus, 18 mm
+      18x300x800: 139
+      18x400x800: 199
+      18x400x1200: 279
+      18x400x2400: 549
+      18x600x1200: 429
+      18x600x2400: 799
+  plywood:
+    naam_sv: Plywood (gran/björk)
+    kleur: "#dcc08a"
+    diktes: [9, 12, 15, 18, 21]
+    formaten: [[1220, 2440], [1200, 2400], [610, 1220]]
+    prijs_per_m2: {9: 150, 12: 190, 15: 230, 18: 270, 21: 320}   # indicatief
     zekerheid: middel
 
-bevestiging:
-  schroeven_buiten: rostfri A2/A4 of varmförzinkad (bv. trallskruv 4.2x55)
-  schroeven_binnen: träskruv/konstruktionsskruv geförzinkad
-  slotbouten: [M8, M10, M12]   # slottbult + bricka + mutter
-  houtdeuvels: [8, 10]          # träplugg
+rondhout:
+  naam_sv: Rundstav (furu/bok)
+  diameters: [6, 8, 10, 12, 16, 20, 25, 28, 32]
+  lengtes: [900, 1000, 2400]
+  zekerheid: middel

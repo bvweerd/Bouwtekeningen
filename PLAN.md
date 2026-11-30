@@ -8,26 +8,27 @@ levert:
 
 | Uitvoer | Formaat | Waarvoor |
 |---|---|---|
-| **3D-model** | STEP + GLB, en een HTML-viewer | Ronddraaien, controleren, laten zien |
-| **2D-werktekening** | PDF (A3/A4) + SVG | Aanzichten met maten, op papier mee de werkplaats in |
+| **3D-model** | viewer in de browser + GLB/OBJ/PNG | Ronddraaien, explosietekening, laten zien |
+| **2D-werktekening** | A3: PDF (afdrukken) + SVG | Aanzichten met maten, op papier mee de werkplaats in |
 | **Onderdelentekeningen** | PDF | Per onderdeel: lengte, verstekhoeken, boorgaten |
-| **Explosietekening** | PDF/PNG | Hoe alles in elkaar past |
 | **Zaaglijst** | CSV + tabel op de tekening | Wat er uit welke plank komt |
-| **Inkooplijst** | CSV/Markdown | Wat je bij Byggmax, Bauhaus of Beijer koopt, plus de prijsindicatie |
-| **Montagestappen** | Markdown met afbeeldingen | Bouwvolgorde |
+| **Inkooplijst** | CSV + tabel | Hout, bevestigingsmiddelen en afwerking, met verpakkingsgroottes en prijsindicatie |
+| **Bevestiging** | tabel + tekening | Schroeven/bouten (type, maat, RVS/verzinkt), boorgaten met positie en Ø, voorboren |
+| **Montagestappen** | tekst | Bouwvolgorde |
 
-Alles komt uit **één parametrisch bronbestand per meubel**. Verander je de lengte
-van de picknicktafel van 1800 naar 2100 mm, dan worden het 3D-model, de
-tekeningen, de zaaglijst en de inkooplijst automatisch opnieuw gemaakt.
+Alles komt uit **één parametrisch bronbestand per meubel** en is in te stellen in
+een **webconfigurator** (schuifjes voor de maten). Verander je de lengte van de
+picknicktafel van 1800 naar 2100 mm, dan worden het 3D-model, de tekeningen, de
+zaaglijst, de bevestigingsmiddelen en de kosten direct opnieuw berekend.
 
 ## 2. Uitgangspunten en ontwerpregels
 
 1. **Alleen standaardmaten uit Zweedse bouwmarkten.** De maten staan in
    `catalogus/virke_se.yaml`. Een ontwerp mag alleen doorsneden uit die
    catalogus gebruiken. Het script geeft een fout als dat niet zo is.
-2. **Bij voorkeur alleen afkorten, niet in de lengte zagen.** Dan heb je alleen
-   een afkortzaag of cirkelzaag nodig, geen tafelzaag. Zagen in de lengte mag
-   alleen als het expliciet op de tekening staat (bijv. "rippen").
+2. **Bij voorkeur alleen afkorten.** Standaardbreedtes heel laten scheelt
+   werk en afval. Een tafelzaag is aanwezig, dus rippen mag als het
+   ontwerp erom vraagt; dat staat dan expliciet op de tekening.
 3. **Maten in millimeters.** Op de tekeningen staan alleen echte (gehyvelde)
    maten, dus 45×95 en niet "2×4". Teken volgens de Europese projectiemethode
    (*first angle*, ISO 128 / SS-ISO).
@@ -38,102 +39,100 @@ tekeningen, de zaaglijst en de inkooplijst automatisch opnieuw gemaakt.
      hout dat niet direct op de grond staat (voetjes, *plintar*).
    - Schroeven en bouten van RVS (A2/A4) of thermisch verzinkt.
 5. **Binnen:** hyvlat furu/gran, limfogskiva (verlijmd paneel) of plywood.
-6. **Eenvoudige verbindingen.** Kies in deze volgorde: schroeven, slotbouten
-   (*slottbult* M8/M10), houten deuvels, pocket holes (*snedskruv*), halfhouts
-   verbinding en pen-gat (alleen bij gevorderde ontwerpen).
+6. **Verbindingen passend bij het gereedschap.** Beschikbaar: accuboor,
+   afkort-/verstekzaag, cirkel-/tafelzaag, pocket-hole mal en bovenfrees.
+   Gebruik schroeven, slotbouten (*slottbult* M8/M10), pocket holes
+   (*snedskruv*) en deuvels. Rippen (in de lengte zagen), sponningen en sleuven
+   mogen. Pen-gat alleen bij gevorderde ontwerpen.
 7. **Ergonomische standaardmaten** staan in `docs/ergonomie.md`: zithoogte
    430–450 mm, tafelhoogte 720–750 mm, loungezit 350–400 mm, enzovoort.
 
-## 3. Gereedschap (software)
+## 3. Gereedschap (software): webconfigurator
 
-**Keuze: Python + [build123d](https://github.com/gumyr/build123d)** (open source
-CAD-bibliotheek, gebaseerd op OpenCascade, dezelfde kern als FreeCAD).
+**Keuze: een webconfigurator in de browser** (HTML + JavaScript, three.js voor
+3D). Geen installatie, werkt op laptop, tablet en telefoon in de werkplaats, en
+is gratis te hosten via GitHub Pages.
 
-Waarom deze keuze:
-- **Parametrisch en als tekst.** Ontwerpen zijn code. Daardoor werkt git als
-  versiebeheer en kun je varianten maken (lang/kort, 2/4 zitplaatsen).
-- **Echte volumemodellen.** Verstekzagen, schuine poten (picknicktafel), gaten
-  en uitsparingen werken goed, en de export naar STEP werkt in elk CAD-programma.
-- **2D-projecties.** build123d kan aanzichten met verborgen lijnen naar SVG
-  projecteren. Daaroverheen tekenen we een eigen laag met maatlijnen, een
-  titelblok en een stuklijst.
-- **Gratis.** Het draait op Linux, Windows en Mac en heeft geen licentie nodig.
+> Eerder plan: Python + build123d. Omdat je de afmetingen in een configurator
+> wilt instellen, is gekozen voor CAD die volledig in de browser draait.
+> STEP-export (voor FreeCAD/Fusion) kan later nog worden toegevoegd met
+> OpenCascade.js. GLB/OBJ werken al.
 
-Aanvullende hulpmiddelen:
+**Hoe het werkt:**
 
-| Taak | Tool |
-|---|---|
-| Vlotte voorvertoning tijdens het ontwerpen | `ocp_vscode` (3D-viewer in VS Code) |
-| 3D-viewer in de browser | `<model-viewer>`/three.js met GLB-export |
-| PDF van SVG | `cairosvg` of Inkscape CLI |
-| Zaagoptimalisatie | eigen 1D-*bin-packing* (first-fit decreasing, zaagsnede 3 mm) |
-| Handmatig bijwerken of controleren | FreeCAD (opent STEP) |
-| Publiceren | GitHub Pages: per ontwerp een pagina met 3D-viewer en PDF |
+```
+catalogus/*.yaml  ──►  ontwerp (parametrisch JS)  ──►  model (onderdelen + bevestiging)
+                                                        │
+          ┌──────────────┬──────────────┬──────────────┼──────────────┬─────────────┐
+          ▼              ▼              ▼              ▼              ▼             ▼
+       3D-viewer     Werktekening   Zaaglijst +   Bevestigings-   Afwerking    Kosten-
+      (+GLB/OBJ)     A3 (SVG/PDF)   zaagplan      middelen        (liters)     raming
+```
 
-*Alternatieven die zijn overwogen:* SketchUp Free werkt prettig, maar is niet
-parametrisch en de export is beperkt. Met Fusion 360 zit je vast aan een
-licentie of cloud. FreeCAD + TechDraw is sterk, maar je moet veel klikken. Het
-blijft beschikbaar als nabewerker.
+- **Onderdeel = vlakke contour × dikte.** Rechte balken, schuin afgekorte poten
+  (parallellogram) en platen gebruiken hetzelfde model. Elk onderdeel heeft een
+  zaaglengte (punt tot punt) en afkorthoeken.
+- **Catalogus-controle:** een ontwerp vraagt doorsneden op ("45x95"). Bestaat
+  de maat niet voor de gekozen houtsoort, dan geeft de configurator een
+  foutmelding met alternatieven.
+- **Zaagplan:** first-fit-decreasing over alle standaardlengtes (1,8–5,4 m),
+  met zaagsnede (3 mm) en afkortverlies (10 mm). De goedkoopste combinatie
+  wint.
+- **Bevestiging:** een ontwerp plaatst bouten en schroeven op 3D-posities. De
+  configurator kiest de lengte uit de catalogus volgens de regel "inslag ≥
+  max(8·d, dikte)" en "bout = klemlengte + 12 mm". Daarna telt hij alles op,
+  rondt af op verpakkingsgroottes, berekent de prijs, en zet de boorgaten
+  (met maten) op de onderdelentekening.
+- **Afwerking:** het oppervlak wordt uit het 3D-model berekend, daarna liters ×
+  lagen per product, en verpakkingen.
+- **Configuratie in de URL:** elke instelling staat in de link, zodat je die
+  kunt bewaren of delen.
+
+**Tekenregels in de werktekening:**
+- Blad 1: voor-, zij- en bovenaanzicht (Europese projectie, één schaal), maatlijnen, isometrie met positienummers, titelblok.
+- Blad 2+: per onderdeel een detail met lengte, breedte, afkorthoeken, boorgaten (Ø en positie) en schroefposities, plus de stuklijst en de bevestigingslijst.
+- Laatste blad: zaagplan per plank, inkooplijst, kostenraming en montagestappen.
 
 ## 4. Mappenstructuur
 
 ```
 Bouwtekeningen/
-├── PLAN.md                  ← dit document
-├── IDEEEN.md                ← ideeënlijst (backlog)
+├── index.html                 ← doorverwijzing naar de configurator (GitHub Pages)
+├── PLAN.md · IDEEEN.md · README.md
 ├── catalogus/
-│   └── virke_se.yaml        ← Zweedse standaardmaten + prijzen
-├── docs/
-│   ├── ergonomie.md         ← standaard zit-/tafel-/werkhoogtes
-│   ├── verbindingen.md      ← schroefafstanden, bouttypes, voorboren
-│   └── woordenlijst.md      ← NL ↔ SV (bouwmarkttermen)
-├── bouwtekening/            ← de gedeelde Python-bibliotheek
-│   ├── catalogus.py         ← laadt YAML, controleert doorsneden
-│   ├── onderdelen.py        ← Plank, Balk, Paneel (+ afkorten, verstek, gaten)
-│   ├── verbindingen.py      ← schroef, slotbout, deuvel (alleen tekenen + tellen)
-│   ├── meubel.py            ← Meubel = verzameling onderdelen + metadata
-│   ├── tekening2d.py        ← aanzichten, maatlijnen, titelblok, stuklijst
-│   ├── export3d.py          ← STEP, GLB, HTML-viewer
-│   ├── zaaglijst.py         ← zaaglijst + optimalisatie op standaardlengtes
-│   └── cli.py               ← `bouw picknicktafel --lengte 2100`
-├── ontwerpen/
-│   ├── picknicktafel/
-│   │   ├── ontwerp.py       ← parameters + opbouw
-│   │   └── README.md        ← beschrijving, foto's van het resultaat
-│   └── ...
-└── uitvoer/                 ← gegenereerd (niet in git, wel via CI/Pages)
-    └── picknicktafel/
-        ├── picknicktafel.pdf
-        ├── picknicktafel.step
-        ├── picknicktafel.glb
-        ├── viewer.html
-        ├── zaaglijst.csv
-        └── inkooplijst.md
+│   ├── virke_se.yaml          ← hout + plaatmateriaal, standaardlengtes, prijzen
+│   ├── bevestiging_se.yaml    ← schroeven, slotbouten, ringen, lijm + prijzen
+│   └── afwerking_se.yaml      ← olie/verf/lak: dekking, lagen, prijs
+├── docs/                      ← ergonomie, verbindingen, woordenlijst NL↔SV
+└── configurator/
+    ├── index.html · css/style.css
+    └── js/
+        ├── app.js             ← interface, tabs, downloads
+        ├── catalogus.js       ← opzoeken maten/prijzen/schroeven
+        ├── model.js           ← geometrie + Bouwer-API voor ontwerpen
+        ├── bereken.js         ← ontwerp → model → lijsten
+        ├── lijsten.js         ← stuklijst, zaagplan, bevestiging, afwerking, kosten
+        ├── tekening2d.js      ← A3-werktekeningen (SVG)
+        ├── viewer3d.js        ← three.js-viewer + GLB/OBJ-export
+        └── ontwerpen/
+            ├── index.js       ← register
+            ├── picknicktafel.js
+            └── bijzettafel.js
 ```
 
-## 5. Hoe een ontwerp eruitziet (concept)
+## 5. Een nieuw ontwerp toevoegen
 
-```python
-from bouwtekening import Meubel, Plank, Balk, param
-
-class Bijzettafel(Meubel):
-    naam = "Bijzettafel Enkel"
-    lengte  = param(500, min=350, max=800)
-    breedte = param(500)
-    hoogte  = param(450)
-
-    def bouw(self):
-        poot = Balk("45x45", lengte=self.hoogte - 22)        # moet in catalogus staan
-        for x, y in self.hoeken(inset=20):
-            self.voeg_toe(poot, op=(x, y, 0), label="Poot")
-        aantal = self.passend_aantal("22x95", self.breedte, spleet=5)
-        for i in range(aantal):
-            self.voeg_toe(Plank("22x95", lengte=self.lengte),
-                          op=(0, i * 100, self.hoogte - 22), label="Blad")
-        self.schroef("Blad", "Regel", type="4x40", per_kruising=2)
-```
-
-`bouw bijzettafel` maakt dan alle uitvoer uit §1.
+1. Kopieer `configurator/js/ontwerpen/bijzettafel.js` naar een nieuw bestand.
+2. Pas `parameters` aan. Dat zijn de schuifjes en keuzes in de configurator,
+   met min, max en stap.
+3. Schrijf `bouw(p, b)` met de Bouwer-API:
+   - `b.blok({naam, doorsnede:'45x95', min:[x,y,z], max:[x,y,z]})` maakt een recht onderdeel.
+   - `b.deel({naam, doorsnede, poly:[...4 punten], n, as, lengte, hoekA, hoekB})` maakt een schuin onderdeel.
+   - `b.plaat({naam, soort:'limfog_furu', dikte:18, min, max})` maakt een plaat.
+   - `b.bout({pos, dir, klem})` en `b.schroef({pos, dir, door, ontvang, type})` plaatsen bevestigingsmiddelen.
+   - `b.maat('voor'|'zij'|'boven', p1, p2, 'h'|'v', zijde, niveau)` zet een maatlijn op de tekening.
+   - `b.melding('fout'|'let op'|'info', tekst)`, `b.infoRegel(label, waarde)` en `b.stap(tekst)` zorgen voor meldingen, informatie en montagestappen.
+4. Voeg het ontwerp toe aan `ontwerpen/index.js`.
 
 ## 6. Normen voor de tekeningen
 
@@ -152,50 +151,38 @@ class Bijzettafel(Meubel):
 
 ## 7. Fasering
 
-### Fase 0: Catalogus en kennis (nu, vanuit Nederland)
-- [x] Eerste versie `catalogus/virke_se.yaml` met gangbare Zweedse maten.
-- [ ] Bij verhuizing: de catalogus checken in de eigen lokale winkels (Byggmax,
-      Bauhaus, Beijer, XL-Bygg, Hornbach, de lokale *brädgård*) en de prijzen
-      per *löpmeter* invullen.
-- [ ] Woordenlijst NL↔SV (`docs/woordenlijst.md`).
-- [ ] `docs/ergonomie.md` en `docs/verbindingen.md` schrijven.
+### Fase 0: Catalogus en kennis
+- [x] `catalogus/virke_se.yaml`: Zweedse maten (deels gecontroleerd bij Bauhaus).
+- [x] `catalogus/bevestiging_se.yaml` en `afwerking_se.yaml`.
+- [x] Woordenlijst NL↔SV, ergonomie, verbindingen.
+- [ ] Bij verhuizing: maten en **prijzen** controleren in de eigen winkels (Byggmax, Bauhaus, Beijer, XL-Bygg, Hornbach, lokale *brädgård*).
 
-### Fase 1: Toolchain (proof of concept)
-- [ ] Python-project opzetten (`pyproject.toml`, build123d, ocp_vscode, pyyaml).
-- [ ] `Plank`/`Balk`/`Paneel` met afkorten en verstek, en controle tegen de
-      catalogus.
-- [ ] 3D-export (STEP/GLB) en een HTML-viewer.
-- [ ] 2D: drie aanzichten + isometrie naar SVG, maatlijnen, titelblok en
-      stuklijst, samengevoegd tot één PDF.
-- [ ] Zaaglijst en inkooplijst met optimalisatie op standaardlengtes.
-- [ ] **Testontwerp:** krukje of bijzettafeltje (alleen rechte delen).
+### Fase 1: Webconfigurator (proof of concept)
+- [x] Geometriemodel, catalogus-controle, 3D-viewer met explosie en GLB/OBJ.
+- [x] Werktekening A3: aanzichten, maten, isometrie, onderdelendetails met boorgaten, stuklijst.
+- [x] Zaagplan-optimalisatie, inkooplijst, bevestigingsmiddelen, afwerking, kosten, CSV.
+- [x] Afdrukken/PDF via de browser, configuratie in de URL.
+- [x] Ontwerpen: **picknicktafel** en **bijzettafel/salontafel**.
+- [ ] GitHub Pages aanzetten (Settings → Pages → branch, map `/`).
 
-### Fase 2: Eerste echte ontwerpen
-Volgorde van makkelijk naar moeilijk, elk nieuw ontwerp voegt één nieuwe
-techniek toe:
-1. Plantenbak (*odlingslåda*): eenvoudig, rechte delen.
-2. Bijzettafel: pootjes + blad.
-3. Wijnrek: herhaalpatroon en uitsparingen.
-4. **Picknicktafel**: schuine poten, verstek, slotbouten.
-5. **Loungebank buiten**: zithoek en rugleuning onder een hoek.
-6. TV-meubel: paneelmateriaal, laden/kleppen.
-7. **Schommelbank**: belastingsberekening, ophangpunten, frame.
+### Fase 2: Meer ontwerpen
+Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
+1. Werkbank (#78)
+2. Plantenbak / moestuinbak (#21/#22)
+3. Wijnrek (#58): inkepingen. Nieuw in het model: niet-convexe contouren.
+4. Tuinbank met rugleuning (#6)
+5. **Loungebank buiten** (#9)
+6. **TV-meubel** (#45): plaatmateriaal en 2D-nesting van platen.
+7. **Schommelbank** (#7): sterkteberekening en ophangpunten.
 
-### Fase 3: Uitbreiden en publiceren
-- [ ] GitHub Actions: bij elke push alle ontwerpen bouwen.
-- [ ] GitHub Pages: catalogussite met een kaart per meubel, 3D-viewer en
-      downloadbare PDF.
-- [ ] Varianten (bijv. "picknicktafel kind", "picknicktafel 8 personen").
-- [ ] Na het bouwen: foto's en lessen terugschrijven naar de README van het
-      ontwerp.
-
-### Fase 4: Extra's (optioneel)
-- Kostenraming per ontwerp uit de catalogusprijzen.
-- Sterkteberekening voor dragende delen (schommelbank, hangbed, bank) volgens
-  Eurocode 5 / C24-waarden.
-- Kniplijst voor plaatmateriaal (2D-nesting voor plywood/limfog).
-- Mallen (*jigs*) als eigen ontwerpen, bijv. een mal voor de schuine poten van
-  de picknicktafel.
+### Fase 3: Uitbreidingen configurator
+- [ ] Uitsparingen, inkepingen en halfhoutse verbindingen (niet-convexe contouren).
+- [ ] 2D-nesting voor plaatmateriaal (meerdere delen uit één plaat).
+- [ ] STEP-export (OpenCascade.js).
+- [ ] Montagestappen met een 3D-afbeelding per stap (delen opbouwend tonen).
+- [ ] Eenvoudige sterktecontrole (doorbuiging zitplanken, C24-waarden).
+- [ ] Winkelkeuze: prijzen per winkel in de catalogus.
+- [ ] Na het bouwen: foto's en lessen bij elk ontwerp.
 
 ## 8. Checklist per ontwerp (Definition of Done)
 
@@ -218,4 +205,5 @@ techniek toe:
 | Gehyvelde maten wijken soms 1–2 mm af (21 vs 22 mm) | Doorsnede is een parameter. Ontwerpen niet afhankelijk maken van exacte dikte waar het niet nodig is |
 | Tryckimpregnerat hout krimpt en trekt krom | Spleet tussen planken (5–8 mm), hout laten drogen voor afwerking |
 | Schommelbank/hangende meubels: veiligheid | Ophangpunten en kettingen met een veilige werklast, berekening op de tekening |
-| Leercurve build123d | Klein beginnen (fase 1), herbruikbare bibliotheek |
+| Prijzen zijn schattingen | Duidelijk "indicatief", eenvoudig bij te werken in YAML |
+| Schilders-algoritme in 2D kan bij complexe vormen fout gaan | Sortering met scheidingsvlakken; bij twijfel 3D-viewer raadplegen |

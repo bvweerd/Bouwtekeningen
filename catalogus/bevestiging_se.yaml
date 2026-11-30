@@ -1,0 +1,86 @@
+# Bevestigingsmaterialen (Zweedse bouwmarkt). Gelezen door de configurator.
+# Prijzen in SEK per stuk, INDICATIEF (schatting 2026) - na verhuizing bijwerken.
+# Prijs per stuk = prijs_per_100mm x lengte / 100 (afgerond op 0,1 kr).
+
+materialen:
+  rvs_a2:        {naam: "Roestvrij staal A2 (rostfri)", buiten: true}
+  rvs_a4:        {naam: "Roestvrij staal A4 (syrafast) - kust/zwembad", buiten: true}
+  varmforzinkad: {naam: "Thermisch verzinkt (varmförzinkad)", buiten: true}
+  forzinkad:     {naam: "Elektrolytisch verzinkt (förzinkad) - alleen binnen", buiten: false}
+
+schroeven:
+  trallskruv:
+    naam_nl: Terrasschroef
+    naam_sv: Trallskruv
+    diameter: 4.2
+    lengtes: [42, 55, 75]
+    kop: verzonken, torx
+    voorboren_mm: 3.0          # alleen dicht bij kopse kant (< 50 mm)
+    prijs_per_100mm: {rvs_a2: 1.6, rvs_a4: 2.6, varmforzinkad: 1.0, forzinkad: 0.6}
+    verpakkingen: [100, 250, 500]
+  konstruktionsskruv5:
+    naam_nl: Constructieschroef
+    naam_sv: Konstruktionsskruv
+    diameter: 5.0
+    lengtes: [50, 60, 70, 80, 90, 100, 120]
+    kop: verzonken, torx
+    voorboren_mm: 3.0
+    prijs_per_100mm: {rvs_a2: 2.4, rvs_a4: 3.8, varmforzinkad: 1.4, forzinkad: 0.9}
+    verpakkingen: [50, 100, 200]
+  konstruktionsskruv6:
+    naam_nl: Constructieschroef
+    naam_sv: Konstruktionsskruv
+    diameter: 6.0
+    lengtes: [80, 100, 120, 140, 160, 180, 200]
+    kop: verzonken/tellerkop, torx
+    voorboren_mm: 4.0
+    prijs_per_100mm: {rvs_a2: 3.5, rvs_a4: 5.5, varmforzinkad: 2.0, forzinkad: 1.4}
+    verpakkingen: [25, 50, 100]
+  traskruv:
+    naam_nl: Houtschroef (binnen)
+    naam_sv: Träskruv
+    diameter: 4.0
+    lengtes: [25, 30, 35, 40, 45, 50, 60]
+    kop: verzonken, torx
+    voorboren_mm: 2.5
+    prijs_per_100mm: {rvs_a2: 1.5, rvs_a4: 2.5, varmforzinkad: 0.9, forzinkad: 0.5}
+    verpakkingen: [100, 200, 500]
+  snedskruv:
+    naam_nl: Pocket-hole schroef
+    naam_sv: Snedskruv / pocket-skruv
+    diameter: 4.0
+    lengtes: [25, 32, 38, 50, 63]
+    kop: vlakke kop met kraag
+    voorboren_mm: 0            # pocket-hole boor maakt het gat
+    prijs_per_100mm: {rvs_a2: 2.5, rvs_a4: 4.0, varmforzinkad: 1.4, forzinkad: 0.9}
+    verpakkingen: [100, 250, 500]
+    regel: "plankdikte 18-22 mm: 32 mm in kopse kant / 25 mm in vlak (blad 18 mm). 45 mm: 63 mm"
+
+bouten:
+  slottbult:
+    naam_nl: Slotbout (bolkop met vierkante hals)
+    naam_sv: Slottbult
+    diameters: [8, 10, 12]
+    lengtes: [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 180, 200, 220, 250]
+    gatspeling_mm: 1           # boorgat = diameter + 1
+    prijs_per_100mm: {rvs_a2: 22, rvs_a4: 34, varmforzinkad: 7, forzinkad: 5}   # M10; M8 x0.7, M12 x1.5
+    diameterfactor: {8: 0.7, 10: 1.0, 12: 1.5}
+  bricka:
+    naam_nl: Ring (sluitring, groot)
+    naam_sv: Bricka
+    prijs_st: {rvs_a2: 1.5, rvs_a4: 2.5, varmforzinkad: 0.8, forzinkad: 0.5}
+  mutter:
+    naam_nl: Moer (zeskant)
+    naam_sv: Mutter
+    prijs_st: {rvs_a2: 2.0, rvs_a4: 3.0, varmforzinkad: 1.0, forzinkad: 0.6}
+  hoogte_moer_ring_mm: 12      # extra boutlengte voor ring + moer + 2 draadgangen
+
+overig:
+  lijm_buiten: {naam_nl: "Houtlijm D3/D4 (utomhuslim)", inhoud_ml: 750, prijs: 129, ml_per_verbinding: 5}
+  lijm_binnen: {naam_nl: "Houtlijm D2 (snickarlim)", inhoud_ml: 750, prijs: 99, ml_per_verbinding: 5}
+  houtdeuvel:  {naam_nl: "Houtdeuvel (träplugg) 8x40", prijs_st: 0.5, verpakkingen: [50, 100]}
+
+regels:
+  schroef_inslag: "inslag in tweede deel >= max(8 x diameter, dikte eerste deel)"
+  randafstand: "schroef >= 5 x d van de rand, >= 10 x d van kopse kant (anders voorboren)"
+  bout_randafstand: "bout >= 4 x d van de rand (M10: 40 mm), >= 7 x d van kopse kant"

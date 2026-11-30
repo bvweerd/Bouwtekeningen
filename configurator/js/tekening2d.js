@@ -1,0 +1,484 @@
+// 2D-werktekeningen (SVG, A3 liggend, maten in mm, Europese projectie).
+//  Blad 1: vooraanzicht, zijaanzicht, bovenaanzicht, isometrie, titelblok
+//  Blad 2+: onderdelen met maten, hoeken en boorgaten + stuklijst + bevestiging
+//  Blad n: zaagplan, inkooplijst, kosten, montagestappen
+
+import { dot, sub, add, mul, norm } from './model.js';
+
+const W = 420, H = 297;
+const FONT = "font-family='Helvetica, Arial, sans-serif'";
+
+export const VIEWS = {
+  voor: { d: [0, 1, 0], r: [1, 0, 0], u: [0, 0, 1], titel: 'VOORAANZICHT' },
+  zij: { d: [1, 0, 0], r: [0, -1, 0], u: [0, 0, 1], titel: 'ZIJAANZICHT (LINKS)' },
+  boven: { d: [0, 0, -1], r: [1, 0, 0], u: [0, 1, 0], titel: 'BOVENAANZICHT' },
+  iso: { d: norm([-1, 1, -1]), r: norm([1, 1, 0]), u: norm([-1, 1, 2]), titel: 'ISOMETRIE' },
+};
+const SCHALEN = [1, 2, 2.5, 5, 10, 15, 20, 25, 50];
+
+const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const f = (x) => (Math.round(x * 100) / 100).toString();
+const nl = (x) => String(x).replace('.', ',');
+const rnd = (x) => Math.round(x);
+const kr = (x) => `${Math.round(x).toLocaleString('sv-SE')} kr`;
+
+function txt(x, y, s, { size = 2.8, anchor = 'start', weight = 'normal', rot = 0, fill = '#111' } = {}) {
+  const tr = rot ? ` transform='rotate(${rot} ${f(x)} ${f(y)})'` : '';
+  return `<text x='${f(x)}' y='${f(y)}' font-size='${size}' text-anchor='${anchor}' font-weight='${weight}' fill='${fill}' ${FONT}${tr}>${esc(s)}</text>`;
+}
+const line = (x1, y1, x2, y2, sw = 0.25, extra = '') => `<line x1='${f(x1)}' y1='${f(y1)}' x2='${f(x2)}' y2='${f(y2)}'${extra.includes('stroke=') ? '' : " stroke='#111'"} stroke-width='${sw}' ${extra}/>`;
+const rect = (x, y, w, h, extra = "fill='none' stroke='#111' stroke-width='0.3'") => `<rect x='${f(x)}' y='${f(y)}' width='${f(w)}' height='${f(h)}' ${extra}/>`;
+
+const proj = (p, V) => [dot(p, V.r), dot(p, V.u)];
+
+function modelBBox(delen, V) {
+  let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+  for (const d of delen) for (const p of [...d.onder, ...d.boven]) {
+    const [a, b] = proj(p, V);
+    a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b);
+  }
+  return { a0, a1, b0, b1, wa: a1 - a0, hb: b1 - b0 };
+}
+
+// ---------- tekenvolgorde (schildersalgoritme met scheidingsvlakken) ----------
+// Voor twee convexe, niet-overlappende delen bestaat er een vlak (een zijvlak
+// van een van beide) dat ze scheidt. Het deel aan de kant van de kijker wordt
+// later getekend. Daarna topologisch sorteren; bij een cyclus valt het terug op diepte.
+function tekenVolgorde(delen, V) {
+  const n = delen.length;
+  const info = delen.map((d) => {
+    const pts = [...d.onder, ...d.boven];
+    const pr = pts.map((p) => proj(p, V));
+    return {
+      pts, diepte: dot(d.midden, V.d),
+      a0: Math.min(...pr.map((q) => q[0])), a1: Math.max(...pr.map((q) => q[0])),
+      b0: Math.min(...pr.map((q) => q[1])), b1: Math.max(...pr.map((q) => q[1])),
+    };
+  });
+  const voor = (i, j) => { // 1: j ligt vóór i (j later tekenen), -1: andersom, 0: onbekend
+    for (const [A, B, sg] of [[i, j, 1], [j, i, -1]]) {
+      for (const fv of delen[A].vlakken) {
+        if (info[B].pts.every((p) => dot(sub(p, fv.c), fv.n) >= -0.5)) {
+          const kijkerBuiten = dot(fv.n, V.d) < 0;
+          return (kijkerBuiten ? 1 : -1) * sg;
+        }
+      }
+    }
+    return 0;
+  };
+  const na = Array.from({ length: n }, () => []);
+  const inGraad = new Array(n).fill(0);
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const a = info[i], b = info[j];
+    if (a.a1 <= b.a0 + 1e-6 || b.a1 <= a.a0 + 1e-6 || a.b1 <= b.b0 + 1e-6 || b.b1 <= a.b0 + 1e-6) continue;
+    const r = voor(i, j);
+    if (r > 0) { na[i].push(j); inGraad[j]++; } else if (r < 0) { na[j].push(i); inGraad[i]++; }
+  }
+  const klaar = new Array(n).fill(false), volg = [];
+  for (let k = 0; k < n; k++) {
+    let kies = -1;
+    for (let i = 0; i < n; i++) if (!klaar[i] && inGraad[i] === 0 && (kies < 0 || info[i].diepte > info[kies].diepte)) kies = i;
+    if (kies < 0) for (let i = 0; i < n; i++) if (!klaar[i] && (kies < 0 || info[i].diepte > info[kies].diepte)) kies = i; // cyclus
+    klaar[kies] = true; volg.push(delen[kies]);
+    for (const j of na[kies]) inGraad[j]--;
+  }
+  return volg;
+}
+
+// ---------- aanzicht ----------
+function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true } = {}) {
+  const map = (p) => { const [a, b] = proj(p, V); return [ox + a * s, oy - b * s]; };
+  let out = '';
+  for (const d of tekenVolgorde(res.model.delen, V)) for (const v of d.vlakken) {
+    if (dot(v.n, V.d) > -1e-6) continue; // achterkant
+    const pts = v.pts.map(map).map(([x, y]) => `${f(x)},${f(y)}`).join(' ');
+    const shade = vulling ? Math.round(255 - 18 * (1 - Math.abs(dot(v.n, V.d)))) : 255;
+    out += `<polygon points='${pts}' fill='rgb(${shade},${shade},${Math.max(shade - 4, 0)})' stroke='#111' stroke-width='0.3' stroke-linejoin='round'/>`;
+  }
+  if (bevestiging) {
+    for (const b of res.model.bevestiging) {
+      const c = dot(b.dir, V.d);
+      if (c < 0.98 || b.type === 'snedskruv') continue; // alleen kop naar kijker; pocket holes zitten binnen
+      const [x, y] = map(b.pos);
+      if (b.soort === 'bout') {
+        const r = Math.max(0.8, (b.gat * s) / 2);
+        out += `<circle cx='${f(x)}' cy='${f(y)}' r='${f(r)}' fill='#fff' stroke='#c0392b' stroke-width='0.25'/>`;
+        out += line(x - r * 1.6, y, x + r * 1.6, y, 0.15, "stroke='#c0392b'") + line(x, y - r * 1.6, x, y + r * 1.6, 0.15, "stroke='#c0392b'");
+      } else {
+        const r = 0.7;
+        out += line(x - r, y - r, x + r, y + r, 0.2, "stroke='#1f5fa8'") + line(x - r, y + r, x + r, y - r, 0.2, "stroke='#1f5fa8'");
+      }
+    }
+  }
+  return out;
+}
+
+function pijl(x, y, dx, dy) {
+  const L = 2.2, B = 0.55;
+  const n = Math.hypot(dx, dy) || 1; const ux = dx / n, uy = dy / n;
+  const p1 = [x + ux * L - uy * B, y + uy * L + ux * B], p2 = [x + ux * L + uy * B, y + uy * L - ux * B];
+  return `<polygon points='${f(x)},${f(y)} ${f(p1[0])},${f(p1[1])} ${f(p2[0])},${f(p2[1])}' fill='#111'/>`;
+}
+
+/** Maatlijn tussen papierpunten A en B. */
+function maatlijn(A, B, richting, zijde, niveau, bb, waarde, tekst) {
+  const first = 7, step = 7, gap = 1.2, over = 1.5;
+  let out = '';
+  const label = tekst ?? `${rnd(waarde)}`;
+  if (richting === 'h') {
+    const y = zijde === 'boven' ? bb.y0 - first - niveau * step : bb.y1 + first + niveau * step;
+    const sgn = y < A[1] ? -1 : 1;
+    for (const P of [A, B]) out += line(P[0], P[1] + sgn * gap, P[0], y + sgn * over, 0.18);
+    const [x1, x2] = [Math.min(A[0], B[0]), Math.max(A[0], B[0])];
+    if (x2 - x1 < 0.5) return '';
+    out += line(x1, y, x2, y, 0.18) + pijl(x1, y, 1, 0) + pijl(x2, y, -1, 0);
+    out += txt((x1 + x2) / 2, y - 0.9, label, { anchor: 'middle', size: 2.6 });
+  } else {
+    const x = zijde === 'links' ? bb.x0 - first - niveau * step : bb.x1 + first + niveau * step;
+    const sgn = x < A[0] ? -1 : 1;
+    for (const P of [A, B]) out += line(P[0] + sgn * gap, P[1], x + sgn * over, P[1], 0.18);
+    const [y1, y2] = [Math.min(A[1], B[1]), Math.max(A[1], B[1])];
+    if (y2 - y1 < 0.5) return '';
+    out += line(x, y1, x, y2, 0.18) + pijl(x, y1, 0, 1) + pijl(x, y2, 0, -1);
+    out += txt(x - 0.9, (y1 + y2) / 2, label, { anchor: 'middle', size: 2.6, rot: -90 });
+  }
+  return out;
+}
+
+function kader(blad, totaal) {
+  return rect(0, 0, W, H, "fill='#fff' stroke='none'") + rect(10, 10, W - 20, H - 20, "fill='none' stroke='#111' stroke-width='0.5'");
+}
+
+function titelblok(res, x, y, w, h, { blad, totaal, schaal, titel }) {
+  const o = res.ontwerp;
+  const datum = new Date().toISOString().slice(0, 10);
+  const info = res.model.info.find((i) => i.label.startsWith('Buitenmaat'))?.waarde ?? '';
+  let s = rect(x, y, w, h, "fill='#fff' stroke='#111' stroke-width='0.4'");
+  s += line(x, y + 12, x + w, y + 12, 0.3) + line(x, y + 20, x + w, y + 20, 0.2) + line(x, y + 28, x + w, y + 28, 0.2);
+  s += line(x + w * 0.5, y + 12, x + w * 0.5, y + h, 0.2);
+  s += txt(x + 2, y + 5.2, o.naam.toUpperCase(), { size: 4.2, weight: 'bold' });
+  s += txt(x + 2, y + 10, `${o.sv} – ${titel}`, { size: 2.6 });
+  s += txt(x + w - 2, y + 5.2, `Blad ${blad}/${totaal}`, { size: 3, anchor: 'end', weight: 'bold' });
+  const kv = (cx, cy, k, v) => txt(cx + 2, cy + 3, k, { size: 1.9, fill: '#555' }) + txt(cx + 2, cy + 6.8, v, { size: 2.6 });
+  s += kv(x, y + 12, 'Buitenmaat', info);
+  s += kv(x + w * 0.5, y + 12, 'Schaal', schaal ?? '—');
+  s += kv(x, y + 20, 'Datum', datum);
+  s += kv(x + w * 0.5, y + 20, 'Maten', 'mm – Europese projectie');
+  s += kv(x, y + 28, 'Hout', [...new Set(res.stuklijst.map((r) => r.groep))].map((g) => res.cat.naamGroep(g).split(/[,(/]/)[0].trim()).join(', ').slice(0, 48));
+  const pt = paramTekst(res);
+  s += txt(x + w * 0.5 + 2, y + 31, 'Configuratie', { size: 1.9, fill: '#555' });
+  wrap(pt, 50).slice(0, 4).forEach((r, i) => (s += txt(x + w * 0.5 + 2, y + 34.6 + i * 2.8, r.trim(), { size: 2.1 })));
+  return s;
+}
+
+function paramTekst(res) {
+  return res.ontwerp.parameters.filter((p) => p.type === 'getal').map((p) => `${p.id}=${res.params[p.id]}`).join(' ');
+}
+
+function kiesSchaal(maxS) { return SCHALEN.find((d) => 1 / d <= maxS + 1e-9) ?? 100; }
+
+// ---------- blad 1: overzicht ----------
+function bladOverzicht(res, blad, totaal) {
+  const delen = res.model.delen;
+  const bv = modelBBox(delen, VIEWS.voor), bz = modelBBox(delen, VIEWS.zij), bt = modelBBox(delen, VIEWS.boven);
+  const M = 24; // ruimte voor maatlijnen
+  const x0 = 18, x1 = 404, y0 = 16, ymid = 152, y1 = 283;
+  const gapX = 6;
+  const totW = x1 - x0 - gapX;
+  let voorW = Math.max(totW * 0.5, Math.min(totW - 150, (totW * bv.wa) / (bv.wa + bz.wa)));
+  const zijW = totW - voorW;
+  const maxS = Math.min(
+    (voorW - 2 * M) / bv.wa, (ymid - y0 - 2 * M) / bv.hb,
+    (zijW - 2 * M) / bz.wa, (ymid - y0 - 2 * M) / bz.hb,
+    (voorW - 2 * M) / bt.wa, (y1 - ymid - 2 * M) / bt.hb,
+  );
+  const d = kiesSchaal(maxS), s = 1 / d;
+  // posities: vooraanzicht gecentreerd in cel; zij uitgelijnd op hoogte; boven uitgelijnd op x
+  const cxV = x0 + voorW / 2, cyV = (y0 + ymid) / 2;
+  const oxV = cxV - ((bv.a0 + bv.a1) / 2) * s, oyV = cyV + ((bv.b0 + bv.b1) / 2) * s;
+  const cxZ = x0 + voorW + gapX + zijW / 2;
+  const oxZ = cxZ - ((bz.a0 + bz.a1) / 2) * s, oyZ = oyV;
+  const cyT = (ymid + y1) / 2;
+  const oxT = oxV, oyT = cyT + ((bt.b0 + bt.b1) / 2) * s;
+  const pos = { voor: [oxV, oyV], zij: [oxZ, oyZ], boven: [oxT, oyT] };
+  const bbP = (b, [ox, oy]) => ({ x0: ox + b.a0 * s, x1: ox + b.a1 * s, y0: oy - b.b1 * s, y1: oy - b.b0 * s });
+  const bbs = { voor: bbP(bv, pos.voor), zij: bbP(bz, pos.zij), boven: bbP(bt, pos.boven) };
+
+  let out = kader(blad, totaal);
+  for (const v of ['voor', 'zij', 'boven']) {
+    out += aanzicht(res, VIEWS[v], s, ...pos[v]);
+    const bb = bbs[v];
+    out += txt((bb.x0 + bb.x1) / 2, v === 'boven' ? bb.y1 + 20 : bb.y1 + 20, VIEWS[v].titel, { anchor: 'middle', size: 2.6, weight: 'bold' });
+  }
+  // maatvoering
+  for (const m of res.model.maten) {
+    const V = VIEWS[m.view]; const [ox, oy] = pos[m.view];
+    const map = (p) => { const [a, b] = proj(p, V); return [ox + a * s, oy - b * s]; };
+    const waarde = Math.abs(dot(sub(m.p2, m.p1), m.richting === 'h' ? V.r : V.u));
+    out += maatlijn(map(m.p1), map(m.p2), m.richting, m.zijde, m.niveau, bbs[m.view], waarde, m.tekst);
+  }
+  for (const t of res.model.teksten) {
+    const V = VIEWS[t.view]; const [ox, oy] = pos[t.view];
+    const [a, b] = proj(t.p, V);
+    out += txt(ox + a * s + t.dx, oy - b * s + t.dy, t.tekst, { size: 2.8, anchor: 'middle', weight: 'bold' });
+  }
+  // scheidingslijnen
+  out += line(x0 + voorW + gapX / 2, 12, x0 + voorW + gapX / 2, ymid, 0.15, "stroke-dasharray='1.5 1'");
+  out += line(12, ymid, x0 + voorW + gapX / 2, ymid, 0.15, "stroke-dasharray='1.5 1'");
+
+  // isometrie + positienummers
+  const isoX0 = x0 + voorW + gapX, isoX1 = x1, isoY0 = ymid + 2, isoY1 = 236;
+  const bi = modelBBox(delen, VIEWS.iso);
+  const si = Math.min((isoX1 - isoX0 - 20) / bi.wa, (isoY1 - isoY0 - 14) / bi.hb);
+  const oxI = (isoX0 + isoX1) / 2 - ((bi.a0 + bi.a1) / 2) * si, oyI = (isoY0 + isoY1) / 2 + ((bi.b0 + bi.b1) / 2) * si + 2;
+  out += aanzicht(res, VIEWS.iso, si, oxI, oyI, { bevestiging: false });
+  out += txt(isoX0 + 2, isoY0 + 4, 'ISOMETRIE (niet op schaal)', { size: 2.4, weight: 'bold' });
+  const cI = [(isoX0 + isoX1) / 2, (isoY0 + isoY1) / 2];
+  const geplaatst = [];
+  for (const r of res.stuklijst) {
+    const best = r.delen.reduce((a, b) => (dot(b.midden, VIEWS.iso.d) < dot(a.midden, VIEWS.iso.d) ? b : a));
+    const [a, b] = proj(best.midden, VIEWS.iso);
+    const px = oxI + a * si, py = oyI - b * si;
+    let dx = px - cI[0], dy = py - cI[1]; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+    let bx = px + dx * 14, by = py + dy * 10;
+    for (let k = 0; k < 6 && geplaatst.some(([gx, gy]) => Math.hypot(gx - bx, gy - by) < 7); k++) { bx += dx * 4 - dy * 4; by += dy * 4 + dx * 4; }
+    bx = Math.min(Math.max(bx, isoX0 + 5), isoX1 - 5); by = Math.min(Math.max(by, isoY0 + 8), isoY1 - 3);
+    geplaatst.push([bx, by]);
+    out += line(px, py, bx, by, 0.15) + `<circle cx='${f(px)}' cy='${f(py)}' r='0.5' fill='#111'/>`;
+    out += `<circle cx='${f(bx)}' cy='${f(by)}' r='3' fill='#fff' stroke='#111' stroke-width='0.3'/>` + txt(bx, by + 1, r.pos, { size: 2.8, anchor: 'middle', weight: 'bold' });
+  }
+  // legenda
+  out += `<circle cx='16' cy='282.5' r='1' fill='#fff' stroke='#c0392b' stroke-width='0.25'/>` + txt(18.5, 283.4, 'slotbout (boorgat)', { size: 2.2 });
+  out += line(42, 281.7, 43.6, 283.3, 0.2, "stroke='#1f5fa8'") + line(42, 283.3, 43.6, 281.7, 0.2, "stroke='#1f5fa8'") + txt(45.5, 283.4, 'schroefpositie', { size: 2.2 });
+  out += titelblok(res, 256, 238, 148, 46, { blad, totaal, schaal: `1:${nl(d)}`, titel: 'Overzicht' });
+  return svgDoc(out);
+}
+
+// ---------- detail per onderdeel ----------
+function gatenInDeel(res, d) {
+  const gaten = [];
+  for (const b of res.model.bevestiging) {
+    const c = dot(b.dir, d.n);
+    if (Math.abs(c) < 0.98 || b.type === 'snedskruv') continue;
+    const q = sub(b.pos, d.oorsprong);
+    const sN = dot(q, d.n), eN = sN + c * b.L;
+    const lo = Math.min(sN, eN), hi = Math.max(sN, eN);
+    if (Math.min(hi, d.t) - Math.max(lo, 0) < 1) continue;
+    const u = dot(q, d.U), v = dot(q, d.V);
+    if (!inPoly([u, v], d.profiel)) continue;
+    // alleen het deel waar de kop doorheen gaat krijgt een gat (bout: allemaal)
+    const kopDeel = (c > 0 && sN <= 0.5) || (c < 0 && sN >= d.t - 0.5);
+    if (b.soort === 'schroef' && !kopDeel) continue;
+    gaten.push({ u, v, b });
+  }
+  return gaten;
+}
+
+function inPoly([x, y], poly) {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if ((yi > y) !== (yj > y) && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+function detail(res, r, x, y, s, breedte) {
+  const d = r.delen[0];
+  const prof = d.profiel;
+  const Lu = Math.max(...prof.map((p) => p[0])), Wv = Math.max(...prof.map((p) => p[1]));
+  const hoogte = Wv * s;
+  const top = r.opmerking ? 20 : 16;
+  const ox = x + 10, oy = y + top + hoogte; // v omhoog
+  const map = ([u, v]) => [ox + u * s, oy - v * s];
+  let out = '';
+  // kop
+  out += `<circle cx='${f(x + 3.5)}' cy='${f(y + 3.2)}' r='3' fill='#fff' stroke='#111' stroke-width='0.3'/>` + txt(x + 3.5, y + 4.2, r.pos, { size: 2.8, anchor: 'middle', weight: 'bold' });
+  const titel = r.soort === 'plaat' ? `${r.naam} – plaat ${r.t} mm` : `${r.naam} – ${r.doorsnede.replace('x', '×')}`;
+  out += txt(x + 8, y + 4.2, `${titel}   ${r.aantal}×`, { size: 3, weight: 'bold' });
+  if (r.opmerking) out += txt(x + 8, y + 8, r.opmerking, { size: 2.3, fill: '#444' });
+  out += `<polygon points='${prof.map(map).map(([a, b]) => `${f(a)},${f(b)}`).join(' ')}' fill='#faf5ea' stroke='#111' stroke-width='0.35'/>`;
+  // hartlijn
+  out += line(ox - 2, oy - (Wv / 2) * s, ox + Lu * s + 2, oy - (Wv / 2) * s, 0.12, "stroke-dasharray='4 1 0.6 1'");
+  const bb = { x0: ox, x1: ox + Lu * s, y0: oy - Wv * s, y1: oy };
+  out += maatlijn(map([0, Wv]), map([Lu, Wv]), 'h', 'boven', 0, { ...bb, y0: bb.y0 + 2 }, Lu);
+  out += maatlijn(map([Lu, 0]), map([Lu, Wv]), 'v', 'rechts', 0, { ...bb, x1: bb.x1 - 2 }, Wv);
+  // hoeken
+  if (Math.abs(d.hoekA) > 0.05) out += txt(ox - 1, oy + 3.5, `∠${nl(Math.abs(d.hoekA))}°`, { size: 2.5, anchor: 'end', fill: '#a00' });
+  if (Math.abs(d.hoekB) > 0.05) out += txt(ox + Lu * s + 1, oy + 3.5, `∠${nl(Math.abs(d.hoekB))}°`, { size: 2.5, fill: '#a00' });
+  // gaten
+  const gaten = gatenInDeel(res, d);
+  const bouten = gaten.filter((g) => g.b.soort === 'bout');
+  const schroeven = gaten.filter((g) => g.b.soort === 'schroef');
+  for (const g of bouten) {
+    const [gx, gy] = map([g.u, g.v]);
+    const rr = Math.max(0.7, (g.b.gat * s) / 2);
+    out += `<circle cx='${f(gx)}' cy='${f(gy)}' r='${f(rr)}' fill='#fff' stroke='#c0392b' stroke-width='0.25'/>`;
+  }
+  for (const g of schroeven) {
+    const [gx, gy] = map([g.u, g.v]);
+    out += line(gx - 0.6, gy - 0.6, gx + 0.6, gy + 0.6, 0.18, "stroke='#1f5fa8'") + line(gx - 0.6, gy + 0.6, gx + 0.6, gy - 0.6, 0.18, "stroke='#1f5fa8'");
+  }
+  // maatvoering gaten (bouten): basismaat vanaf u=0 links onder
+  let niveau = 0;
+  const us = [...new Set(bouten.map((g) => rnd(g.u)))].sort((a, b) => a - b);
+  for (const u of us) {
+    const g = bouten.find((q) => rnd(q.u) === u);
+    out += maatlijn(map([0, 0]), map([g.u, g.v]), 'h', 'onder', niveau++, bb, g.u);
+  }
+  if (bouten.length) {
+    const vs = [...new Set(bouten.map((g) => rnd(g.v)))];
+    const g = bouten.find((q) => rnd(q.v) === vs[0]);
+    out += txt(ox + Lu * s + 12, oy - 1, `gaten Ø${g.b.gat}: v=${vs.join('/')} mm`, { size: 2.2, fill: '#c0392b' });
+  }
+  if (schroeven.length) {
+    const sp = schroeven[0].b;
+    out += txt(ox + Lu * s + 12, oy - (bouten.length ? 4 : 1), `${schroeven.length}× schroef ${nl(sp.d)}×${sp.L}`, { size: 2.2, fill: '#1f5fa8' });
+  }
+  const totH = top + hoogte + 6 + niveau * 7 + (niveau ? 3 : 0);
+  return { svg: out, hoogte: totH };
+}
+
+function tabel(x, y, kolommen, rijen, { size = 2.3, rijH = 4.2, kop = true } = {}) {
+  let out = '';
+  const totW = kolommen.reduce((s, k) => s + k.w, 0);
+  if (kop) {
+    out += rect(x, y, totW, rijH, "fill='#eee' stroke='#111' stroke-width='0.25'");
+    let cx = x; for (const k of kolommen) { out += txt(cx + 1, y + rijH - 1.3, k.t, { size, weight: 'bold' }); cx += k.w; }
+    y += rijH;
+  }
+  for (const r of rijen) {
+    out += rect(x, y, totW, rijH, "fill='none' stroke='#999' stroke-width='0.15'");
+    let cx = x;
+    kolommen.forEach((k, i) => {
+      const v = String(r[i] ?? '');
+      const max = Math.floor(k.w / (size * 0.52));
+      out += txt(k.r ? cx + k.w - 1 : cx + 1, y + rijH - 1.3, v.length > max ? v.slice(0, max - 1) + '…' : v, { size, anchor: k.r ? 'end' : 'start' });
+      cx += k.w;
+    });
+    y += rijH;
+  }
+  return { svg: out, y };
+}
+
+function hoekTekst(r) {
+  if (r.soort === 'plaat') return '';
+  const a = Math.abs(r.hoekA), b = Math.abs(r.hoekB);
+  if (!a && !b) return '90°';
+  return `${nl(a)}° / ${nl(b)}°`;
+}
+
+function bladenOnderdelen(res, start) {
+  const rijen = res.stuklijst;
+  const maxL = Math.max(...rijen.map((r) => r.lengte));
+  const s = 1 / kiesSchaal(Math.min(200 / maxL, 0.2));
+  const tweeKol = maxL * s <= 92;
+  const kolX = tweeKol ? [16, 140] : [16];
+  const bladen = [];
+  let out = '', ys = kolX.map(() => 16);
+  const flush = () => { bladen.push(out); out = ''; ys = kolX.map(() => 16); };
+  for (const r of rijen) {
+    const h = detail(res, r, 0, 0, s).hoogte;
+    let k = ys.indexOf(Math.min(...ys));
+    if (ys[k] + h > 280 && out) { flush(); k = 0; }
+    out += detail(res, r, kolX[k], ys[k], s).svg; ys[k] += h + 3;
+  }
+  flush();
+  // stuklijst rechts op eerste blad
+  const kol = [{ t: 'Pos', w: 8 }, { t: 'St', w: 7, r: true }, { t: 'Onderdeel', w: 30 }, { t: 'Doorsnede', w: 20 }, { t: 'Lengte', w: 14, r: true }, { t: 'Hoek', w: 18 }, { t: 'Hout', w: 31 }];
+  const rows = rijen.map((r) => [r.pos, r.aantal, r.naam, r.soort === 'plaat' ? `${r.t}×${rnd(r.plaat.b)}` : r.doorsnede.replace('x', '×'), rnd(r.lengte), hoekTekst(r), res.cat.naamGroep(r.groep).split(/[,(]/)[0]]);
+  const tx = 270;
+  let t = tabel(tx, 16, kol, rows);
+  let extra = txt(tx, 14, 'STUKLIJST', { size: 3, weight: 'bold' });
+  extra += t.svg;
+  let ty = t.y + 8;
+  extra += txt(tx, ty - 2, 'BEVESTIGING', { size: 3, weight: 'bold' });
+  const kb = [{ t: 'Omschrijving', w: 52 }, { t: 'Aantal', w: 12, r: true }, { t: 'Kopen', w: 22 }, { t: 'Materiaal', w: 42 }];
+  t = tabel(tx, ty, kb, res.bevestiging.map((b) => [b.naam, b.aantal, b.kopen, (b.mat || '').split(' (')[0]]));
+  extra += t.svg; ty = t.y + 4;
+  const notities = [...new Set(res.bevestiging.map((b) => b.toelichting).filter(Boolean))];
+  for (const n of notities.slice(0, 8)) { extra += txt(tx, ty, '• ' + n.slice(0, 80), { size: 2 }); ty += 3.2; }
+  // voeg toe aan eerste blad; detailtekeningen beperkt tot links (breedte 250)
+  const res2 = bladen.map((b, k) => kader() + b + (k === 0 ? extra : '') +
+    titelblok(res, 256, 238, 148, 46, { blad: start + k, totaal: '{T}', schaal: `1:${nl(1 / s)}`, titel: 'Onderdelen' }));
+  return res2;
+}
+
+function bladZaagplan(res, blad) {
+  let out = kader();
+  let y = 18;
+  out += txt(16, y, 'ZAAGPLAN', { size: 3.4, weight: 'bold' }) + txt(52, y, `zaagsnede ${res.cat.zaagsnede} mm, afkortverlies ${res.cat.afkortverlies} mm per plank – getallen = positienummer · lengte`, { size: 2.2, fill: '#444' });
+  y += 5;
+  const sx = 230 / 5400;
+  for (const sec of res.zaagplan.secties) {
+    if (y > 225) break;
+    out += txt(16, y + 3, `${sec.doorsnede.replace('x', '×')} – ${res.cat.naamGroep(sec.groep).split(/[,(]/)[0]}: ${sec.inkoop.map((i) => `${i.aantal}× ${nl(i.lengte / 1000)} m`).join(' + ')}  (benutting ${Math.round(sec.benutting * 100)}%)`, { size: 2.5, weight: 'bold' });
+    y += 5;
+    for (const p of sec.planken) {
+      if (y > 228) break;
+      const x0 = 16; let x = x0 + res.cat.afkortverlies * sx;
+      out += rect(x0, y, p.lengte * sx, 5, "fill='#eee' stroke='#111' stroke-width='0.2'");
+      for (const st of p.stukken) {
+        const w = st.lengte * sx;
+        out += rect(x, y, w, 5, "fill='#f6e7c8' stroke='#111' stroke-width='0.25'");
+        out += txt(x + w / 2, y + 3.5, w > 14 ? `${st.pos} · ${rnd(st.lengte)}` : `${st.pos}`, { size: 2.2, anchor: 'middle' });
+        x += w + res.cat.zaagsnede * sx;
+      }
+      out += txt(x0 + p.lengte * sx + 2, y + 3.6, `${nl(p.lengte / 1000)} m  (rest ${rnd(Math.max(0, p.rest))})`, { size: 2.2 });
+      y += 6.5;
+    }
+    y += 2;
+  }
+  for (const p of res.zaagplan.platen) {
+    out += txt(16, y + 3, `Plaat pos ${p.pos}: ${p.naam} ${p.dikte}×${rnd(p.b)}×${rnd(p.l)} uit standaardplaat ${p.formaat ? `${p.dikte}×${p.formaat.b}×${p.formaat.l}` : '—'} (${p.aantal}×)`, { size: 2.5 });
+    y += 5;
+  }
+  // inkooplijst + kosten rechts
+  const tx = 290; let ty = 18;
+  out += txt(tx, ty, 'INKOOPLIJST HOUT', { size: 3, weight: 'bold' }); ty += 2;
+  const rows = [];
+  for (const s of res.zaagplan.secties) for (const i of s.inkoop) rows.push([`${s.doorsnede.replace('x', '×')} ${res.cat.naamGroep(s.groep).split(/[,(]/)[0]}`.slice(0, 40), `${i.aantal}× ${nl(i.lengte / 1000)} m`, '']);
+  for (const s of res.zaagplan.secties) rows.push([`  subtotaal ${s.doorsnede.replace('x', '×')} (${nl(s.prijsPerM)} kr/m)`, '', kr(s.prijs)]);
+  for (const p of res.zaagplan.platen) rows.push([`Limfog/plaat ${p.dikte}×${p.formaat?.b}×${p.formaat?.l}`, `${p.aantal}×`, kr(p.prijs)]);
+  let t = tabel(tx, ty, [{ t: 'Artikel', w: 70 }, { t: 'Aantal', w: 22 }, { t: 'Prijs*', w: 20, r: true }], rows, { size: 2.2, rijH: 3.9 });
+  out += t.svg; ty = t.y + 7;
+  out += txt(tx, ty, 'KOSTENRAMING*', { size: 3, weight: 'bold' }); ty += 2;
+  t = tabel(tx, ty, [{ t: 'Post', w: 70 }, { t: '', w: 22 }, { t: 'SEK', w: 20, r: true }], [
+    ['Hout en plaatmateriaal', '', kr(res.kosten.hout)],
+    ['Bevestigingsmiddelen', '', kr(res.kosten.bevestiging)],
+    ['Afwerking + schuurpapier', '', kr(res.kosten.afwerking)],
+    ['TOTAAL', '', kr(res.kosten.totaal)],
+  ], { size: 2.4 });
+  out += t.svg; ty = t.y + 4;
+  out += txt(tx, ty, '* indicatieve prijzen – bijwerken in catalogus/*.yaml', { size: 2, fill: '#555' });
+  // montage
+  let my = Math.max(y + 6, 236);
+  if (my > 236) my = 236;
+  out += txt(16, my - 1, 'MONTAGE', { size: 3, weight: 'bold' });
+  let yy = my + 3;
+  res.model.stappen.forEach((s, i) => {
+    const regels = wrap(`${i + 1}. ${s}`, 150);
+    for (const r of regels) { if (yy < 286) out += txt(16, yy, r, { size: 2.1 }); yy += 2.9; }
+  });
+  out += titelblok(res, 256, 238, 148, 46, { blad, totaal: '{T}', schaal: '—', titel: 'Zaagplan & inkoop' });
+  return out;
+}
+
+function wrap(s, n) {
+  const woorden = s.split(' '); const regels = []; let r = '';
+  for (const w of woorden) { if ((r + ' ' + w).length > n) { regels.push(r); r = '   ' + w; } else r = r ? r + ' ' + w : w; }
+  if (r) regels.push(r);
+  return regels;
+}
+
+function svgDoc(inner) { return inner; }
+
+/** Geeft een lijst van SVG-strings (één per blad). */
+export function maakTekeningen(res) {
+  const b1 = bladOverzicht(res, 1, '{T}');
+  const onder = bladenOnderdelen(res, 2);
+  const zaag = bladZaagplan(res, 2 + onder.length);
+  const alle = [b1, ...onder, zaag];
+  const T = alle.length;
+  return alle.map((inner) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' width='${W}mm' height='${H}mm'>${inner.replaceAll('{T}', T)}</svg>`);
+}

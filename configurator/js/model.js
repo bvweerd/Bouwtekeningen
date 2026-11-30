@@ -1,0 +1,242 @@
+// Geometriemodel: elk onderdeel is een vlakke (convexe) contour die over een
+// dikte wordt geëxtrudeerd. Daarmee zijn rechte balken, schuin afgekorte
+// poten (parallellogram) en platen allemaal hetzelfde soort object.
+//
+// Wereldassen: X = lengte meubel, Y = diepte, Z = omhoog. Eenheid mm.
+
+import { parseMaat } from './catalogus.js';
+
+// ---------- vectoren ----------
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+export const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+export const len = (a) => Math.hypot(a[0], a[1], a[2]);
+export const norm = (a) => mul(a, 1 / len(a));
+export const gem = (pts) => mul(pts.reduce(add, [0, 0, 0]), 1 / pts.length);
+export const rad = (g) => (g * Math.PI) / 180;
+export const deg = (r) => (r * 180) / Math.PI;
+
+const EPS = 0.01;
+
+// ---------- onderdeel ----------
+/**
+ * Maak een onderdeel uit een vlakke contour (wereldcoördinaten), geëxtrudeerd
+ * langs normaal n over dikte t.
+ *  as     : richting van de lengte van de plank (voor zaaglijst/detailtekening)
+ *  lengte : zaaglengte (punt tot punt). Standaard: lengte van de contour langs `as`.
+ *  hoekA/hoekB : afkorthoek t.o.v. haaks (graden) aan begin/eind.
+ */
+export function maakDeel(o) {
+  const n = norm(o.n);
+  const U = norm(o.as);
+  const V = cross(n, U); // U x V = n
+  const onder = o.poly.map((p) => [...p]);
+  const boven = onder.map((p) => add(p, mul(n, o.t)));
+  const p0 = onder[0];
+  let prof = onder.map((p) => [dot(sub(p, p0), U), dot(sub(p, p0), V)]);
+  const umin = Math.min(...prof.map((q) => q[0]));
+  const vmin = Math.min(...prof.map((q) => q[1]));
+  const umax = Math.max(...prof.map((q) => q[0]));
+  const vmax = Math.max(...prof.map((q) => q[1]));
+  prof = prof.map(([u, v]) => [u - umin, v - vmin]);
+  const oorsprong = add(p0, add(mul(U, umin), mul(V, vmin)));
+  const deel = {
+    naam: o.naam,
+    rol: o.rol ?? o.naam,
+    soort: o.soort ?? 'balk',
+    doorsnede: o.doorsnede,
+    groep: o.groep,
+    t: o.t,
+    w: o.w ?? vmax - vmin,
+    lengte: o.lengte ?? umax - umin,
+    hoekA: o.hoekA ?? 0,
+    hoekB: o.hoekB ?? 0,
+    plaat: o.plaat, // {soort, dikte, b, l}
+    n, U, V, oorsprong,
+    profiel: prof,
+    onder, boven,
+    opmerking: o.opmerking,
+  };
+  deel.vlakken = maakVlakken(deel);
+  deel.midden = gem([...onder, ...boven]);
+  return deel;
+}
+
+function maakVlakken(d) {
+  const k = d.onder.length;
+  const vl = [d.onder.slice().reverse(), d.boven.slice()];
+  for (let i = 0; i < k; i++) {
+    const j = (i + 1) % k;
+    vl.push([d.onder[i], d.onder[j], d.boven[j], d.boven[i]]);
+  }
+  const c = gem([...d.onder, ...d.boven]);
+  return vl.map((pts) => {
+    let nn = newell(pts);
+    const fc = gem(pts);
+    if (dot(nn, sub(fc, c)) < 0) { pts = pts.slice().reverse(); nn = mul(nn, -1); }
+    return { pts, n: nn, c: fc };
+  });
+}
+
+function newell(pts) {
+  let n = [0, 0, 0];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    n = add(n, [(a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])]);
+  }
+  return norm(n);
+}
+
+export function oppervlak(deel) {
+  let s = 0;
+  for (const v of deel.vlakken) {
+    let a = [0, 0, 0];
+    for (let i = 1; i < v.pts.length - 1; i++) a = add(a, cross(sub(v.pts[i], v.pts[0]), sub(v.pts[i + 1], v.pts[0])));
+    s += len(a) / 2;
+  }
+  return s; // mm²
+}
+
+export function grenzen(delen) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (const d of delen) for (const p of [...d.onder, ...d.boven]) for (let i = 0; i < 3; i++) {
+    min[i] = Math.min(min[i], p[i]); max[i] = Math.max(max[i], p[i]);
+  }
+  return { min, max, maat: sub(max, min) };
+}
+
+// ---------- Bouwer: API voor ontwerpen ----------
+export class Bouwer {
+  /**
+   * @param cat       Catalogus
+   * @param groepen   toegestane houtgroepen (volgorde = voorkeur)
+   * @param bevMat    materiaal bevestiging (rvs_a2, varmforzinkad, ...)
+   */
+  constructor(cat, { groepen, bevMat }) {
+    this.cat = cat;
+    this.groepen = groepen;
+    this.bevMat = bevMat;
+    this.delen = [];
+    this.bevestiging = [];
+    this.maten = [];
+    this.teksten = [];
+    this.meldingen = [];
+    this.stappen = [];
+    this.info = [];
+  }
+
+  melding(type, tekst) { if (!this.meldingen.some((m) => m.tekst === tekst)) this.meldingen.push({ type, tekst }); }
+
+  _groep(doorsnede, groepen) {
+    const g = groepen ?? this.groepen;
+    const r = this.cat.zoekDoorsnede(doorsnede, g);
+    if (!r) {
+      const alt = this.cat.doorsneden(g).filter((m) => m.split('x')[1] === doorsnede.split('x')[1]);
+      this.melding('fout', `Doorsnede ${doorsnede.replace('x', '×')} is niet standaard verkrijgbaar als ${g.map((x) => this.cat.naamGroep(x).split(/[,(]/)[0].trim()).join(' / ')}.${alt.length ? ` Wel: ${alt.map((m) => m.replace('x', '×')).join(', ')}.` : ''}`);
+      return g[0];
+    }
+    if (r.item.zekerheid === 'laag') this.melding('let op', `Doorsnede ${doorsnede} (${this.cat.naamGroep(r.groep)}) is onzeker verkrijgbaar – controleer in de winkel.`);
+    return r.groep;
+  }
+
+  /** Algemeen onderdeel uit contour. */
+  deel(o) {
+    const { t, w } = parseMaat(o.doorsnede);
+    const groep = o.groep ?? this._groep(o.doorsnede, o.groepen);
+    const d = maakDeel({ ...o, t, w, groep });
+    this._checkLengte(d);
+    this.delen.push(d);
+    return d;
+  }
+
+  /** As-parallel blok tussen min en max; de doorsnede bepaalt de oriëntatie. */
+  blok(o) {
+    const { t, w } = parseMaat(o.doorsnede);
+    const m = sub(o.max, o.min).map(Math.abs);
+    const idx = [0, 1, 2].sort((a, b) => m[a] - m[b]);
+    let [iT, iW, iL] = idx;
+    // dikte/breedte kunnen gelijk zijn (45x45) – zoek de juiste toewijzing
+    if (Math.abs(m[iT] - t) > EPS && Math.abs(m[iW] - t) < EPS) [iT, iW] = [iW, iT];
+    if (Math.abs(m[iT] - t) > EPS || Math.abs(m[iW] - w) > EPS) {
+      // lengte kan korter zijn dan breedte (korte klosjes)
+      const alt = [0, 1, 2].find((i) => Math.abs(m[i] - t) < EPS);
+      const altW = [0, 1, 2].find((i) => i !== alt && Math.abs(m[i] - w) < EPS);
+      if (alt === undefined || altW === undefined) throw new Error(`Blok ${o.naam}: maten ${m.map(Math.round)} passen niet bij ${o.doorsnede}`);
+      iT = alt; iW = altW; iL = 3 - iT - iW;
+    }
+    const e = (i) => { const v = [0, 0, 0]; v[i] = 1; return v; };
+    const lo = o.min.map((x, i) => Math.min(x, o.max[i]));
+    const hi = o.min.map((x, i) => Math.max(x, o.max[i]));
+    const P = (a, b) => { const p = [...lo]; p[iL] = a ? hi[iL] : lo[iL]; p[iW] = b ? hi[iW] : lo[iW]; return p; };
+    const poly = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)];
+    return this.deel({ ...o, poly, n: e(iT), as: e(iL), lengte: m[iL] });
+  }
+
+  /**
+   * Plaat (limfog/plywood) als as-parallel blok. b/l worden bepaald uit de maten.
+   */
+  plaat(o) {
+    const m = sub(o.max, o.min).map(Math.abs);
+    const iT = [0, 1, 2].find((i) => Math.abs(m[i] - o.dikte) < EPS);
+    if (iT === undefined) throw new Error(`Plaat ${o.naam}: geen as met dikte ${o.dikte}`);
+    const rest = [0, 1, 2].filter((i) => i !== iT).sort((a, b) => m[b] - m[a]);
+    const [iL, iW] = rest;
+    const e = (i) => { const v = [0, 0, 0]; v[i] = 1; return v; };
+    const lo = o.min.map((x, i) => Math.min(x, o.max[i]));
+    const hi = o.max.map((x, i) => Math.max(x, o.min[i]));
+    const P = (a, b) => { const p = [...lo]; p[iL] = a ? hi[iL] : lo[iL]; p[iW] = b ? hi[iW] : lo[iW]; return p; };
+    const p = this.cat.plaat(o.soort);
+    if (!p) this.melding('fout', `Plaatsoort ${o.soort} onbekend.`);
+    else if (!p.diktes.includes(o.dikte)) this.melding('fout', `${p.naam_nl ?? p.naam_sv}: dikte ${o.dikte} mm niet in catalogus (${p.diktes.join(', ')}).`);
+    const plaat = { soort: o.soort, dikte: o.dikte, b: m[iW], l: m[iL] };
+    const fmt = this.cat.kiesPlaatformaat(o.soort, o.dikte, plaat.b, plaat.l);
+    if (!fmt) this.melding('fout', `${o.naam}: ${Math.round(plaat.b)} × ${Math.round(plaat.l)} mm is groter dan de grootste standaardplaat ${p?.naam_sv ?? o.soort}. Kies planken of een kleinere maat.`);
+    const d = maakDeel({
+      ...o, soort: 'plaat', doorsnede: `${o.dikte}`, groep: o.soort, t: o.dikte, w: m[iW],
+      poly: [P(0, 0), P(1, 0), P(1, 1), P(0, 1)], n: e(iT), as: e(iL), lengte: m[iL], plaat,
+    });
+    this.delen.push(d);
+    return d;
+  }
+
+  _checkLengte(d) {
+    const max = Math.max(...this.cat.standaardlengtes);
+    if (d.lengte > max) this.melding('fout', `${d.naam} is ${Math.round(d.lengte)} mm – langer dan de langste standaardlengte (${max} mm).`);
+  }
+
+  // ---------- bevestiging ----------
+  /** Slotbout door `klem` mm hout. pos = kopzijde, dir = richting in het hout. */
+  bout({ pos, dir, klem, d = 10, label }) {
+    const b = this.cat.kiesBout(d, klem);
+    if (b.te_kort) this.melding('fout', `Geen slotbout M${d} lang genoeg voor ${klem} mm.`);
+    this.bevestiging.push({ soort: 'bout', d, L: b.L, klem, pos, dir: norm(dir), mat: this.bevMat, label, gat: d + this.cat.bev.bouten.slottbult.gatspeling_mm });
+  }
+
+  /**
+   * Schroef. door = dikte van het eerste (vast te zetten) deel,
+   * ontvang = beschikbare diepte in het tweede deel.
+   */
+  schroef({ pos, dir, door, ontvang = Infinity, type, label, inslag }) {
+    const s0 = this.cat.bev.schroeven[type];
+    const gewenst = door + (inslag ?? Math.max(8 * s0.diameter, door));
+    const maxL = door + ontvang - 5;
+    let s = this.cat.kiesSchroef(type, Math.min(gewenst, maxL));
+    if (s.L > maxL) {
+      const korter = [...s0.lengtes].reverse().find((l) => l <= maxL);
+      if (korter) s = { ...s, L: korter };
+      else this.melding('let op', `${label}: geen ${s0.naam_nl} kort genoeg (max ${Math.round(maxL)} mm).`);
+    }
+    this.bevestiging.push({ soort: 'schroef', type, d: s.d, L: s.L, pos, dir: norm(dir), mat: this.bevMat, label, voorboor: s0.voorboren_mm });
+  }
+
+  // ---------- annotaties ----------
+  /** Maatlijn. view: voor|zij|boven ; richting: h|v ; zijde: boven|onder|links|rechts */
+  maat(view, p1, p2, richting, zijde, niveau = 0, tekst) {
+    this.maten.push({ view, p1, p2, richting, zijde, niveau, tekst });
+  }
+  tekst(view, p, tekst, dx = 0, dy = 0) { this.teksten.push({ view, p, tekst, dx, dy }); }
+  stap(tekst) { this.stappen.push(tekst); }
+  infoRegel(label, waarde) { this.info.push({ label, waarde }); }
+}

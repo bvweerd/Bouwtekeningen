@@ -1,0 +1,55 @@
+# Afwerkingen. Gelezen door de configurator. Prijzen INDICATIEF (SEK, 2026).
+# dekking = m2 per liter per laag (op geschaafd hout).
+
+afwerkingen:
+  geen:
+    naam_nl: Geen afwerking
+    buiten: true
+    binnen: true
+  traolja:
+    naam_nl: Houtolie buiten (träolja / terrassolja)
+    buiten: true
+    binnen: false
+    dekking_m2_per_l: 10
+    lagen: 2
+    prijs_per_l: 110
+    verpakkingen_l: [1, 3, 5]
+    opmerking: "Geïmpregneerd hout eerst ~1 seizoen laten drogen."
+  linoljefarg:
+    naam_nl: Lijnolieverf (linoljefärg), dekkend
+    buiten: true
+    binnen: true
+    dekking_m2_per_l: 12
+    lagen: 2
+    prijs_per_l: 260
+    verpakkingen_l: [0.75, 2.5]
+    opmerking: "Klassiek Zweeds; goed op onbehandeld vuren. Grondlaag met gekookte lijnolie."
+  lasyr:
+    naam_nl: Transparante beits (lasyr)
+    buiten: true
+    binnen: false
+    dekking_m2_per_l: 9
+    lagen: 2
+    prijs_per_l: 170
+    verpakkingen_l: [1, 3]
+  mobelolja:
+    naam_nl: Meubelolie / hardwax-olie (binnen)
+    buiten: false
+    binnen: true
+    dekking_m2_per_l: 15
+    lagen: 2
+    prijs_per_l: 300
+    verpakkingen_l: [0.5, 1]
+  lack:
+    naam_nl: Blanke lak, mat (binnen)
+    buiten: false
+    binnen: true
+    dekking_m2_per_l: 12
+    lagen: 3
+    prijs_per_l: 250
+    verpakkingen_l: [0.5, 1]
+
+schuurpapier:
+  naam_nl: Schuurpapier K80 + K120 (sliprondeller/ark)
+  m2_per_pak: 3
+  prijs_per_pak: 89
