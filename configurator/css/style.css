@@ -136,7 +136,7 @@ ol.stappen li { margin: 0 0 10px; padding-left: 4px; }
 
 @media (max-width: 860px) {
   .indeling { grid-template-columns: 1fr; }
-  .paneel { border-right: 0; border-bottom: 1px solid var(--lijn); }
+  .paneel { border-right: 0; border-bottom: 1px solid var(--lijn); padding: 14px 16px 24px; }
   .kop { padding: 10px 16px; }
   .ontwerpkeuze, .ontwerpkeuze select { width: 100%; min-width: 0; }
   .viewer { min-height: 60vh; }
