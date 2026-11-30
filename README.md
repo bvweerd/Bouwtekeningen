@@ -28,19 +28,22 @@ python3 -m http.server 8000     # in de hoofdmap van deze repository
 (Een webserver is nodig omdat de configurator de catalogus-YAML inleest.
 Online kan het via GitHub Pages: Settings → Pages → deploy from branch, map `/`.)
 
-### Ontwerpen
+### Ontwerpen (58)
 
-| Ontwerp | Instelbaar |
+Alle afmetingen zijn instelbaar, net als (afhankelijk van het ontwerp) de houtmaten, het soort blad (losse planken, zelf verlijmd of plaat), de bevestiging en de afwerking.
+
+| Categorie | Ontwerpen |
 |---|---|
-| Werkbank | L × D × H, overstek, blad (verlijmd/planken/plaat), poten, regels, onderplank |
-| Picknicktafel | lengte, bladplanken, tafel- en zithoogte, overstek, hoek van de poten, hout, blad (losse planken of verlijmd) |
-| Bijzettafel / salontafel | L × B × H, overstek, blad (verlijmd/planken/plaat), richting van de planken, poten, zarge, onderplank |
-| Plantenbak / moestuinbak | L × B, aantal plankrijen, verhoogd op poten (met latten-bodem), planken, palen |
-| Wijnrek | flessen per rij, rijen, diepte, staanders, latten |
-| Tuinbank met rugleuning | lengte, zithoogte/-diepte, rughoek, rughoogte, armleuningen, planken |
-| Loungebank buiten | idem, lager/dieper/schuiner, brede armleuningen |
-| TV-meubel | L × D × H, vakken, legplanken, achterwand, plaatmateriaal, poten |
-| Schommelbank | banklengte, zitting, rug, hoogte bovenbalk, spreiding poten (A-frame + kettingen) |
+| Tuin & terras | Picknicktafel, Tuinbank met rugleuning, Loungebank buiten, Schommelbank, Plantenbak / moestuinbak, Tuinbank zonder leuning, Bar-/statafel buiten, Kruk / voetenbank buiten, Pottafel / planteringsbord, Tuintafel, Kussenkist / tuinkist, Plantentrap / etagère, Laarzen-/schoenenrek buiten, Vlonder / tegelvlonder, Fietsenrek, Houtopslag (vedförråd), Pergola, Vogelhuisje / nestkast, Hangende schommelbank (zonder frame), Picknicktafel voor kinderen, Loungetafel buiten, Bankje voor de vuurplaats |
+| Woonkamer | Bijzettafel, TV-meubel, Kruk / opstapje, Plantentafel binnen, Salontafel, Voetenbank, Boekenkast, Platenkast (LP's), Haardhoutrek binnen, Ladderrek, Wandplank met consoles |
+| Keuken & eetkamer | Wijnrek, Eetbank, Eettafel, Keukenwandrek met haken, Kruidenrek |
+| Slaapkamer & kinderkamer | Kindertafel, Nachtkastje, Speelgoedkist, Kledingrek (open garderobe), Bedframe met lattenbodem |
+| Opbergen | Halbankje met schoenenrek, Schoenenkast (open), Vakkenkast / kubuskast, Opbergkist (schuur/terras) |
+| Werkplaats | Werkbank, Rek voor restmateriaal, Voorraadstelling (schuur/kelder), Zaagbok / schraag |
+| Badkamer & sauna | Handdoekenladder, Douchemat / badmat van latten, Badkamerkrukje / douchebank, Tafel voor de sauna-veranda |
+| Seizoen & decoratie | Fotolijst / spiegellijst, Houten kerstboom, Kräftskiva-tafel (extra lang) |
+
+Ontwerpen die op elkaar lijken delen een familie: tafel (`tafel.js`), kast (`kast.js`), kist (`kist.js`), stelling (`stelling.js`) en ladder (`ladder.js`). Varianten met andere standaardmaten staan in `varianten.js`.
 
 Het blad is een gedeeld onderdeel (`configurator/js/ontwerpen/blad.js`) dat elk nieuw ontwerp kan gebruiken.
 
@@ -49,7 +52,7 @@ Een nieuw ontwerp toevoegen: zie [PLAN.md §5](PLAN.md#5-een-nieuw-ontwerp-toevo
 ## Documenten
 
 - [PLAN.md](PLAN.md): aanpak, techniek, fasering
-- [IDEEEN.md](IDEEEN.md): ideeënlijst met 95 meubels (backlog)
+- [IDEEEN.md](IDEEEN.md): ideeënlijst met 95 meubels, waarvan 56 in de configurator
 - [catalogus/](catalogus/): Zweedse houtmaten, bevestigingsmiddelen, afwerkingen (+ prijzen)
 - [docs/ergonomie.md](docs/ergonomie.md): standaard zit- en tafelhoogtes
 - [docs/verbindingen.md](docs/verbindingen.md): schroeven, bouten, pocket holes, voorboren
