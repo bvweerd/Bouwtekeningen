@@ -1,5 +1,6 @@
-// Register van alle ontwerpen. Nieuw ontwerp: maak een bestand in deze map
-// (zie bijzettafel.js of werkbank.js als voorbeeld) en voeg het hier toe.
+// Register van alle ontwerpen. Nieuw ontwerp: maak een bestand in deze map,
+// of voeg een preset toe aan een familie (tafels.js, kasten.js, ...), en registreer het hier.
+// `categorie` bepaalt de groep in de keuzelijst.
 import picknicktafel from './picknicktafel.js';
 import bijzettafel from './bijzettafel.js';
 import werkbank from './werkbank.js';
@@ -9,5 +10,17 @@ import tuinbank from './tuinbank.js';
 import loungebank from './loungebank.js';
 import tvmeubel from './tvmeubel.js';
 import schommelbank from './schommelbank.js';
+import * as tafels from './tafels.js';
 
-export const ontwerpen = [werkbank, picknicktafel, bijzettafel, plantenbak, wijnrek, tuinbank, loungebank, tvmeubel, schommelbank];
+const cat = (o, c) => (o.categorie ? o : { ...o, categorie: c });
+
+export const ontwerpen = [
+  cat(werkbank, 'Werkplaats'),
+  cat(picknicktafel, 'Tuin & terras'), cat(tuinbank, 'Tuin & terras'), cat(loungebank, 'Tuin & terras'),
+  cat(schommelbank, 'Tuin & terras'), cat(plantenbak, 'Tuin & terras'),
+  bijzettafel, cat(tvmeubel, 'Woonkamer'),
+  cat(wijnrek, 'Keuken & eetkamer'),
+  ...Object.values(tafels),
+];
+
+export const CATEGORIEEN = ['Tuin & terras', 'Woonkamer', 'Keuken & eetkamer', 'Slaapkamer & kinderkamer', 'Opbergen', 'Werkplaats', 'Badkamer & sauna', 'Seizoen & decoratie'];

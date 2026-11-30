@@ -1,7 +1,7 @@
 // Configurator-interface: formulier, tabs, rendering en downloads.
 import yaml from 'js-yaml';
 import { Catalogus } from './catalogus.js';
-import { ontwerpen } from './ontwerpen/index.js';
+import { ontwerpen, CATEGORIEEN } from './ontwerpen/index.js';
 import { bereken, standaardParams } from './bereken.js';
 import { maakTekeningen } from './tekening2d.js';
 import { Viewer } from './viewer3d.js';
@@ -311,7 +311,11 @@ async function start() {
   kopHoogte(); window.addEventListener('resize', kopHoogte);
   viewer = new Viewer($('#viewer'));
   const sel = $('#ontwerp');
-  sel.innerHTML = ontwerpen.map((o) => `<option value="${o.id}">${esc(o.naam)}</option>`).join('');
+  const cats = [...CATEGORIEEN, ...new Set(ontwerpen.map((o) => o.categorie))].filter((c, i, a) => a.indexOf(c) === i);
+  sel.innerHTML = cats.map((c) => {
+    const lijst = ontwerpen.filter((o) => (o.categorie ?? 'Overig') === c).sort((a, b) => a.naam.localeCompare(b.naam, 'nl'));
+    return lijst.length ? `<optgroup label="${esc(c)}">${lijst.map((o) => `<option value="${o.id}">${esc(o.naam)}</option>`).join('')}</optgroup>` : '';
+  }).join('');
   const kies = (o, p = {}) => { ontwerp = o; params = { ...standaardParams(o), ...p }; sel.value = o.id; bouwFormulier(); update(); };
   const h = leesHash(); kies(h.o, h.p);
   sel.addEventListener('change', () => kies(ontwerpen.find((o) => o.id === sel.value)));

@@ -117,7 +117,7 @@ export default {
     // ---- sterkte ----
     const stappen = [-xInner, ...midX.map((x) => x + tr / 2), xInner].sort((a, c) => a - c);
     let maxVeld = 0; for (let i = 1; i < stappen.length; i++) maxVeld = Math.max(maxVeld, stappen[i] - stappen[i - 1]);
-    const spanBlad = blad.type !== 'plaat' && blad.richting === 'breedte' ? 2 * Y - tr : maxVeld;
+    const spanBlad = blad.type === 'planken' ? (blad.richting === 'breedte' ? 2 * Y - tr : maxVeld) : Math.min(maxVeld, 2 * Y - tr);
     b.buiging({ naam: 'Blad (100 kg / hameren midden in een veld)', L: spanBlad, t: tt, w: blad.wSterkte ?? 300, n: blad.type === 'planken' ? 2 : 1, P: 1000 });
     b.buiging({ naam: 'Lange regel boven', L: 2 * (X - wl), t: wr, w: tr, n: 2, P: 2000 });
 
