@@ -32,8 +32,10 @@ Online kan het via GitHub Pages: Settings → Pages → deploy from branch, map 
 
 | Ontwerp | Instelbaar |
 |---|---|
-| Picknicktafel | lengte, aantal bladplanken, tafel- en zithoogte, overstek, pootHoek, houtsoort, plankmaten, RVS/verzinkt, afwerking |
-| Bijzettafel / salontafel | L × B × H, overstek, blad (limfog 18/28 of planken), poten, zarge, onderplank, afwerking |
+| Picknicktafel | lengte, aantal bladplanken, tafel- en zithoogte, overstek, hoek van de poten, houtsoort, plankmaten, blad (losse planken of verlijmd), RVS/verzinkt, afwerking |
+| Bijzettafel / salontafel | L × B × H, overstek, blad (verlijmde planken, losse planken of plaat: limfog/multiplex), richting van de planken, rippen, deuvels, poten, zarge, onderplank, afwerking |
+
+Het blad is een gedeeld onderdeel (`configurator/js/ontwerpen/blad.js`) dat elk nieuw ontwerp kan gebruiken.
 
 Een nieuw ontwerp toevoegen: zie [PLAN.md §5](PLAN.md#5-een-nieuw-ontwerp-toevoegen).
 

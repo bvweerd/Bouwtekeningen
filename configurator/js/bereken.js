@@ -27,7 +27,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   const stuklijst = maakStuklijst(b.delen);
   const zaagplan = maakZaagplan(stuklijst, cat, parseVoorraad(opties.voorraad));
   for (const s of zaagplan.secties) for (const pl of s.planken) if (pl.te_lang) b.melding('fout', `Stuk ${s.doorsnede} past niet in een koopbare lengte.`);
-  const bevestiging = maakBevestigingslijst(b.bevestiging, cat, { lijm: b.lijm ?? 0, buiten: ontwerp.buiten });
+  const bevestiging = maakBevestigingslijst(b.bevestiging, cat, { lijm: b.lijm ?? 0, buiten: ontwerp.buiten, overig: b.overig });
   const afwerking = maakAfwerking(b.delen, cat, p.afwerking);
   const kosten = maakKosten({ zaagplan, bevestiging, afwerking });
   const res = { ontwerp, params: p, cat, model: b, stuklijst, zaagplan, bevestiging, afwerking, kosten, grenzen: grenzen(b.delen) };

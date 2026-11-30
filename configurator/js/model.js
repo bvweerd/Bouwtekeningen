@@ -125,6 +125,9 @@ export class Bouwer {
     this.meldingen = [];
     this.stappen = [];
     this.info = [];
+    this.overig = [];       // extra artikelen: {naam, aantal, prijsSt, verpakkingen, toelichting}
+    this.extraTijd = [];    // extra werk: {label, min}
+    this.lijm = 0;          // aantal lijmverbindingen (à 5 ml)
   }
 
   melding(type, tekst) { if (!this.meldingen.some((m) => m.tekst === tekst)) this.meldingen.push({ type, tekst }); }
@@ -145,15 +148,19 @@ export class Bouwer {
   deel(o) {
     const { t, w } = parseMaat(o.doorsnede);
     const groep = o.groep ?? this._groep(o.doorsnede, o.groepen);
-    const d = maakDeel({ ...o, t, w, groep });
+    const d = maakDeel({ ...o, t, w: o.rip ?? w, groep });
+    if (o.rip) { d.rip = o.rip; d.ripSneden = o.ripSneden ?? 1; }
     this._checkLengte(d);
     this.delen.push(d);
     return d;
   }
 
   /** As-parallel blok tussen min en max; de doorsnede bepaalt de oriëntatie. */
+  /** o.rip = werkelijke breedte na rippen (in de lengte zagen) op de tafelzaag */
   blok(o) {
-    const { t, w } = parseMaat(o.doorsnede);
+    const { t, w: w0 } = parseMaat(o.doorsnede);
+    const w = o.rip ?? w0;
+    if (o.rip && o.rip > w0 + EPS) throw new Error(`${o.naam}: rippen tot ${o.rip} mm kan niet uit ${o.doorsnede}`);
     const m = sub(o.max, o.min).map(Math.abs);
     const idx = [0, 1, 2].sort((a, b) => m[a] - m[b]);
     let [iT, iW, iL] = idx;

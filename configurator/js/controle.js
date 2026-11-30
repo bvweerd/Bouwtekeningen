@@ -59,9 +59,9 @@ export function controleer(res) {
     if (d > 1) melding('fout', `Controle: ${naam(a)} en ${naam(b)} overlappen ${Math.round(d)} mm.`);
     buren[i].add(j); buren[j].add(i); // raken of overlappen
   }
-  const gezien = new Set([0]), stapel = [0];
+  const gezien = new Set(delen.length ? [0] : []), stapel = delen.length ? [0] : [];
   while (stapel.length) for (const j of buren[stapel.pop()]) if (!gezien.has(j)) { gezien.add(j); stapel.push(j); }
-  if (delen.length && gezien.size < delen.length) {
+  if (!res.model.afgebroken && delen.length && gezien.size < delen.length) {
     const los = delen.filter((_, i) => !gezien.has(i)).map(naam);
     melding('fout', `Controle: ${los.length} onderdeel/onderdelen raken de rest niet: ${[...new Set(los)].slice(0, 4).join(', ')}.`);
   }

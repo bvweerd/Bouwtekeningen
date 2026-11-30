@@ -37,7 +37,10 @@ export function schatUren(res) {
   add(`${nb} bouten`, nb * MIN.bout);
   add(`${ns} schroeven`, ns * MIN.schroef);
   add(`${np} pocket holes`, np * MIN.pocket);
-  add('Lijmen', (res.model.lijm ?? 0) * MIN.lijm);
+  add('Lijmen', Math.min(res.model.lijm ?? 0, 40) * MIN.lijm);
+  const ripM = delen.reduce((t, d) => t + (d.rip ? (d.lengte / 1000) * (d.ripSneden ?? 1) : 0), 0);
+  add(`Rippen ${ripM.toFixed(1).replace('.', ',')} m op de tafelzaag`, ripM * MIN.rippen);
+  for (const x of res.model.extraTijd ?? []) add(x.label, x.min);
   const montage = (m - MIN.opzet) * MIN.montageToeslag;
   add('Passen, klemmen, haaks zetten', montage);
   const m2 = res.afwerking.m2;

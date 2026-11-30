@@ -74,8 +74,18 @@ function bouwFormulier() {
   for (const [naam, lijst] of groepen) {
     const fs = document.createElement('fieldset');
     fs.innerHTML = `<legend>${esc(naam)}</legend>`;
-    for (const p of lijst) fs.appendChild(veld(p));
+    for (const p of lijst) { const el = veld(p); el.dataset.param = p.id; fs.appendChild(el); }
     form.appendChild(fs);
+  }
+  zichtbaarheid();
+}
+
+/** Velden die bij de huidige keuzes niet van toepassing zijn, verbergen. */
+function zichtbaarheid() {
+  const pp = { ...standaardParams(ontwerp), ...params };
+  for (const def of ontwerp.parameters) {
+    const el = document.querySelector(`.veld[data-param="${def.id}"]`);
+    if (el) el.hidden = def.zichtbaar ? !def.zichtbaar(pp) : false;
   }
 }
 
@@ -112,7 +122,7 @@ function veld(p) {
 
 // ---------- berekenen + tonen ----------
 let timer = null, tekeningVerouderd = true;
-function plan() { clearTimeout(timer); timer = setTimeout(update, 60); }
+function plan() { zichtbaarheid(); clearTimeout(timer); timer = setTimeout(update, 60); }
 
 function update() {
   res = bereken(ontwerp, params, cat, { voorraad: voorraadTekst, verkoop: verkoopInst });
@@ -159,7 +169,7 @@ function stukHtml(st, p) {
 
 function toonZaag() {
   const rijen = res.stuklijst.map((r) => `<tr><td class="n">${r.pos}</td><td class="n">${r.aantal}×</td><td>${esc(r.naam)}${r.opmerking ? `<br><small>${esc(r.opmerking)}</small>` : ''}</td>
-    <td>${r.soort === 'plaat' ? `plaat ${r.t} mm` : esc(r.doorsnede.replace('x', ' × '))}</td><td class="n">${r.soort === 'plaat' ? `${Math.round(r.plaat.b)} × ${Math.round(r.plaat.l)}` : Math.round(r.lengte)}</td><td>${hoek(r)}</td><td>${esc(kort(cat.naamGroep(r.groep)))}</td></tr>`).join('');
+    <td>${r.soort === 'plaat' ? `plaat ${r.t} mm` : esc(r.doorsnede.replace('x', ' × ')) + (r.rip ? ` → <strong>${Math.round(r.rip)}</strong>` : '')}</td><td class="n">${r.soort === 'plaat' ? `${Math.round(r.plaat.b)} × ${Math.round(r.plaat.l)}` : Math.round(r.lengte)}</td><td>${hoek(r)}</td><td>${esc(kort(cat.naamGroep(r.groep)))}</td></tr>`).join('');
   const max = Math.max(...cat.standaardlengtes);
   const t = res.zaagplan.totaal;
   const pct = (x) => (t.gekochtM > 0 ? `${((x / t.gekochtM) * 100).toFixed(1).replace(".", ",")}%` : "—");

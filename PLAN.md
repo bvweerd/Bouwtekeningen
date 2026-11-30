@@ -129,6 +129,8 @@ Bouwtekeningen/
    - `b.blok({naam, doorsnede:'45x95', min:[x,y,z], max:[x,y,z]})` maakt een recht onderdeel.
    - `b.deel({naam, doorsnede, poly:[...4 punten], n, as, lengte, hoekA, hoekB})` maakt een schuin onderdeel.
    - `b.plaat({naam, soort:'limfog_furu', dikte:18, min, max})` maakt een plaat.
+   - `bouwBlad(b, p, {x0,x1,y0,y1,z})` (uit `blad.js`, met `...bladParameters({...})`) maakt een blad als plaat, losse planken of verlijmd.
+   - `b.blok({..., rip: 87})` maakt een plank die in de lengte op breedte gezaagd (geript) wordt.
    - `b.bout({pos, dir, klem})` en `b.schroef({pos, dir, door, ontvang, type})` plaatsen bevestigingsmiddelen.
    - `b.maat('voor'|'zij'|'boven', p1, p2, 'h'|'v', zijde, niveau)` zet een maatlijn op de tekening.
    - `b.melding('fout'|'let op'|'info', tekst)`, `b.infoRegel(label, waarde)` en `b.stap(tekst)` zorgen voor meldingen, informatie en montagestappen.
@@ -188,6 +190,10 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 - [x] Eenvoudige sterktecontrole: doorbuiging en buigspanning van zit- en bladplanken, kantelen.
 - [x] Automatische controle bij elke wijziging (zie §10).
 - [x] Snijverlies, nesting van verstekstukken, reststukken (bewaren of afval) en eigen reststukken gebruiken.
+- [x] Blad als gedeeld onderdeel met drie soorten:
+  - plaat (limfog, multiplex);
+  - losse planken met een instelbare spleet;
+  - zelf verlijmde planken, met rippen tot de exacte maat, deuvels, en berekening van lijm, klemmen en werktijd.
 - [x] Verkoopprijs-suggestie (hobby): tijdschatting, uurtarief, opslag, slijtage, marktvergelijking.
 - [ ] Winkelkeuze: prijzen per winkel in de catalogus.
 - [ ] Na het bouwen: foto's en lessen bij elk ontwerp.

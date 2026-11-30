@@ -13,8 +13,8 @@ export function maakStuklijst(delen) {
     const hk = [Math.abs(d.hoekA), Math.abs(d.hoekB)].map((h) => h.toFixed(1)).sort().join('/');
     const key = d.soort === 'plaat'
       ? `P|${d.groep}|${d.t}|${rnd(d.plaat.b)}|${rnd(d.plaat.l)}|${d.naam}`
-      : `B|${d.groep}|${d.doorsnede}|${rnd(d.lengte)}|${hk}|${d.naam}`;
-    if (!map.has(key)) map.set(key, { key, naam: d.naam, soort: d.soort, groep: d.groep, doorsnede: d.doorsnede, t: d.t, w: d.w, lengte: d.lengte, hoekA: d.hoekA, hoekB: d.hoekB, plaat: d.plaat, opmerking: d.opmerking, delen: [] });
+      : `B|${d.groep}|${d.doorsnede}|${rnd(d.lengte)}|${hk}|${d.naam}|${d.rip ? rnd(d.rip) : ''}`;
+    if (!map.has(key)) map.set(key, { key, naam: d.naam, soort: d.soort, groep: d.groep, doorsnede: d.doorsnede, t: d.t, w: d.w, lengte: d.lengte, hoekA: d.hoekA, hoekB: d.hoekB, plaat: d.plaat, rip: d.rip, opmerking: d.rip ? [`rippen tot ${rnd(d.rip)} mm breed`, d.opmerking].filter(Boolean).join(' · ') : d.opmerking, delen: [] });
     map.get(key).delen.push(d);
   }
   const lijst = [...map.values()].sort((a, b) =>
@@ -163,7 +163,7 @@ function verpakking(aantal, opties) {
   return { tekst: `${n} × fp ${g}`, stuks: n * g };
 }
 
-export function maakBevestigingslijst(bev, cat, { lijm = 0, buiten = true } = {}) {
+export function maakBevestigingslijst(bev, cat, { lijm = 0, buiten = true, overig = [] } = {}) {
   const map = new Map();
   const matNaam = (m) => cat.bev.materialen[m]?.naam ?? m;
   for (const f of bev) {
@@ -187,10 +187,15 @@ export function maakBevestigingslijst(bev, cat, { lijm = 0, buiten = true } = {}
       regels.push({ naam: `${s.naam_nl} ${String(s.diameter).replace('.', ',')}×${e.L}`, sv: s.naam_sv, mat: matNaam(e.mat), aantal: e.aantal, kopen: v.tekst, prijsSt, prijs: r1(prijsSt * v.stuks), toelichting: `${s.voorboren_mm ? `voorboren Ø${String(s.voorboren_mm).replace('.', ',')} bij kopse kant – ` : ''}${[...e.labels].join(', ')}` });
     }
   }
+  for (const o of overig) {
+    const v = verpakking(o.aantal, o.verpakkingen);
+    regels.push({ naam: o.naam, sv: o.sv ?? '', mat: '', aantal: o.aantal, kopen: v.tekst, prijsSt: o.prijsSt, prijs: r1(o.prijsSt * v.stuks), toelichting: o.toelichting ?? '' });
+  }
   if (lijm > 0) {
     const l = buiten ? cat.bev.overig.lijm_buiten : cat.bev.overig.lijm_binnen;
-    const n = Math.max(1, Math.ceil((lijm * l.ml_per_verbinding) / l.inhoud_ml));
-    regels.push({ naam: l.naam_nl, sv: '', mat: '', aantal: lijm, kopen: `${n} × ${l.inhoud_ml} ml`, prijsSt: l.prijs, prijs: n * l.prijs, toelichting: `${lijm} lijmverbindingen` });
+    const ml = lijm * l.ml_per_verbinding;
+    const n = Math.max(1, Math.ceil(ml / l.inhoud_ml));
+    regels.push({ naam: l.naam_nl, sv: '', mat: '', aantal: `${Math.round(ml)} ml`, kopen: `${n} × ${l.inhoud_ml} ml`, prijsSt: l.prijs, prijs: r1(n * l.prijs), toelichting: `± ${Math.round(ml)} ml` });
   }
   return regels;
 }

@@ -128,9 +128,13 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true } = {}
     out += `<polygon points='${pts}' fill='rgb(${shade},${shade},${Math.max(shade - 4, 0)})' stroke='#111' stroke-width='0.3' stroke-linejoin='round'/>`;
   }
   if (bevestiging) {
+    // verborgen? kijk vanaf de kop richting kijker of er hout tussen zit
+    const binnenDeel = (p) => res.model.delen.some((d) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) < -0.5));
+    const zichtbaar = (b) => { for (let k = 2; k < 1500; k += 4) if (binnenDeel(add(b.pos, mul(V.d, -k)))) return false; return true; };
     for (const b of res.model.bevestiging) {
       const c = dot(b.dir, V.d);
       if (c < 0.98 || b.type === 'snedskruv') continue; // alleen kop naar kijker; pocket holes zitten binnen
+      if (!zichtbaar(b)) continue;
       const [x, y] = map(b.pos);
       if (b.soort === 'bout') {
         const r = Math.max(0.8, (b.gat * s) / 2);
@@ -204,7 +208,7 @@ function titelblok(res, x, y, w, h, { blad, totaal, schaal, titel }) {
 }
 
 function paramTekst(res) {
-  return res.ontwerp.parameters.filter((p) => p.type === 'getal').map((p) => `${p.id}=${res.params[p.id]}`).join(' ');
+  return res.ontwerp.parameters.filter((p) => p.type === 'getal' && (!p.zichtbaar || p.zichtbaar(res.params))).map((p) => `${p.id}=${res.params[p.id]}`).join(' ');
 }
 
 function kiesSchaal(maxS) { return SCHALEN.find((d) => 1 / d <= maxS + 1e-9) ?? 100; }
@@ -418,7 +422,7 @@ function bladenOnderdelen(res, start) {
   flush();
   // stuklijst rechts op eerste blad
   const kol = [{ t: 'Pos', w: 8 }, { t: 'St', w: 7, r: true }, { t: 'Onderdeel', w: 30 }, { t: 'Doorsnede', w: 20 }, { t: 'Lengte', w: 14, r: true }, { t: 'Hoek', w: 18 }, { t: 'Hout', w: 31 }];
-  const rows = rijen.map((r) => [r.pos, r.aantal, r.naam, r.soort === 'plaat' ? `${r.t}×${rnd(r.plaat.b)}` : r.doorsnede.replace('x', '×'), rnd(r.lengte), hoekTekst(r), res.cat.naamGroep(r.groep).split(/[,(]/)[0]]);
+  const rows = rijen.map((r) => [r.pos, r.aantal, r.naam, r.soort === 'plaat' ? `${r.t}×${rnd(r.plaat.b)}` : r.doorsnede.replace('x', '×') + (r.rip ? `→${rnd(r.rip)}` : ''), rnd(r.lengte), hoekTekst(r), res.cat.naamGroep(r.groep).split(/[,(]/)[0]]);
   const tx = 270;
   let t = tabel(tx, 16, kol, rows);
   let extra = txt(tx, 14, 'STUKLIJST', { size: 3, weight: 'bold' });
