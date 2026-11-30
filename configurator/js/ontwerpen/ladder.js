@@ -1,0 +1,117 @@
+// Leunende ladder tegen de muur: twee schuine stijlen (parallellogram), met
+// horizontale legplanken op klosjes (ladderrek, plantentrap) of sporten van rondhout
+// (handdoekenladder). Bovenregel achter voor stijfheid, bovenkant aan de muur zetten.
+import { parseMaat } from '../catalogus.js';
+import { rad, norm } from '../model.js';
+
+const MAT_BUITEN = {
+  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
+  gran: { label: 'Onbehandeld vuren', groepen: ['konstruktionsvirke', 'panel'] },
+};
+
+/** preset: {id,naam,sv,categorie,beschrijving,buiten,soort:'legplank'|'sport',std,bereik} */
+export function maakLadder(preset) {
+  const s = preset.std, r = preset.bereik, buiten = !!preset.buiten;
+  const sport = preset.soort === 'sport';
+  return {
+    id: preset.id, naam: preset.naam, sv: preset.sv, categorie: preset.categorie, buiten, beschrijving: preset.beschrijving,
+    parameters: [
+      { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.hoogte[0], max: r.hoogte[1], stap: 10, standaard: s.hoogte },
+      { id: 'breedte', label: 'Breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.breedte[0], max: r.breedte[1], stap: 10, standaard: s.breedte },
+      { id: 'hoek', label: 'Hoek t.o.v. de muur', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 8, max: 25, stap: 1, standaard: s.hoek },
+      { id: 'treden', label: sport ? 'Aantal sporten' : 'Aantal legplanken', groep: 'Afmetingen', type: 'getal', min: 2, max: r.treden ?? 8, stap: 1, standaard: s.treden },
+      ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
+      { id: 'stijl', label: 'Stijlen', groep: 'Materiaal', type: 'keuze', standaard: s.stijl, opties: (buiten ? ['45x70', '45x95'] : ['45x45', '45x70', '21x69', '21x95']).map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
+      ...(sport ? [] : [{ id: 'plank', label: 'Legplanken', groep: 'Materiaal', type: 'keuze', standaard: s.plank, opties: (buiten ? ['28x120', '28x145', '22x95'] : ['21x95', '21x118', '22x145']).map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) }]),
+      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: buiten ? 'traolja' : 'mobelolja' },
+    ],
+    groepen: (p) => (buiten ? MAT_BUITEN[p.materiaal].groepen : ['planhyvlat', 'konstruktionsvirke', 'panel', 'rundstav']),
+    bevMat: () => (buiten ? 'rvs_a2' : 'forzinkad'),
+    bouw(p, b) { bouwLadder(p, b, preset); },
+  };
+}
+
+function bouwLadder(p, b, preset) {
+  const buiten = !!preset.buiten, sport = preset.soort === 'sport';
+  const { t: ts, w: ws } = parseMaat(p.stijl);              // ts langs X, ws in het schuine vlak
+  const H = p.hoogte, Bw = p.breedte, a = rad(p.hoek), ta = Math.tan(a), ca = Math.cos(a);
+  const wh = ws / ca;
+  const yA = (z) => -(H - z) * ta;                           // achterkant stijl; muur op y = 0
+  const yV = (z) => yA(z) - wh;                              // voorkant stijl
+  const xi = Bw / 2 - ts;                                    // binnenkant stijl
+  const schroef = buiten ? 'konstruktionsskruv5' : 'traskruv';
+
+  for (const s of [1, -1]) {
+    const x0 = s > 0 ? xi : -Bw / 2;
+    const poly = [[x0, yV(0), 0], [x0, yA(0), 0], [x0, yA(H), H], [x0, yV(H), H]];
+    b.deel({ naam: 'Stijl', doorsnede: p.stijl, poly, n: [1, 0, 0], as: norm([0, ta, 1]), lengte: H / ca + ws * ta, hoekA: p.hoek, hoekB: p.hoek, opmerking: 'beide uiteinden parallel, horizontaal in het werk' });
+  }
+  // bovenregel achter tegen de muur
+  const zBR = H - 80;
+  const br = sport ? '21x43' : '21x69';
+  const { t: tbr, w: wbr } = parseMaat(br);
+  // bovenregel binnen de stijl op zijn laagste punt (stijl helt naar achter)
+  const yBR = yA(zBR) - 2;
+  b.blok({ naam: 'Bovenregel', doorsnede: br, groepen: buiten ? ['tryckimpregnerat', 'trall', 'planhyvlat'] : ['planhyvlat'], min: [-xi, yBR - tbr, zBR], max: [xi, yBR, zBR + wbr] });
+  for (const s of [1, -1]) b.schroef({ pos: [s * Bw / 2, yBR - tbr / 2, zBR + wbr / 2], dir: [-s, 0, 0], door: ts, ontvang: 60, inslag: 30, type: schroef, label: 'stijl–bovenregel' });
+
+  const n = p.treden;
+  const z0 = sport ? 300 : 250, zN = H - (sport ? 150 : 250);
+  const zs = Array.from({ length: n }, (_, i) => z0 + (i * (zN - z0)) / Math.max(1, n - 1));
+  if (n > 1 && (zN - z0) / (n - 1) < (sport ? 180 : 220)) { b.melding('fout', 'Te veel treden voor deze hoogte.'); b.afgebroken = true; return; }
+
+  if (sport) {
+    const r = '27x27';
+    for (const z of zs) {
+      const yc = (yA(z) + yV(z)) / 2;
+      b.blok({ naam: 'Sport (rondhout ø27)', doorsnede: r, groepen: ['rundstav'], min: [-xi, yc - 13.5, z - 13.5], max: [xi, yc + 13.5, z + 13.5] });
+      for (const s of [1, -1]) b.schroef({ pos: [s * Bw / 2, yc, z], dir: [-s, 0, 0], door: ts, ontvang: 60, inslag: 30, type: schroef, label: 'stijl–sport (+ lijm)' });
+      b.lijm += 2;
+    }
+    b.buiging({ naam: 'Sport (natte handdoeken, 5 kg)', L: 2 * xi, t: 27, w: 27, n: 1, P: 50 });
+  } else {
+    const { t: tp, w: wp } = parseMaat(p.plank);
+    const kl = '21x43', { t: tk, w: wk } = parseMaat(kl);
+    for (const z of zs) {
+      // klosje aan de binnenkant van elke stijl, binnen het stijl-bereik op die hoogte
+      // klosje loopt van de voorkant van de stijl tot tegen de muur; vast in het deel dat tegen de stijl ligt
+      const za = z - wk, ya0 = yV(z) + 3, ya1 = -5, yStijl = (yV(z) + yA(za)) / 2;
+      for (const s of [1, -1]) {
+        const x0 = s > 0 ? xi - tk : -xi;
+        b.blok({ naam: 'Klosje', doorsnede: kl, groepen: buiten ? ['tryckimpregnerat', 'trall', 'planhyvlat'] : ['planhyvlat'], min: [x0, ya0, za], max: [x0 + tk, ya1, z] });
+        b.schroef({ pos: [s > 0 ? x0 : x0 + tk, yStijl, za + wk / 2], dir: [s, 0, 0], door: tk, ontvang: ts, type: buiten ? 'konstruktionsskruv5' : 'traskruv', label: 'klosje–stijl (+ lijm)' });
+        b.lijm += 1;
+      }
+      // legplanken van voorkant stijl tot tegen de muur
+      const D = -5 - yV(z);
+      const np = Math.max(1, Math.round((D + 5) / (wp + 5)));
+      const wE = Math.min(wp, (D - (np - 1) * 5) / np);
+      for (let i = 0; i < np; i++) {
+        const y0 = yV(z) + i * (wE + 5);
+        const over = y0 >= ya0 - 1 && y0 + wE <= ya1 + 1;   // ligt (deels) op het klosje?
+        b.blok({ naam: 'Legplank', doorsnede: p.plank, min: [-xi, y0, z], max: [xi, y0 + wE, z + tp], rip: Math.abs(wE - wp) > 0.01 ? wE : undefined, ripSneden: 1 });
+        const ys = Math.min(ya1 - 8, Math.max(ya0 + 8, y0 + wE / 2));
+        if (ys > y0 + 5 && ys < y0 + wE - 5) for (const s of [1, -1]) b.schroef({ pos: [s * (xi - tk / 2), ys, z + tp], dir: [0, 0, -1], door: tp, ontvang: wk, type: buiten ? 'trallskruv' : 'traskruv', label: 'legplank–klosje' });
+        else b.melding('let op', 'Een legplank ligt voor/achter het klosje: lijm of een extra latje eronder.');
+        void over;
+      }
+    }
+    const Dmax = -5 - yV(zs[0]);
+    b.buiging({ naam: 'Legplank (10 kg potten/boeken)', L: 2 * xi - tk, t: tp, w: Math.min(wp, Dmax), n: 1, P: 100 });
+    b.infoRegel('Diepte legplanken', `${Math.round(-5 - yV(zs[zs.length - 1]))}–${Math.round(Dmax)} mm (onder dieper)`);
+  }
+  b.melding('let op', 'Zet de ladder bovenaan vast aan de muur (hoekijzer of ophangoog), zeker met kinderen of katten in huis.');
+  b.artikel('vinkel70', 2, 'bovenkant aan de muur');
+
+  b.maat('zij', [0, yV(0), 0], [0, 0, 0], 'h', 'onder', 0);
+  b.maat('zij', [0, 0, 0], [0, 0, H], 'v', 'rechts', 0);
+  b.maat('voor', [-Bw / 2, 0, H], [Bw / 2, 0, H], 'h', 'boven', 0);
+  b.tekst('zij', [0, yV(0) + 30, 150], `${p.hoek}°`);
+  b.infoRegel('Buitenmaat (B × D × H)', `${Bw} × ${Math.round(-yV(0))} × ${H} mm`);
+
+  b.stap('Zaag de stijlen met beide uiteinden parallel onder de hoek (zaag één, gebruik die als mal).');
+  b.stap(sport ? 'Boor in de stijlen gaten voor de sporten (Ø4, schroef van buiten in de kopse kant van het rondhout) en verlijm.' : 'Lijm en schroef de klosjes aan de binnenkant van de stijlen, waterpas gemeten (de stijlen staan schuin!).');
+  b.stap('Verbind de stijlen met de bovenregel en controleer dat de ladder niet scheef staat.');
+  if (!sport) b.stap('Leg de legplanken op de klosjes en schroef ze vast.');
+  b.stap('Zet de ladder tegen de muur en zet de bovenkant vast.');
+}

@@ -104,7 +104,7 @@ function bouwKist(p, b, preset) {
     }
     for (let i = 0; i < n; i++) {
       const y0 = -Bd / 2 + i * (wEcht + gap);
-      const rip = Math.abs(wEcht - w) > 0.5 ? wEcht : undefined;
+      const rip = Math.abs(wEcht - w) > 0.01 ? wEcht : undefined;
       if (rip && rip > w) { b.melding('fout', 'Dekselplanken te smal.'); break; }
       b.blok({ naam: 'Dekselplank', doorsnede: p.plank, min: [-L / 2 - ov, y0, hb], max: [L / 2 + ov, y0 + wEcht, hb + t], rip, ripSneden: rip ? 1 : 0 });
       // schroef in het deel van de plank dat boven de dekselregel ligt
