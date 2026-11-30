@@ -109,6 +109,17 @@ groepen:
       - {maat: 28x145, zekerheid: hoog, type: NTR-N, prijs_per_m: 29.95}
       - {maat: 34x145, zekerheid: hoog, prijs_per_m: 31.95}
 
+  rundstav:
+    naam_nl: Rondhout grenen ø27 (getekend als 27×27)
+    naam_sv: Rundstav furu ø27
+    bron: Byggmax 2026-11-30
+    buiten: false
+    prijsfactor: 1.0
+    kleur: "#ecd3a0"
+    lengtes: [2400]
+    doorsneden:
+      - {maat: 27x27, zekerheid: hoog, type: rond ø27, prijs_per_m: 39.95}
+
 platen:
   limfog_furu:
     naam_nl: Verlijmd grenen paneel (meubelpaneel)

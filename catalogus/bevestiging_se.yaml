@@ -88,6 +88,8 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   karbinhake: {naam_nl: "Karabijnhaak met schroefsluiting", naam_sv: "Karbinhake Habo 245", prijs_st: 110}
   katting8:   {naam_nl: "Ketting 8 mm verzinkt, 2 m, max 320 kg", naam_sv: "Kätting 8 mm Habo J8LL varmgalv", prijs_st: 319}
   vinkel70:   {naam_nl: "Hoekbeslag versterkt 70×70×55", naam_sv: "Vinkelbeslag med förstärkning", prijs_st: 8.95}
+  gangjarn75: {naam_nl: "Scharnier 75 mm verzinkt (binnen)", naam_sv: "Gångjärn elzink 75 mm", prijs_st: 25, opmerking: "Byggmax 2-pack 49,95 kr incl. schroeven"}
+  tgangjarn:  {naam_nl: "T-scharnier buiten (Dacromet)", naam_sv: "T-gångjärn T-424 Habo", prijs_st: 121, opmerking: "Byggmax 121 kr (verpakking controleren)"}
   fotplatta:  {naam_nl: "Grondanker / verankeringsset (5 st)", naam_sv: "Förankringssats Hestraplattan", prijs_st: 26}
 
 overig:

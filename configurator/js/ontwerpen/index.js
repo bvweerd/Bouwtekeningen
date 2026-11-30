@@ -12,6 +12,7 @@ import tvmeubel from './tvmeubel.js';
 import schommelbank from './schommelbank.js';
 import * as tafels from './tafels.js';
 import * as kasten from './kasten.js';
+import * as kisten from './kisten.js';
 
 const cat = (o, c) => (o.categorie ? o : { ...o, categorie: c });
 
@@ -23,6 +24,7 @@ export const ontwerpen = [
   cat(wijnrek, 'Keuken & eetkamer'),
   ...Object.values(tafels),
   ...Object.values(kasten),
+  ...Object.values(kisten),
 ];
 
 export const CATEGORIEEN = ['Tuin & terras', 'Woonkamer', 'Keuken & eetkamer', 'Slaapkamer & kinderkamer', 'Opbergen', 'Werkplaats', 'Badkamer & sauna', 'Seizoen & decoratie'];
