@@ -1,0 +1,137 @@
+# Zweedse standaardmaten hout en plaatmateriaal (bouwmarkten: Byggmax, Bauhaus,
+# Beijer, XL-Bygg, Hornbach, lokale brädgård).
+#
+# Alle maten in mm. "doorsnede" = dikte x breedte (gehyvelde, echte maat).
+# zekerheid: hoog   = algemeen verkrijgbaar, bevestigd in online assortiment
+#            middel = gangbaar, maar niet overal / per winkel controleren
+#            laag   = aanname, controleren vóór gebruik
+# prijs_sek_per_m: in te vullen na verhuizing (prijs per löpmeter).
+#
+# Status: eerste versie (2026-11). Controleren bij verhuizing (zie PLAN.md fase 0).
+
+standaardlengtes_mm:
+  # Gangbaar in Zweden in stappen van 300 mm. Kortere lengtes zijn soms
+  # verkrijgbaar als "kapat".
+  lang: [2400, 2700, 3000, 3300, 3600, 3900, 4200, 4500, 4800, 5100, 5400]
+  kort: [900, 1200, 1800, 2100]   # zekerheid: middel
+zaagsnede_mm: 3
+
+groepen:
+
+  konstruktionsvirke:
+    naam_nl: Constructiehout C24, gehyveld (vuren/gran), afgeronde randen
+    naam_sv: Konstruktionsvirke / regel, hyvlat C24
+    gebruik: [frame, poten, regels, binnen, buiten (geverfd of afgedekt)]
+    doorsneden:
+      - {maat: 34x45,  zekerheid: middel}
+      - {maat: 45x45,  zekerheid: hoog}
+      - {maat: 45x70,  zekerheid: hoog}
+      - {maat: 45x95,  zekerheid: hoog}   # bevestigd: Bauhaus "regel Vida 45x95x3000"
+      - {maat: 45x120, zekerheid: middel}
+      - {maat: 45x145, zekerheid: hoog}   # bevestigd: Vida 45x145x4200
+      - {maat: 45x170, zekerheid: middel}
+      - {maat: 45x195, zekerheid: hoog}
+      - {maat: 45x220, zekerheid: middel}
+
+  hyvlat_virke:
+    naam_nl: Gehyveld hout / planken (vuren of grenen)
+    naam_sv: Hyvlat virke, hyvlad gran/furu
+    gebruik: [bladen, zittingen, planken, lijstwerk, binnen]
+    doorsneden:
+      - {maat: 12x45,  zekerheid: laag}
+      - {maat: 15x45,  zekerheid: laag}
+      - {maat: 22x45,  zekerheid: middel}
+      - {maat: 22x70,  zekerheid: middel}
+      - {maat: 22x95,  zekerheid: hoog}
+      - {maat: 22x120, zekerheid: middel}
+      - {maat: 22x145, zekerheid: hoog}
+      - {maat: 22x170, zekerheid: laag}
+      - {maat: 22x195, zekerheid: middel}
+      - {maat: 28x70,  zekerheid: middel}
+      - {maat: 28x95,  zekerheid: middel}
+      - {maat: 28x120, zekerheid: middel}
+      - {maat: 28x145, zekerheid: laag}
+
+  sagat_virke:
+    naam_nl: Ruw gezaagd hout (ongeschaafd)
+    naam_sv: Sågat virke / oråat
+    gebruik: [rustieke buitenmeubels, verborgen frames]
+    doorsneden:
+      - {maat: 22x100, zekerheid: middel}
+      - {maat: 22x150, zekerheid: middel}
+      - {maat: 25x100, zekerheid: middel}
+      - {maat: 25x150, zekerheid: middel}
+      - {maat: 50x100, zekerheid: middel}
+      - {maat: 50x150, zekerheid: middel}
+
+  tryckimpregnerat:
+    naam_nl: Geïmpregneerd hout (groen/bruin), buiten
+    naam_sv: Tryckimpregnerat virke, NTR/AB (ovan mark) - NTR/A (markkontakt)
+    gebruik: [buiten]
+    doorsneden:
+      - {maat: 45x45,   zekerheid: middel}
+      - {maat: 45x70,   zekerheid: hoog}
+      - {maat: 45x95,   zekerheid: hoog}
+      - {maat: 45x120,  zekerheid: middel}
+      - {maat: 45x145,  zekerheid: hoog}
+      - {maat: 45x195,  zekerheid: hoog}
+      - {maat: 70x70,   zekerheid: middel, type: stolpe}
+      - {maat: 95x95,   zekerheid: hoog,   type: stolpe}
+      - {maat: 120x120, zekerheid: middel, type: stolpe}
+
+  trall:
+    naam_nl: Terrasplanken (vlonder)
+    naam_sv: Trall (tryckimpregnerad), räfflad of slät
+    gebruik: [buiten, zittingen, bladen]
+    doorsneden:
+      - {maat: 28x95,  zekerheid: hoog}
+      - {maat: 28x120, zekerheid: hoog}
+      - {maat: 28x145, zekerheid: middel}
+      - {maat: 34x120, zekerheid: middel}
+      - {maat: 34x145, zekerheid: hoog}
+
+  panel:
+    naam_nl: Gevelbekleding/panelen
+    naam_sv: Ytterpanel / innerpanel / råspont
+    gebruik: [kasten, kisten, achterwanden]
+    doorsneden:
+      - {maat: 22x95,  zekerheid: hoog, type: ytterpanel/råspont}  # bevestigd: Bauhaus Moelven 22x95
+      - {maat: 22x120, zekerheid: middel, type: ytterpanel}
+      - {maat: 22x145, zekerheid: middel, type: ytterpanel}
+      - {maat: 14x95,  zekerheid: laag,   type: innerpanel}
+    lengtes: [3000, 3600, 4200, 4500, 4800, 5400]
+
+  plaatmateriaal:
+    limfog_furu:
+      naam_nl: Verlijmd grenen paneel (meubelpaneel)
+      naam_sv: Limfogskiva / hyllplan limfog furu
+      dikte: [18, 28]                   # 18 bevestigd; 28 zekerheid middel
+      breedte: [200, 250, 300, 400, 600]
+      lengte: [800, 1200, 2000, 2400]   # bevestigd voor 18 mm bij Bauhaus
+      zekerheid: hoog
+      referentieprijzen_sek_2026:       # Bauhaus, indicatief
+        18x400x800: 199
+        18x400x1200: 279
+        18x400x2400: 549
+        18x600x2400: 799
+    plywood:
+      naam_sv: Plywood (gran/björk)
+      dikte: [9, 12, 15, 18, 21]
+      formaat: [1220x2440, 1200x2400, 1220x610]
+      zekerheid: middel
+    osb:
+      dikte: [12, 15, 18, 22]
+      formaat: [1200x2400]
+      zekerheid: middel
+
+  rondhout:
+    naam_sv: Rundstav (furu/bok)
+    diameter: [6, 8, 10, 12, 16, 20, 25, 28, 32]
+    lengte: [900, 1000, 2400]
+    zekerheid: middel
+
+bevestiging:
+  schroeven_buiten: rostfri A2/A4 of varmförzinkad (bv. trallskruv 4.2x55)
+  schroeven_binnen: träskruv/konstruktionsskruv geförzinkad
+  slotbouten: [M8, M10, M12]   # slottbult + bricka + mutter
+  houtdeuvels: [8, 10]          # träplugg
