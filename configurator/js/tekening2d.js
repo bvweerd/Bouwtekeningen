@@ -44,13 +44,35 @@ function modelBBox(delen, V) {
 // Voor twee convexe, niet-overlappende delen bestaat er een vlak (een zijvlak
 // van een van beide) dat ze scheidt. Het deel aan de kant van de kijker wordt
 // later getekend. Daarna topologisch sorteren; bij een cyclus valt het terug op diepte.
-function tekenVolgorde(delen, V) {
+function omhulling(pts) { // convexe omhulling 2D (monotone chain)
+  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const kr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const lo = [], hi = [];
+  for (const q of p) { while (lo.length >= 2 && kr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (const q of p.slice().reverse()) { while (hi.length >= 2 && kr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
+  return lo.slice(0, -1).concat(hi.slice(0, -1));
+}
+
+function overlap2D(A, B, eps = 0.5) { // scheidende-as-test; geeft overlapdiepte (0 = los)
+  let min = Infinity;
+  for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
+    const a = P[i], b = P[(i + 1) % P.length];
+    const n = [a[1] - b[1], b[0] - a[0]]; const l = Math.hypot(...n) || 1;
+    const pa = A.map((q) => (q[0] * n[0] + q[1] * n[1]) / l), pb = B.map((q) => (q[0] * n[0] + q[1] * n[1]) / l);
+    const o = Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb));
+    if (o <= eps) return 0;
+    min = Math.min(min, o);
+  }
+  return min;
+}
+
+export function tekenVolgorde(delen, V) {
   const n = delen.length;
   const info = delen.map((d) => {
     const pts = [...d.onder, ...d.boven];
     const pr = pts.map((p) => proj(p, V));
     return {
-      pts, diepte: dot(d.midden, V.d),
+      pts, diepte: dot(d.midden, V.d), hull: omhulling(pr),
       a0: Math.min(...pr.map((q) => q[0])), a1: Math.max(...pr.map((q) => q[0])),
       b0: Math.min(...pr.map((q) => q[1])), b1: Math.max(...pr.map((q) => q[1])),
     };
@@ -68,17 +90,27 @@ function tekenVolgorde(delen, V) {
   };
   const na = Array.from({ length: n }, () => []);
   const inGraad = new Array(n).fill(0);
+  const gewicht = Array.from({ length: n }, () => []); // inkomende eisen met overlapdiepte
   for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
     const a = info[i], b = info[j];
     if (a.a1 <= b.a0 + 1e-6 || b.a1 <= a.a0 + 1e-6 || a.b1 <= b.b0 + 1e-6 || b.b1 <= a.b0 + 1e-6) continue;
+    const w = overlap2D(a.hull, b.hull);
+    if (!w) continue;
     const r = voor(i, j);
-    if (r > 0) { na[i].push(j); inGraad[j]++; } else if (r < 0) { na[j].push(i); inGraad[i]++; }
+    if (r > 0) { na[i].push(j); inGraad[j]++; gewicht[j].push([i, w]); } else if (r < 0) { na[j].push(i); inGraad[i]++; gewicht[i].push([j, w]); }
   }
   const klaar = new Array(n).fill(false), volg = [];
   for (let k = 0; k < n; k++) {
     let kies = -1;
     for (let i = 0; i < n; i++) if (!klaar[i] && inGraad[i] === 0 && (kies < 0 || info[i].diepte > info[kies].diepte)) kies = i;
-    if (kies < 0) for (let i = 0; i < n; i++) if (!klaar[i] && (kies < 0 || info[i].diepte > info[kies].diepte)) kies = i; // cyclus
+    if (kies < 0) { // kring: breek de zwakste eisen (kleinste zichtbare overlap)
+      tekenVolgorde.cycli = (tekenVolgorde.cycli ?? 0) + 1;
+      let beste = Infinity;
+      for (let i = 0; i < n; i++) if (!klaar[i]) {
+        const g = gewicht[i].filter(([k]) => !klaar[k]).reduce((t, [, w]) => t + w, 0);
+        if (g < beste - 1e-9 || (Math.abs(g - beste) < 1e-9 && info[i].diepte > info[kies].diepte)) { beste = g; kies = i; }
+      }
+    }
     klaar[kies] = true; volg.push(delen[kies]);
     for (const j of na[kies]) inGraad[j]--;
   }
@@ -416,15 +448,15 @@ function bladZaagplan(res, blad) {
     y += 5;
     for (const p of sec.planken) {
       if (y > 228) break;
-      const x0 = 16; let x = x0 + res.cat.afkortverlies * sx;
-      out += rect(x0, y, p.lengte * sx, 5, "fill='#eee' stroke='#111' stroke-width='0.2'");
+      const x0 = 16;
+      out += rect(x0, y, p.lengte * sx, 5, `fill='#eee' stroke='#111' stroke-width='0.2'${p.voorraad ? " stroke-dasharray='1 0.6'" : ''}`);
       for (const st of p.stukken) {
-        const w = st.lengte * sx;
-        out += rect(x, y, w, 5, "fill='#f6e7c8' stroke='#111' stroke-width='0.25'");
-        out += txt(x + w / 2, y + 3.5, w > 14 ? `${st.pos} · ${rnd(st.lengte)}` : `${st.pos}`, { size: 2.2, anchor: 'middle' });
-        x += w + res.cat.zaagsnede * sx;
+        const w = st.lengte * sx, xs = x0 + st.offset * sx;
+        const sch = st.hoek > 0 ? st.w * Math.tan((st.hoek * Math.PI) / 180) * sx : 0;
+        out += `<polygon points='${f(xs + sch)},${f(y)} ${f(xs + w)},${f(y)} ${f(xs + w - sch)},${f(y + 5)} ${f(xs)},${f(y + 5)}' fill='#f6e7c8' stroke='#111' stroke-width='0.25'/>`;
+        out += txt(xs + w / 2, y + 3.5, w > 14 ? `${st.pos} · ${rnd(st.lengte)}` : `${st.pos}`, { size: 2.2, anchor: 'middle' });
       }
-      out += txt(x0 + p.lengte * sx + 2, y + 3.6, `${nl(p.lengte / 1000)} m  (rest ${rnd(Math.max(0, p.rest))})`, { size: 2.2 });
+      out += txt(x0 + p.lengte * sx + 2, y + 3.6, `${p.voorraad ? 'eigen rest ' : ''}${nl(p.lengte / 1000)} m  (rest ${rnd(Math.max(0, p.rest))}${p.rest >= 1 ? (p.restBruikbaar ? ' bewaren' : ' afval') : ''})`, { size: 2.2, fill: p.restBruikbaar ? '#1d6b3a' : '#111' });
       y += 6.5;
     }
     y += 2;
@@ -437,8 +469,7 @@ function bladZaagplan(res, blad) {
   const tx = 290; let ty = 18;
   out += txt(tx, ty, 'INKOOPLIJST HOUT', { size: 3, weight: 'bold' }); ty += 2;
   const rows = [];
-  for (const s of res.zaagplan.secties) for (const i of s.inkoop) rows.push([`${s.doorsnede.replace('x', '×')} ${res.cat.naamGroep(s.groep).split(/[,(]/)[0]}`.slice(0, 40), `${i.aantal}× ${nl(i.lengte / 1000)} m`, '']);
-  for (const s of res.zaagplan.secties) rows.push([`  subtotaal ${s.doorsnede.replace('x', '×')} (${nl(s.prijsPerM)} kr/m)`, '', kr(s.prijs)]);
+  for (const s of res.zaagplan.secties) for (const i of s.inkoop) rows.push([`${s.doorsnede.replace('x', '×')} ${res.cat.naamGroep(s.groep).split(/[,(]/)[0]}`.slice(0, 40), `${i.aantal}× ${nl(i.lengte / 1000)} m${i.kort ? ' kort' : ''}`, kr(i.aantal * i.lengte / 1000 * i.prijsPerM)]);
   for (const p of res.zaagplan.platen) rows.push([`Limfog/plaat ${p.dikte}×${p.formaat?.b}×${p.formaat?.l}`, `${p.aantal}×`, kr(p.prijs)]);
   let t = tabel(tx, ty, [{ t: 'Artikel', w: 70 }, { t: 'Aantal', w: 22 }, { t: 'Prijs*', w: 20, r: true }], rows, { size: 2.2, rijH: 3.9 });
   out += t.svg; ty = t.y + 7;
@@ -450,7 +481,19 @@ function bladZaagplan(res, blad) {
     ['TOTAAL', '', kr(res.kosten.totaal)],
   ], { size: 2.4 });
   out += t.svg; ty = t.y + 4;
-  out += txt(tx, ty, '* indicatieve prijzen – bijwerken in catalogus/*.yaml', { size: 2, fill: '#555' });
+  out += txt(tx, ty, '* prijzen Byggmax/Bauhaus 2026-11 – controleer vóór aankoop', { size: 2, fill: '#555' });
+  const tb = res.zaagplan.totaal; ty += 6;
+  out += txt(tx, ty, 'MATERIAALBALANS', { size: 3, weight: 'bold' }); ty += 2;
+  const pc = (x) => (tb.gekochtM > 0 ? `${((x / tb.gekochtM) * 100).toFixed(1).replace(".", ",")}%` : "—");
+  out += tabel(tx, ty, [{ t: '', w: 70 }, { t: 'm', w: 22, r: true }, { t: '', w: 20, r: true }], [
+    ['Gekocht', nl(tb.gekochtM.toFixed(2)), "100%"],
+    ['Zaagsnede + afkorten', nl(tb.zaagM.toFixed(2)), pc(tb.zaagM)],
+    ['Reststukken (bewaren)', nl(tb.restBruikbaarM.toFixed(2)), pc(tb.restBruikbaarM)],
+    ['Afval', nl(tb.afvalM.toFixed(2)), pc(tb.afvalM)],
+  ], { size: 2.2, rijH: 3.9, kop: false }).svg;
+  ty += 18;
+  const v = res.verkoop;
+  if (v) out += txt(tx, ty, `Werktijd ± ${nl(v.uren.toFixed(1))} u · adviesprijs verkoop ${kr(v.advies)}`, { size: 2.4, weight: 'bold' });
   // montage
   let my = Math.max(y + 6, 236);
   if (my > 236) my = 236;

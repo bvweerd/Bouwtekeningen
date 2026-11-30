@@ -1,12 +1,18 @@
-// Koppelt een ontwerp + parameters aan model, lijsten en kosten.
+// Koppelt een ontwerp + parameters aan model, lijsten, controle en kosten.
 import { Bouwer, grenzen } from './model.js';
-import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten } from './lijsten.js';
+import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten, parseVoorraad } from './lijsten.js';
+import { controleer } from './controle.js';
+import { maakVerkoop } from './verkoop.js';
 
 export function standaardParams(ontwerp) {
   return Object.fromEntries(ontwerp.parameters.map((p) => [p.id, p.standaard]));
 }
 
-export function bereken(ontwerp, params, cat) {
+/**
+ * @param opties.voorraad  tekst met eigen reststukken, bv. "45x95 1200, 800"
+ * @param opties.verkoop   {uurtarief, opslag, slijtage, efficientie}
+ */
+export function bereken(ontwerp, params, cat, opties = {}) {
   const p = { ...standaardParams(ontwerp), ...params };
   const b = new Bouwer(cat, {
     groepen: ontwerp.groepen(p),
@@ -19,10 +25,28 @@ export function bereken(ontwerp, params, cat) {
     console.error(e);
   }
   const stuklijst = maakStuklijst(b.delen);
-  const zaagplan = maakZaagplan(stuklijst, cat);
-  for (const s of zaagplan.secties) for (const pl of s.planken) if (pl.te_lang) b.melding('fout', `Stuk ${s.doorsnede} past niet in een standaardlengte.`);
+  const zaagplan = maakZaagplan(stuklijst, cat, parseVoorraad(opties.voorraad));
+  for (const s of zaagplan.secties) for (const pl of s.planken) if (pl.te_lang) b.melding('fout', `Stuk ${s.doorsnede} past niet in een koopbare lengte.`);
   const bevestiging = maakBevestigingslijst(b.bevestiging, cat, { lijm: b.lijm ?? 0, buiten: ontwerp.buiten });
   const afwerking = maakAfwerking(b.delen, cat, p.afwerking);
   const kosten = maakKosten({ zaagplan, bevestiging, afwerking });
-  return { ontwerp, params: p, cat, model: b, stuklijst, zaagplan, bevestiging, afwerking, kosten, grenzen: grenzen(b.delen) };
+  const res = { ontwerp, params: p, cat, model: b, stuklijst, zaagplan, bevestiging, afwerking, kosten, grenzen: grenzen(b.delen) };
+  // gewicht: volume × dichtheid (vuren/grenen ~480 kg/m³, geïmpregneerd vochtig ~600)
+  const dichtheid = (g) => (/tryck|trall/.test(g) ? 600 : 480);
+  res.gewicht = b.delen.reduce((t, d) => {
+    let a = 0; const q = d.profiel;
+    for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length]; a += x1 * y2 - x2 * y1; }
+    return t + (Math.abs(a) / 2) * d.t * 1e-9 * dichtheid(d.groep);
+  }, 0);
+  if (b.delen.length) b.infoRegel('Gewicht', `ca. ${Math.round(res.gewicht)} kg`);
+  for (const k of b.kantel ?? []) {
+    const G = res.gewicht * 9.81;
+    const veiligheid = (G * k.armGewicht) / (k.P * k.armLast);
+    if (veiligheid < 1) b.melding('fout', `Kantelgevaar: ${k.naam} – met ${Math.round(k.P / 10)} kg op het uiteinde kantelt het meubel (${Math.round(res.gewicht)} kg). Kleinere overstek of poten verder naar buiten.`);
+    else if (veiligheid < 1.5) b.melding('let op', `Kantelen: ${k.naam} – veiligheid ${veiligheid.toFixed(2).replace('.', ',')} (gewenst ≥ 1,5).`);
+  }
+  res.controle = controleer(res);
+  for (const m of res.controle.meldingen) b.melding(m.type, m.tekst);
+  res.verkoop = maakVerkoop(res, opties.verkoop);
+  return res;
 }

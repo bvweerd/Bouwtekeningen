@@ -36,6 +36,19 @@
       <p class="beschrijving" id="beschrijving"></p>
       <form id="form" autocomplete="off"></form>
       <section class="kaart" id="info"></section>
+      <section id="controle"></section>
+      <details class="extra" id="voorraadBlok">
+        <summary>Eigen reststukken gebruiken</summary>
+        <p class="hint">Eén regel per doorsnede, lengtes in mm. Deze worden eerst gebruikt (gratis).</p>
+        <textarea id="voorraad" rows="3" placeholder="45x95 1200, 800&#10;45x145 2000"></textarea>
+      </details>
+      <details class="extra" id="verkoopBlok">
+        <summary>Verkoopinstellingen (hobby)</summary>
+        <div class="veld"><label for="v_uurtarief">Uurtarief</label><span><input type="number" id="v_uurtarief" min="0" step="10"><span class="eenheid">kr/u</span></span></div>
+        <div class="veld"><label for="v_opslag">Opslag materiaal</label><span><input type="number" id="v_opslag" min="0" step="5"><span class="eenheid">%</span></span><span class="hint">ophalen, transport, afkeur</span></div>
+        <div class="veld"><label for="v_slijtage">Slijtage gereedschap</label><span><input type="number" id="v_slijtage" min="0" step="5"><span class="eenheid">kr/u</span></span><span class="hint">zaagbladen, boren, schuurschijven, stroom</span></div>
+        <div class="veld"><label for="v_efficientie">Werktempo</label><span><input type="number" id="v_efficientie" min="25" max="200" step="5"><span class="eenheid">%</span></span><span class="hint">100 % = tijdschatting; beginner ± 60 %, routine ± 130 %</span></div>
+      </details>
       <section id="meldingen"></section>
       <div class="acties">
         <button type="button" id="reset" class="knop stil">Standaardwaarden</button>
@@ -49,7 +62,8 @@
         <button role="tab" data-tab="tekening">Werktekening</button>
         <button role="tab" data-tab="zaag">Zaaglijst</button>
         <button role="tab" data-tab="inkoop">Inkoop &amp; kosten</button>
-        <button role="tab" data-tab="montage">Montage</button>
+        <button role="tab" data-tab="verkoop">Verkoop</button>
+        <button role="tab" data-tab="montage">Montage &amp; controle</button>
         <span class="totaal" id="totaal"></span>
       </nav>
 
@@ -84,6 +98,10 @@
       <div class="tab" data-tab="inkoop" hidden>
         <div class="balk"><span class="hint">Prijzen zijn indicatief – pas ze aan in <code>catalogus/*.yaml</code></span><span class="ruimte"></span><button class="knop stil" id="dlInkoop">CSV</button></div>
         <div id="inkoop" class="inhoud"></div>
+      </div>
+
+      <div class="tab" data-tab="verkoop" hidden>
+        <div id="verkoop" class="inhoud"></div>
       </div>
 
       <div class="tab" data-tab="montage" hidden>

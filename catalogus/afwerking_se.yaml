@@ -1,5 +1,7 @@
-# Afwerkingen. Gelezen door de configurator. Prijzen INDICATIEF (SEK, 2026).
-# dekking = m2 per liter per laag (op geschaafd hout).
+# Afwerkingen. Gelezen door de configurator.
+# dekking = m2 per liter per laag (geschaafd hout). Verpakkingen met echte prijs.
+# BRON: Byggmax 2026-11-30 (farg/utomhusfarg/traolja-och-lasyr, fasadfarg/oljefarg,
+#       inomhusfarg/bets-och-olja).
 
 afwerkingen:
   geen:
@@ -7,49 +9,51 @@ afwerkingen:
     buiten: true
     binnen: true
   traolja:
-    naam_nl: Houtolie buiten (träolja / terrassolja)
+    naam_nl: Houtolie buiten (Midun träolja premium)
     buiten: true
     binnen: false
     dekking_m2_per_l: 10
     lagen: 2
-    prijs_per_l: 110
-    verpakkingen_l: [1, 3, 5]
+    verpakkingen: [{l: 3, prijs: 149}]
     opmerking: "Geïmpregneerd hout eerst ~1 seizoen laten drogen."
+  traolja_basic:
+    naam_nl: Houtolie buiten, goedkoop (Midun träolja basic)
+    buiten: true
+    binnen: false
+    dekking_m2_per_l: 10
+    lagen: 2
+    verpakkingen: [{l: 3, prijs: 89.95}]
   linoljefarg:
-    naam_nl: Lijnolieverf (linoljefärg), dekkend
+    naam_nl: Olieverf dekkend (Midun oljefärg)
     buiten: true
     binnen: true
-    dekking_m2_per_l: 12
+    dekking_m2_per_l: 10
     lagen: 2
-    prijs_per_l: 260
-    verpakkingen_l: [0.75, 2.5]
-    opmerking: "Klassiek Zweeds; goed op onbehandeld vuren. Grondlaag met gekookte lijnolie."
+    verpakkingen: [{l: 1, prijs: 249}]   # kleinste maat "från 249" - grotere maten goedkoper per liter
+    opmerking: "Klassiek Zweeds; eerst grondolie (Midun grundolja)."
   lasyr:
-    naam_nl: Transparante beits (lasyr)
+    naam_nl: Transparante beits (Midun trälasyr)
     buiten: true
     binnen: false
     dekking_m2_per_l: 9
     lagen: 2
-    prijs_per_l: 170
-    verpakkingen_l: [1, 3]
+    verpakkingen: [{l: 3, prijs: 229}]
   mobelolja:
-    naam_nl: Meubelolie / hardwax-olie (binnen)
+    naam_nl: Hardwax-olie binnen (Herdins hårdvaxolja)
     buiten: false
     binnen: true
-    dekking_m2_per_l: 15
+    dekking_m2_per_l: 20
     lagen: 2
-    prijs_per_l: 300
-    verpakkingen_l: [0.5, 1]
+    verpakkingen: [{l: 0.275, prijs: 289}, {l: 0.5, prijs: 429}, {l: 1, prijs: 639}]
   lack:
-    naam_nl: Blanke lak, mat (binnen)
+    naam_nl: Blanke lak, halfmat (Herdins betslack)
     buiten: false
     binnen: true
     dekking_m2_per_l: 12
     lagen: 3
-    prijs_per_l: 250
-    verpakkingen_l: [0.5, 1]
+    verpakkingen: [{l: 0.5, prijs: 219}]
 
 schuurpapier:
-  naam_nl: Schuurpapier K80 + K120 (sliprondeller/ark)
+  naam_nl: Schuurpapier K80 + K120 (sliprondeller)
   m2_per_pak: 3
   prijs_per_pak: 89

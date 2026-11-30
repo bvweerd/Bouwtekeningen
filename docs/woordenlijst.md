@@ -20,7 +20,10 @@
 | in de lengte zagen | klyva |
 | verstek | gering |
 | schroef / houtschroef | skruv / träskruv |
-| slotbout | slottbult |
+| slotbout | slottbult / vagnsbult (DIN 603) |
+| kortere regel (~2,5 m) | kortregel |
+| gemengde lengtes | fallande längder |
+| geschaafd grenen | planhyvlad furu |
 | ring / moer | bricka / mutter |
 | houtdeuvel | träplugg |
 | hoekijzer | vinkelbeslag |

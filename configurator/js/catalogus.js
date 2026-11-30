@@ -18,6 +18,22 @@ export class Catalogus {
   get standaardlengtes() { return [...this.virke.standaardlengtes_mm].sort((a, b) => a - b); }
   get zaagsnede() { return this.virke.zaagsnede_mm ?? 3; }
   get afkortverlies() { return this.virke.afkortverlies_mm ?? 0; }
+  get reststukBruikbaar() { return this.virke.reststuk_bruikbaar_mm ?? 300; }
+
+  item(groep, maat) { return this.virke.groepen[groep]?.doorsneden.find((d) => d.maat === maat); }
+
+  /** Koopbare lengtes voor een doorsnede: [{lengte, prijsPerM, kort}] */
+  lengteOpties(groep, maat) {
+    const gr = this.virke.groepen[groep];
+    const it = this.item(groep, maat);
+    const p = this.prijsPerM(groep, maat);
+    const lengtes = it?.lengtes ?? gr?.lengtes ?? this.standaardlengtes;
+    const opties = lengtes.map((l) => ({ lengte: l, prijsPerM: p, kort: false }));
+    if (it?.kort) opties.push({ lengte: it.kort.lengte ?? this.virke.kortregel_mm ?? 2500, prijsPerM: it.kort.prijs_per_m ?? p, kort: true });
+    return opties.sort((a, b) => a.lengte - b.lengte);
+  }
+
+  bron(groep) { return this.virke.groepen[groep]?.bron ?? this.virke.platen?.[groep]?.bron ?? ''; }
 
   groep(id) { return this.virke.groepen[id]; }
 
@@ -78,7 +94,7 @@ export class Catalogus {
 
   plaatPrijs(soort, dikte, b, l) {
     const p = this.virke.platen[soort];
-    const ref = p.referentieprijzen_sek_2026?.[`${dikte}x${b}x${l}`];
+    const ref = p.referentieprijzen_sek_2026?.[`${dikte}x${Math.min(b, l)}x${Math.max(b, l)}`];
     if (ref) return ref;
     return Math.round((b * l) / 1e6 * (p.prijs_per_m2?.[dikte] ?? 500));
   }

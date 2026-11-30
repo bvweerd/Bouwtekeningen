@@ -11,8 +11,10 @@ Open `configurator/` in de browser. Daar stel je de maten in met schuifjes en kr
 - **Werktekening A3**: aanzichten met maten, isometrie met positienummers, onderdelen met afkorthoeken en boorgaten, en een stuklijst. Afdrukken of opslaan als PDF.
 - **Zaaglijst + zaagplan**, geoptimaliseerd op Zweedse standaardlengtes
 - **Inkooplijst**: hout, bevestigingsmiddelen (type, maat, RVS/verzinkt, verpakking) en afwerking (liters)
-- **Kostenraming** in SEK (indicatief)
-- **Montagestappen**
+- **Materiaalbalans**: zaagsnede, afkortverlies, reststukken die je kunt bewaren, en afval. Schuin afgezaagde stukken worden in elkaar gepast. Je kunt je eigen reststukken invoeren; die worden eerst gebruikt.
+- **Kostenraming** in SEK met prijzen van **Byggmax** (november 2026), aangevuld met Hornbach en Bauhaus
+- **Verkoopprijs (hobby)**: tijdschatting, uurtarief, opslag, slijtage, ondergrens, adviesprijs, en de prijs van een vergelijkbaar product in de winkel
+- **Montagestappen + automatische controle**: botsingen, schroeven en bouten, randafstanden, sterkte (doorbuiging) en kantelen
 
 De configuratie staat in de URL, dus een link bewaart precies jouw versie.
 

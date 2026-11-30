@@ -25,60 +25,131 @@ export function maakStuklijst(delen) {
 }
 
 // ---------- zaagplan ----------
+/** Voorraad-tekst "45x95 1200, 800\n45x145: 2000" → [{maat, lengte}] */
+export function parseVoorraad(tekst) {
+  const uit = [];
+  for (const regel of String(tekst ?? '').split(/\n|;/)) {
+    const m = regel.match(/(\d+)\s*[x×]\s*(\d+)\s*:?\s*(.*)/i);
+    if (!m) continue;
+    for (const l of m[3].split(/[,\s]+/).map(Number).filter((x) => x > 0)) uit.push({ maat: `${m[1]}x${m[2]}`, lengte: l });
+  }
+  return uit;
+}
+
 /**
- * Per (groep, doorsnede): verdeel alle stukken over standaardlengtes.
- * First-fit-decreasing voor elke kandidaat-voorraadlengte, daarna elke plank
- * inkorten tot de kortste standaardlengte die nog past; goedkoopste wint.
+ * Per (groep, doorsnede): verdeel alle stukken over planken.
+ *  - eerst eigen reststukken (voorraad, gratis), daarna koopbare lengtes
+ *  - zaagsnede (3 mm) per snede, gemeten langs de plank (schuine snede: /cos α)
+ *  - afkortverlies (10 mm) aan het begin van elke gekochte plank
+ *  - stukken met parallelle verstekken (poten, schoren) worden in elkaar
+ *    genest: de schuine snede wordt gedeeld (bespaart w·tan α per stuk)
+ *  - first-fit-decreasing voor elke kandidaatlengte, daarna elke plank naar de
+ *    goedkoopste passende lengte; de goedkoopste totaaloplossing wint
  */
-export function maakZaagplan(stuklijst, cat) {
-  const S = cat.standaardlengtes;
-  const kerf = cat.zaagsnede, kop = cat.afkortverlies;
+export function maakZaagplan(stuklijst, cat, voorraadLijst = []) {
+  const kerf = cat.zaagsnede, kop = cat.afkortverlies, minRest = cat.reststukBruikbaar;
+  const rad = (g) => (g * Math.PI) / 180;
   const perSectie = new Map();
   for (const r of stuklijst.filter((r) => r.soort !== 'plaat')) {
     const k = `${r.groep}|${r.doorsnede}`;
-    if (!perSectie.has(k)) perSectie.set(k, { groep: r.groep, doorsnede: r.doorsnede, stukken: [] });
-    for (let i = 0; i < r.aantal; i++) perSectie.get(k).stukken.push({ pos: r.pos, lengte: r.lengte, naam: r.naam });
+    if (!perSectie.has(k)) perSectie.set(k, { groep: r.groep, doorsnede: r.doorsnede, w: r.w, stukken: [] });
+    const par = Math.abs(r.hoekA) > 0.05 && Math.abs(Math.abs(r.hoekA) - Math.abs(r.hoekB)) < 0.05;
+    for (let i = 0; i < r.aantal; i++) perSectie.get(k).stukken.push({ pos: r.pos, lengte: r.lengte, naam: r.naam, hoek: par ? Math.abs(r.hoekA) : 0, hoekA: Math.abs(r.hoekA), hoekB: Math.abs(r.hoekB), w: r.w });
   }
+  // benodigde lengte als `s` na `vorige` op dezelfde plank komt
+  const nodig = (vorige, s) => {
+    if (vorige && s.hoek > 0 && Math.abs(vorige.hoek - s.hoek) < 0.05) {
+      const t = Math.tan(rad(s.hoek));
+      return { extra: s.lengte - s.w * t + kerf / Math.cos(rad(s.hoek)), nest: s.w * t };
+    }
+    return { extra: s.lengte + kerf / Math.cos(rad(Math.max(s.hoekA, vorige?.hoekB ?? 0))), nest: 0 };
+  };
+  const plaats = (planken, s, magNieuw) => {
+    for (const p of planken) {
+      const n = nodig(p.stukken[p.stukken.length - 1], s);
+      if (p.gebruikt + n.extra - kerf <= p.cap + 1e-6) {
+        p.stukken.push({ ...s, offset: p.gebruikt - n.nest }); p.gebruikt += n.extra; return true;
+      }
+    }
+    if (!magNieuw) return false;
+    const p = magNieuw();
+    const n = nodig(null, s);
+    p.stukken.push({ ...s, offset: p.gebruikt }); p.gebruikt += n.extra;
+    planken.push(p); return true;
+  };
+
+  const voorraadGebruikt = [];
   const resultaat = [];
   for (const sec of perSectie.values()) {
     const stukken = sec.stukken.slice().sort((a, b) => b.lengte - a.lengte);
-    const prijsM = cat.prijsPerM(sec.groep, sec.doorsnede);
-    let beste = null;
-    for (const cap of S) {
-      if (stukken[0].lengte + kop > cap && cap !== S[S.length - 1]) continue;
-      const planken = [];
-      for (const s of stukken) {
-        const nodig = s.lengte + kerf;
-        let p = planken.find((p) => p.gebruikt + nodig <= cap);
-        if (!p) { p = { gebruikt: kop, stukken: [] }; planken.push(p); }
-        p.stukken.push(s); p.gebruikt += nodig;
+    const opties = cat.lengteOpties(sec.groep, sec.doorsnede);
+    const maxL = opties[opties.length - 1].lengte;
+    // 1. eigen voorraad
+    const vr = voorraadLijst.filter((v) => v.maat === sec.doorsnede).map((v) => ({ cap: v.lengte, lengte: v.lengte, gebruikt: 0, stukken: [], voorraad: true, prijsPerM: 0 }))
+      .sort((a, b) => a.cap - b.cap);
+    const rest = [];
+    for (const s of stukken) if (!plaats(vr, s, null)) rest.push(s);
+    const vrGebruikt = vr.filter((p) => p.stukken.length);
+    // 2. kopen
+    let beste = { planken: [], kosten: 0, totaal: 0 };
+    if (rest.length) {
+      beste = null;
+      for (const cap of [...new Set(opties.map((o) => o.lengte))]) {
+        if (rest[0].lengte + kop > cap && cap !== maxL) continue;
+        const planken = [];
+        for (const s of rest) plaats(planken, s, () => ({ cap, gebruikt: kop, stukken: [] }));
+        let kosten = 0, totaal = 0;
+        for (const p of planken) {
+          const need = p.gebruikt - kerf;
+          const o = opties.filter((x) => x.lengte >= need - 1e-6).sort((a, b) => a.lengte * a.prijsPerM - b.lengte * b.prijsPerM)[0];
+          const keuze = o ?? opties[opties.length - 1];
+          Object.assign(p, { lengte: keuze.lengte, prijsPerM: keuze.prijsPerM, kort: keuze.kort, te_lang: !o });
+          kosten += (keuze.lengte / 1000) * keuze.prijsPerM; totaal += keuze.lengte;
+        }
+        if (!beste || kosten < beste.kosten - 0.01 || (Math.abs(kosten - beste.kosten) < 0.01 && planken.length < beste.planken.length)) beste = { planken, kosten, totaal };
       }
-      for (const p of planken) {
-        p.lengte = S.find((l) => l >= p.gebruikt - kerf) ?? cap;
-        p.te_lang = p.gebruikt - kerf > p.lengte;
-        p.rest = p.lengte - p.gebruikt;
-      }
-      const totaal = planken.reduce((s, p) => s + p.lengte, 0);
-      if (!beste || totaal < beste.totaal || (totaal === beste.totaal && planken.length < beste.planken.length)) beste = { planken, totaal };
     }
-    // groepeer identieke planken in inkooplijst
+    const alle = [...vrGebruikt, ...beste.planken];
+    for (const p of alle) {
+      p.rest = Math.max(0, p.lengte - p.gebruikt);
+      p.restBruikbaar = p.rest >= minRest;
+      if (p.voorraad) voorraadGebruikt.push({ maat: sec.doorsnede, lengte: p.lengte });
+    }
     const inkoop = new Map();
-    for (const p of beste.planken) inkoop.set(p.lengte, (inkoop.get(p.lengte) ?? 0) + 1);
-    const nodigM = stukken.reduce((s, x) => s + x.lengte, 0) / 1000;
+    for (const p of beste.planken) {
+      const k = `${p.lengte}|${p.kort ? 1 : 0}`;
+      if (!inkoop.has(k)) inkoop.set(k, { lengte: p.lengte, kort: p.kort, prijsPerM: p.prijsPerM, aantal: 0 });
+      inkoop.get(k).aantal++;
+    }
+    const netto = stukken.reduce((t, x) => t + x.lengte, 0);
+    const gekocht = beste.totaal;
+    const restB = beste.planken.filter((p) => p.restBruikbaar).reduce((t, p) => t + p.rest, 0);
+    const restAfval = beste.planken.filter((p) => !p.restBruikbaar).reduce((t, p) => t + p.rest, 0);
+    const nettoGekocht = beste.planken.reduce((t, p) => t + p.stukken.reduce((u, x) => u + x.lengte, 0), 0);
+    const genest = beste.planken.reduce((t, p) => t + p.stukken.reduce((u, x, i) => u + (i && x.hoek > 0 && Math.abs(p.stukken[i - 1].hoek - x.hoek) < 0.05 ? x.w * Math.tan(rad(x.hoek)) : 0), 0), 0);
+    const zaagverlies = Math.max(0, gekocht - nettoGekocht + genest - restB - restAfval);
     resultaat.push({
-      ...sec, prijsPerM: prijsM, planken: beste.planken.sort((a, b) => b.lengte - a.lengte),
-      inkoop: [...inkoop.entries()].sort((a, b) => b[0] - a[0]).map(([lengte, aantal]) => ({ lengte, aantal })),
-      totaalM: beste.totaal / 1000, nodigM, prijs: Math.round((beste.totaal / 1000) * prijsM),
-      benutting: nodigM / (beste.totaal / 1000),
+      ...sec, prijsPerM: cat.prijsPerM(sec.groep, sec.doorsnede), planken: alle.sort((a, b) => (a.voorraad ? 1 : 0) - (b.voorraad ? 1 : 0) || b.lengte - a.lengte),
+      inkoop: [...inkoop.values()].sort((a, b) => b.lengte - a.lengte),
+      totaalM: gekocht / 1000, nodigM: netto / 1000, prijs: Math.round(beste.kosten),
+      verlies: { zaag: zaagverlies, restBruikbaar: restB, afval: restAfval, genest, uitVoorraad: netto - nettoGekocht },
+      benutting: gekocht ? nettoGekocht / gekocht : 1,
     });
   }
   // platen: één standaardplaat per stuk (geen 2D-nesting in v1)
   const platen = [];
   for (const r of stuklijst.filter((r) => r.soort === 'plaat')) {
     const fmt = cat.kiesPlaatformaat(r.plaat.soort, r.plaat.dikte, r.plaat.b, r.plaat.l);
-    platen.push({ pos: r.pos, naam: r.naam, soort: r.plaat.soort, dikte: r.plaat.dikte, b: r.plaat.b, l: r.plaat.l, aantal: r.aantal, formaat: fmt, prijs: fmt ? fmt.prijs * r.aantal : 0 });
+    platen.push({ pos: r.pos, naam: r.naam, soort: r.plaat.soort, dikte: r.plaat.dikte, b: r.plaat.b, l: r.plaat.l, aantal: r.aantal, formaat: fmt, prijs: fmt ? fmt.prijs * r.aantal : 0, restM2: fmt ? ((fmt.b * fmt.l - r.plaat.b * r.plaat.l) / 1e6) * r.aantal : 0 });
   }
-  return { secties: resultaat, platen };
+  const som = (f) => resultaat.reduce((t, x) => t + f(x), 0);
+  const totaal = {
+    gekochtM: som((x) => x.totaalM), nodigM: som((x) => x.nodigM),
+    zaagM: som((x) => x.verlies.zaag) / 1000, restBruikbaarM: som((x) => x.verlies.restBruikbaar) / 1000,
+    afvalM: som((x) => x.verlies.afval) / 1000, genestM: som((x) => x.verlies.genest) / 1000,
+    uitVoorraadM: som((x) => x.verlies.uitVoorraad) / 1000,
+  };
+  return { secties: resultaat, platen, totaal, voorraadGebruikt };
 }
 
 // ---------- bevestiging ----------
@@ -131,18 +202,18 @@ export function maakAfwerking(delen, cat, afwerkingId) {
   const a = cat.afw.afwerkingen[afwerkingId];
   if (a && afwerkingId !== 'geen') {
     const liter = (m2 * a.lagen) / a.dekking_m2_per_l * 1.1;
-    // kies combinatie van verpakkingen: grootste eerst, rest met kleinste passende
-    const vp = [...a.verpakkingen_l].sort((x, y) => y - x);
-    let rest = liter; const koop = [];
-    while (rest > 0.01) {
-      const past = [...vp].reverse().find((v) => v >= rest);
-      const v = past ?? vp[0];
-      koop.push(v); rest -= v;
+    const vp = a.verpakkingen ?? [];
+    // goedkoopste combinatie (kleine knapzak op 0,05 l nauwkeurig)
+    const stap = 0.05, N = Math.ceil(liter / stap);
+    const best = new Array(N + 1).fill(Infinity), keuze = new Array(N + 1).fill(null);
+    best[0] = 0;
+    for (let i = 1; i <= N; i++) for (const v of vp) {
+      const j = Math.max(0, i - Math.round(v.l / stap));
+      if (best[j] + v.prijs < best[i]) { best[i] = best[j] + v.prijs; keuze[i] = { v, j }; }
     }
-    const totL = koop.reduce((s, x) => s + x, 0);
-    const telling = {};
-    koop.forEach((v) => (telling[v] = (telling[v] ?? 0) + 1));
-    regels.push({ naam: a.naam_nl, aantal: `${r1(liter)} l`, kopen: Object.entries(telling).map(([v, n]) => `${n} × ${String(v).replace('.', ',')} l`).join(' + '), prijs: Math.round(totL * a.prijs_per_l), toelichting: `${r1(m2)} m² × ${a.lagen} lagen, ${a.dekking_m2_per_l} m²/l${a.opmerking ? ' – ' + a.opmerking : ''}` });
+    const telling = new Map();
+    for (let i = N; i > 0 && keuze[i]; i = keuze[i].j) telling.set(keuze[i].v.l, (telling.get(keuze[i].v.l) ?? 0) + 1);
+    regels.push({ naam: a.naam_nl, aantal: `${r1(liter)} l`, kopen: [...telling].map(([l, n]) => `${n} × ${String(l).replace('.', ',')} l`).join(' + '), prijs: Math.round(best[N]), toelichting: `${r1(m2)} m² × ${a.lagen} lagen, ${a.dekking_m2_per_l} m²/l${a.opmerking ? ' – ' + a.opmerking : ''}` });
   }
   const sp = cat.afw.schuurpapier;
   const pakken = Math.max(1, Math.ceil(m2 / sp.m2_per_pak));

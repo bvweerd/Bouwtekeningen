@@ -5,6 +5,7 @@ import { ontwerpen } from './ontwerpen/index.js';
 import { bereken, standaardParams } from './bereken.js';
 import { maakTekeningen } from './tekening2d.js';
 import { Viewer } from './viewer3d.js';
+import { STANDAARD_VERKOOP } from './verkoop.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -15,6 +16,14 @@ const kort = (s) => String(s).split(/[,(]/)[0].trim();
 
 let cat, viewer, ontwerp, params = {}, res, svgs = [];
 let tab = '3d';
+
+// ---------- instellingen per gebruiker (localStorage) ----------
+const opslag = {
+  lees(k, std) { try { const v = localStorage.getItem('meubelconf.' + k); return v == null ? std : JSON.parse(v); } catch { return std; } },
+  schrijf(k, v) { try { localStorage.setItem('meubelconf.' + k, JSON.stringify(v)); } catch { /* privémodus */ } },
+};
+let verkoopInst = { ...STANDAARD_VERKOOP, ...opslag.lees('verkoop', {}) };
+let voorraadTekst = opslag.lees('voorraad', '');
 
 // ---------- laden ----------
 async function laadCatalogus() {
@@ -106,7 +115,7 @@ let timer = null, tekeningVerouderd = true;
 function plan() { clearTimeout(timer); timer = setTimeout(update, 60); }
 
 function update() {
-  res = bereken(ontwerp, params, cat);
+  res = bereken(ontwerp, params, cat, { voorraad: voorraadTekst, verkoop: verkoopInst });
   schrijfHash();
   toonInfo();
   viewer.toon(res);
@@ -115,12 +124,15 @@ function update() {
   toonZaag();
   toonInkoop();
   toonMontage();
+  toonVerkoop();
   $('#totaal').innerHTML = `${kr(res.kosten.totaal)} <small>indicatief</small>`;
 }
 
 function toonInfo() {
   $('#info').innerHTML = `<dl>${res.model.info.map((i) => `<dt>${esc(i.label)}</dt><dd>${esc(i.waarde)}</dd>`).join('')}
     <dt>Hout</dt><dd>${kr(res.kosten.hout)}</dd><dt>Bevestiging</dt><dd>${kr(res.kosten.bevestiging)}</dd><dt>Afwerking</dt><dd>${kr(res.kosten.afwerking)}</dd></dl>`;
+  const c = res.controle, nFout = c.meldingen.filter((m) => m.type === 'fout').length;
+  $('#controle').innerHTML = `<div class="melding ${nFout ? 'fout' : 'ok'}"><strong>Controle:</strong> ${c.telling.delen} onderdelen, ${c.telling.bouten} bouten en ${c.telling.schroeven} schroeven nagelopen op overlap, uitstekende of missende schroeven, randafstand en samenhang – ${nFout ? `${nFout} probleem/problemen (zie hieronder)` : 'geen problemen gevonden'}.</div>`;
   const cls = { fout: 'fout', 'let op': 'letop', info: 'info' };
   $('#meldingen').innerHTML = res.model.meldingen.map((x) => `<div class="melding ${cls[x.type] ?? 'info'}"><strong>${esc(x.type === 'fout' ? 'Fout' : x.type === 'let op' ? 'Let op' : 'Info')}:</strong> ${esc(x.tekst)}</div>`).join('');
 }
@@ -138,33 +150,51 @@ function hoek(r) {
   return !a && !b ? '90° (haaks)' : `${nl(a)}° / ${nl(b)}°`;
 }
 
+function stukHtml(st, p) {
+  const rad = (st.hoek * Math.PI) / 180;
+  const sch = st.hoek > 0 ? ((st.w * Math.tan(rad)) / st.lengte) * 100 : 0;
+  const clip = sch ? `clip-path:polygon(${sch}% 0,100% 0,${100 - sch}% 100%,0 100%);` : '';
+  return `<div class="stuk" style="left:${(st.offset / p.lengte) * 100}%;width:${(st.lengte / p.lengte) * 100}%;${clip}" title="pos ${st.pos} – ${Math.round(st.lengte)} mm${st.hoek ? `, verstek ${nl(st.hoek)}°` : ''}">${st.pos} · ${Math.round(st.lengte)}</div>`;
+}
+
 function toonZaag() {
   const rijen = res.stuklijst.map((r) => `<tr><td class="n">${r.pos}</td><td class="n">${r.aantal}×</td><td>${esc(r.naam)}${r.opmerking ? `<br><small>${esc(r.opmerking)}</small>` : ''}</td>
     <td>${r.soort === 'plaat' ? `plaat ${r.t} mm` : esc(r.doorsnede.replace('x', ' × '))}</td><td class="n">${r.soort === 'plaat' ? `${Math.round(r.plaat.b)} × ${Math.round(r.plaat.l)}` : Math.round(r.lengte)}</td><td>${hoek(r)}</td><td>${esc(kort(cat.naamGroep(r.groep)))}</td></tr>`).join('');
   const max = Math.max(...cat.standaardlengtes);
+  const t = res.zaagplan.totaal;
+  const pct = (x) => (t.gekochtM > 0 ? `${((x / t.gekochtM) * 100).toFixed(1).replace(".", ",")}%` : "—");
   const plan = res.zaagplan.secties.map((s) => `
-    <h3>${esc(s.doorsnede.replace('x', ' × '))} · ${esc(kort(cat.naamGroep(s.groep)))} — ${s.inkoop.map((i) => `${i.aantal}× ${m(i.lengte)}`).join(' + ')} <small>(benutting ${Math.round(s.benutting * 100)}%)</small></h3>
-    ${s.planken.map((p) => {
-      let x = cat.afkortverlies;
-      const stukken = p.stukken.map((st) => { const el = `<div class="stuk" style="left:${(x / p.lengte) * 100}%;width:${(st.lengte / p.lengte) * 100}%" title="pos ${st.pos} – ${Math.round(st.lengte)} mm">${st.pos} · ${Math.round(st.lengte)}</div>`; x += st.lengte + cat.zaagsnede; return el; }).join('');
-      return `<div class="plank"><div class="stok" style="width:${(p.lengte / max) * 78}%">${stukken}</div><span class="label">${m(p.lengte)} · rest ${Math.max(0, Math.round(p.rest))} mm</span></div>`;
-    }).join('')}`).join('');
-  const platen = res.zaagplan.platen.map((p) => `<tr><td class="n">${p.pos}</td><td>${esc(p.naam)}</td><td class="n">${p.dikte} × ${Math.round(p.b)} × ${Math.round(p.l)}</td><td>${p.formaat ? `${p.dikte} × ${p.formaat.b} × ${p.formaat.l}` : '<strong>past niet</strong>'}</td><td class="n">${p.aantal}</td></tr>`).join('');
+    <h3>${esc(s.doorsnede.replace('x', ' × '))} · ${esc(kort(cat.naamGroep(s.groep)))} — ${s.inkoop.length ? s.inkoop.map((i) => `${i.aantal}× ${m(i.lengte)}${i.kort ? ' (kortregel)' : ''}`).join(' + ') : 'alles uit eigen voorraad'} <small>(benutting ${Math.round(s.benutting * 100)}%)</small></h3>
+    ${s.planken.map((p) => `<div class="plank"><div class="stok${p.voorraad ? ' voorraad' : ''}" style="width:${(p.lengte / max) * 78}%">${p.stukken.map((st) => stukHtml(st, p)).join('')}</div>
+      <span class="label${p.restBruikbaar ? ' bruikbaar' : ''}">${p.voorraad ? 'eigen reststuk ' : ''}${m(p.lengte)} · rest ${Math.round(p.rest)} mm ${p.rest < 1 ? '' : p.restBruikbaar ? '→ bewaren' : '→ afval'}</span></div>`).join('')}`).join('');
+  const resten = res.zaagplan.secties.flatMap((s) => s.planken.filter((p) => p.restBruikbaar).map((p) => `${s.doorsnede} ${Math.round(p.rest)}`));
+  const platen = res.zaagplan.platen.map((p) => `<tr><td class="n">${p.pos}</td><td>${esc(p.naam)}</td><td class="n">${p.dikte} × ${Math.round(p.b)} × ${Math.round(p.l)}</td><td>${p.formaat ? `${p.dikte} × ${p.formaat.b} × ${p.formaat.l}` : '<strong>past niet</strong>'}</td><td class="n">${nl(p.restM2.toFixed(2))} m²</td><td class="n">${p.aantal}</td></tr>`).join('');
   $('#zaag').innerHTML = `
     <h2>Stuklijst</h2>
     <div class="tabelwrap"><table><thead><tr><th class="n">Pos</th><th class="n">Aantal</th><th>Onderdeel</th><th>Doorsnede</th><th class="n">Lengte mm</th><th>Afkorthoek</th><th>Hout</th></tr></thead><tbody>${rijen}</tbody></table></div>
+    <h2>Materiaalbalans (strekkende meters)</h2>
+    <div class="tabelwrap"><table><tbody>
+      <tr><td>Gekocht</td><td class="n">${nl(t.gekochtM.toFixed(2))} m</td><td class="n">100%</td></tr>
+      <tr><td>In onderdelen</td><td class="n">${nl((t.nodigM - t.uitVoorraadM).toFixed(2))} m</td><td class="n">${pct(t.nodigM - t.uitVoorraadM)}</td></tr>
+      <tr><td>Zaagsnedes (${cat.zaagsnede} mm) + afkorten kopse kant (${cat.afkortverlies} mm/plank)</td><td class="n">${nl(t.zaagM.toFixed(2))} m</td><td class="n">${pct(t.zaagM)}</td></tr>
+      <tr><td>Bruikbare reststukken (≥ ${cat.reststukBruikbaar} mm) – bewaren</td><td class="n">${nl(t.restBruikbaarM.toFixed(2))} m</td><td class="n">${pct(t.restBruikbaarM)}</td></tr>
+      <tr><td>Afval (korter dan ${cat.reststukBruikbaar} mm)</td><td class="n">${nl(t.afvalM.toFixed(2))} m</td><td class="n">${pct(t.afvalM)}</td></tr>
+      ${t.genestM > 0.001 ? `<tr><td><small>Bespaard door verstekstukken in elkaar te zagen</small></td><td class="n"><small>${nl(t.genestM.toFixed(2))} m</small></td><td></td></tr>` : ''}
+      ${t.uitVoorraadM > 0.001 ? `<tr><td><small>Uit eigen reststukken gehaald</small></td><td class="n"><small>${nl(t.uitVoorraadM.toFixed(2))} m</small></td><td></td></tr>` : ''}
+    </tbody></table></div>
     <h2>Zaagplan</h2>
-    <p class="hint" style="color:var(--zacht)">Zaagsnede ${cat.zaagsnede} mm, ${cat.afkortverlies} mm afkortverlies per plank. Hoekstukken zijn gerekend op punt-tot-punt lengte.</p>
+    <p class="hint" style="color:var(--zacht)">Elke balk is een plank zoals je hem koopt (gestreept = rest). Schuine stukken zijn in elkaar gepast zodat ze één zaagsnede delen. Begin elke plank met ${cat.afkortverlies} mm haaks afkorten.</p>
     <div class="zaagplan">${plan}</div>
-    ${platen ? `<h2>Plaatmateriaal</h2><div class="tabelwrap"><table><thead><tr><th class="n">Pos</th><th>Onderdeel</th><th class="n">Maat</th><th>Uit standaardplaat</th><th class="n">Aantal</th></tr></thead><tbody>${platen}</tbody></table></div>` : ''}`;
+    ${resten.length ? `<h2>Reststukken na dit project</h2><p>Bewaar deze en vul ze in bij <em>Eigen reststukken gebruiken</em> voor je volgende project:</p><pre><code>${esc(resten.join('\n'))}</code></pre>` : ''}
+    ${platen ? `<h2>Plaatmateriaal</h2><div class="tabelwrap"><table><thead><tr><th class="n">Pos</th><th>Onderdeel</th><th class="n">Maat</th><th>Uit standaardplaat</th><th class="n">Rest</th><th class="n">Aantal</th></tr></thead><tbody>${platen}</tbody></table></div>` : ''}`;
 }
 
 function toonInkoop() {
   const hout = [];
   for (const s of res.zaagplan.secties) for (const i of s.inkoop)
-    hout.push(`<tr><td>${esc(s.doorsnede.replace('x', ' × '))} ${esc(kort(cat.naamGroep(s.groep)))}<br><small>${esc(cat.groep(s.groep)?.naam_sv ?? '')}</small></td><td class="n">${i.aantal}×</td><td class="n">${m(i.lengte)}</td><td class="n">${nl(s.prijsPerM)} kr/m</td><td class="n">${kr(i.aantal * i.lengte / 1000 * s.prijsPerM)}</td></tr>`);
+    hout.push(`<tr><td>${esc(s.doorsnede.replace('x', ' × '))} ${esc(kort(cat.naamGroep(s.groep)))}<br><small>${esc(cat.groep(s.groep)?.naam_sv ?? '')} · ${esc(cat.bron(s.groep))}</small></td><td class="n">${i.aantal}×</td><td class="n">${m(i.lengte)}${i.kort ? '<br><small>kortregel</small>' : ''}</td><td class="n">${nl(i.prijsPerM)} kr/m</td><td class="n">${kr(i.aantal * i.lengte / 1000 * i.prijsPerM)}</td></tr>`);
   for (const p of res.zaagplan.platen)
-    hout.push(`<tr><td>${esc(cat.plaat(p.soort)?.naam_nl ?? p.soort)}<br><small>${esc(cat.plaat(p.soort)?.naam_sv ?? '')}</small></td><td class="n">${p.aantal}×</td><td class="n">${p.dikte} × ${p.formaat?.b} × ${p.formaat?.l}</td><td class="n"></td><td class="n">${kr(p.prijs)}</td></tr>`);
+    hout.push(`<tr><td>${esc(cat.plaat(p.soort)?.naam_nl ?? p.soort)}<br><small>${esc(cat.plaat(p.soort)?.naam_sv ?? '')} · ${esc(cat.bron(p.soort))}</small></td><td class="n">${p.aantal}×</td><td class="n">${p.dikte} × ${p.formaat?.b} × ${p.formaat?.l}</td><td class="n"></td><td class="n">${kr(p.prijs)}</td></tr>`);
   const bev = res.bevestiging.map((b) => `<tr><td>${esc(b.naam)}${b.sv ? ` <small>(${esc(b.sv)})</small>` : ''}<br><small>${esc(b.toelichting)}</small></td><td>${esc(kort(b.mat))}</td><td class="n">${b.aantal}</td><td class="n">${esc(b.kopen)}</td><td class="n">${kr(b.prijs)}</td></tr>`).join('');
   const afw = res.afwerking.regels.map((a) => `<tr><td>${esc(a.naam)}<br><small>${esc(a.toelichting)}</small></td><td class="n">${esc(a.aantal)}</td><td class="n">${esc(a.kopen)}</td><td class="n">${kr(a.prijs)}</td></tr>`).join('');
   const k = res.kosten;
@@ -177,8 +207,61 @@ function toonInkoop() {
       <tr><td>Afwerking + schuurpapier</td><td class="n">${kr(k.afwerking)}</td></tr><tr class="som"><td>Totaal (indicatief)</td><td class="n">${kr(k.totaal)}</td></tr></tbody></table></div>`;
 }
 
+function toonVerkoop() {
+  const v = res.verkoop;
+  const restwaarde = res.zaagplan.secties.reduce((t, s) => t + s.planken.filter((p) => p.restBruikbaar && !p.voorraad).reduce((u, p) => u + (p.rest / 1000) * (p.prijsPerM ?? s.prijsPerM), 0), 0);
+  const u = (min) => `${Math.floor(min / 60)}:${String(Math.round(min % 60)).padStart(2, '0')}`;
+  $('#verkoop').innerHTML = `
+    <div class="grid2">
+      <div class="kaart"><h3>Adviesprijs</h3><div class="groot">${kr(v.advies)}</div><p>kostprijs + ${nl(v.uren.toFixed(1))} uur × ${v.instellingen.uurtarief} kr</p></div>
+      <div class="kaart"><h3>Ondergrens</h3><div class="groot">${kr(v.minimum)}</div><p>alleen materiaal, opslag en slijtage – je werkt dan gratis</p></div>
+      ${v.markt ? `<div class="kaart"><h3>Vergelijking winkel</h3><div class="groot">${kr(v.markt.prijs)}</div><p>${esc(v.markt.omschrijving)}<br><small>${esc(v.markt.bron)}</small></p></div>` : ''}
+    </div>
+    <h2>Prijsopbouw</h2>
+    <div class="tabelwrap"><table><tbody>
+      <tr><td>Materiaal (hout, bevestiging, afwerking)</td><td class="n">${kr(v.materiaal)}</td></tr>
+      <tr><td>Opslag materiaal ${v.instellingen.opslag}% <small>(ophalen, transport, afkeur)</small></td><td class="n">${kr(v.opslag)}</td></tr>
+      <tr><td>Slijtage gereedschap ${v.instellingen.slijtage} kr/u</td><td class="n">${kr(v.slijtage)}</td></tr>
+      <tr class="som"><td>Kostprijs</td><td class="n">${kr(v.kostprijs)}</td></tr>
+      <tr><td>Arbeid ${nl(v.uren.toFixed(1))} u × ${v.instellingen.uurtarief} kr/u</td><td class="n">${kr(v.arbeid)}</td></tr>
+      <tr class="som"><td>Adviesprijs (afgerond op 50 kr)</td><td class="n">${kr(v.advies)}</td></tr>
+      ${restwaarde > 1 ? `<tr><td><small>Waarvan in bruikbare reststukken (blijven van jou)</small></td><td class="n"><small>${kr(restwaarde)}</small></td></tr>` : ''}
+    </tbody></table></div>
+    <h2>Tijdschatting</h2>
+    <div class="tabelwrap"><table><thead><tr><th>Werk</th><th class="n">Tijd</th></tr></thead><tbody>
+      ${v.tijd.regels.map((r) => `<tr><td>${esc(r.label)}</td><td class="n">${u(r.min)}</td></tr>`).join('')}
+      <tr class="som"><td>Totaal${v.instellingen.efficientie !== 100 ? ` bij werktempo ${v.instellingen.efficientie}%` : ''}</td><td class="n">${u(v.uren * 60)}</td></tr>
+    </tbody></table></div>
+    <h2>Goed om te weten</h2>
+    <ul class="stappen">
+      <li>Een zelfgemaakt meubel van 45 mm massief hout is steviger dan de meeste bouwpakketten. Je kunt dus boven de winkelprijs zitten, zeker op lokale markten of via Blocket/Facebook Marketplace.</li>
+      <li>Hobbymatig verkopen in Zweden: de winst (opbrengst min kosten) geef je op als <em>hobbyverksamhet</em> in je aangifte. Onder de omzetgrens (in 2025 120 000 kr per jaar) hoef je in de regel geen moms te rekenen. Controleer de actuele regels bij Skatteverket.</li>
+      <li>De tijdschatting is een vuistregel. Houd bij je eerste projecten je echte uren bij en zet het werktempo bij <em>Verkoopinstellingen</em> goed.</li>
+    </ul>`;
+}
+
 function toonMontage() {
-  $('#montage').innerHTML = `<h2>Montagestappen – ${esc(ontwerp.naam)}</h2><ol class="stappen">${res.model.stappen.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>`;
+  const st = res.model.sterkte ?? [];
+  const nl1 = (x) => x.toFixed(1).replace('.', ',');
+  const sterkte = st.length ? `<h2>Sterkte</h2>
+    <p class="hint" style="color:var(--zacht)">Vereenvoudigde berekening: E = 9 000 N/mm², toelaatbare buigspanning 12 N/mm² (incl. veiligheid), belasting × 1,5. Doorbuiging comfortgrens L/200 (overspanning) en L/100 (uitkraging).</p>
+    <div class="tabelwrap"><table><thead><tr><th>Situatie</th><th class="n">Overspanning</th><th class="n">Last</th><th class="n">Doorbuiging</th><th class="n">Spanning</th><th></th></tr></thead><tbody>
+    ${st.map((r) => `<tr><td>${esc(r.naam)}</td><td class="n">${Math.round(r.L)} mm${r.soort === 'uitkraging' ? ' (uitkraging)' : ''}</td><td class="n">${Math.round(r.P / 10)} kg</td><td class="n">${nl1(r.doorbuiging)} / ${nl1(r.max)} mm</td><td class="n">${nl1(r.sigma)} / ${r.fmd} N/mm²</td><td>${r.sigma > r.fmd ? '❌ te zwak' : r.doorbuiging > r.max ? '⚠️ verend' : '✅'}</td></tr>`).join('')}
+    </tbody></table></div>` : '';
+  const c = res.controle;
+  const fout = c.meldingen;
+  $('#montage').innerHTML = `<h2>Montagestappen – ${esc(ontwerp.naam)}</h2><ol class="stappen">${res.model.stappen.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
+    ${sterkte}
+    <h2>Automatische controle</h2>
+    <p>Bij elke wijziging worden ${c.telling.delen} onderdelen, ${c.telling.bouten} bouten en ${c.telling.schroeven} schroeven nagelopen:</p>
+    <ul class="stappen">
+      <li>Onderdelen mogen elkaar niet doordringen (3D-botsingstest).</li>
+      <li>Elke bout moet over zijn hele lengte door hout gaan; boutgaten ≥ 2·d van de zijkant en ≥ 4·d van de kopse kant.</li>
+      <li>Elke schroef moet in hout beginnen en met de punt in het tweede onderdeel eindigen, zonder uit te steken.</li>
+      <li>Alle onderdelen vormen één geheel.</li>
+      <li>Kantelen bij 100 kg op het uiteinde, en gewicht.</li>
+    </ul>
+    <p>${fout.length ? fout.map((m) => `<div class="melding ${m.type === 'fout' ? 'fout' : 'letop'}">${esc(m.tekst)}</div>`).join('') : '<div class="melding ok">Geen problemen gevonden.</div>'}</p>`;
 }
 
 // ---------- downloads ----------
@@ -201,7 +284,7 @@ function zaagCsv() {
 
 function inkoopCsv() {
   const r = [['Categorie', 'Artikel', 'Zweeds', 'Aantal', 'Kopen', 'Prijs (SEK)']];
-  for (const s of res.zaagplan.secties) for (const i of s.inkoop) r.push(['Hout', `${s.doorsnede} ${kort(cat.naamGroep(s.groep))} ${i.lengte} mm`, cat.groep(s.groep)?.naam_sv, i.aantal, `${i.aantal} x ${i.lengte}`, Math.round(i.aantal * i.lengte / 1000 * s.prijsPerM)]);
+  for (const s of res.zaagplan.secties) for (const i of s.inkoop) r.push(['Hout', `${s.doorsnede} ${kort(cat.naamGroep(s.groep))} ${i.lengte} mm${i.kort ? ' (kortregel)' : ''}`, cat.groep(s.groep)?.naam_sv, i.aantal, `${i.aantal} x ${i.lengte}`, Math.round(i.aantal * i.lengte / 1000 * i.prijsPerM)]);
   for (const p of res.zaagplan.platen) r.push(['Plaat', `${p.dikte}x${p.formaat?.b}x${p.formaat?.l}`, cat.plaat(p.soort)?.naam_sv, p.aantal, p.aantal, p.prijs]);
   for (const b of res.bevestiging) r.push(['Bevestiging', `${b.naam} ${b.mat}`, b.sv, b.aantal, b.kopen, b.prijs]);
   for (const a of res.afwerking.regels) r.push(['Afwerking', a.naam, '', a.aantal, a.kopen, a.prijs]);
@@ -229,6 +312,13 @@ async function start() {
     if (tab === '3d') viewer.resize();
   }));
   $('#reset').addEventListener('click', () => kies(ontwerp));
+  const vt = $('#voorraad'); vt.value = voorraadTekst;
+  if (voorraadTekst) $('#voorraadBlok').open = true;
+  vt.addEventListener('input', () => { voorraadTekst = vt.value; opslag.schrijf('voorraad', voorraadTekst); plan(); });
+  for (const k of Object.keys(STANDAARD_VERKOOP)) {
+    const el = $('#v_' + k); el.value = verkoopInst[k];
+    el.addEventListener('change', () => { verkoopInst[k] = Number(el.value) || STANDAARD_VERKOOP[k]; opslag.schrijf('verkoop', verkoopInst); plan(); });
+  }
   $('#deel').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(location.href); $('#deel').textContent = 'Gekopieerd ✓'; } catch { $('#deel').textContent = 'Kopiëren mislukt'; }
     setTimeout(() => ($('#deel').textContent = 'Link kopiëren'), 1600);

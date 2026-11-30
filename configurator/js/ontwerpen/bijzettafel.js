@@ -2,14 +2,14 @@
 // blad van limfog of van planken, optioneel een onderplank.
 import { parseMaat } from '../catalogus.js';
 
-const pocketTekst = (w, blad) => `pocket holes binnenzijde: ${w >= 70 ? 2 : 1}× per uiteinde${blad ? ' + gaten voor blad in bovenkant' : ''}`;
+const pocketTekst = (w, blad) => `pocket holes binnenzijde: ${w >= 60 ? 2 : 1}× per uiteinde${blad ? ' + gaten voor blad in bovenkant' : ''}`;
 
 const BLAD = {
   limfog18: { label: 'Limfog grenen 18 mm', soort: 'plaat', dikte: 18 },
   limfog28: { label: 'Limfog grenen 28 mm', soort: 'plaat', dikte: 28 },
-  '22x95': { label: 'Planken 22 × 95 mm', soort: 'planken' },
-  '22x120': { label: 'Planken 22 × 120 mm', soort: 'planken' },
-  '22x145': { label: 'Planken 22 × 145 mm', soort: 'planken' },
+  '21x95': { label: 'Planken geschaafd grenen 21 × 95', soort: 'planken' },
+  '21x118': { label: 'Planken geschaafd grenen 21 × 118', soort: 'planken' },
+  '45x145': { label: 'Balken 45 × 145 (robuust)', soort: 'planken' },
 };
 
 export default {
@@ -24,12 +24,12 @@ export default {
     { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 800, stap: 10, standaard: 500 },
     { id: 'overstek', label: 'Overstek blad', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 0, max: 80, stap: 5, standaard: 20 },
     { id: 'blad', label: 'Blad', groep: 'Materiaal', type: 'keuze', standaard: 'limfog18', opties: Object.entries(BLAD).map(([waarde, x]) => ({ waarde, label: x.label })) },
-    { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: '45x45', opties: [{ waarde: '45x45', label: '45 × 45 mm' }, { waarde: '45x70', label: '45 × 70 mm' }] },
-    { id: 'zarge', label: 'Zarge (randregel)', groep: 'Materiaal', type: 'keuze', standaard: '22x70', opties: [{ waarde: '22x45', label: '22 × 45 mm' }, { waarde: '22x70', label: '22 × 70 mm' }, { waarde: '22x95', label: '22 × 95 mm' }] },
+    { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: '45x45', opties: [{ waarde: '45x45', label: '45 × 45 mm' }, { waarde: '45x70', label: '45 × 70 mm' }, { waarde: '70x70', label: '70 × 70 mm' }] },
+    { id: 'zarge', label: 'Zarge (randregel)', groep: 'Materiaal', type: 'keuze', standaard: '21x69', opties: [{ waarde: '21x43', label: '21 × 43 mm' }, { waarde: '21x69', label: '21 × 69 mm' }, { waarde: '21x95', label: '21 × 95 mm' }] },
     { id: 'onderplank', label: 'Onderplank', groep: 'Opties', type: 'vink', standaard: true },
     { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
   ],
-  groepen: () => ['konstruktionsvirke', 'hyvlat_virke'],
+  groepen: () => ['planhyvlat', 'konstruktionsvirke'],
   bevMat: () => 'forzinkad',
 
   bouw(p, b) {
@@ -39,6 +39,14 @@ export default {
     const ov = p.overstek, H = p.hoogte;
     let L = p.lengte; const B = p.breedte;
     let tt;
+    const plankMidden = []; // bij een blad van planken: pocket-schroeven per plank
+    let plankW = 0;
+    // schuif een x-positie zo nodig van een spleet tussen planken naar de dichtstbijzijnde plank
+    const opPlank = (x) => {
+      if (!plankMidden.length) return x;
+      const m = plankMidden.reduce((a, c) => (Math.abs(c - x) < Math.abs(a - x) ? c : a));
+      return Math.abs(x - m) <= plankW / 2 - 4 ? x : m + Math.sign(x - m) * (plankW / 2 - 4);
+    };
     const terug = 5; // zarge ligt 5 mm terug t.o.v. buitenkant poot
     const lijm = { n: 0 };
 
@@ -56,11 +64,16 @@ export default {
       L = Lw;
       for (let i = 0; i < n; i++) {
         const x0 = -L / 2 + i * (w + spleet);
+        plankMidden.push(x0 + w / 2); plankW = w;
         b.blok({ naam: 'Bladplank', doorsnede: p.blad, min: [x0, -B / 2, H - tt], max: [x0 + w, B / 2, H] });
       }
     }
     const xo = L / 2 - ov, yo = B / 2 - ov; // buitenkant poten
-    if (xo * 2 < 2 * tp + 100 || yo * 2 < 2 * tp + 100) b.melding('fout', 'Tafel te klein voor deze poten en overstek.');
+    const [pxx, pyy] = p.poot === '45x45' ? [tp, tp] : [wp, tp];
+    if (xo * 2 < 2 * pxx + 100 || yo * 2 < 2 * pyy + 100) {
+      b.melding('fout', 'Tafel te klein voor deze poten en overstek: verklein de overstek of kies dunnere poten.');
+      return; // geen zinvolle geometrie mogelijk
+    }
     const hp = H - tt;
 
     // ---- poten ----
@@ -84,7 +97,7 @@ export default {
         b.blok({ naam: naam + ' kort', doorsnede: maat, min: [x0, -ly / 2, z0], max: [x0 + t, ly / 2, z0 + w], opmerking: pocketTekst(w, metPocketBlad) });
         // pocket holes: 2 per kopse kant (in de lengterichting de poot in)
         const yIn = s > 0 ? y0 : y0 + t, xIn = s > 0 ? x0 : x0 + t;
-        const dz = w >= 70 ? [w * 0.3, w * 0.7] : [w / 2];
+        const dz = w >= 60 ? [w * 0.3, w * 0.7] : [w / 2];
         for (const e of [1, -1]) for (const zz of dz) {
           b.schroef({ pos: [e * (lx / 2 - 25), yIn, z0 + zz], dir: [e, 0, 0], door: 10, inslag: 22, ontvang: tp, type: 'snedskruv', label: 'zarge–poot (pocket hole)' });
           b.schroef({ pos: [xIn, e * (ly / 2 - 25), z0 + zz], dir: [0, e, 0], door: 10, inslag: 22, ontvang: tp, type: 'snedskruv', label: 'zarge–poot (pocket hole)' });
@@ -93,14 +106,14 @@ export default {
         if (metPocketBlad) {
           const inslagBlad = Math.min(tt - 6, 20);
           const nl = Math.max(2, Math.round(lx / 200));
-          for (let i = 0; i < nl; i++) {
-            const x = -lx / 2 + (lx * (i + 0.5)) / nl;
-            b.schroef({ pos: [x, yIn, z0 + w - 15], dir: [0, 0, 1], door: 12, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
+          const xs = plankMidden.length ? plankMidden.filter((x) => Math.abs(x) < lx / 2 - 30) : Array.from({ length: nl }, (_, i) => -lx / 2 + (lx * (i + 0.5)) / nl);
+          for (const x of xs) {
+            b.schroef({ pos: [x, y0 + t / 2, z0 + w - 15], dir: [0, 0, 1], door: 12, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
           }
           const nk = Math.max(1, Math.round(ly / 250));
           for (let i = 0; i < nk; i++) {
             const y = -ly / 2 + (ly * (i + 0.5)) / nk;
-            b.schroef({ pos: [xIn, y, z0 + w - 15], dir: [0, 0, 1], door: 12, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
+            b.schroef({ pos: [opPlank(x0 + t / 2), y, z0 + w - 15], dir: [0, 0, 1], door: 12, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
           }
         }
       }
@@ -110,20 +123,25 @@ export default {
     // ---- onderplank ----
     if (p.onderplank) {
       const zr = Math.min(120, hp * 0.25);
-      zarge(zr, '22x45', 'Onderregel', false);
-      const { t: ts, w: ws } = parseMaat('22x95');
-      const zTop = zr + 45;
+      zarge(zr, '21x43', 'Onderregel', false);
+      const { t: ts, w: ws } = parseMaat('21x95');
+      const zTop = zr + 43;
       const binnenX = 2 * xo - 2 * px; // tussen de poten
-      const n = Math.max(1, Math.floor((binnenX + 5) / (ws + 5)));
+      const n = Math.floor((binnenX + 5) / (ws + 5));
+      if (n < 1) { b.melding('let op', 'Geen ruimte voor een onderplank tussen de poten – onderplank weggelaten.'); }
       const sp = n > 1 ? (binnenX - n * ws) / (n - 1) : 0;
       const ly2 = 2 * yo - 2 * terug;
-      for (let i = 0; i < n; i++) {
+      for (let i = 0; i < n && n >= 1; i++) {
         const x0 = -binnenX / 2 + i * (ws + sp) + (n === 1 ? (binnenX - ws) / 2 : 0);
-        b.blok({ naam: 'Onderplank lat', doorsnede: '22x95', min: [x0, -ly2 / 2, zTop], max: [x0 + ws, ly2 / 2, zTop + ts] });
-        for (const s of [1, -1]) b.schroef({ pos: [x0 + ws / 2, s * (ly2 / 2 - 11), zTop + ts], dir: [0, 0, -1], door: ts, ontvang: 45, type: 'traskruv', label: 'onderplank–onderregel' });
+        b.blok({ naam: 'Onderplank lat', doorsnede: '21x95', min: [x0, -ly2 / 2, zTop], max: [x0 + ws, ly2 / 2, zTop + ts] });
+        for (const s of [1, -1]) b.schroef({ pos: [x0 + ws / 2, s * (ly2 / 2 - 11), zTop + ts], dir: [0, 0, -1], door: ts, ontvang: 43, type: 'traskruv', label: 'onderplank–onderregel' });
       }
       if (n > 1 && sp > 40) b.melding('info', `Ruimte tussen onderplank-latten is ${Math.round(sp)} mm.`);
     }
+
+    // ---- sterkte ----
+    if (bl.soort === 'planken') b.buiging({ naam: 'Bladplank (zittend kind / zware pot)', L: ly + 2 * tz, t: tt, w: parseMaat(p.blad).w, n: 1, P: 500 });
+    if (p.onderplank) b.buiging({ naam: 'Onderplank-lat (stapel boeken)', L: ly, t: 21, w: 95, n: 1, P: 300 });
 
     // ---- maatvoering ----
     b.maat('voor', [-L / 2, 0, H], [L / 2, 0, H], 'h', 'boven', 0);

@@ -238,5 +238,29 @@ export class Bouwer {
   }
   tekst(view, p, tekst, dx = 0, dy = 0) { this.teksten.push({ view, p, tekst, dx, dy }); }
   stap(tekst) { this.stappen.push(tekst); }
+
+  /**
+   * Sterktecontrole van een plank op buiging (vereenvoudigd, Eurocode 5-achtig).
+   *  soort 'midden'      : puntlast P midden tussen twee steunpunten (overspanning L)
+   *  soort 'uitkraging'  : puntlast P op het vrije uiteinde (uitkraging L)
+   *  n planken delen de last. E = 9000 N/mm² (vuren, vochtig buiten), fm,d = 12 N/mm²
+   *  (C24 24 N/mm² × kmod 0,8 / γM 1,3 ≈ 14,8, afgerond voor C14/onbekende klasse),
+   *  belastingfactor 1,5. Doorbuiging max L/200 (overspanning) of L/100 (uitkraging).
+   */
+  buiging({ naam, L, t, w, n = 1, P = 1000, soort = 'midden', E = 9000, fmd = 12 }) {
+    if (!(L > 0)) return;
+    const I = (n * w * t ** 3) / 12, W = (n * w * t ** 2) / 6;
+    const midden = soort === 'midden';
+    const d = midden ? (P * L ** 3) / (48 * E * I) : (P * L ** 3) / (3 * E * I);
+    const M = midden ? (P * L) / 4 : P * L;
+    const sigma = (1.5 * M) / W;
+    const max = Math.max(2, midden ? L / 200 : L / 100);
+    const r = { naam, L, soort, P, n, doorbuiging: d, max, sigma, fmd, ok: sigma <= fmd && d <= max };
+    (this.sterkte ??= []).push(r);
+    const kg = Math.round(P / 10);
+    if (sigma > fmd) this.melding('fout', `Sterkte: ${naam} is te zwak – ${midden ? 'overspanning' : 'uitkraging'} ${Math.round(L)} mm, ${kg} kg geeft ${sigma.toFixed(1).replace('.', ',')} N/mm² (max ${fmd}). Kies dikker hout of een kortere overspanning.`);
+    else if (d > max) this.melding('let op', `Sterkte: ${naam} buigt ${d.toFixed(1).replace('.', ',')} mm door bij ${kg} kg (comfortgrens ${max.toFixed(1).replace('.', ',')} mm) – voelt verend. Dikker hout of kortere ${midden ? 'overspanning' : 'uitkraging'} helpt.`);
+    return r;
+  }
   infoRegel(label, waarde) { this.info.push({ label, waarde }); }
 }

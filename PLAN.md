@@ -155,7 +155,12 @@ Bouwtekeningen/
 - [x] `catalogus/virke_se.yaml`: Zweedse maten (deels gecontroleerd bij Bauhaus).
 - [x] `catalogus/bevestiging_se.yaml` en `afwerking_se.yaml`.
 - [x] Woordenlijst NL↔SV, ergonomie, verbindingen.
-- [ ] Bij verhuizing: maten en **prijzen** controleren in de eigen winkels (Byggmax, Bauhaus, Beijer, XL-Bygg, Hornbach, lokale *brädgård*).
+- [x] Prijzen en maten nagelopen bij **Byggmax** (2026-11-30), met Hornbach/Bauhaus als aanvulling:
+  - Byggmax-hout: lengtes 2,7–5,4 m (stappen van 30 cm, gemengd in de winkel), *kortregel* ≈ 2,5 m.
+  - Geschaafd grenen (*planhyvlad furu*) is **21 mm** (en 15), niet 22 mm, en relatief duur (21×95 = 68 kr/m).
+  - Geïmpregneerd 45×145 (44,95 kr/m) is goedkoper dan onbehandeld C24 (51,65 kr/m).
+  - Byggmax verkoopt geen limfog; prijzen daarvan komen van Bauhaus.
+- [ ] Bij verhuizing: de lokale winkel controleren (assortiment en prijzen verschillen per vestiging).
 
 ### Fase 1: Webconfigurator (proof of concept)
 - [x] Geometriemodel, catalogus-controle, 3D-viewer met explosie en GLB/OBJ.
@@ -180,7 +185,10 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 - [ ] 2D-nesting voor plaatmateriaal (meerdere delen uit één plaat).
 - [ ] STEP-export (OpenCascade.js).
 - [ ] Montagestappen met een 3D-afbeelding per stap (delen opbouwend tonen).
-- [ ] Eenvoudige sterktecontrole (doorbuiging zitplanken, C24-waarden).
+- [x] Eenvoudige sterktecontrole: doorbuiging en buigspanning van zit- en bladplanken, kantelen.
+- [x] Automatische controle bij elke wijziging (zie §10).
+- [x] Snijverlies, nesting van verstekstukken, reststukken (bewaren of afval) en eigen reststukken gebruiken.
+- [x] Verkoopprijs-suggestie (hobby): tijdschatting, uurtarief, opslag, slijtage, marktvergelijking.
 - [ ] Winkelkeuze: prijzen per winkel in de catalogus.
 - [ ] Na het bouwen: foto's en lessen bij elk ontwerp.
 
@@ -207,3 +215,22 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 | Schommelbank/hangende meubels: veiligheid | Ophangpunten en kettingen met een veilige werklast, berekening op de tekening |
 | Prijzen zijn schattingen | Duidelijk "indicatief", eenvoudig bij te werken in YAML |
 | Schilders-algoritme in 2D kan bij complexe vormen fout gaan | Sortering met scheidingsvlakken; bij twijfel 3D-viewer raadplegen |
+
+## 10. Kwaliteitscontrole van de tekeningen
+
+Elke configuratie wordt automatisch gecontroleerd. De meldingen staan in de
+configurator onder *Montage & controle*.
+
+| Controle | Wat | Gevonden en opgelost tijdens de ontwikkeling |
+|---|---|---|
+| Botsing | 3D-scheidende-as-test tussen alle onderdelen | Poot stak 3 mm in de zitplank (de poot staat schuin, dus de onderkant van de plank is maatgevend) |
+| Bouten | Hele klemlengte in hout, ≥ 2·d van de zijkant, ≥ 4·d van de kopse kant | Bout 26–33 mm van de kopse kant van de poot en de bladregel; nu 1 bout bij een regel van 95 mm, poot verder naar binnen |
+| Schroeven | Begint in hout, eindigt in het tweede onderdeel, steekt niet uit | Schoorschroeven kwamen bij steile schoren naar buiten; pocket-schroeven vielen in de spleet tussen bladplanken |
+| Samenhang | Alle onderdelen raken elkaar of zijn verbonden | — |
+| Sterkte | Doorbuiging ≤ L/200 (L/100 bij uitkraging), buigspanning ≤ 12 N/mm² bij 100 kg × 1,5 | 28 mm terrasplanken over 2 m: te zwak (wordt gemeld) |
+| Kantelen | 100 kg op het uiteinde van de bank, tegen het eigen gewicht | — |
+| Tekening | Tekenvolgorde (wat ligt voor wat) zonder kringen; exacte 2D-overlaptest | Poot werd in de isometrie door het blad heen getekend |
+
+Daarnaast draait een test met 800 willekeurige configuraties per keer (geen
+crashes, geen ongeldige waarden in de tekeningen), en worden de werktekeningen
+per blad visueel gecontroleerd.

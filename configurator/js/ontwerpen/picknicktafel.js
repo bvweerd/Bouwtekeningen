@@ -4,7 +4,7 @@ import { rad, norm } from '../model.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat NTR/AB)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren C24 (verven/oliën)', groepen: ['konstruktionsvirke', 'hyvlat_virke'] },
+  gran: { label: 'Onbehandeld vuren C24 (verven/oliën)', groepen: ['konstruktionsvirke'] },
 };
 
 export default {
@@ -12,6 +12,7 @@ export default {
   naam: 'Picknicktafel',
   sv: 'Picknickbord',
   buiten: true,
+  marktprijs: { omschrijving: 'Picknickbord 177 cm tryckimpregnerat (Hortus, bouwpakket, dunner hout)', prijs: 2069, bron: 'Byggmax 2026-11-30' },
   beschrijving: 'Klassieke picknicktafel met vaste banken. A-frame poten met slotbouten, schoren voor stijfheid. Volledig uit standaard constructiehout.',
   parameters: [
     { id: 'lengte', label: 'Lengte blad', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1200, max: 2700, stap: 100, standaard: 1800 },
@@ -43,13 +44,14 @@ export default {
     const a = rad(p.pootHoek);
     const d = wf / (2 * Math.cos(a));            // halve horizontale pootbreedte
     const Lc = B - 40;                           // lengte bladregel
-    const yT = Lc / 2 - 10 - d;                  // hart poot bovenaan
+    const yT = Lc / 2 - 55 - d;                  // hart poot bovenaan (bout ≥ 4·d van kopse kant regel)
     const yF = yT + Hc * Math.tan(a);            // hart poot onderaan
     const yc = (z) => yF + (yT - yF) * (z / Hc); // hart poot op hoogte z
-    const yi = Math.max(B / 2 + 40, yc(Hs) + d + 15); // binnenkant zitting
+    const yi = Math.max(B / 2 + 40, yc(Hs - tb) + d + 15); // binnenkant zitting (poot staat schuin: onderkant zitplank is maatgevend)
     const yo = yi + 2 * wb + gapZit;              // buitenkant zitting
 
     if (supBot < 120) b.melding('fout', 'Zithoogte te laag voor deze plankdikte/regelhoogte.');
+    if (supTop > Hc - wf - 20) b.melding('fout', `Zithoogte te hoog t.o.v. tafelhoogte: bankdrager en bladregel botsen. Maximaal ${Math.floor(Hc - wf - 20 + tb)} mm zithoogte.`);
     if (H - Hs < 260 || H - Hs > 330) b.melding('let op', `Verschil tafel–zitting is ${H - Hs} mm; comfortabel is 270–310 mm.`);
     if (xf < 300) b.melding('fout', 'Overstek te groot voor deze lengte.');
     if (p.overstek > 0.22 * L + 60) b.melding('let op', 'Grote overstek: tafel kan kantelen als iemand op het uiteinde leunt.');
@@ -77,7 +79,9 @@ export default {
         });
         // slotbouten: kop aan buitenkant poot
         const xKop = f > 0 ? xf : -xf;
-        for (const z of [Hc - wf * 0.27, Hc - wf * 0.73]) b.bout({ pos: [xKop, s * yc(z), z], dir: [-f, 0, 0], klem: 2 * tf, label: 'poot–bladregel' });
+        // ≥ 4·d (40 mm) van de kopse kant van de poot en ≥ 2·d van de randen van de regel
+        const boutZ = wf >= 120 ? [Hc - 45, Hc - wf + 25] : [Hc - wf / 2];
+        for (const z of boutZ) b.bout({ pos: [xKop, s * yc(z), z], dir: [-f, 0, 0], klem: 2 * tf, label: 'poot–bladregel' });
         for (const z of [supMid + wf * 0.23, supMid - wf * 0.23]) b.bout({ pos: [xKop, s * yc(z), z], dir: [-f, 0, 0], klem: 2 * tf, label: 'poot–bankdrager' });
       }
     }
@@ -111,12 +115,28 @@ export default {
         lengte: (xb - xt) / Math.cos(beta) + wf * Math.tan(beta), hoekA: +(beta * 180 / Math.PI).toFixed(1), hoekB: +(beta * 180 / Math.PI).toFixed(1),
         opmerking: 'uiteinden parallel, verticaal in het werk',
       });
-      for (const dz of [-wf * 0.2, wf * 0.2]) {
-        b.schroef({ pos: [f * (xb + tf), y0 + tf / 2, zb + dz], dir: [-f, 0, 0], door: tf, ontvang: 80, type: 'konstruktionsskruv6', label: 'bankdrager–schoor' });
-        b.schroef({ pos: [-f * xt, y0 + tf / 2, zt + dz], dir: [f, 0, 0], door: tf, ontvang: 80, type: 'konstruktionsskruv6', label: 'middenregel–schoor' });
+      // schroeven horizontaal door bankdrager/middenregel in de schoor: zo hoog
+      // plaatsen dat ze over de hele inslag binnen de schuine schoor blijven
+      const D = 55, sp = Math.min(0.18 * h, 0.3 * wf);
+      const klem = (z, lo, hi) => Math.min(hi - 12, Math.max(lo + 12, z));
+      for (const dz of [-sp, sp]) {
+        const zOnder = klem(zb + (D * Math.tan(beta)) / 2 + dz, supBot, supTop);
+        const zBoven = klem(zt - (D * Math.tan(beta)) / 2 + dz, Hc - wf, Hc);
+        b.schroef({ pos: [f * (xb + tf), y0 + tf / 2, zOnder], dir: [-f, 0, 0], door: tf, ontvang: 80, type: 'konstruktionsskruv6', label: 'bankdrager–schoor' });
+        b.schroef({ pos: [-f * xt, y0 + tf / 2, zBoven], dir: [f, 0, 0], door: tf, ontvang: 80, type: 'konstruktionsskruv6', label: 'middenregel–schoor' });
       }
     }
     if (beta * 180 / Math.PI > 50) b.melding('let op', 'Schoorhoek > 50°: lastig op een afkortzaag.');
+
+    // ---- sterkte en stabiliteit ----
+    const xs = xf - 1.5 * tf;              // hart bankdrager / bladregel
+    const uitk = L / 2 - xs;
+    b.buiging({ naam: 'Zitplanken (1 persoon midden)', L: 2 * xs, t: tb, w: wb, n: 2, P: 1000 });
+    b.buiging({ naam: 'Zitplanken (iemand op het uiteinde)', L: uitk, t: tb, w: wb, n: 2, P: 1000, soort: 'uitkraging' });
+    b.buiging({ naam: 'Bladplank (leunen/zitten op blad)', L: xs, t: tb, w: wb, n: 1, P: 1000 });
+    b.buiging({ naam: 'Bladplank uiteinde (leunen)', L: uitk, t: tb, w: wb, n: 1, P: 600, soort: 'uitkraging' });
+    (b.kantel ??= []).push({ naam: 'zitten op het uiteinde van de bank', P: 1000, armLast: L / 2 - xf, armGewicht: xf });
+    (b.kantel ??= []).push({ naam: 'zitten op de buitenrand van de bank (dwars)', P: 1000, armLast: Math.max(0, yo - (yF + d)), armGewicht: yF + d });
 
     // ---- maatvoering ----
     b.maat('voor', [-L / 2, 0, H], [L / 2, 0, H], 'h', 'boven', 0);
@@ -127,7 +147,7 @@ export default {
     b.maat('zij', [0, -yo, 0], [0, yo, 0], 'h', 'onder', 1);
     b.maat('zij', [0, -(yF + d), 0], [0, yF + d, 0], 'h', 'onder', 0);
     b.maat('zij', [0, -B / 2, H], [0, B / 2, H], 'h', 'boven', 0);
-    b.maat('zij', [0, -yo, H], [0, -yi, H], 'h', 'boven', 1);
+    b.maat('zij', [0, -yo, Hs], [0, -yi, Hs], 'h', 'boven', 1);
     b.maat('zij', [0, yo, 0], [0, yo, supTop], 'v', 'rechts', 0);
     b.maat('zij', [0, yo, 0], [0, yo, Hc - wf], 'v', 'rechts', 1);
     b.maat('boven', [-L / 2, -yo, 0], [-L / 2, yo, 0], 'v', 'links', 0);
@@ -142,7 +162,7 @@ export default {
     // ---- montagestappen ----
     b.stap('Zaag alle delen volgens de zaaglijst. Poten: beide uiteinden parallel afkorten onder de aangegeven hoek. Schoren idem. Rond alle zichtbare randen af en schuur.');
     b.stap(`Leg per A-frame twee poten op een vlakke vloer. Leg de bladregel (boven) en bankdrager (onder) erop; controleer de maten ${Math.round(2 * (yF + d))} mm (voeten) en hoogtes met de tekening. Zet vast met 2 lijmklemmen of tijdelijke schroeven.`);
-    b.stap(`Boor per kruising 2 gaten Ø${10 + 1} mm dwars door poot en regel. Monteer slotbouten M10 met de bolkop aan de buitenkant; ring + moer aan de binnenkant. Klop de bolkop in het hout voor je aandraait.`);
+    b.stap(`Boor per kruising ${wf >= 120 ? 2 : '1 (regel) of 2 (bankdrager)'} gaten Ø${10 + 1} mm dwars door poot en regel. Monteer slotbouten M10 met de bolkop aan de buitenkant; ring + moer aan de binnenkant. Klop de bolkop in het hout voor je aandraait.`);
     b.stap('Zet beide A-frames rechtop op de juiste afstand. Schroef eerst de twee buitenste bladplanken vast (2 schroeven per regel); controleer haaksheid door de diagonalen te meten.');
     b.stap(`Schroef de overige bladplanken vast met ${gap} mm afstandhouders. Schroeven ±25 mm uit de rand, bij de kopse kant voorboren.`);
     b.stap('Schroef de middenregel onder het midden van het blad. Plaats de schoren tussen bankdrager en middenregel en zet ze vast met constructieschroeven 6 mm door de bankdrager en middenregel.');

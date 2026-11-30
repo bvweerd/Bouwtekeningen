@@ -14,6 +14,8 @@
   --letop-bg: #fff4d6;
   --info: #24508f;
   --info-bg: #e9f0fb;
+  --ok: #1d6b3a;
+  --ok-bg: #e4f4e9;
   --viewer: linear-gradient(180deg, #eef2f5 0%, #f7f5f1 100%);
   --radius: 10px;
   color-scheme: light;
@@ -22,13 +24,13 @@
   :root:not([data-theme="light"]) {
     --bg: #17150f; --vlak: #211e18; --vlak-2: #2a2620; --tekst: #f1ebe2; --zacht: #a89f92; --lijn: #383229;
     --accent: #e0715e; --accent-zacht: #3a221d; --fout: #ff8a7a; --fout-bg: #3a1d19; --letop: #f2c46b; --letop-bg: #362a12;
-    --info: #9cc0f5; --info-bg: #1b2a40; --viewer: linear-gradient(180deg, #2a2d31 0%, #1d1b17 100%); color-scheme: dark;
+    --info: #9cc0f5; --info-bg: #1b2a40; --ok: #8fd6a6; --ok-bg: #16301f; --viewer: linear-gradient(180deg, #2a2d31 0%, #1d1b17 100%); color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #17150f; --vlak: #211e18; --vlak-2: #2a2620; --tekst: #f1ebe2; --zacht: #a89f92; --lijn: #383229;
   --accent: #e0715e; --accent-zacht: #3a221d; --fout: #ff8a7a; --fout-bg: #3a1d19; --letop: #f2c46b; --letop-bg: #362a12;
-  --info: #9cc0f5; --info-bg: #1b2a40; --viewer: linear-gradient(180deg, #2a2d31 0%, #1d1b17 100%); color-scheme: dark;
+  --info: #9cc0f5; --info-bg: #1b2a40; --ok: #8fd6a6; --ok-bg: #16301f; --viewer: linear-gradient(180deg, #2a2d31 0%, #1d1b17 100%); color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -80,6 +82,17 @@ legend { font-weight: 650; font-size: 12px; text-transform: uppercase; letter-sp
 .melding.fout { background: var(--fout-bg); color: var(--fout); }
 .melding.letop { background: var(--letop-bg); color: var(--letop); }
 .melding.info { background: var(--info-bg); color: var(--info); }
+.melding.ok { background: var(--ok-bg); color: var(--ok); }
+details.extra { border: 1px solid var(--lijn); border-radius: var(--radius); padding: 8px 12px; margin: 10px 0; }
+details.extra summary { cursor: pointer; font-weight: 600; }
+details.extra .hint { color: var(--zacht); font-size: 12px; margin: 6px 0; }
+textarea { width: 100%; font: 13px/1.4 ui-monospace, monospace; background: var(--vlak); color: var(--tekst); border: 1px solid var(--lijn); border-radius: 8px; padding: 6px 8px; resize: vertical; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; max-width: 1000px; }
+.groot { font-size: 30px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kaart h3 { margin: 0 0 6px; font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--zacht); }
+.kaart p { margin: 4px 0; }
+.label.bruikbaar { color: var(--ok); }
+.plank .stok.voorraad { outline: 2px dashed var(--info); outline-offset: 1px; }
 .acties { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 
 .knop {
