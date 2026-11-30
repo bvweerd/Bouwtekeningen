@@ -60,14 +60,14 @@ export const krukBuiten = maakTafel({ // #19
 export const voetenbank = maakTafel({ // #54
   id: 'voetenbank', naam: 'Voetenbank', sv: 'Fotpall', categorie: 'Woonkamer', zitten: true,
   beschrijving: 'Lage voetenbank; eventueel met een los zitkussen erop.',
-  std: { lengte: 550, breedte: 380, hoogte: 380, overstek: 15, poot: '45x45', zarge: '21x69', bladType: 'plaat' },
+  std: { lengte: 550, breedte: 380, hoogte: 380, overstek: 15, poot: '45x45', zarge: '21x69', bladType: 'verlijmd', bladDoorsnede: '21x118', bladRichting: 'lengte' },
   bereik: { lengte: [350, 900], breedte: [300, 600], hoogte: [250, 450] }, last: zit,
 });
 
 export const bankZonderRug = maakTafel({ // #5
   id: 'tuinbankzonderrug', naam: 'Tuinbank zonder leuning', sv: 'Bänk utan ryggstöd', categorie: 'Tuin & terras', buiten: true, zitten: true,
   beschrijving: 'Eenvoudige bank zonder leuning, bv. bij een tuintafel of langs een muur.',
-  std: { lengte: 1500, breedte: 350, hoogte: 440, overstek: 30, poot: '70x70', zarge: '45x95', bladType: 'planken', bladDoorsnede: '45x145', bladRichting: 'lengte' },
+  std: { lengte: 1500, breedte: 445, hoogte: 440, overstek: 30, poot: '70x70', zarge: '45x95', bladType: 'planken', bladDoorsnede: '45x145', bladRichting: 'lengte' },
   bereik: { lengte: [800, 2400], breedte: [280, 450], hoogte: [400, 480] }, last: zit,
 });
 

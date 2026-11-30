@@ -1,6 +1,7 @@
 // Kledingrek (open garderobe): twee T-vormige zijframes (staander + voetbalk),
 // rondhouten roede bovenaan, onderplank voor schoenen/manden op twee langsregels.
 import { parseMaat } from '../catalogus.js';
+import { norm } from '../model.js';
 
 export default {
   id: 'kledingrek', naam: 'Kledingrek (open garderobe)', sv: 'Klädställning', categorie: 'Slaapkamer & kinderkamer', buiten: false,
@@ -19,6 +20,7 @@ export default {
     const { t: st, w: sw } = parseMaat(p.staander);   // st langs X, sw langs Y
     const B = p.breedte, H = p.hoogte, D = p.diepte;
     const voet = '45x70', { t: tv, w: wv } = parseMaat(voet);
+    const y0s = Math.max(3, sw / 2 - 30), R = Math.min(300, D / 2 - y0s - 10), h45 = 69 * Math.SQRT2;   // schoren aan de voet (bovenkant overlapt de staander 50 mm)
     for (const s of [1, -1]) {
       const x0 = s > 0 ? B / 2 - st : -B / 2;
       // voetbalk (staand, 70 hoog) onder de staander
@@ -26,6 +28,14 @@ export default {
       b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, -sw / 2, wv], max: [x0 + st, sw / 2, H] });
       for (const dy of [-sw / 4, sw / 4]) b.schroef({ pos: [x0 + st / 2, dy, 0], dir: [0, 0, 1], door: wv, ontvang: 200, inslag: 70, type: 'konstruktionsskruv6', label: 'voetbalk–staander (van onderaf)' });
       b.artikel('vinkel70', 2, 'staander op voetbalk (voor + achter)');
+      // schoren (45°) aan de buitenkant van staander en voetbalk, voor en achter
+      const xb = s > 0 ? B / 2 : -B / 2 - 21;
+      for (const sy of [1, -1]) {
+        const P = (dy, z) => [xb, sy * (y0s + dy), z];
+        b.deel({ naam: 'Schoor voet', doorsnede: '21x69', poly: [P(0, R), P(0, R - h45), P(R - h45, 0), P(R, 0)], n: [1, 0, 0], as: norm([0, sy, -1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
+        b.schroef({ pos: [s * (B / 2 + 21), sy * (y0s + 12), R - h45 / 2 - 12], dir: [-s, 0, 0], door: 21, ontvang: st, inslag: 30, type: 'traskruv', label: 'schoor–staander' });
+        b.schroef({ pos: [s * (B / 2 + 21), sy * (y0s + R - wv / 2 - h45 / 2), wv / 2], dir: [-s, 0, 0], door: 21, ontvang: tv, inslag: 30, type: 'traskruv', label: 'schoor–voetbalk' });
+      }
     }
     // roede: rondhout tussen de staanders, door een gat ø28 of met schroef vanaf buiten
     const zr = H - 60;
@@ -41,20 +51,20 @@ export default {
       const xa = -B / 2 + (st - tv) / 2, xb = B / 2 - (st - tv) / 2;
       for (const sy of [1, -1]) {
         const y0 = sy > 0 ? sw / 2 + 5 : -sw / 2 - 5 - wpl;
-        if (Math.abs(y0) + wpl > D / 2) { b.melding('let op', 'Voet te ondiep voor de onderplank.'); break; }
+        if (Math.max(Math.abs(y0), Math.abs(y0 + wpl)) > D / 2 - 10) { b.melding('let op', 'Voet te ondiep voor de onderplank.'); break; }
         b.blok({ naam: 'Onderplank', doorsnede: pl, min: [xa, y0, wv], max: [xb, y0 + wpl, wv + 22] });
         for (const s of [1, -1]) b.schroef({ pos: [s * (B / 2 - st / 2), y0 + wpl / 2, wv + 22], dir: [0, 0, -1], door: 22, ontvang: wv, type: 'traskruv', label: 'onderplank–voetbalk' });
       }
     }
     b.buiging({ naam: 'Roede (kleding 15 kg)', L: B - 2 * st, t: 27, w: 27, n: 1, P: 150 * 0.625 });
-    b.buiging({ naam: 'Staander (zijwaarts duwen 10 kg bovenaan)', L: H - wv, t: st, w: sw, n: 1, P: 100, soort: 'uitkraging' });
+    b.buiging({ naam: 'Staander (voor/achter duwen 10 kg bovenaan)', L: H - R, t: sw, w: st, n: 1, P: 100, soort: 'uitkraging' });
     b.maat('voor', [-B / 2, 0, H], [B / 2, 0, H], 'h', 'boven', 0);
     b.maat('voor', [-B / 2, 0, 0], [-B / 2, 0, H], 'v', 'links', 0);
     b.maat('zij', [0, -D / 2, 0], [0, D / 2, 0], 'h', 'onder', 0);
     b.infoRegel('Buitenmaat (B × D × H)', `${B} × ${D} × ${H} mm`);
     b.infoRegel('Hangruimte', `± ${Math.round((B - 2 * st) / 45)} kledinghangers`);
     b.stap('Zaag voetbalken, staanders, roede en (onder)regels op lengte.');
-    b.stap('Schroef elke staander van onderaf door de voetbalk (constructieschroef 6 mm, voorboren) en zet hem extra vast met 2 hoekbeslagen.');
+    b.stap('Schroef elke staander van onderaf door de voetbalk (constructieschroef 6 mm, voorboren), zet hem vast met 2 hoekbeslagen en schroef de schoren (45°) aan de buitenkant tegen staander en voetbalk.');
     b.stap('Boor de roede vast: schroef van buiten door de staander in de kopse kant van het rondhout (voorboren, met lijm).');
     if (p.onderplank) b.stap('Schroef de langsregels tussen de staanders en leg de onderplank erop.');
   },

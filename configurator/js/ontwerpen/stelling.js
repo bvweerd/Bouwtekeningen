@@ -72,9 +72,23 @@ function bouwStelling(p, b, preset) {
       }
       b.lijm += 2;
     }
+    // tussenregels in de zijkanten (bv. haardhout valt er niet uit)
+    if (preset.zijRegels && !midden) {
+      const niveaus = [0, ...zs];
+      for (let i = 1; i < niveaus.length; i++) {
+        const za = niveaus[i - 1] + (i === 1 ? 0 : tp), zb = niveaus[i] - wr;
+        const nTus = Math.floor((zb - za) / 200);
+        for (let q = 1; q <= nTus; q++) {
+          const zq = za + (q * (zb - za)) / (nTus + 1) - wr / 2;
+          b.blok({ naam: 'Zijregel', doorsnede: regel, min: [xr, -D / 2, zq], max: [xr + tr, D / 2, zq + wr] });
+          const kant = fi === 0 ? -1 : 1;
+          for (const sy of [1, -1]) b.schroef({ pos: [fi === 0 ? xr + tr : xr, sy * (D / 2 - sw / 2), zq + wr / 2], dir: [kant, 0, 0], door: tr, ontvang: st, type: 'konstruktionsskruv5', label: 'zijregel–staander' });
+        }
+      }
+    }
   }
   // legborden: planken tussen de buitenste frames (ze lopen door over middenframes)
-  const nPl = Math.max(1, Math.round((D + gap) / (wp + gap)));
+  const nPl = Math.max(1, Math.ceil((D + gap) / (wp + gap) - 1e-6));   // legbord helemaal vol: planken op breedte rippen
   const wEcht = (D - (nPl - 1) * gap) / nPl;
   if (wEcht > wp + 0.5) b.melding('info', 'Legbordplanken iets smaller dan de diepte: er blijft een grotere spleet.');
   const breedte = Math.min(wp, wEcht);

@@ -18,7 +18,7 @@ export const schoenenrekBuiten = maakStelling({ // #30
 
 export const haardhoutrek = maakStelling({ // #28
   id: 'haardhoutrek', naam: 'Haardhoutrek binnen', sv: 'Vedställ', categorie: 'Woonkamer',
-  beschrijving: 'Open rek naast de kachel voor haardhout, met een bovenblad voor aanmaakhout en lucifers.',
+  beschrijving: 'Rek naast de kachel voor haardhout: zijkanten met regels zodat er niets uitvalt, bovenblad voor aanmaakhout en lucifers.', zijRegels: true,
   std: { breedte: 600, hoogte: 900, diepte: 350, legborden: 2, plank: '21x95', staander: '45x45', onderste: 60, afwerking: 'mobelolja' },
   bereik: { breedte: [400, 1200], hoogte: [500, 1400], diepte: [250, 450], legborden: 3 }, lastPerM: 1.0, lastNaam: 'haardhout 100 kg/m',
 });

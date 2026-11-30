@@ -16,8 +16,8 @@ export const kinderpicknicktafel = variant(picknicktafel, { // #2
   beschrijving: 'Kleinere picknicktafel voor kinderen van 3–8 jaar.',
   marktprijs: { omschrijving: 'Picknickbord för barn 91 cm (Nordic Play)', prijs: 771, bron: 'Byggmax 2026-11-30' },
 }, {
-  lengte: { standaard: 1200, min: 900, max: 1600 }, bladPlanken: { standaard: 4 }, tafelhoogte: { standaard: 520, min: 450, max: 650 },
-  zithoogte: { standaard: 300, min: 250, max: 380 }, overstek: { standaard: 150, min: 120, max: 250 }, bladDoorsnede: { standaard: '28x120' }, pootHoek: { standaard: 22 },
+  lengte: { standaard: 1200, min: 900, max: 1600 }, bladPlanken: { standaard: 4 }, tafelhoogte: { standaard: 560, min: 450, max: 650 },
+  zithoogte: { standaard: 300, min: 250, max: 380 }, overstek: { standaard: 150, min: 120, max: 250 }, bladDoorsnede: { standaard: '28x120' }, pootHoek: { standaard: 25 },
   persoonKg: { standaard: 40 },
 });
 

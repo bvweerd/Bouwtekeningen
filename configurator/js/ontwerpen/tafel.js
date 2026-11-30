@@ -129,18 +129,20 @@ function bouwTafel(p, b, preset) {
     zarge(zr, regel, 'Onderregel', false);
     const zTop = zr + wr;
     const binnenX = 2 * xo - 2 * px;
-    const n = Math.floor((binnenX + 5) / (ws + 5));
+    const g = buiten ? 8 : 5;                                  // spleet tussen de latten
+    const n = binnenX >= 60 ? Math.ceil((binnenX + g) / (ws + g) - 1e-6) : 0;   // onderplank helemaal vol
     if (n < 1) b.melding('let op', 'Geen ruimte voor een onderplank tussen de poten – weggelaten.');
-    const sp = n > 1 ? (binnenX - n * ws) / (n - 1) : 0;
+    const wl = Math.min(ws, (binnenX - (n - 1) * g) / n);         // latten zo nodig op breedte rippen
+    const sp = n > 1 ? (binnenX - n * wl) / (n - 1) : 0;
     const ly2 = 2 * yo - 2 * terug;
     const groepenLat = buiten ? ['trall', 'tryckimpregnerat', 'panel'] : undefined;
     for (let i = 0; i < n; i++) {
-      const x0 = -binnenX / 2 + i * (ws + sp) + (n === 1 ? (binnenX - ws) / 2 : 0);
-      b.blok({ naam: 'Onderplank lat', doorsnede: lat, groepen: groepenLat, min: [x0, -ly2 / 2, zTop], max: [x0 + ws, ly2 / 2, zTop + ts] });
-      for (const s2 of [1, -1]) b.schroef({ pos: [x0 + ws / 2, s2 * (ly2 / 2 - parseMaat(regel).t / 2), zTop + ts], dir: [0, 0, -1], door: ts, ontvang: wr, type: buiten ? 'trallskruv' : 'traskruv', label: 'onderplank–onderregel' });
+      const x0 = -binnenX / 2 + i * (wl + sp) + (n === 1 ? (binnenX - wl) / 2 : 0);
+      b.blok({ naam: 'Onderplank lat', doorsnede: lat, groepen: groepenLat, rip: wl < ws - 0.01 ? wl : undefined, ripSneden: 1, min: [x0, -ly2 / 2, zTop], max: [x0 + wl, ly2 / 2, zTop + ts] });
+      for (const s2 of [1, -1]) b.schroef({ pos: [x0 + wl / 2, s2 * (ly2 / 2 - parseMaat(regel).t / 2), zTop + ts], dir: [0, 0, -1], door: ts, ontvang: wr, type: buiten ? 'trallskruv' : 'traskruv', label: 'onderplank–onderregel' });
     }
     if (n > 1 && sp > 40) b.melding('info', `Ruimte tussen onderplank-latten is ${Math.round(sp)} mm.`);
-    if (n >= 1) b.buiging({ naam: 'Onderplank-lat', L: ly, t: ts, w: ws, n: 1, P: 300 });
+    if (n >= 1) b.buiging({ naam: 'Onderplank-lat', L: ly, t: ts, w: wl, n: 1, P: 300 });
   }
 
   // ---- sterkte ----

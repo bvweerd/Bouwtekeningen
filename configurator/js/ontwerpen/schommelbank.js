@@ -14,7 +14,7 @@ export default {
   sv: 'Hammock / gungställning med bänk',
   buiten: true,
   marktprijs: { omschrijving: 'Hammock Pelle utan tak (Baltic Garden)', prijs: 4829, bron: 'Byggmax 2026-11-30' },
-  beschrijving: 'Vrijstaand A-frame van palen 95×95 met een dubbele bovenbalk, en een bank met rugleuning die aan kettingen hangt. Voor 2–3 personen.',
+  beschrijving: 'Vrijstaand A-frame van palen 95×95 met middenstijl, korbelen en een dubbele bovenbalk; de bank met rug- en armleuningen hangt aan kettingen die aan het zitframe vastzitten en door de armleuningen lopen. Voor 2–3 personen.',
   parameters: [
     { id: 'banklengte', label: 'Lengte bank', groep: 'Bank', type: 'getal', eenheid: 'mm', min: 1000, max: 1800, stap: 50, standaard: 1400 },
     { id: 'zitdiepte', label: 'Zitdiepte', groep: 'Bank', type: 'getal', eenheid: 'mm', min: 400, max: 600, stap: 10, standaard: 480 },
@@ -32,158 +32,183 @@ export default {
   groepen: (p) => MATERIAAL[p.materiaal].groepen,
 
   bouw(p, b) {
-    const paal = '95x95', regel = '45x145', balk = '45x195', fr = '45x95';
+    const paal = '95x95', regel = '45x145', balk = '45x195', fr = '45x95', stijl = '45x145', arm = '45x95';
     const { t: tz, w: wz } = parseMaat(p.plank);
-    const Lb = p.banklengte, Hb = p.balkhoogte, Hs = p.zithoogte;
+    const Lb = p.banklengte, Hb = p.balkhoogte, Hs = p.zithoogte, X = Lb / 2;
     const a = rad(p.pootHoek), ta = Math.tan(a), ca = Math.cos(a);
     const pw = 95, d = pw / (2 * ca);                    // halve horizontale paalbreedte
-    const vrij = 250;                                     // zijdelingse ruimte bank–frame
-    const Xp = Lb / 2 + vrij + 45 + pw;                   // buitenkant palen
+    const vrij = 280;                                     // zijdelingse ruimte armpost–frame
+    const Xp = X + 45 + vrij + 45 + pw;                   // buitenkant palen
     const Xbalk = Xp + 150;                               // balk steekt 150 mm uit
     const yT = d, yF = yT + Hb * ta;                      // hart paal boven / onder
     const yc = (z) => yF + (yT - yF) * (z / Hb);
+    const xKett = X - 22.5;                               // kettingen in het vlak van de zitregels
 
     // ================= A-frames =================
     if (p.metFrame) for (const s of [1, -1]) {
       const x0 = s > 0 ? Xp - pw : -Xp;                    // paal
-      const xr = s > 0 ? Xp - pw - 45 : -Xp + pw;          // regels aan de binnenkant
+      const xr = s > 0 ? Xp - pw - 45 : -Xp + pw;          // regels aan de binnenkant van de palen
+      const xk = s > 0 ? Xp - pw - 90 : -Xp + pw + 45;     // middenstijl binnen de regels
       for (const sy of [1, -1]) {
         const poly = [[x0, sy * (yF + d), 0], [x0, sy * (yF - d), 0], [x0, sy * (yT - d), Hb], [x0, sy * (yT + d), Hb]];
         b.deel({ naam: 'Paal A-frame', doorsnede: paal, poly, n: [1, 0, 0], as: norm([0, sy * (yT - yF), Hb]), lengte: Hb / ca + pw * ta, hoekA: p.pootHoek, hoekB: p.pootHoek, opmerking: 'beide uiteinden parallel, horizontaal in het werk' });
       }
-      // dwarsregel (A-regel) op ± 40 % hoogte en kopregel net onder de balk
-      for (const [naam, z0] of [['Dwarsregel A-frame', 0.4 * Hb], ['Kopregel A-frame', Hb - 145]]) {
-        const ext = yc(z0) + d;
-        b.blok({ naam, doorsnede: regel, min: [xr, -ext, z0], max: [xr + 45, ext, z0 + 145] });
+      // dwarsregel en kopregel: uiteinden schuin, gelijk met de buitenkant van de palen
+      for (const [naam, z0] of [['Dwarsregel A-frame', Math.round(0.4 * Hb)], ['Kopregel A-frame', Hb - 145]]) {
+        const z1 = z0 + 145, e0 = yc(z0) + d, e1 = yc(z1) + d;
+        b.deel({ naam, doorsnede: regel, poly: [[xr, -e0, z0], [xr, e0, z0], [xr, e1, z1], [xr, -e1, z1]], n: [1, 0, 0], as: [0, 1, 0], lengte: 2 * e0, hoekA: p.pootHoek, hoekB: p.pootHoek, opmerking: 'uiteinden schuin, evenwijdig aan de palen' });
         for (const sy of [1, -1]) {
-          const zz = z0 + 72.5;
-          const bz = naam.startsWith('Kop') ? [zz] : [z0 + 40, z0 + 105];
+          const bz = naam.startsWith('Kop') ? [z0 + 72.5] : [z0 + 40, z0 + 105];
           for (const z of bz) b.bout({ pos: [s * Xp, sy * yc(z), z], dir: [-s, 0, 0], klem: pw + 45, d: 10, label: naam.startsWith('Kop') ? 'paal–kopregel' : 'paal–dwarsregel' });
         }
+        for (const z of [z0 + 40, z0 + 105]) b.bout({ pos: [s > 0 ? xk : xk + 45, 0, z], dir: [s, 0, 0], klem: 90, d: 10, label: 'middenstijl–regel' });
       }
-      b.artikel('vinkel70', 4, 'bovenbalk aan kopregel en palen (2 per zijde)');
+      const zd = Math.round(0.4 * Hb);
+      b.blok({ naam: 'Middenstijl A-frame', doorsnede: stijl, min: [xk, -72.5, zd], max: [xk + 45, 72.5, Hb] });
+      // korbeel (45°) van de middenstijl naar de bovenbalk: stijfheid in de lengte
+      const kant = -s, xFace = s > 0 ? xk : xk + 45;
+      const R = Math.min(400, Math.abs(xFace) - xKett - 40), h45 = 95 * Math.SQRT2;
+      const P = (dx, z) => [xFace + kant * dx, -22.5, z];
+      b.deel({ naam: 'Korbeel', doorsnede: fr, poly: [P(0, Hb - R), P(0, Hb - R + h45), P(R - h45, Hb), P(R, Hb)], n: [0, 1, 0], as: norm([kant, 0, 1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
+      b.schroef({ pos: [s > 0 ? xk + 45 : xk, 0, Hb - R + h45 / 2], dir: [kant, 0, 0], door: 45, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'middenstijl–korbeel' });
+      b.artikel('vinkel70', 4, 'bovenbalk aan de kopregel (2) en korbeel aan de balk (2)');
     }
-    // ================= bovenbalk (dubbel) =================
+    // ================= bovenbalk (dubbel, onderhoeken schuin afgezaagd) =================
     if (p.metFrame) for (const sy of [1, -1]) {
-      const y0 = sy > 0 ? 0 : -45;
-      b.blok({ naam: 'Bovenbalk', doorsnede: balk, min: [-Xbalk, y0, Hb], max: [Xbalk, y0 + 45, Hb + 195] });
+      const y0 = sy > 0 ? 0 : -45, c = 100;
+      const poly = [[-Xbalk + c, y0, Hb], [Xbalk - c, y0, Hb], [Xbalk, y0, Hb + 95], [Xbalk, y0, Hb + 195], [-Xbalk, y0, Hb + 195], [-Xbalk, y0, Hb + 95]];
+      b.deel({ naam: 'Bovenbalk', doorsnede: balk, poly, n: [0, 1, 0], as: [1, 0, 0], lengte: 2 * Xbalk, opmerking: 'onderhoeken van de uiteinden schuin afzagen (100 × 95)' });
     }
     const nb = p.metFrame ? Math.max(4, Math.round((2 * Xbalk) / 400)) : 0;
     for (let i = 0; i < nb; i++) {
-      const x = -Xbalk + 100 + (i * (2 * Xbalk - 200)) / (nb - 1);
-      for (const z of [Hb + 50, Hb + 145]) b.schroef({ pos: [x, -45, z], dir: [0, 1, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'balkdelen aan elkaar' });
+      const x = -Xbalk + 150 + (i * (2 * Xbalk - 300)) / (nb - 1);
+      for (const z of [Hb + 60, Hb + 145]) b.schroef({ pos: [x, -45, z], dir: [0, 1, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'balkdelen aan elkaar' });
     }
 
     // ================= hangende bank =================
+    // per zijkant (van buiten naar binnen): armpost | zitregel | rugsteun
     const nz = Math.max(3, Math.round((p.zitdiepte + 8) / (wz + 8)));
     const Dz = nz * wz + (nz - 1) * 8;
     const yV = -Dz / 2, yA = yV + Dz;
     const zRt = Hs - tz, zRb = zRt - 95;
     const beta = rad(p.rughoek - 90), tb = Math.tan(beta), cb = Math.cos(beta), sbb = Math.sin(beta);
-    const xR = Lb / 2 - 140;                               // zitregels iets naar binnen
-    const voorvlak = (z) => yA + 8 + (z - zRt) * tb;
+    const voorvlak = (z) => yA + 8 + (z - zRt) * tb;       // voorkant rugsteun
     const wh = 95 / cb;
-    const rugTop = Hs + 40 + p.rughoogte * cb;
+    const nr = Math.max(1, Math.floor((p.rughoogte - 40 + 8) / (wz + 8)));
+    const zArm = Hs + 230;                                 // onderkant armleuning
+    // rugsteun gelijk met de bovenste rugplank, maar minstens tot boven de armleuning (daar zit die aan vast)
+    const rugTop = Math.max(Hs + (40 / cb + nr * (wz + 8) - 8) * cb, zArm + 45 + 30);
+    const yR0 = yV - 80, yEind = voorvlak(zRt) + wh;       // zitregel steekt voor uit (oogbout)
+    const zOnder = zRb - 40;
     for (const s of [1, -1]) {
-      const xr0 = s > 0 ? xR - 45 : -xR;
-      const yEind = voorvlak((zRt + zRb) / 2) + wh;
-      b.blok({ naam: 'Zitregel', doorsnede: fr, min: [xr0, yV, zRb], max: [xr0 + 45, yEind, zRt] });
-      // rugsteun aan de buitenkant van de zitregel
-      const xs0 = s > 0 ? xR : -xR - 45;
-      const zOnder = zRb;
-      const poly = [[xs0, voorvlak(zOnder), zOnder], [xs0, voorvlak(zOnder) + wh, zOnder], [xs0, voorvlak(rugTop) + wh, rugTop], [xs0, voorvlak(rugTop), rugTop]];
-      b.deel({ naam: 'Rugsteun', doorsnede: fr, poly, n: [1, 0, 0], as: norm([0, tb, 1]), lengte: (rugTop - zOnder) / cb + 95 * tb, hoekA: +(p.rughoek - 90).toFixed(1), hoekB: +(p.rughoek - 90).toFixed(1), opmerking: 'beide uiteinden parallel' });
-      const zm = (zRt + zRb) / 2;
-      b.bout({ pos: [s * (xR + 45), voorvlak(zm) + wh / 2, zm], dir: [-s, 0, 0], klem: 90, label: 'rugsteun–zitregel' });
+      const xz = s > 0 ? X - 45 : -X;                      // zitregel
+      const xs = s > 0 ? X - 90 : -X + 45;                 // rugsteun
+      const xa = s > 0 ? X : -X - 45;                      // armpost
+      b.blok({ naam: 'Zitregel', doorsnede: fr, min: [xz, yR0, zRb], max: [xz + 45, yEind, zRt] });
+      const poly = [[xs, voorvlak(zOnder), zOnder], [xs, voorvlak(zOnder) + wh, zOnder], [xs, voorvlak(rugTop) + 95 * cb, rugTop - 95 * sbb], [xs, voorvlak(rugTop), rugTop]];
+      b.deel({ naam: 'Rugsteun', doorsnede: fr, poly, n: [1, 0, 0], as: norm([0, tb, 1]), lengte: (rugTop - zOnder) / cb, hoekA: +(p.rughoek - 90).toFixed(1), hoekB: 0, opmerking: 'onderkant schuin (horizontaal in het werk), bovenkant haaks' });
+      for (const z of [zRb + 28, zRt - 28]) b.bout({ pos: [s * X, voorvlak(z) + wh / 2, z], dir: [-s, 0, 0], klem: 90, label: 'zitregel–rugsteun' });
+      // armpost buiten de zitregel, voorin
+      b.blok({ naam: 'Armpost', doorsnede: fr, min: [xa, yV + 10, zRb - 40], max: [xa + 45, yV + 105, zArm] });
+      for (const z of [zRb + 28, zRt - 28]) b.bout({ pos: [s * (X + 45), yV + 57.5, z], dir: [-s, 0, 0], klem: 90, label: 'armpost–zitregel' });
+      // armleuning: op de armpost, tegen de buitenkant van de rugsteun
+      const xl = s > 0 ? X - 45 : -X - 50;
+      const yL1 = voorvlak(zArm + 45) + wh;
+      b.blok({ naam: 'Armleuning', doorsnede: arm, min: [xl, yR0 - 10, zArm], max: [xl + 95, yL1, zArm + 45] });
+      for (const dy of [30, 65]) b.schroef({ pos: [s * (X + 22.5), yV + 10 + dy, zArm + 45], dir: [0, 0, -1], door: 45, ontvang: 120, inslag: 70, type: 'konstruktionsskruv6', label: 'armleuning–armpost' });
+      b.schroef({ pos: [s * (X + 50), voorvlak(zArm + 22.5) + wh / 2, zArm + 22.5], dir: [-s, 0, 0], door: 95, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'armleuning–rugsteun' });
     }
-    // langsregels onder de zitting
+    // langsregels onder de zitting (tussen de zitregels)
+    const xi = X - 45;
     for (const [naam, y0] of [['Langsregel voor', yV + 20], ['Langsregel achter', voorvlak(zRb) - 47]]) {
-      b.blok({ naam, doorsnede: fr, min: [-(xR - 45), y0, zRb], max: [xR - 45, y0 + 45, zRt] });
-      for (const s of [1, -1]) for (const dz of [-20, 20]) b.schroef({ pos: [s * xR, y0 + 22.5, (zRt + zRb) / 2 + dz], dir: [-s, 0, 0], door: 45, ontvang: 80, type: 'konstruktionsskruv6', label: 'zitregel–langsregel' });
+      b.blok({ naam, doorsnede: fr, min: [-xi, y0, zRb], max: [xi, y0 + 45, zRt] });
+      for (const s of [1, -1]) for (const dz of [-20, 20]) b.schroef({ pos: [s * X, y0 + 22.5, (zRt + zRb) / 2 + dz], dir: [-s, 0, 0], door: 45, ontvang: 80, type: 'konstruktionsskruv6', label: 'zitregel–langsregel' });
     }
-    // middenregel onder de zitting
-    const midden = 2 * xR > 800;
+    const midden = 2 * xi > 800;
+    const yMv = yV + 65, yMa = voorvlak(zRb) - 47;
     if (midden) {
-      const yMv = yV + 65, yMa = voorvlak(zRb) - 47;
       b.blok({ naam: 'Middenregel zitting', doorsnede: fr, min: [-22.5, yMv, zRb], max: [22.5, yMa, zRt] });
       for (const [y, dd] of [[yV + 20, 1], [yMa + 45, -1]]) for (const dz of [-20, 20]) b.schroef({ pos: [0, y, (zRt + zRb) / 2 + dz], dir: [0, dd, 0], door: 45, ontvang: 80, type: 'konstruktionsskruv6', label: 'langsregel–middenregel' });
     }
-    // zitplanken
+    // zitplanken over de volle breedte
     for (let i = 0; i < nz; i++) {
       const y0 = yV + i * (wz + 8);
-      b.blok({ naam: 'Zitplank', doorsnede: p.plank, min: [-Lb / 2, y0, zRt], max: [Lb / 2, y0 + wz, Hs] });
-      for (const x of [xR - 22.5, -(xR - 22.5), ...(midden ? [0] : [])]) for (const f of wz >= 95 ? [0.28, 0.72] : [0.5]) {
+      b.blok({ naam: 'Zitplank', doorsnede: p.plank, min: [-X, y0, zRt], max: [X, y0 + wz, Hs] });
+      for (const x of [xKett, -xKett, ...(midden ? [0] : [])]) for (const f of wz >= 95 ? [0.28, 0.72] : [0.5]) {
         const y = y0 + wz * f;
-        if (x === 0 && (y < yV + 65 + 8 || y > voorvlak(zRb) - 47 - 8)) continue;
+        if (x === 0 && (y < yMv + 8 || y > yMa - 8)) continue;
         b.schroef({ pos: [x, y, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
       }
     }
-    // rugplanken
+    // rugplanken tussen de armleuningen
     const dR = [0, sbb, cb], nV = [0, -cb, sbb];
-    const nr = Math.max(1, Math.floor((p.rughoogte - 40 + 8) / (wz + 8)));
     for (let i = 0; i < nr; i++) {
       const sa = 40 / cb + i * (wz + 8), se = sa + wz;
       const P = (s2, x) => [x, voorvlak(Hs) + s2 * dR[1] + nV[1] * tz, Hs + s2 * dR[2] + nV[2] * tz];
-      b.deel({ naam: 'Rugplank', doorsnede: p.plank, poly: [P(sa, -Lb / 2), P(sa, Lb / 2), P(se, Lb / 2), P(se, -Lb / 2)], n: [0, -nV[1], -nV[2]], as: [1, 0, 0], lengte: Lb });
+      b.deel({ naam: 'Rugplank', doorsnede: p.plank, poly: [P(sa, -xi), P(sa, xi), P(se, xi), P(se, -xi)], n: [0, -nV[1], -nV[2]], as: [1, 0, 0], lengte: 2 * xi });
       for (const s of [1, -1]) {
         const sm = (sa + se) / 2;
-        b.schroef({ pos: [s * (xR + 22.5), voorvlak(Hs) + sm * dR[1] + nV[1] * tz, Hs + sm * dR[2] + nV[2] * tz], dir: [0, -nV[1], -nV[2]], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'rugplank–rugsteun' });
+        b.schroef({ pos: [s * (X - 67.5), voorvlak(Hs) + sm * dR[1] + nV[1] * tz, Hs + sm * dR[2] + nV[2] * tz], dir: [0, -nV[1], -nV[2]], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'rugplank–rugsteun' });
       }
     }
 
     // ================= ophanging =================
-    const ogen = [];
+    // voor: oogbout verticaal door de zitregel vóór de zitting; achter: horizontaal door de rugsteun,
+    // hoger dan voor (zoals gangbaar: de bank kiept dan niet naar voren);
+    // de kettingen lopen door een gat Ø14 in de armleuning naar de knoop.
+    let totaal = 0;
+    const zKnoop = zArm + 520;
+    const yVoorOog = yV - 40, zAchterOog = Hs + 110, yAchterOog = voorvlak(zAchterOog) + wh / 2;   // achteroog hoger (kiept niet naar voren)
+    const yKnoop = (yVoorOog + yAchterOog) / 2 + 20;
+    let gaten = 0;
     for (const s of [1, -1]) {
-      const x = s * (xR - 22.5);
-      const voor = [x, yV + 60, zRt], achter = [x, voorvlak(zRb) - 70, zRt];
-      const knoop = [x, (voor[1] + achter[1]) / 2 + 30, Hs + 650];
-      const haak = [x, 0, Hb];
+      const x = s * xKett;
+      const voor = [x, yVoorOog, zRt], achter = [x, yAchterOog, zAchterOog], knoop = [x, yKnoop, zKnoop], haak = [x, 0, Hb];
       b.ketting([voor, knoop, achter]);
       b.ketting([knoop, haak]);
-      ogen.push(voor, achter);
-    }
-    const kettingLengte = ogen.reduce((t, o, i) => t, 0);
-    const lengteZijde = (q) => Math.hypot(...q);
-    let totaal = 0;
-    for (const s of [1, -1]) {
-      const x = s * (xR - 22.5), voor = [x, yV + 60, zRt], achter = [x, voorvlak(zRb) - 70, zRt];
-      const knoop = [x, (voor[1] + achter[1]) / 2 + 30, Hs + 650];
-      totaal += lengteZijde([0, voor[1] - knoop[1], voor[2] - knoop[2]]) + lengteZijde([0, achter[1] - knoop[1], achter[2] - knoop[2]]) + (Hb - knoop[2]);
+      totaal += Math.hypot(voor[1] - knoop[1], voor[2] - knoop[2]) + Math.hypot(achter[1] - knoop[1], achter[2] - knoop[2]) + (Hb - zKnoop);
+      // gaten in de armleuning waar de kettingen erdoor gaan
+      for (const o of [voor, achter]) {
+        const yArm = o[1] + (yKnoop - o[1]) * ((zArm + 22.5 - o[2]) / (zKnoop - o[2]));
+        if (yArm > yR0 - 10 && yArm < voorvlak(zArm + 45) + wh) gaten++;
+      }
     }
     const nKetting = Math.ceil((totaal * 1.1) / 2000);
-    b.artikel('lyftogla', 6, '4 in de zitregels (verticaal, met ring + moer), 2 door de (boven)balk');
+    b.artikel('lyftogla', p.metFrame ? 6 : 4, '2 verticaal door de zitregels vóór de zitting, 2 horizontaal door de rugsteunen (hoger, tegen voorover kiepen); ring + moer, '  + (p.metFrame ? '2 door de bovenbalk' : 'plus 2 voor de bestaande balk'));
     b.artikel('karbinhake', 4, 'bij de bovenbalk en bij de knoop (V-splitsing)');
     b.artikel('katting8', nKetting, `± ${(totaal / 1000).toFixed(1).replace('.', ',')} m nodig, 8 mm, max 320 kg per ketting`);
-    void kettingLengte;
+    b.infoRegel('Ophanging', `kettingen aan oogbouten in zitregel (voor) en rugsteun (achter), ${gaten} doorvoeren (gat Ø14) in de armleuningen`);
 
     // ================= sterkte =================
     if (p.metFrame) b.buiging({ naam: 'Bovenbalk (2 personen + bank, schommelen ×1,5)', L: 2 * (Xp - pw / 2), t: 195, w: 45, n: 2, P: 1.5 * (1600 + 400) * 0.75 });
-    b.buiging({ naam: 'Zitplanken (1 persoon midden)', L: midden ? xR : 2 * xR, t: tz, w: wz, n: 2, P: 1000 });
-    b.buiging({ naam: 'Zitplank uiteinde (persoon op rand)', L: Lb / 2 - xR + 22, t: tz, w: wz, n: 2, P: 1000, soort: 'uitkraging' });
-    b.buiging({ naam: 'Rugplank (achterover leunen)', L: 2 * xR, t: tz, w: wz, n: 2, P: 400 });
+    b.buiging({ naam: 'Zitplanken (1 persoon midden)', L: midden ? xKett : 2 * xKett, t: tz, w: wz, n: 2, P: 1000 });
+    b.buiging({ naam: 'Rugplank (achterover leunen)', L: 2 * (X - 67.5), t: tz, w: wz, n: 2, P: 400 });
     const perKetting = ((1600 + 400) * 2) / 4 / 10;
     b.infoRegel('Belasting per ketting', `± ${Math.round(perKetting)} kg (2 personen, dynamisch ×2) – ketting max 320 kg`);
-    if (!p.metFrame) b.melding('let op', `Ophangen aan een bestaande balk: die moet ± ${Math.round(perKetting * 4)} kg (dynamisch) kunnen dragen. Twee oogbouten M12 dóór de balk (niet erin geschroefd), ${Math.round(2 * (xR - 22.5))} mm uit elkaar.`);
+    if (!p.metFrame) b.melding('let op', `Ophangen aan een bestaande balk: die moet ± ${Math.round(perKetting * 4)} kg (dynamisch) kunnen dragen. Twee oogbouten M12 dóór de balk (niet erin geschroefd), ${Math.round(2 * xKett)} mm uit elkaar.`);
     if (p.metFrame) b.melding('let op', 'Veiligheid: veranker de palen (grondpennen of op poeren), controleer kettingen en oogbouten elk voorjaar, en houd 2 m vrije ruimte voor en achter de schommel.');
 
     // ================= maten =================
     if (p.metFrame) b.maat('voor', [-Xbalk, 0, Hb + 195], [Xbalk, 0, Hb + 195], 'h', 'boven', 0);
     if (p.metFrame) b.maat('voor', [-Xp, 0, 0], [Xp, 0, 0], 'h', 'onder', 0);
-    b.maat('voor', [-Lb / 2, 0, Hs], [Lb / 2, 0, Hs], 'h', 'onder', 1);
+    b.maat('voor', [-X, 0, Hs], [X, 0, Hs], 'h', 'onder', 1);
     if (p.metFrame) {
       b.maat('voor', [-Xbalk, 0, 0], [-Xbalk, 0, Hb + 195], 'v', 'links', 0);
       b.maat('voor', [-Xbalk, 0, 0], [-Xbalk, 0, Hs], 'v', 'links', 1);
       b.maat('zij', [0, -(yF + d), 0], [0, yF + d, 0], 'h', 'onder', 0);
       b.tekst('zij', [0, -(yF + d) - 60, 150], `${p.pootHoek}°`);
       b.infoRegel('Buitenmaat (L × D × H)', `${Math.round(2 * Xbalk)} × ${Math.round(2 * (yF + d))} × ${Hb + 195} mm`);
-    } else b.maat('voor', [-Lb / 2, 0, 0], [-Lb / 2, 0, Hs], 'v', 'links', 0);
-    b.infoRegel('Bank', `${Lb} × ${Math.round(yA - yV)} mm, ${nz} zitplanken, ${nr} rugplanken`);
+    } else b.maat('voor', [-X, 0, 0], [-X, 0, Hs], 'v', 'links', 0);
+    b.infoRegel('Bank', `${Lb} × ${Math.round(yA - yV)} mm, ${nz} zitplanken, ${nr} rugplanken, armleuningen`);
 
-    b.stap('Zaag de palen: beide uiteinden parallel onder de spreidingshoek. Zaag er één, controleer die, en gebruik hem als mal.');
-    b.stap('Leg per A-frame twee palen op de grond, zet dwarsregel en kopregel erop (maten uit de tekening) en boor Ø11 voor de slotbouten.');
-    b.stap('Schroef de twee bovenbalk-delen tegen elkaar (constructieschroeven, versprongen). Zet de A-frames rechtop (met hulp!) en leg de balk erop; vastzetten met hoekbeslag aan kopregel en palen.');
-    b.stap('Veranker de palen. Boor Ø13 door de bovenbalk voor de oogbouten, recht boven de zitregels.');
-    b.stap('Bouw de bank: zitregels, rugsteunen met slotbouten, langsregels, dan zit- en rugplanken.');
-    b.stap('Oogbouten in de zitregels (voor en achter), kettingen in V-vorm naar een karabijn, en één ketting naar de balk. Stel de zithoogte en de hoek af met de kettinglengte.');
+    if (p.metFrame) {
+      b.stap('Zaag de palen: beide uiteinden parallel onder de spreidingshoek. Zaag er één, controleer die, en gebruik hem als mal. Zaag ook de uiteinden van dwars- en kopregel onder dezelfde hoek.');
+      b.stap('Leg per A-frame twee palen op de grond, zet dwarsregel en kopregel erop (maten uit de tekening) en boor Ø11 voor de slotbouten. Bout de middenstijl aan de binnenkant tegen beide regels.');
+      b.stap('Zaag de onderhoeken van de bovenbalk-uiteinden schuin af en schroef de twee balkdelen tegen elkaar (constructieschroeven, versprongen). Zet de A-frames rechtop (met hulp!), leg de balk erop en zet vast met hoekbeslag. Plaats de korbelen tussen middenstijl en balk.');
+      b.stap('Veranker de palen. Boor Ø13 door de bovenbalk voor de oogbouten, recht boven de zitregels.');
+    }
+    b.stap('Bouw de bank: zitregels met rugsteunen en armposten (slotbouten), langsregels, dan zit- en rugplanken. Schroef de armleuningen op de armposten en tegen de rugsteunen.');
+    b.stap('Boor Ø13 verticaal door de zitregels vóór de zitting en horizontaal door de rugsteunen (± 110 mm boven de zitting) en Ø14 door de armleuningen waar de kettingen erdoor lopen. Oogbouten met ring en moer; kettingen in V-vorm naar een karabijn, één ketting naar de balk. Stel zithoogte en hoek af met de kettinglengte.');
+    b.stap('Rond alle randen af (vooral armleuningen en voorkant zitting), schuur en werk af.');
   },
 };

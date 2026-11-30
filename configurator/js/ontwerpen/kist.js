@@ -95,7 +95,7 @@ function bouwKist(p, b, preset) {
     const { t: tla, w: wla } = parseMaat(lat);
     const hl = buiten ? tla : wla;                          // hoogte dwarslat onder het deksel
     const dx = xb - 40;
-    const latX = L > 1000 ? [-dx, 0, dx] : [-dx, dx];
+    const latX = L > (preset.zitten ? 600 : 1000) ? [-dx, 0, dx] : [-dx, dx];   // zitkist: middenregel eerder
     const latLen = 2 * (yi - 8);
     for (const x of latX) {
       const x0 = x - (buiten ? tla : tla) / 2;

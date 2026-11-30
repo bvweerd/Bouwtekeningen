@@ -1,6 +1,8 @@
-// Generieke kast van plaatmateriaal: raster van kolommen × rijen.
-// Doorlopende legplanken tussen de zijwanden, tussenwanden per rij,
-// achterwand (multiplex 12), plint (45×70) of poten. Pocket holes, onzichtbaar.
+// Generieke kast: raster van kolommen × rijen, in twee uitvoeringen.
+//  - massief (standaard): staanders 45×45 met draaglatten, legplanken van vuren
+//    planken (los of verlijmd), achterwand en evt. zijkanten van verticale planken.
+//  - plaat: limfog/multiplex met doorlopende legplanken, tussenwanden, achterwand
+//    (multiplex 12), plint of poten. Pocket holes, onzichtbaar.
 import { parseMaat } from '../catalogus.js';
 
 const PLAAT = {
@@ -18,17 +20,22 @@ export function maakKast(preset) {
       { id: 'breedte', label: 'Breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.breedte[0], max: r.breedte[1], stap: 10, standaard: s.breedte },
       { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.hoogte[0], max: r.hoogte[1], stap: 10, standaard: s.hoogte },
       { id: 'diepte', label: 'Diepte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.diepte[0], max: r.diepte[1], stap: 10, standaard: s.diepte, hint: 'limfog is max 600 breed' },
+      { id: 'constructie', label: 'Constructie', groep: 'Materiaal', type: 'keuze', standaard: s.constructie ?? 'massief', opties: [{ waarde: 'massief', label: 'Massief vuren: staanders + planken' }, { waarde: 'plaat', label: 'Plaatmateriaal (limfog / multiplex)' }] },
+      { id: 'staander', label: 'Staanders', groep: 'Materiaal', type: 'keuze', standaard: '45x45', zichtbaar: (p) => p.constructie === 'massief', opties: [{ waarde: '45x45', label: '45 × 45 mm' }, { waarde: '45x70', label: '45 × 70 mm (70 in de diepte)' }] },
+      { id: 'legplank', label: 'Legplanken', groep: 'Materiaal', type: 'keuze', standaard: s.legplank ?? '21x118', zichtbaar: (p) => p.constructie === 'massief', opties: ['21x95', '21x118', '45x95', '45x120'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' + (m.startsWith('45') ? ' (constructiehout, robuust)' : ' (geschaafd grenen)') })) },
+      { id: 'verlijmd', label: 'Legplanken verlijmen', groep: 'Materiaal', type: 'vink', standaard: false, zichtbaar: (p) => p.constructie === 'massief', hint: 'uit: losse planken met 3 mm spleet' },
+      { id: 'zijkant', label: 'Zijkanten', groep: 'Indeling', type: 'keuze', standaard: s.zijkant ?? 'dicht', zichtbaar: (p) => p.constructie === 'massief', opties: [{ waarde: 'dicht', label: 'Dicht (verticale planken)' }, { waarde: 'open', label: 'Open (alleen staanders en latten)' }] },
       { id: 'kolommen', label: 'Kolommen', groep: 'Indeling', type: 'getal', min: 1, max: r.kolommen ?? 6, stap: 1, standaard: s.kolommen },
       { id: 'rijen', label: 'Rijen', groep: 'Indeling', type: 'getal', min: 1, max: r.rijen ?? 10, stap: 1, standaard: s.rijen },
-      { id: 'achterwand', label: 'Achterwand (multiplex 12 mm)', groep: 'Indeling', type: 'vink', standaard: s.achterwand ?? true },
-      { id: 'plaat', label: 'Plaatmateriaal', groep: 'Materiaal', type: 'keuze', standaard: s.plaat ?? 'limfog18', opties: Object.entries(PLAAT).map(([waarde, x]) => ({ waarde, label: x.label })) },
-      { id: 'onderkant', label: 'Onderkant', groep: 'Materiaal', type: 'keuze', standaard: s.onderkant ?? 'plint', opties: [{ waarde: 'plint', label: 'Plint 70 mm (45×70)' }, { waarde: 'poten', label: 'Poten 45×45' }, { waarde: 'geen', label: 'Direct op de vloer' }] },
+      { id: 'achterwand', label: 'Achterwand', hint: 'massief: verticale planken 15 × 95; plaat: multiplex 12 mm', groep: 'Indeling', type: 'vink', standaard: s.achterwand ?? true },
+      { id: 'plaat', label: 'Plaatmateriaal', groep: 'Materiaal', type: 'keuze', standaard: s.plaat ?? 'limfog18', zichtbaar: (p) => p.constructie === 'plaat', opties: Object.entries(PLAAT).map(([waarde, x]) => ({ waarde, label: x.label })) },
+      { id: 'onderkant', label: 'Onderkant', groep: 'Materiaal', type: 'keuze', standaard: s.onderkant ?? 'plint', opties: [{ waarde: 'plint', label: 'Plint' }, { waarde: 'poten', label: 'Poten 45×45' }, { waarde: 'geen', label: 'Direct op de vloer' }] },
       { id: 'pootHoogte', label: 'Pootlengte', groep: 'Materiaal', type: 'getal', eenheid: 'mm', min: 60, max: 300, stap: 10, standaard: s.pootHoogte ?? 150, zichtbaar: (p) => p.onderkant === 'poten' },
       { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
     ],
     groepen: () => ['konstruktionsvirke', 'planhyvlat'],
     bevMat: () => 'forzinkad',
-    bouw(p, b) { bouwKast(p, b, preset); },
+    bouw(p, b) { if (p.constructie === 'massief') bouwMassief(p, b, preset); else bouwKast(p, b, preset); },
   };
 }
 
@@ -126,4 +133,148 @@ function bouwKast(p, b, preset) {
   b.stap('Monteer bodem, zijwanden en bovenblad (lijm + pocket-schroeven). Plaats daarna van onder naar boven de legplanken en tussenwanden; gebruik afstandsklosjes zodat alle vakken gelijk worden.');
   if (p.achterwand) b.stap('Leg de kast op de voorkant en schroef de achterwand erop – dat maakt hem haaks en stijf.');
   if (p.onderkant !== 'geen') b.stap(`Schroef de ${p.onderkant === 'plint' ? 'plint' : 'poten'} van binnenuit door de bodem vast.`);
+}
+
+// ---------------------------------------------------------------------------
+// Massief: frame van staanders, draaglatten onder elke plank, planken.
+function bouwMassief(p, b, preset) {
+  const { t: ps, w: pd } = parseMaat(p.staander);      // ps langs X, pd langs Y
+  const { t: tp, w: wp } = parseMaat(p.legplank);
+  const dl = { maat: '21x43', t: 21, h: 43 };           // draaglat op zijn kant
+  const B = p.breedte, D = p.diepte, H = p.hoogte, k = p.kolommen, R = p.rijen, X = B / 2;
+  const tb = 15, rd = '15x95';                          // planken achterwand / zijkant
+  const ov = 15;                                        // overstek bovenblad
+  const zbot = p.onderkant === 'poten' ? Math.max(60, p.pootHoogte) : p.onderkant === 'plint' ? 100 : 60;
+  const cw = (B - (k + 1) * ps) / k;                    // tussen de staanders
+  const zTop = H - tp;                                  // onderkant bovenblad
+  const hr = (zTop - zbot - R * tp) / R;                // vrije hoogte per vak (incl. draaglat bovenin)
+  if (cw < 150 || hr - dl.h < 100) { b.melding('fout', `Vakken te klein (${Math.round(cw)} × ${Math.round(hr - dl.h)} mm): minder rijen/kolommen of een grotere kast.`); b.afgebroken = true; return; }
+  const xL = (j) => -X + ps + j * (cw + ps);            // linkerkant kolom j (binnenkant staander)
+  const zPlank = (i) => zbot + i * (tp + hr);           // onderkant legplank i (0 = onderste)
+  const yv = -D / 2, ya = D / 2;
+
+  // staanders (front + achter) op elke kolomgrens
+  for (let j = 0; j <= k; j++) {
+    const x0 = j === 0 ? -X : xL(j - 1) + cw;
+    for (const y0 of [yv, ya - pd]) b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, y0, 0], max: [x0 + ps, y0 + pd, zTop] });
+  }
+  // legplanken: planken langs X, verdeeld over de diepte (exact op maat gerept)
+  const gap = p.verlijmd ? 0 : 3;
+  const n = Math.max(1, Math.ceil((D + gap) / (wp + gap) - 1e-6));
+  const bw = (D - (n - 1) * gap) / n;
+  const legLaag = (z, x0, x1, naam) => {
+    for (let i = 0; i < n; i++) {
+      const y0 = yv + i * (bw + gap);
+      b.blok({ naam, doorsnede: p.legplank, rip: bw < wp - 0.01 ? bw : undefined, ripSneden: 1, min: [x0, y0, z], max: [x1, y0 + bw, z + tp] });
+    }
+  };
+  for (let j = 0; j < k; j++) {
+    const a = xL(j), c = a + cw;
+    for (let i = 0; i < R; i++) {
+      const z = zPlank(i);
+      legLaag(z, a, c, 'Legplank');
+      // draaglatten onder de plank, tegen de staanders
+      for (const [x0, sx] of [[a, -1], [c - dl.t, 1]]) {
+        b.blok({ naam: 'Draaglat', doorsnede: dl.maat, min: [x0, yv, z - dl.h], max: [x0 + dl.t, ya, z] });
+        for (const y of [yv + pd / 2, ya - pd / 2]) b.schroef({ pos: [sx > 0 ? x0 : x0 + dl.t, y, z - dl.h / 2], dir: [sx, 0, 0], door: dl.t, ontvang: ps, inslag: 25, type: 'traskruv', label: 'draaglat–staander (+ lijm)' });
+        for (let q = 0; q < n; q++) b.schroef({ pos: [x0 + dl.t / 2, yv + q * (bw + gap) + bw / 2, z + tp], dir: [0, 0, -1], door: tp, ontvang: dl.h, inslag: 20, type: tp > 30 ? 'konstruktionsskruv5' : 'traskruv', label: 'legplank–draaglat' });
+      }
+      b.lijm += 2;
+    }
+    // draaglatten onder het bovenblad
+    for (const [x0, sx] of [[a, -1], [c - dl.t, 1]]) {
+      b.blok({ naam: 'Draaglat', doorsnede: dl.maat, min: [x0, yv, zTop - dl.h], max: [x0 + dl.t, ya, zTop] });
+      for (const y of [yv + pd / 2, ya - pd / 2]) b.schroef({ pos: [sx > 0 ? x0 : x0 + dl.t, y, zTop - dl.h / 2], dir: [sx, 0, 0], door: dl.t, ontvang: ps, inslag: 25, type: 'traskruv', label: 'draaglat–staander (+ lijm)' });
+    }
+  }
+  // bovenblad over de hele breedte, met overstek
+  const yTa = ya + (p.achterwand ? tb : 0), xT = X + (p.zijkant === 'dicht' ? tb : 0) + ov;
+  const nT = Math.max(1, Math.ceil((yTa - (yv - ov) + gap) / (wp + gap) - 1e-6)), bT = (yTa - (yv - ov) - (nT - 1) * gap) / nT;
+  for (let i = 0; i < nT; i++) {
+    const y0 = yv - ov + i * (bT + gap);
+    b.blok({ naam: 'Bovenblad', doorsnede: p.legplank, rip: bT < wp - 0.01 ? bT : undefined, ripSneden: 1, min: [-xT, y0, zTop], max: [xT, y0 + bT, H] });
+    for (let j = 0; j <= k; j++) {
+      const xs = j === 0 ? -X + ps / 2 : xL(j - 1) + cw + ps / 2;
+      const yc = y0 + bT / 2;
+      if (yc > yv + 5 && yc < yv + pd - 5 || yc > ya - pd + 5 && yc < ya - 5) b.schroef({ pos: [xs, yc, H], dir: [0, 0, -1], door: tp, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'bovenblad–staander (verzinken, stoppen)' });
+    }
+  }
+  if (p.verlijmd && n > 1) {
+    b.lijm += Math.ceil(((n - 1) * tp * cw * 1e-6 * 200 * (R * k + 1)) / 5);
+    b.extraTijd.push({ label: `Legplanken verlijmen (${R * k + 1} panelen)`, min: (R * k + 1) * (10 + (n - 1) * 5) });
+    b.stap(`Verlijm per legplank ${n} planken tot een paneel (rip de randen recht), laat 24 uur drogen en schuur vlak.`);
+  }
+  // achterwand: verticale planken op de achterkant, geschroefd in staanders, draaglatten-niveau's en legplanken
+  if (p.achterwand) {
+    const z0 = zbot - dl.h, z1 = zTop;
+    // achterregels boven en onder tussen de draaglatten (in het vlak van de achterste staanders)
+    for (let j = 0; j < k; j++) {
+      const a = xL(j) + dl.t, c = xL(j) + cw - dl.t;
+      b.blok({ naam: 'Achterregel', doorsnede: '21x69', min: [a, ya - dl.t, z1 - 69], max: [c, ya, z1] });
+      b.blok({ naam: 'Achterregel', doorsnede: '21x43', min: [a, ya - dl.t, z0], max: [c, ya, zbot] });
+    }
+    const nb = Math.max(1, Math.ceil((2 * X + 3) / (95 + 3) - 1e-6)), bb = (2 * X - (nb - 1) * 3) / nb;
+    for (let i = 0; i < nb; i++) {
+      const x0 = -X + i * (bb + 3);
+      b.blok({ naam: 'Achterwandplank', doorsnede: rd, rip: bb < 94.99 ? bb : undefined, ripSneden: 1, min: [x0, ya, z0], max: [x0 + bb, ya + tb, z1] });
+      for (const z of [z1 - 30, z0 + 21]) b.schroef({ pos: [x0 + bb / 2, ya + tb, z], dir: [0, -1, 0], door: tb, ontvang: 21, inslag: 18, type: 'traskruv', label: 'achterwand–achterregel' });
+      for (let r = 1; r < R; r++) b.schroef({ pos: [x0 + bb / 2, ya + tb, zPlank(r) + tp / 2], dir: [0, -1, 0], door: tb, ontvang: 60, inslag: 20, type: 'traskruv', label: 'achterwand–legplank' });
+    }
+  }
+  // dichte zijkanten: zijregels boven en onder, verticale planken buitenom
+  if (p.zijkant === 'dicht') {
+    const z0 = zbot - dl.h, z1 = zTop;
+    const zs = [z0, z1 - 69];
+    if (z1 - z0 > 1200) zs.push(Math.round((z0 + z1) / 2 - 34));
+    const ns = Math.max(1, Math.ceil((D + (p.achterwand ? tb : 0) + 3) / (95 + 3) - 1e-6)), Ds = D + (p.achterwand ? tb : 0), bs = (Ds - (ns - 1) * 3) / ns;
+    for (const sx of [1, -1]) {
+      const xr = sx > 0 ? X - 21 : -X;
+      for (const z of zs) {
+        b.blok({ naam: 'Zijregel', doorsnede: '21x69', min: [xr, yv + pd, z], max: [xr + 21, ya - pd, z + 69] });
+        for (const [y, d] of [[yv + pd + 15, -1], [ya - pd - 15, 1]]) b.schroef({ pos: [sx > 0 ? X - 10.5 : -X + 10.5, y, z + 34.5], dir: [0, d, 0], door: 15, inslag: 20, ontvang: pd, type: 'snedskruv', label: 'zijregel–staander (pocket)' });
+      }
+      for (let i = 0; i < ns; i++) {
+        const y0 = yv + i * (bs + 3);
+        b.blok({ naam: 'Zijplank', doorsnede: rd, rip: bs < 94.99 ? bs : undefined, ripSneden: 1, min: [sx > 0 ? X : -X - tb, y0, z0], max: [sx > 0 ? X + tb : -X, y0 + bs, z1] });
+        for (const z of zs) b.schroef({ pos: [sx * (X + tb), y0 + bs / 2, z + 34.5], dir: [-sx, 0, 0], door: tb, ontvang: 21, inslag: 18, type: 'traskruv', label: 'zijplank–staander/zijregel' });
+      }
+    }
+  }
+  // plint voor
+  if (p.onderkant === 'plint') {
+    const xp = X + (p.zijkant === 'dicht' ? tb : 0);
+    b.blok({ naam: 'Plint', doorsnede: '21x95', min: [-xp, yv - 21, 0], max: [xp, yv, 95] });
+    for (let j = 0; j <= k; j++) {
+      const xs = j === 0 ? -X + ps / 2 : xL(j - 1) + cw + ps / 2;
+      b.schroef({ pos: [xs, yv - 21, 47.5], dir: [0, 1, 0], door: 21, ontvang: pd, inslag: 25, type: 'traskruv', label: 'plint–staander' });
+    }
+  }
+
+  // sterkte
+  const q = preset.lastPerM ?? 0.25;
+  b.buiging({ naam: `Legplank vol ${preset.lastNaam ?? 'boeken'}`, L: cw, t: tp, w: p.verlijmd ? D : bw, n: 1, P: 0.625 * q * cw * ((p.verlijmd ? D : bw) / 300) });
+  if (H > 1000 || H > 3 * D) {
+    b.melding('let op', 'Hoge kast: zet hem met 2 hoekijzers aan de muur vast (kantelgevaar, zeker met kinderen).');
+    b.artikel('vinkel70', 2, 'kast aan de muur verankeren');
+  }
+  if (p.zijkant === 'open' && !p.achterwand && H > 600) b.melding('let op', 'Zonder achterwand en zijkanten is de kast niet stijf (schranken): zet hem aan de muur vast of kies een achterwand.');
+
+  const Bo = 2 * xT, Do = yTa - (yv - ov);
+  b.maat('voor', [-xT, 0, H], [xT, 0, H], 'h', 'boven', 0);
+  b.maat('voor', [xL(0), 0, zbot], [xL(0) + cw, 0, zbot], 'h', 'onder', 0);
+  b.maat('voor', [-X, 0, 0], [-X, 0, H], 'v', 'links', 0);
+  b.maat('voor', [-X, 0, zPlank(0) + tp], [-X, 0, zPlank(0) + tp + hr], 'v', 'links', 1);
+  b.maat('zij', [0, yv - ov, H], [0, yTa, H], 'h', 'boven', 0);
+
+  b.infoRegel('Buitenmaat (B × D × H)', `${Math.round(Bo)} × ${Math.round(Do)} × ${H} mm`);
+  b.infoRegel('Vakken', `${k} × ${R}, elk ${Math.round(cw)} × ${Math.round(hr)} mm (b × h), ${D} mm diep`);
+  b.infoRegel('Legplank', `${n} × ${p.legplank.replace('x', ' × ')}${bw < wp - 0.5 ? ` gerept op ${Math.round(bw)}` : ''}, ${p.verlijmd ? 'verlijmd' : 'losse planken'}`);
+  if (preset.info) for (const [a, c] of preset.info(p, cw, hr - dl.h, D)) b.infoRegel(a, c);
+
+  b.stap('Zaag staanders, draaglatten, planken en regels op lengte (zaaglijst). Rip de planken op breedte waar nodig. Schuur alles vóór montage (K120 → K180) en rond de zichtkanten licht af.');
+  b.stap(`Maak de zijframes: leg per kolomgrens twee staanders plat, lijm en schroef de draaglatten erop (onderkant draaglat = onderkant vak; gebruik een afstandsklosje van ${Math.round(hr)} mm).`);
+  b.stap('Zet de frames rechtop, leg de legplanken op de draaglatten en schroef ze vast (voorboren, koppen verzinken). Controleer haaksheid met de diagonalen.');
+  if (p.achterwand) b.stap('Schroef de achterregels tussen de draaglatten en zet de achterwandplanken erop (3 mm spleet, schroef in regels en legplanken) – dit maakt de kast stijf.');
+  if (p.zijkant === 'dicht') b.stap('Plaats de zijregels (pocket-schroeven of lijm + schroef schuin) en schroef de zijplanken erop.');
+  b.stap(`Schroef het bovenblad op de staanders (${ov} mm overstek), verzink de koppen en stop ze met houtplugjes.` + (p.onderkant === 'plint' ? ' Schroef de plint voor tegen de staanders.' : ''));
 }

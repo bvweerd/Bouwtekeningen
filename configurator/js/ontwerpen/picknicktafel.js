@@ -55,6 +55,7 @@ export default {
     const yi = Math.max(B / 2 + 40, yc(Hs - tb) + d + 15); // binnenkant zitting (poot staat schuin: onderkant zitplank is maatgevend)
     const yo = yi + 2 * wb + gapZit;              // buitenkant zitting
 
+    const geoFout = yT < d + 10 || supBot < 120 || supTop > Hc - wf - 20 || xf < 300;
     if (yT < d + 10) b.melding('fout', `Blad te smal (${Math.round(B)} mm) voor deze poten: de poten raken elkaar bovenin. Meer of bredere bladplanken, of een kleinere pootHoek.`);
     if (supBot < 120) b.melding('fout', 'Zithoogte te laag voor deze plankdikte/regelhoogte.');
     if (supTop > Hc - wf - 20) b.melding('fout', `Zithoogte te hoog t.o.v. tafelhoogte: bankdrager en bladregel botsen. Maximaal ${Math.floor(Hc - wf - 20 + tb)} mm zithoogte.`);
@@ -63,6 +64,7 @@ export default {
     if (p.overstek > 0.22 * L + 60) b.melding('let op', 'Grote overstek: tafel kan kantelen als iemand op het uiteinde leunt.');
     if (yo - (yF + d) > 160) b.melding('let op', `Zitting steekt ${Math.round(yo - (yF + d))} mm buiten de voet uit – kantelgevaar. Vergroot de pootHoek.`);
     if (yi > B / 2 + 140) b.melding('let op', 'Zitting ligt ver van het blad; vergroot de pootHoek niet verder of verlaag de zithoogte.');
+    if (geoFout) { b.afgebroken = true; return; }   // geometrie klopt niet: niet verder opbouwen
 
     const frames = [1, -1];
     const regelX = [];
