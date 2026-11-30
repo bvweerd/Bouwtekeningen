@@ -211,21 +211,28 @@ function maakPlaatplan(stuklijst, cat) {
       perB.get(sb).push(s);
     }
     for (const [sb, stukken] of perB) {
-      let beste = null;
-      for (const [fb, fl] of formaten.filter(([fb]) => fb === sb)) {
-        if (stukken.some((s) => s.l > fl)) continue;
-        const stroken = [];
-        for (const s of stukken) {
-          let st = stroken.find((x) => x.gebruikt + s.l <= fl + 1e-6);
-          if (!st) { st = { b: sb, gebruikt: 0, stukken: [] }; stroken.push(st); }
-          st.stukken.push({ ...s, offset: st.gebruikt }); st.gebruikt += s.l + kerf;
-        }
-        const prijs = stroken.length * cat.plaatPrijs(g.soort, g.dikte, fb, fl);
-        if (!beste || prijs < beste.prijs) beste = { b: fb, l: fl, aantal: stroken.length, prijs, stroken };
+      const lengtes = formaten.filter(([fb]) => fb === sb).map(([, fl]) => fl).sort((a, c) => a - c);
+      const maxL = lengtes[lengtes.length - 1];
+      if (stukken.some((s) => s.l > maxL)) continue;
+      // FFD in panelen van maximale lengte, daarna elk paneel naar de goedkoopste passende lengte
+      const stroken = [];
+      for (const s of stukken) {
+        let st = stroken.find((x) => x.gebruikt + s.l <= maxL + 1e-6);
+        if (!st) { st = { b: sb, gebruikt: 0, stukken: [] }; stroken.push(st); }
+        st.stukken.push({ ...s, offset: st.gebruikt }); st.gebruikt += s.l + kerf;
       }
-      if (!beste) continue;
-      const rest = (beste.aantal * beste.b * beste.l - stukken.reduce((t, s) => t + s.b * s.l, 0)) / 1e6;
-      uit.push({ soort: g.soort, dikte: g.dikte, formaat: { b: beste.b, l: beste.l }, aantal: beste.aantal, prijs: beste.prijs, strookBreedte: sb, perPlaat: 1, stroken: beste.stroken, restM2: rest, posities: [...new Set(stukken.map((s) => s.pos))], stukken });
+      const perL = new Map();
+      for (const st of stroken) {
+        const nodig = st.gebruikt - kerf;
+        const fl = lengtes.filter((l) => l >= nodig - 1e-6).sort((a, c) => cat.plaatPrijs(g.soort, g.dikte, sb, a) - cat.plaatPrijs(g.soort, g.dikte, sb, c))[0];
+        if (!perL.has(fl)) perL.set(fl, []);
+        perL.get(fl).push(st);
+      }
+      for (const [fl, lijst] of perL) {
+        const stukkenL = lijst.flatMap((x) => x.stukken);
+        const rest = (lijst.length * sb * fl - stukkenL.reduce((t, s) => t + s.b * s.l, 0)) / 1e6;
+        uit.push({ soort: g.soort, dikte: g.dikte, formaat: { b: sb, l: fl }, aantal: lijst.length, prijs: lijst.length * cat.plaatPrijs(g.soort, g.dikte, sb, fl), strookBreedte: sb, perPlaat: 1, stroken: lijst, restM2: rest, posities: [...new Set(stukkenL.map((x) => x.pos))], stukken: stukkenL });
+      }
     }
   }
   return uit;
