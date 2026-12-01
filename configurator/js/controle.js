@@ -128,11 +128,15 @@ export function controleer(res) {
       const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
       const punt = add(f.pos, mul(f.dir, f.L - 1));
       const ontvanger = delen.find((x) => x !== kop && binnen(x, punt));
-      if (kop && ontvanger && f.type !== 'snedskruv' && Math.abs(dot(f.dir, kop.n)) > 0.9) {
-        const k = `${delen.indexOf(kop)}|${delen.indexOf(ontvanger)}`;
-        // past er een tweede schroef in het contactvlak? (± 20 mm opzij, punt nog in het ontvangende deel)
-        const ruimte = [mul(kop.U, 20), mul(kop.U, -20), mul(kop.V, 20), mul(kop.V, -20)].some((o) => binnen(ontvanger, add(add(f.pos, o), mul(f.dir, f.L - 1))) && binnen(kop, add(add(f.pos, o), mul(f.dir, 1))));
-        paren.set(k, { kop, ontvanger, n: (paren.get(k)?.n ?? 0) + 1, ruimte: (paren.get(k)?.ruimte ?? false) || ruimte });
+      // regel 6: de plank kan het kop-deel zijn (schroef van boven) of het ontvangende deel (van onderaf, onzichtbaar)
+      const isPlank = (x) => Math.abs(dot(f.dir, x.n)) > 0.9 && x.soort === 'balk' && x.t <= 45 && (x.rip ?? x.w) >= 70 && !x.verlijmd;
+      const plank = kop && ontvanger && f.type !== 'snedskruv' ? (isPlank(kop) ? kop : f.verborgen && isPlank(ontvanger) ? ontvanger : null) : null;
+      if (plank) {
+        const ander = plank === kop ? ontvanger : kop;
+        const k = `${delen.indexOf(plank)}|${delen.indexOf(ander)}`;
+        // past er een tweede schroef in het contactvlak? (± 20 mm opzij, kop en punt nog in hout)
+        const ruimte = [mul(plank.U, 20), mul(plank.U, -20), mul(plank.V, 20), mul(plank.V, -20)].some((o) => binnen(ontvanger, add(add(f.pos, o), mul(f.dir, f.L - 1))) && binnen(kop, add(add(f.pos, o), mul(f.dir, 1))));
+        paren.set(k, { kop: plank, ontvanger: ander, n: (paren.get(k)?.n ?? 0) + 1, ruimte: (paren.get(k)?.ruimte ?? false) || ruimte });
       }
       if (!kop) melding('fout', `Controle: schroef (${f.label}) begint niet in hout.`);
       else if (!ontvanger) {
@@ -248,4 +252,102 @@ export function lijmnaden(model) {
     if (kop && ontv) voeg(kop, ontv);
   }
   return uit;
+}
+
+/**
+ * Geen schroefkoppen in zichtvlakken (bovenkant blad/zitting/deksel/legplank,
+ * voorkant rugleuning, buitenkant zijpanelen). Zo'n schroef wordt vervangen door:
+ *  1. dezelfde verbinding van de andere kant: door de regel heen in de plank
+ *     (punt blijft 6 mm onder het zichtvlak), of – als dat niet kan –
+ *  2. een klos (45×45) tegen de regel onder de plank: klos aan de regel geschroefd,
+ *     plank van onderaf door de klos vastgezet.
+ */
+const ZICHT = /^(Zitplank|Bladplank|Rugplank|Ruglat|Zitlat|Dekselplank|Bovenblad|Bovenplank|Legplank|Legbordplank|Armleuning|Afdekrand|Zitrand|Hoedenplank|Plank|Plank hoofdeinde|Paneel|Zijplank|Afdekplank|Onderplank|Onderplank lat|Vleugelplank|Platformplank|Dekplank|Blad|Voet|Vloerplank)/;
+const RUG = /^(Rugplank|Ruglat|Paneel|Plank hoofdeinde|Zijplank)/;   // zichtzijde is de voorkant/buitenkant
+export function verbergSchroeven(model) {
+  const inDeel = (d, p) => binnen(d, p, -0.3);
+  const diepte = (d, p0, dir) => { let k = 0; while (k < 400 && inDeel(d, add(p0, mul(dir, k + 0.5)))) k += 0.5; return k; };
+  const actueel = () => model.delen.filter((d) => d.soort !== 'bekleding');
+  const vrij = (p, ...behalve) => !actueel().some((x) => !behalve.includes(x) && binnen(x, p, -0.5));
+  // 1. schroeven met de kop in een zichtvlak, gegroepeerd per kruising (plank + regel)
+  const groepen = new Map();
+  for (const f of model.bevestiging) {
+    if (f.soort !== 'schroef' || f.type === 'snedskruv' || f.verborgen) continue;
+    const delen = actueel();
+    const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
+    if (!kop || kop.soort !== 'balk' || !ZICHT.test(kop.naam)) continue;
+    const kopVoor = mul(f.dir, -1);
+    if (!RUG.test(kop.naam) && kopVoor[2] < 0.7) continue;
+    if (Math.abs(dot(f.dir, kop.n)) < 0.9) continue;
+    const kopT = diepte(kop, add(f.pos, mul(f.dir, 0.5)), f.dir) + 0.5;
+    const C = add(f.pos, mul(f.dir, kopT));
+    const ontv = delen.find((x) => x !== kop && binnen(x, add(C, mul(f.dir, 2))) && !binnen(x, add(C, mul(f.dir, -2))));   // echt eronder, niet een buurplank
+    if (!ontv) continue;
+    const k = `${delen.indexOf(kop)}|${delen.indexOf(ontv)}`;
+    if (!groepen.has(k)) groepen.set(k, { kop, ontv, kopT, lijst: [] });
+    groepen.get(k).lijst.push({ f, C });
+  }
+  const weg = new Set(), nieuw = [];
+  let omgedraaid = 0, klossen = 0, pockets = 0;
+  const klosMaat = ['45x45', '45x70', '34x70', '21x69', '21x43'].find((m) => model.cat.zoekDoorsnede?.(m, model.groepen)) ?? '45x45';
+  const { t: kt, w: kw } = (() => { const [a1, b1] = klosMaat.split('x').map(Number); return { t: a1, w: b1 }; })();
+  for (const { kop, ontv, kopT, lijst } of groepen.values()) {
+    const f0 = lijst[0].f, dir = f0.dir, kopVoor = mul(dir, -1);
+    const inslag = Math.max(10, Math.min(kopT - 6, 30));
+    // a. omdraaien: elke schroef door de regel heen (van onderaf / van achteren)
+    const plannen = lijst.map(({ f, C }) => {
+      const T = diepte(ontv, add(C, mul(dir, 0.5)), dir) + 0.5;
+      const E = add(C, mul(dir, T));
+      const pad = Array.from({ length: Math.ceil(T / 4) }, (_, i) => add(C, mul(dir, (i + 0.5) * 4)));
+      const ok = T >= 15 && pad.every((p) => vrij(p, ontv)) && vrij(add(E, mul(dir, 3))) && T + inslag <= 160 && binnen(kop, add(C, mul(kopVoor, inslag - 1)));
+      const lang = T + inslag;
+      const type = lang <= 60 && f.type === 'traskruv' ? 'traskruv' : lang <= 75 && f.type === 'trallskruv' ? 'trallskruv' : lang <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6';
+      return { ok, s: { pos: E, dir: kopVoor, door: T, ontvang: kopT, inslag, type, label: `${f.label} – van onderaf (onzichtbaar)`, bron: f } };
+    });
+    for (const { f } of lijst) weg.add(f);
+    if (plannen.every((p) => p.ok)) { for (const p of plannen) nieuw.push(p.s); omgedraaid += plannen.length; continue; }
+    // b. één klos naast de regel, onder de plank, over alle schroeven van deze kruising
+    const U = Math.abs(dot(ontv.U, dir)) < 0.9 ? ontv.U : ontv.V;
+    const e = norm(cross(dir, U));
+    const proj = lijst.map(({ C }) => dot(C, U));
+    const Cm = lijst[0].C, u0 = Math.min(...proj) - dot(Cm, U), u1 = Math.max(...proj) - dot(Cm, U);
+    const Lk = Math.max(70, u1 - u0 + 50), um = (u0 + u1) / 2;
+    let gelukt = false;
+    for (const s of [1, -1]) {
+      const es = mul(e, s);
+      const w1 = diepte(ontv, add(Cm, mul(dir, 5)), es);
+      const S = add(add(Cm, mul(es, w1)), mul(U, um));      // midden van de klos op het zijvlak van de regel, in het contactvlak
+      const hoeken = [add(S, mul(U, -Lk / 2)), add(add(S, mul(U, -Lk / 2)), mul(es, kw)), add(add(S, mul(U, Lk / 2)), mul(es, kw)), add(S, mul(U, Lk / 2))];
+      if (!binnen(kop, add(add(S, mul(es, kw / 2)), mul(dir, -2)))) continue;   // de plank moet boven de klos liggen
+      let k;
+      try { k = model.deel({ naam: 'Klos (onzichtbare bevestiging)', doorsnede: klosMaat, poly: hoeken, n: dir, as: U, lengte: Lk, opmerking: 'lijmen en schroeven tegen de regel; plank van onderaf vastschroeven' }); } catch { continue; }
+      // botst de klos ergens mee? dan weer weghalen en de andere kant proberen
+      if (actueel().some((x) => x !== k && doordringing(x, k) > 0.6)) { model.delen.splice(model.delen.indexOf(k), 1); continue; }
+      // klos–regel: twee schroeven waarvan de punt in de regel eindigt (de regel kan korter zijn dan de klos)
+      const kPos = (d2) => add(add(add(S, mul(es, kw)), mul(U, d2)), mul(dir, kt / 2));
+      const raak = (d2) => binnen(ontv, add(kPos(d2), mul(es, -(kw + Math.min(30, w1) - 1))));
+      const kand = [-20, 20, -10, 10, 0, -30, 30].filter((d2) => Math.abs(d2) <= Lk / 2 - 12 && raak(d2));
+      const d2s = kand.length >= 2 ? [kand[0], kand.find((x) => Math.abs(x - kand[0]) >= 16) ?? null] : [];
+      if (d2s.length < 2 || d2s[1] == null) { model.delen.splice(model.delen.indexOf(k), 1); continue; }
+      for (const d2 of d2s) nieuw.push({ pos: kPos(d2), dir: mul(es, -1), door: kw, ontvang: w1 * 2, inslag: Math.min(30, w1), type: 'konstruktionsskruv5', label: 'klos–regel (+ lijm)' });
+      for (const { f, C } of lijst) nieuw.push({ pos: add(add(C, mul(es, w1 + kw / 2)), mul(dir, kt)), dir: kopVoor, door: kt, ontvang: kopT, inslag, type: kt + inslag <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: `${f.label} – door klos (onzichtbaar)`, bron: f });
+      klossen++; gelukt = true; break;
+    }
+    if (gelukt) continue;
+    // c. laatste redmiddel: pocket holes vanuit de regel
+    for (const { f, C } of lijst) { const ins = Math.max(9, Math.min(kopT - 6, 20)), dr = Math.max(15, 25 - ins); nieuw.push({ pos: add(C, mul(dir, dr)), dir: kopVoor, door: dr, ontvang: kopT, inslag: ins, type: 'snedskruv', label: `${f.label} – pocket hole (onzichtbaar)`, bron: f }); }
+    pockets += lijst.length;
+  }
+  if (!weg.size) return { omgedraaid, klossen, pockets };
+  model.bevestiging = model.bevestiging.filter((g) => !weg.has(g));
+  for (const n of nieuw) {
+    const voor = model.bevestiging.length;
+    model.schroef(n);
+    const g = model.bevestiging[voor]; if (!g) continue;
+    g.verborgen = true;
+    for (const s of model.samenstellingen ?? []) if (n.bron && s.bev.includes(n.bron)) s.bev.push(g);
+  }
+  for (const s of model.samenstellingen ?? []) s.bev = s.bev.filter((g) => !weg.has(g));
+  if (klossen) model.melding('info', `Onzichtbare bevestiging: ${klossen} klos(sen) (${klosMaat.replace('x', '×')}) onder zichtvlakken waar schroeven door de regel heen niet konden.`);
+  return { omgedraaid, klossen, pockets };
 }

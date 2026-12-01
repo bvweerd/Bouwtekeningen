@@ -33,7 +33,7 @@ export const fietsenrek = { // #37
     // eindregels (dwars) met de onderregels ertussen
     for (const s of [1, -1]) {
       const x0 = s > 0 ? L / 2 - 45 : -L / 2;
-      b.blok({ naam: 'Eindregel', doorsnede: rail, min: [x0, yF - 47.5, 0], max: [x0 + 45, yP1 + R, 95], opmerking: 'achterste hoek schuin of rond afwerken' });
+      b.blok({ naam: 'Eindregel', doorsnede: rail, afschuin: { richting: [0, 0, 1], maat: 30 },  min: [x0, yF - 47.5, 0], max: [x0 + 45, yP1 + R, 95], opmerking: 'achterste hoek schuin of rond afwerken' });
       for (const y of [yF, yB]) b.schroef({ pos: [s * L / 2, y, 22.5], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'eindregel–onderregel' });
       // paal op de eindregel
       b.blok({ naam: 'Paal', doorsnede: rail, min: [x0, yP0, 95], max: [x0 + 45, yP1, H] });
@@ -213,7 +213,7 @@ export const pergola = { // #35
     for (const x0 of xs) for (const y0 of ys) b.blok({ naam: 'Paal', doorsnede: paal, min: [x0, y0, 0], max: [x0 + pw, y0 + pw, zP] });
     for (const y0 of ys) {
       const yb = y0 + (pw - 45) / 2;
-      b.blok({ naam: 'Bovenbalk', doorsnede: balk, min: [-L / 2, yb, zP], max: [L / 2, yb + 45, zP + 195], opmerking: 'uiteinden schuin of rond afwerken' });
+      b.blok({ naam: 'Bovenbalk', doorsnede: balk, afschuin: { richting: [0, 0, -1], maat: 60 },  min: [-L / 2, yb, zP], max: [L / 2, yb + 45, zP + 195], opmerking: 'uiteinden schuin of rond afwerken' });
       for (const x0 of xs) b.schroef({ pos: [x0 + pw / 2, yb + 22.5, zP + 195], dir: [0, 0, -1], door: 195, ontvang: 300, inslag: 5, type: 'konstruktionsskruv6', label: 'balk–paal' });
       b.artikel('vinkel70', 2 * xs.length, 'balk–paal (2 per paal)');
       // korbelen in het XZ-vlak naar beide kanten van elke paal (waar de balk doorloopt)
@@ -249,7 +249,7 @@ export const pergola = { // #35
     const nL = Math.max(2, Math.floor((L - 45) / p.liggerAfstand) + 1);
     for (let i = 0; i < nL; i++) {
       const x0 = -L / 2 + (i * (L - 45)) / (nL - 1);
-      b.blok({ naam: 'Ligger', doorsnede: ligger, min: [x0, -D / 2, zP + 195], max: [x0 + 45, D / 2, zP + 195 + 145], opmerking: 'uiteinden schuin of rond afwerken' });
+      b.blok({ naam: 'Ligger', doorsnede: ligger, afschuin: { richting: [0, 0, -1], maat: 45 },  min: [x0, -D / 2, zP + 195], max: [x0 + 45, D / 2, zP + 195 + 145], opmerking: 'uiteinden schuin of rond afwerken' });
       for (const y0 of ys) b.schroef({ pos: [x0 + 22.5, y0 + pw / 2, zP + 340], dir: [0, 0, -1], door: 145, ontvang: 195, inslag: 50, type: 'konstruktionsskruv6', label: 'ligger–balk' });
     }
     const veld = (L - 600 - pw) / nVeld;

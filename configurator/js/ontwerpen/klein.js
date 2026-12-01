@@ -163,7 +163,7 @@ export const skirek = { // #84
   bouw(p, b) {
     const n = p.paren, g = p.gleuf, a = g + 45 + 110;      // h.o.h. per paar (pen + gleuf + ruimte voor de binding)
     const L = n * a + 60, zl = 1500;
-    b.blok({ naam: 'Muurregel', doorsnede: '45x95', min: [-L / 2, -45, zl], max: [L / 2, 0, zl + 95], opmerking: 'uiteinden schuin afzagen' });
+    b.blok({ naam: 'Muurregel', doorsnede: '45x95', afschuin: { richting: [0, 0, -1], maat: 25 },  min: [-L / 2, -45, zl], max: [L / 2, 0, zl + 95], opmerking: 'uiteinden schuin afzagen' });
     for (let i = 0; i < n; i++) {
       const xc = -L / 2 + 30 + a / 2 + i * a;
       for (const s of [1, -1]) {
@@ -351,7 +351,7 @@ export const midzomerstang = { // #93
   bouw(p, b) {
     const H = p.hoogte, Lb = p.dwarsbalk, zd = H - 700;
     b.blok({ naam: 'Paal', doorsnede: '95x95', min: [-47.5, -47.5, -600], max: [47.5, 47.5, H], opmerking: 'kop schuin afzagen (piramide), onderkant 600 in de grond' });
-    b.blok({ naam: 'Dwarsbalk', doorsnede: '45x95', min: [-Lb / 2, -47.5 - 45, zd], max: [Lb / 2, -47.5, zd + 95], opmerking: 'uiteinden afronden' });
+    b.blok({ naam: 'Dwarsbalk', doorsnede: '45x95', afschuin: { richting: [0, 0, -1], maat: 30 },  min: [-Lb / 2, -47.5 - 45, zd], max: [Lb / 2, -47.5, zd + 95], opmerking: 'uiteinden afronden' });
     b.bout({ pos: [0, -92.5, zd + 30], dir: [0, 1, 0], klem: 140, d: 10, label: 'dwarsbalk–paal' });
     b.bout({ pos: [0, -92.5, zd + 70], dir: [0, 1, 0], klem: 140, d: 10, label: 'dwarsbalk–paal' });
     // twee ringen (groen, ijzerdraad + takken) aan de uiteinden

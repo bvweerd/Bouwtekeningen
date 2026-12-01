@@ -106,7 +106,7 @@ export const palletbank = { // #14
         b.blok({ naam: 'Onderdekplank', doorsnede: ld, min: [-X, y, z0], max: [X, y + 95, z0 + 22] });
         for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, y + 47.5, z0], dir: [0, 0, 1], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: `onderdek–ligger (${label})` });
       }
-      for (const x0 of xs) b.blok({ naam: 'Ligger', doorsnede: reg, min: [x0, -D / 2, z0 + 22], max: [x0 + 45, D / 2, z0 + 117], opmerking: 'kopse kanten afronden' });
+      for (const x0 of xs) b.blok({ naam: 'Ligger', doorsnede: reg, afschuin: { richting: [0, 0, -1], maat: 15 },  min: [x0, -D / 2, z0 + 22], max: [x0 + 45, D / 2, z0 + 117], opmerking: 'kopse kanten afronden' });
       // bovendek: planken met spleet
       for (const [y0, y1] of plankjes(-D / 2, D / 2, 95, 25)) {
         b.blok({ naam: 'Dekplank', doorsnede: ld, min: [-X, y0, z0 + 117], max: [X, y1, z0 + 139], rip: rip(y1 - y0, 95), ripSneden: 1, opmerking: 'randen afronden' });

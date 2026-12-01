@@ -132,7 +132,8 @@ export function opBlad(blad, x, y) {
   const langsX = blad.richting === 'lengte';
   const v = langsX ? y : x;
   const pl = blad.planken.reduce((best, q) => (Math.abs((q.a0 + q.a1) / 2 - v) < Math.abs((best.a0 + best.a1) / 2 - v) ? q : best));
-  const v2 = Math.min(pl.a1 - 4, Math.max(pl.a0 + 4, v));
+  const r = Math.min(15, (pl.a1 - pl.a0) / 2);           // ≥ 15 mm van de rand van de plank
+  const v2 = Math.min(pl.a1 - r, Math.max(pl.a0 + r, v));
   return langsX ? [x, v2] : [v2, y];
 }
 

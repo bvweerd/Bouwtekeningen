@@ -88,7 +88,7 @@ export default {
         const y0 = q.a0, wq = q.a1 - q.a0;
         // planken aan de buitenkant (muurzijde); binnen ligt de matras
         b.blok({ naam: 'Plank hoofdeinde', doorsnede: pl, rip: q.rip, ripSneden: 1, min: [x0 - tp, y0, zBalkTop + 20], max: [x0, y0 + wq, hHoofd - 20] });
-        for (const z of zr) b.schroef({ pos: [x0 - tp, y0 + wq / 2, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
+        for (const z of zr) for (const fy of wq >= 40 ? [0.25, 0.75] : wq >= 30 ? [10 / wq, 1 - 10 / wq] : [0.5]) b.schroef({ pos: [x0 - tp, y0 + wq * fy, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
       }
     }
     // sterkte

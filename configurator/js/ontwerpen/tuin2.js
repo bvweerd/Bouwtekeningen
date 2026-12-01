@@ -299,7 +299,7 @@ export const kanorek = { // #40
         for (const sy of [1, -1]) for (const dz of [25, 70]) b.bout({ pos: [s * (Lr / 2 + 45), sy * yc(z0 + dz), z0 + dz], dir: [-s, 0, 0], klem: 90, d: 10, label: 'arm–poot' });
         // stopklos op het uiteinde
         for (const sy of [1, -1]) {
-          b.blok({ naam: 'Stopklos', doorsnede: '45x45', min: [xa, sy > 0 ? e - 45 : -e, z0 + 95], max: [xa + 45, sy > 0 ? e : -e + 45, z0 + 140], opmerking: 'afronden' });
+          b.blok({ naam: 'Stopklos', doorsnede: '45x45', afschuin: { richting: [0, 0, 1], maat: 10 },  min: [xa, sy > 0 ? e - 45 : -e, z0 + 95], max: [xa + 45, sy > 0 ? e : -e + 45, z0 + 140], opmerking: 'afronden' });
           b.schroef({ pos: [xa + 22.5, sy * (e - 22.5), z0 + 140], dir: [0, 0, -1], door: 45, ontvang: 95, inslag: 50, type: 'konstruktionsskruv6', label: 'stopklos–arm' });
         }
       }

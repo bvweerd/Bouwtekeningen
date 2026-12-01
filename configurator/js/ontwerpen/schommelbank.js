@@ -107,7 +107,7 @@ export default {
       const xz = s > 0 ? X - 45 : -X;                      // zitregel
       const xs = s > 0 ? X - 90 : -X + 45;                 // rugsteun
       const xa = s > 0 ? X : -X - 45;                      // armpost
-      b.blok({ naam: 'Zitregel', doorsnede: fr, min: [xz, yR0, zRb], max: [xz + 45, yEind, zRt] });
+      b.blok({ naam: 'Zitregel', doorsnede: fr, afschuin: { richting: [0, 0, -1], maat: 25 },  min: [xz, yR0, zRb], max: [xz + 45, yEind, zRt] });
       const poly = [[xs, voorvlak(zOnder), zOnder], [xs, voorvlak(zOnder) + wh, zOnder], [xs, voorvlak(rugTop) + 95 * cb, rugTop - 95 * sbb], [xs, voorvlak(rugTop), rugTop]];
       b.deel({ naam: 'Rugsteun', doorsnede: fr, poly, n: [1, 0, 0], as: norm([0, tb, 1]), lengte: (rugTop - zOnder) / cb, hoekA: +(p.rughoek - 90).toFixed(1), hoekB: 0, opmerking: 'onderkant schuin (horizontaal in het werk), bovenkant haaks' });
       for (const z of [zRb + 28, zRt - 28]) b.bout({ pos: [s * X, voorvlak(z) + wh / 2, z], dir: [-s, 0, 0], klem: 90, label: 'zitregel–rugsteun' });
@@ -117,7 +117,7 @@ export default {
       // armleuning: op de armpost, tegen de buitenkant van de rugsteun
       const xl = s > 0 ? X - 45 : -X - 50;
       const yL1 = voorvlak(zArm + 45) + wh;
-      b.blok({ naam: 'Armleuning', doorsnede: arm, min: [xl, yR0 - 10, zArm], max: [xl + 95, yL1, zArm + 45] });
+      b.blok({ naam: 'Armleuning', doorsnede: arm, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [xl, yR0 - 10, zArm], max: [xl + 95, yL1, zArm + 45] });
       for (const dy of [30, 65]) b.schroef({ pos: [s * (X + 22.5), yV + 10 + dy, zArm + 45], dir: [0, 0, -1], door: 45, ontvang: 120, inslag: 70, type: 'konstruktionsskruv6', label: 'armleuning–armpost' });
       b.schroef({ pos: [s * (X + 50), voorvlak(zArm + 22.5) + wh / 2, zArm + 22.5], dir: [-s, 0, 0], door: 95, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'armleuning–rugsteun' });
     }

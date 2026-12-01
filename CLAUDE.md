@@ -82,6 +82,17 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames en hoge stellingen: korbelen/schoren in beide richtingen.
+- **Knieruimte onder tafels**: geen dwarsregel halverwege onder het blad. Het
+  blad rust op regels bij de poten en een **langsbalk op z'n kant** in het
+  midden; schoren lopen naast die balk (picknicktafel-les). Lange tafels
+  (overspanning > 1,6 m) krijgen een extra frame in het midden in plaats van
+  steeds dikkere planken.
+- [auto] **Geen schroefkoppen in zichtvlakken** (bovenkant blad/zitting/
+  armleuning/legplank, voorkant rugleuning): schroef van de niet-zichtzijde.
+  `verbergSchroeven` in `controle.js` draait schroeven om (van onderaf door de
+  regel), zet anders een klos naast de regel, of valt terug op pocket holes.
+  Ontwerp liever meteen van onderaf; nieuwe zichtdelen horen in `ZICHT`/`RUG`.
+  Schroefpunten blijven ≥ 5 mm onder het zichtvlak.
 - [auto] Waar gelijmd wordt, staat dat op de tekening (groene lijmnaad):
   verlijmde panelen (`verlijmd: true` op het deel), verbindingen met "+ lijm"
   in het schroeflabel, en verstek/pen-in-gat via `b.lijmLijn(p1, p2)`. Elke
@@ -95,6 +106,11 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   zichtbare haken als de naam "met haken" zegt.
 - Afgewerkte uiteinden: balkkoppen schuin/afgerond, regels evenwijdig aan
   schuine palen, stijlen haaks afgezaagd gelijk met de planken.
+- **Afgeschuinde hoeken** waar dat mooier is (zoals bij gekochte tuinmeubels):
+  uitstekende regel- en balkkoppen aan de onderkant 45° afschuinen, voorkant
+  van armleuningen afschuinen (`afschuin: { richting, maat }` op `b.blok`).
+  Houd de afschuining kleiner dan de afstand tot boutgaten (≥ 4·d tot de
+  kopse kant, wordt gecontroleerd).
 - [regel] Planken vullen het vlak helemaal: volle planken, de laatste in de
   lengte rippen (`verdeelPlanken` in `verdeel.js`). Geen legplank die niet tot
   de muur loopt, geen onderplank met gaten (plantentrap-les).

@@ -37,7 +37,7 @@ export const saunabank = { // #86
       // bovenbank
       b.blok({ naam: 'Achterpoot', doorsnede: reg, min: [x0, -70, 0], max: [x0 + 45, 0, zLb - 70] });
       b.blok({ naam: 'Voorpoot boven', doorsnede: reg, min: [x0, -Db + 40, 0], max: [x0 + 45, -Db + 110, zLb - 70] });
-      b.blok({ naam: 'Ligger boven', doorsnede: reg, min: [x0, -Db + 20, zLb - 70], max: [x0 + 45, 0, zLb], opmerking: 'voorkant afronden' });
+      b.blok({ naam: 'Ligger boven', doorsnede: reg, afschuin: { richting: [0, 0, -1], maat: 20 },  min: [x0, -Db + 20, zLb - 70], max: [x0 + 45, 0, zLb], opmerking: 'voorkant afronden' });
       for (const y of [-35, -Db + 75]) b.schroef({ pos: [x0 + 22.5, y, zLb], dir: [0, 0, -1], door: 70, ontvang: zLb - 70, inslag: 70, type: 'konstruktionsskruv6', label: 'ligger–poot (van boven, onder de latten)' });
       // verbindingslat tussen achter- en voorpoot, laag (stijfheid)
       b.blok({ naam: 'Spantregel', doorsnede: reg, min: [xn, -Db + 40, 150], max: [xn + 45, 0, 220] });

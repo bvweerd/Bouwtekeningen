@@ -88,7 +88,12 @@ export default {
     // ---- blad vastschroeven op de regels ----
     const opRegel = (x, y) => bovenRegels.some(([a0, a1, c0, c1]) => x >= a0 + 8 && x <= a1 - 8 && y >= c0 + 8 && y <= c1 - 8);
     const schroefBlad = (x, y) => {
-      const [x2, y2] = opBlad(blad, x, y);
+      let [x2, y2] = opBlad(blad, x, y);
+      // verlijmd blad: niet precies op een lijmnaad schroeven
+      if (blad.type === 'verlijmd') for (const q of blad.planken) {
+        const langs = blad.richting === 'lengte', v = langs ? y2 : x2;
+        for (const naad of [q.a0, q.a1]) if (Math.abs(v - naad) < 12) { const v2 = naad + (v >= naad ? 12 : -12); if (langs) y2 = v2; else x2 = v2; }
+      }
       if (!opRegel(x2, y2)) return;
       b.schroef({ pos: [x2, y2, H], dir: [0, 0, -1], door: tt, ontvang: wr, type: 'konstruktionsskruv5', label: 'blad–regel' });
     };

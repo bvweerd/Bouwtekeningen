@@ -204,7 +204,29 @@ export class Bouwer {
     const lo = o.min.map((x, i) => Math.min(x, o.max[i]));
     const hi = o.min.map((x, i) => Math.max(x, o.max[i]));
     const P = (a, b) => { const p = [...lo]; p[iL] = a ? hi[iL] : lo[iL]; p[iW] = b ? hi[iW] : lo[iW]; return p; };
-    const poly = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)];
+    let poly = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)];
+    // afgeschuinde hoeken (45°): o.afschuin = { richting: [x,y,z], maat } of een lijst daarvan.
+    // richting langs de breedte → beide hoeken aan die kant (bv. onderkant van een regel, aan beide uiteinden);
+    // richting langs de lengte → beide hoeken aan dat uiteinde (bv. voorkant van een armleuning).
+    const lijst = o.afschuin ? (Array.isArray(o.afschuin) ? o.afschuin : [o.afschuin]) : [];
+    if (lijst.length) {
+      const hoeken = [[0, 0], [1, 0], [1, 1], [0, 1]], schuin = new Map();
+      for (const a of lijst) {
+        const k = [0, 1, 2].reduce((x, y) => (Math.abs(a.richting[y]) > Math.abs(a.richting[x]) ? y : x), 0);
+        const pos = a.richting[k] > 0 ? 1 : 0;
+        const maat = Math.min(a.maat ?? 25, m[iW] / 2 - 1, m[iL] / 2 - 1);
+        hoeken.forEach(([ha, hb], i) => { if ((k === iW && hb === pos) || (k === iL && ha === pos)) schuin.set(i, maat); });
+      }
+      const pt = ([ha, hb]) => P(ha, hb);
+      const naar = (p, q, d) => { const v = sub(q, p), L = Math.hypot(...v); return p.map((x, i) => x + (v[i] / L) * d); };
+      poly = [];
+      hoeken.forEach((h, i) => {
+        if (!schuin.has(i)) { poly.push(pt(h)); return; }
+        const vorige = pt(hoeken[(i + 3) % 4]), volgende = pt(hoeken[(i + 1) % 4]), p = pt(h), d = schuin.get(i);
+        poly.push(naar(p, vorige, d), naar(p, volgende, d));
+      });
+      o = { ...o, opmerking: [o.opmerking, `hoeken 45° afgeschuind (${Math.round(Math.max(...schuin.values()))} mm)`].filter(Boolean).join(' · ') };
+    }
     return this.deel({ ...o, poly, n: e(iT), as: e(iL), lengte: m[iL] });
   }
 

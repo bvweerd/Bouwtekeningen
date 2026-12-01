@@ -106,7 +106,7 @@ export function bouwBank(b, p) {
   if (midden) {
     b.blok({ naam: 'Middenregel zitting', doorsnede: p.frame, min: [-tf / 2, yLV + tf, zRegelBot], max: [tf / 2, yLA, zRegelTop] });
     for (const [y, d] of [[yLV, 1], [yLA + tf, -1]]) for (const dz of [-0.22, 0.22])
-      b.schroef({ pos: [0, y, (zRegelTop + zRegelBot) / 2 + dz * wf], dir: [0, d, 0], door: tf, ontvang: 80, type: 'konstruktionsskruv6', label: 'langsregel–middenregel' });
+      b.schroef({ pos: [0, y, (zRegelTop + zRegelBot) / 2 + dz * wf], dir: [0, d, 0], door: tf, ontvang: yLA - yLV - tf, inslag: Math.min(80, yLA - yLV - tf - 8), type: 'konstruktionsskruv6', label: 'langsregel–middenregel' });
   }
 
   // ---- zitplanken (met armleuningen: tussen de doorlopende voorpoten) ----
@@ -154,7 +154,7 @@ export function bouwBank(b, p) {
     for (const s of [1, -1]) {
       // binnenkant armleuning gelijk met de binnenkant van de poten; steekt naar buiten uit
       const x0 = s > 0 ? X - tf : -X + tf - wa;
-      b.blok({ naam: 'Armleuning', doorsnede: p.armplank, min: [x0, yA0, zArm], max: [x0 + wa, yA1, zArm + ta] });
+      b.blok({ naam: 'Armleuning', doorsnede: p.armplank, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [x0, yA0, zArm], max: [x0 + wa, yA1, zArm + ta] });
       for (const [y0] of [[yPootV], [yPootA]]) for (const dy of [0.3, 0.7])
         b.schroef({ pos: [s * (X - tf / 2), y0 + wf * dy, zArm + ta], dir: [0, 0, -1], door: ta, ontvang: 100, inslag: 70, type: 'konstruktionsskruv6', label: 'armleuning–poot' });
     }

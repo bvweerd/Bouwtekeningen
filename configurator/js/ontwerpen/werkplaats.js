@@ -35,7 +35,7 @@ export const zaagbok = { // #29 / #83
         for (const sy of [1, -1]) for (const dz of [-22, 22]) b.schroef({ pos: [s * xf, sy * yc(z0 + 47.5 + dz), z0 + 47.5 + dz], dir: [-s, 0, 0], door: 45, ontvang: 45, inslag: 40, type: 'konstruktionsskruv5', label: 'poot–regel' });
       }
     }
-    b.blok({ naam: 'Balk', doorsnede: balk, min: [-L / 2, -22.5, Hk], max: [L / 2, 22.5, H] });
+    b.blok({ naam: 'Balk', doorsnede: balk, afschuin: { richting: [0, 0, -1], maat: 25 },  min: [-L / 2, -22.5, Hk], max: [L / 2, 22.5, H] });
     for (const s of [1, -1]) for (const dy of [0]) b.schroef({ pos: [s * (xf - 67.5), dy, H], dir: [0, 0, -1], door: 95, ontvang: 95, inslag: 45, type: 'konstruktionsskruv6', label: 'balk–kopregel' });
     b.buiging({ naam: 'Balk (100 kg midden)', L: 2 * (xf - 67.5), t: 95, w: 45, n: 1, P: 1000 });
     b.maat('voor', [-L / 2, 0, H], [L / 2, 0, H], 'h', 'boven', 0);
