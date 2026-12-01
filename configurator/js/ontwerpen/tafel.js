@@ -89,6 +89,7 @@ function bouwTafel(p, b, preset) {
 
   const lx = 2 * xo - 2 * px, ly = 2 * yo - 2 * py;
   const pocketTekst = (w, metBlad) => `pocket holes binnenzijde: ${w >= 60 ? 2 : 1}× per uiteinde${metBlad ? ' + gaten voor het blad' : ''}`;
+  const rad15 = Math.PI / 12;
   const zarge = (z0, maat, naam, metPocketBlad) => {
     const { t, w } = parseMaat(maat);
     const zw = t >= 40, dDoor = zw ? 25 : 10, dIns = zw ? 38 : 22;
@@ -102,9 +103,13 @@ function bouwTafel(p, b, preset) {
       b.blok({ naam: naam + ' kort', doorsnede: maat, min: [x0, -ly / 2, z0], max: [x0 + t, ly / 2, z0 + w], opmerking: pocketTekst(w, metPocketBlad) });
       const yIn = s > 0 ? y0 : y0 + t, xIn = s > 0 ? x0 : x0 + t;
       const dz = w >= 60 ? [w * 0.3, w * 0.7] : [w / 2];
+      // pocket hole: onder 15° vanaf de binnenkant, komt halverwege de dikte uit de kopse kant de poot in
+      // de kop zit dDoor vóór dat uittreepunt, diep in het (verzonken) pocket-gat
+      const ca = Math.cos(rad15), sa = Math.sin(rad15);
       for (const e of [1, -1]) for (const zz of dz) {
-        b.schroef({ pos: [e * (lx / 2 - 25), yIn, z0 + zz], dir: [e, 0, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
-        b.schroef({ pos: [xIn, e * (ly / 2 - 25), z0 + zz], dir: [0, e, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
+        const yUit = yIn + s * (t / 2), xUit = xIn + s * (t / 2);
+        b.schroef({ pos: [e * (lx / 2 - dDoor * ca), yUit - s * dDoor * sa, z0 + zz], dir: [e * ca, s * sa, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
+        b.schroef({ pos: [xUit - s * dDoor * sa, e * (ly / 2 - dDoor * ca), z0 + zz], dir: [s * sa, e * ca, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
         b.lijm += 2;
       }
       if (metPocketBlad) {

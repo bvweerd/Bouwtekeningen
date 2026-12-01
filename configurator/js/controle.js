@@ -7,6 +7,7 @@
 //  5. alle onderdelen vormen één geheel (raken elkaar of zijn verbonden)
 //  6. een plank van ≥ 70 mm breed zit per kruising met minstens 2 schroeven vast
 //  7. elk onderdeel zit ergens aan vast (schroef, bout, lijm of muurgat)
+//  8. een schroef loopt niet deels door de lucht
 //     (anders draait hij om de schroef en splijt hij); bouten tellen mee
 
 import { dot, sub, add, mul, cross, norm, len } from './model.js';
@@ -139,6 +140,8 @@ export function controleer(res) {
         const ruimte = [mul(plank.U, 20), mul(plank.U, -20), mul(plank.V, 20), mul(plank.V, -20)].some((o) => binnen(ontvanger, add(add(f.pos, o), mul(f.dir, f.L - 1))) && binnen(kop, add(add(f.pos, o), mul(f.dir, 1))));
         paren.set(k, { kop: plank, ontvanger: ander, n: (paren.get(k)?.n ?? 0) + 1, ruimte: (paren.get(k)?.ruimte ?? false) || ruimte });
       }
+      // de schacht moet over de hele lengte in hout zitten (geen stuk door de lucht, langs een vlak of door een spleet)
+      if (kop && ontvanger) { let lucht = 0; for (let k = 1; k < f.L - 1; k += 2) if (!delen.some((x) => binnen(x, add(f.pos, mul(f.dir, k))))) lucht++; if (lucht >= 3) melding('fout', `Controle: schroef (${f.label}) loopt deels door de lucht (± ${lucht * 2} mm).`); }
       if (!kop) melding('fout', `Controle: schroef (${f.label}) begint niet in hout.`);
       else if (!ontvanger) {
         const inKop = binnen(kop, punt);

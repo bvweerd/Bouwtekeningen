@@ -117,7 +117,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     const dS = [0, ca, sa], nD = [0, -sa, ca];            // langs het dak omhoog / normaal naar boven
     const P0 = [0, yf, zT(yf)];
     const Ls = (yAch - yf) / ca;
-    const xD = X + 22 + 22 + 30;                          // over bekleding + windveer + 30 mm
+    const xD = X + 22 + 30;                               // over bekleding/windveer + 30 mm
     const nR = Math.ceil(Ls / 95 - 1e-6), bR = Ls / nR;
     const Q = (s2, x, h = 0) => [x, P0[1] + s2 * dS[1] + h * nD[1], P0[2] + s2 * dS[2] + h * nD[2]];
     for (let i = 0; i < nR; i++) {
@@ -156,9 +156,9 @@ export const berghok = { // #26-variant: berging tegen de garage
         } else if (ym > yv && ym < ya) for (const z of [45, 80, zm, zDb - 40]) b.schroef({ pos: [s * (X + 22), ym, z], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'bekleding–stijl' });
       }
       // windveer over de bovenkant van de zijbekleding, onder het dakbeschot
-      const xw = s > 0 ? X + 22 : -X - 44;
+      const xw = s > 0 ? X : -X - 22;                     // in het vlak van de bekleding, direct op het spant
       b.deel({ naam: 'Windveer', doorsnede: bekl, poly: [[xw, yf, zT(yf) - 95], [xw, yAch, zT(yAch) - 95], [xw, yAch, zT(yAch)], [xw, yf, zT(yf)]], n: [1, 0, 0], as: norm([0, 1, ta]), lengte: (yAch - yf) / ca, hoekA: p.dakhelling, hoekB: p.dakhelling, opmerking: 'uiteinden loodrecht' });
-      for (const yy of [yv + 60, ya - 60]) b.schroef({ pos: [s * (X + 44), yy, zT(yy) - 40], dir: [-s, 0, 0], door: 44, ontvang: 45, inslag: 30, type: 'traskruv', label: 'windveer–spant' });
+      for (const yy of [yv + 60, ya - 60]) b.schroef({ pos: [s * (X + 22), yy, zT(yy) - 40], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 30, type: 'traskruv', label: 'windveer–spant' });
     }
     // achterwand
     if (p.achterwand) {

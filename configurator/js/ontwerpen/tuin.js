@@ -135,7 +135,7 @@ export const houtopslag = { // #27
     for (const x0 of spX) {
       const poly = [[x0, yv, zOnder(yv)], [x0, ya, zOnder(ya)], [x0, ya, zOnder(ya) + hv], [x0, yv, zOnder(yv) + hv]];
       b.deel({ naam: 'Spoor (dakbalk)', doorsnede: spoor, poly, n: [1, 0, 0], as: norm([0, 1, -tt]), lengte: (ya - yv) / ct + 95 * tt, hoekA: p.helling, hoekB: p.helling, opmerking: 'uiteinden verticaal in het werk (parallel)' });
-      for (const [yy, zz] of [[y0 + 30, zOnder(y0 + 30)], [y1 - 22.5, zOnder(y1 - 22.5)]]) b.schroef({ pos: [x0 + 22.5, yy, zz + hv], dir: [0, 0, -1], door: hv, ontvang: 145, inslag: 45, type: 'konstruktionsskruv6', label: 'spoor–bovenbalk' });
+      for (const [yy, zz] of [[y0 + 38, zOnder(y0 + 38)], [y1 - 10, zOnder(y1 - 10)]]) b.schroef({ pos: [x0 + 22.5, yy, zz + hv], dir: [0, 0, -1], door: hv, ontvang: 145, inslag: 45, type: 'konstruktionsskruv6', label: 'spoor–bovenbalk' });
     }
     // dakbeschot (råspont/panel) langs X op de sporen, in het schuine vlak
     const dak = '22x120', { t: td, w: wd } = parseMaat(dak);
