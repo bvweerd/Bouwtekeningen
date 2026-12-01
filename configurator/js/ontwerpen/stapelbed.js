@@ -4,7 +4,7 @@
 //  - lattenbodem 34x70 op latregels; bovenbed met valbeveiliging volgens EN 747:
 //    bovenkant ≥ 160 mm boven de matras, openingen ≤ 75 mm, kopschotten dicht
 //  - ladder met sporten op klosjes, aan de buitenkant van de zijbalk(en)
-//  - hoogslaper: korbelen tussen staander en zijbalk (stijf in de lengte)
+//  - korbelen onder het bovenbed in de lengte; hoogslaper ook in de breedte
 import { parseMaat } from '../catalogus.js';
 import { assen, hoekklos, verdeling } from '../bouwstenen/basis.js';
 
@@ -154,19 +154,29 @@ export default {
     }
     b.eind();
 
-    // ---- hoogslaper: korbelen tussen staander en zijbalk ----
-    if (!stapel) {
-      const k = 300, w = 70 * Math.SQRT2;
-      for (const s of [1, -1]) for (const e of [1, -1]) {
-        if (s > 0 && Math.abs(e * xm - ladderX) < k + 250) continue;   // niet in de weg van de ladder
-        const y0 = s > 0 ? ym + 25 : -ym - 70, zb = boven.z0;
-        const X = (dx) => e * (xm - dx);
-        b.deel({ naam: 'Korbeel', doorsnede: '45x70', poly: [[X(0), y0, zb - k], [X(0), y0, zb - k + w], [X(k - w), y0, zb], [X(k), y0, zb]], n: [0, 1, 0], as: [-e * Math.SQRT1_2, 0, Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
-        b.schroef({ pos: [X(45), s * (ym + 47.5), zb - k + 45 + 10], dir: [e, 0, 0], door: 45, ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
-        b.schroef({ pos: [X(k - 45 - 10), s * (ym + 47.5), zb - 45], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–zijbalk' });
-        b.lijm += 1;
-      }
+    // ---- korbelen (schoren) onder het bovenbed ----
+    // in de lengte (beide uitvoeringen): tussen staander en zijbalk, behalve waar de ladder zit;
+    // hoogslaper ook in de breedte (tussen staander en kopbalk), want onderaan is er geen bed dat het frame stijf maakt
+    const k = 300, w = 70 * Math.SQRT2, zb = boven.z0;
+    let nK = 0;
+    for (const s of [1, -1]) for (const e of [1, -1]) {
+      if (s > 0 && Math.abs(e * xm - ladderX) < k + 250) continue;   // niet in de weg van de ladder
+      const y0 = s > 0 ? ym + 25 : -ym - 70;
+      const X = (dx) => e * (xm - dx);
+      b.deel({ naam: 'Korbeel', doorsnede: '45x70', poly: [[X(0), y0, zb - k], [X(0), y0, zb - k + w], [X(k - w), y0, zb], [X(k), y0, zb]], n: [0, 1, 0], as: [-e * Math.SQRT1_2, 0, Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
+      b.schroef({ pos: [X(45), s * (ym + 47.5), zb - k + 45 + 10], dir: [e, 0, 0], door: 45, ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
+      b.schroef({ pos: [X(k - 45 - 10), s * (ym + 47.5), zb - 45], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–zijbalk' });
+      b.lijm += 1; nK++;
     }
+    if (!stapel) for (const e of [1, -1]) for (const s of [1, -1]) {
+      const x0 = e > 0 ? xm + 25 : -xm - 70;
+      const Y = (dy) => s * (ym - dy);
+      b.deel({ naam: 'Korbeel kopeinde', doorsnede: '45x70', poly: [[x0, Y(0), zb - k], [x0, Y(0), zb - k + w], [x0, Y(k - w), zb], [x0, Y(k), zb]], n: [1, 0, 0], as: [0, -s * Math.SQRT1_2, Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
+      b.schroef({ pos: [x0 + 22.5, Y(45), zb - k + 55], dir: [0, s, 0], door: 45, ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
+      b.schroef({ pos: [x0 + 22.5, Y(k - 55), zb - 45], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–kopbalk' });
+      b.lijm += 1; nK++;
+    }
+    b.infoRegel('Schoren', `${nK} korbelen onder het bovenbed${stapel ? ' (in de breedte maken de kopschotten van beide bedden het frame stijf)' : ' (in lengte én breedte)'}; bed met 2 hoekijzers aan de muur`);
 
     // ---- sterkte & veiligheid ----
     b.buiging({ naam: 'Lat (kind 80 kg)', L: 2 * ym, t: tl, w: wl, n: 1, P: 800 });

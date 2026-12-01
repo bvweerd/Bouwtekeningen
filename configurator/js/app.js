@@ -235,7 +235,7 @@ function toonInkoop() {
     <h2>Afwerking</h2><div class="tabelwrap"><table><thead><tr><th>Artikel</th><th class="n">Nodig</th><th class="n">Kopen</th><th class="n">Totaal</th></tr></thead><tbody>${afw}<tr class="som"><td colspan="3">Subtotaal afwerking</td><td class="n">${kr(k.afwerking)}</td></tr></tbody></table></div>
     <h2>Totaal</h2><div class="tabelwrap"><table><tbody>
       <tr><td>Hout en plaatmateriaal</td><td class="n">${kr(k.hout)}</td></tr><tr><td>Bevestigingsmiddelen</td><td class="n">${kr(k.bevestiging)}</td></tr>
-      <tr><td>Afwerking + schuurpapier</td><td class="n">${kr(k.afwerking)}</td></tr><tr class="som"><td>Totaal (indicatief)</td><td class="n">${kr(k.totaal)}</td></tr></tbody></table></div>`;
+      <tr><td>Afwerking + schuurpapier</td><td class="n">${kr(k.afwerking)}</td></tr><tr class="som"><td>Totaal (indicatief)</td><td class="n">${kr(k.totaal)}</td></tr><tr><td>Geschat totaalgewicht (hout, zonder kussens)</td><td class="n">ca. ${Math.round(res.gewicht)} kg</td></tr></tbody></table></div>`;
 }
 
 function toonVerkoop() {

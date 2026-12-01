@@ -33,7 +33,9 @@ export function maakDeel(o) {
   const U = norm(o.as);
   const V = cross(n, U); // U x V = n
   const onder = o.poly.map((p) => [...p]);
-  const boven = onder.map((p) => add(p, mul(n, o.t)));
+  // o.verschuif[i]: extra verschuiving van hoekpunt i aan de achterkant (schuin afgezaagde uiteinden,
+  // bv. een schuin staande plank met verticale eindvlakken); zijvlakken moeten vlak blijven
+  const boven = onder.map((p, i) => add(add(p, mul(n, o.t)), o.verschuif?.[i] ?? [0, 0, 0]));
   const p0 = onder[0];
   let prof = onder.map((p) => [dot(sub(p, p0), U), dot(sub(p, p0), V)]);
   const umin = Math.min(...prof.map((q) => q[0]));
