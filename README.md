@@ -57,3 +57,10 @@ Een nieuw ontwerp toevoegen: zie [PLAN.md §5](PLAN.md#5-een-nieuw-ontwerp-toevo
 - [docs/ergonomie.md](docs/ergonomie.md): standaard zit- en tafelhoogtes
 - [docs/verbindingen.md](docs/verbindingen.md): schroeven, bouten, pocket holes, voorboren
 - [docs/woordenlijst.md](docs/woordenlijst.md): Nederlands ↔ Zweeds
+
+## Galerij en beheer
+
+- **Galerij**: [`galerij/`](galerij/) toont alle ontwerpen met een 3D-beeld, prijs en gewicht.
+  Beelden vernieuwen: `node tools/galerij.mjs` (of `node tools/galerij.mjs <id>` voor één ontwerp).
+- **Verkoopprijs** (uurtarief, opslag, tijdschatting) is verborgen. Zet hem in je eigen browser aan met
+  `configurator/?beheer=aan` (uit: `?beheer=uit`). Dit is geen echte beveiliging: de site is statisch.

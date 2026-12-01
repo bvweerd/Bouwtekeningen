@@ -94,7 +94,8 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   regel) en dóór de armleuning; achter-oog hoger dan voor (schommelbank-les).
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
-- A-frames en hoge stellingen: korbelen/schoren in beide richtingen.
+- A-frames, hoge stellingen, hoogslapers en stapelbedden: korbelen/schoren in beide richtingen
+  (een dicht kopschot telt als schijf in die richting) – hoogslaper-les.
 - [auto] **Elk onderdeel zit ergens aan vast** (schroef/bout erdoorheen, verlijmd,
   lijmnaad of muurgat) – ook randplanken, dakplanken over de achterwand,
   hoekstukjes en schoren (insectenhotel-les; `controle.js` regel 7). Randplanken

@@ -324,7 +324,20 @@ function inkoopCsv() {
 }
 
 // ---------- start ----------
+// Verkoopprijs-berekening alleen voor de beheerder. Let op: dit is een statische site zonder login,
+// dus dit verbergt de functie alleen (geen echte beveiliging). Aanzetten: open de configurator met
+// ?beheer=aan in de adresbalk (wordt onthouden in deze browser), uitzetten met ?beheer=uit.
+function beheerModus() {
+  const q = new URLSearchParams(location.search).get('beheer');
+  if (q === 'aan') opslag.schrijf('beheer', true);
+  if (q === 'uit') opslag.schrijf('beheer', false);
+  const aan = !!opslag.lees('beheer', false);
+  for (const el of [document.querySelector('[role=tab][data-tab=verkoop]'), $('#verkoopBlok')]) if (el) el.hidden = !aan;
+  return aan;
+}
+
 async function start() {
+  beheerModus();
   try { cat = await laadCatalogus(); }
   catch (e) { document.body.innerHTML = `<div style="padding:24px;max-width:640px"><h2>Kan niet starten</h2><p>${esc(e.message)}</p></div>`; return; }
   const kopHoogte = () => document.documentElement.style.setProperty('--kop', `${document.querySelector('.kop').offsetHeight}px`);

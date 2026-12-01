@@ -23,6 +23,25 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 
 ## Nieuwe ideeën
 
+### Wensen (december 2026)
+- [ ] **Prijzen ook in euro**: wisselkoers in de catalogus (`valuta: {EUR: …}`), keuze kr/€ in de UI,
+      zowel inkoop als verkoop; datum van de koers erbij.
+- [x] **Verkoopprijs alleen voor de beheerder**: verborgen tenzij `?beheer=aan` (onthouden in de browser).
+      Let op: de site is statisch, dus dit verbergt alleen. Echte afscherming vraagt een login
+      (bv. Cloudflare Access of GitHub Pages achter een proxy) of de verkooplogica uit de publieke code halen.
+- [x] **Galerij**: `galerij/index.html` met een 3D-beeld per ontwerp, per categorie, met prijs en gewicht
+      (`node tools/galerij.mjs` maakt de beelden opnieuw).
+- [ ] **Combi's met standaardkussens**: ontwerpen afstemmen op kussenmaten van IKEA (bv. FRÖSÖN/DUVHOLMEN
+      buitenkussens: zitkussen 62×62, 116×45, rugkussen 62×44) of een andere stabiele fabrikant
+      (Hornbach/Jysk); keuzelijst "kussen" bij banken/loungesets die zitdiepte, zitbreedte per vak en
+      rughoogte op het kussen afstemt, en het kussen in de inkooplijst + 3D (als bekleding).
+- [ ] **Zelfstaand skirek** (vrijstaand, voor buiten of in de garage): A-frame met korbelen in beide
+      richtingen, ligger met uitsparingen/pennen voor ski's en stokken, optioneel dakje.
+- [x] **Geschat totaalgewicht** in de inkooplijst (staat ook in de info en de galerij).
+- [x] **Boomrondbank met rugleuning** (optie).
+- [x] **Stapelbed/hoogslaper schoren**: korbelen in de lengte; hoogslaper ook in de breedte (kopschotten
+      maken het stapelbed in de breedte stijf).
+
 ### Binnendeuren met kozijn
 - Stompe of opdekdeur, paneeldeur (stijl en regel met vullingen) of geschaafde planken met Z-schoor.
 - Kozijn (karm) van geschaafd vuren met aanslag (stoplat), sponning voor de deur, hang- en sluitwerk
