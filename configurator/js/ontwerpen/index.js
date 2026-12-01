@@ -14,6 +14,7 @@ import schommelbank from './schommelbank.js';
 import * as tafels from './tafels.js';
 import * as stoelen from './stoelen.js';
 import ligbed from './ligbed.js';
+import stapelbed from './stapelbed.js';
 import * as kasten from './kasten.js';
 import * as kisten from './kisten.js';
 import * as rekken from './rekken.js';
@@ -43,7 +44,7 @@ export const ontwerpen = [
   ...Object.values(kasten),
   ...Object.values(kisten),
   ...Object.values(rekken), kledingrek,
-  bedframe, ...Object.values(vlonders), ...Object.values(werkplaats), ...Object.values(wand),
+  bedframe, stapelbed, ...Object.values(vlonders), ...Object.values(werkplaats), ...Object.values(wand),
   ...Object.values(tuin), ...Object.values(tuin2), ...Object.values(berging), ...Object.values(klein), ...Object.values(meubels2), ...Object.values(sauna), ...Object.values(decoratie), ...Object.values(varianten),
 ];
 
