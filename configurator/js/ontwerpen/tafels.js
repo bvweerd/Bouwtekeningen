@@ -98,3 +98,35 @@ export const pottafel = maakTafel({ // #24
   std: { lengte: 1200, breedte: 600, hoogte: 900, overstek: 30, poot: '70x70', zarge: '45x95', onderplank: true, bladType: 'planken', bladDoorsnede: '28x120', bladRichting: 'breedte' },
   bereik: { lengte: [800, 2000], breedte: [450, 800], hoogte: [800, 1000] }, last: { P: 800, naam: 'zak aarde 40 kg ×2' },
 });
+
+export const skiwasbank = maakTafel({ // #94
+  id: 'skiwasbank', naam: 'Skiwas-werkbankje', sv: 'Vallabänk', categorie: 'Werkplaats', onderplank: true,
+  beschrijving: 'Smalle, stevige werkbank om ski\'s te waxen en te slijpen: op werkhoogte, met onderplank voor strijkijzer en was. Schroef er een skiklem (vallabock) op.',
+  std: { lengte: 1300, breedte: 300, hoogte: 850, overstek: 30, poot: '45x70', zarge: '45x95', bladType: 'planken', bladDoorsnede: '45x145', bladRichting: 'lengte', onderplank: true, afwerking: 'geen' },
+  bereik: { lengte: [900, 2000], breedte: [250, 450], hoogte: [750, 950] },
+  info: () => [['Tip', 'skiklem (vallabock) met 2 schroeven op het blad; rubber mat tegen glijden']],
+});
+
+export const grilltafel = maakTafel({ // #31
+  id: 'grilltafel', naam: 'Grilltafel / buitenkeuken-werkblad', sv: 'Grillbord', categorie: 'Tuin & terras', buiten: true,
+  beschrijving: 'Werktafel naast de barbecue: aanrechthoogte, onderplank voor kolen en schalen. Haken aan de korte kant voor het grillgerei.',
+  std: { lengte: 1200, breedte: 600, hoogte: 900, overstek: 30, poot: '70x70', zarge: '45x95', bladType: 'planken', bladDoorsnede: '28x145', bladRichting: 'lengte', onderplank: true },
+  bereik: { lengte: [600, 2000], breedte: [400, 800], hoogte: [800, 950] },
+  info: () => [['Let op', 'niet direct naast de grill zetten (± 50 cm afstand); hete pannen op een onderzetter']],
+});
+
+export const steigerbank = maakTafel({ // #39
+  id: 'steigerbank', naam: 'Steigerbankje (brygga)', sv: 'Bryggbänk', categorie: 'Tuin & terras', buiten: true, zitten: true,
+  beschrijving: 'Zware bank voor de steiger of het strand: dikke planken, palen van 95 × 95. Op een steiger met hoekijzers vastzetten tegen wind en ijs.',
+  std: { lengte: 1500, breedte: 445, hoogte: 450, overstek: 30, poot: '95x95', zarge: '45x120', bladType: 'planken', bladDoorsnede: '45x145', bladRichting: 'lengte', afwerking: 'geen' },
+  bereik: { lengte: [800, 2400], breedte: [300, 600], hoogte: [400, 480] }, last: { P: 1000, naam: 'persoon van 100 kg' },
+  info: () => [['Vastzetten', '4 hoekijzers op de steigerplanken (RVS bij zout water)']],
+});
+
+export const keukentrolley = maakTafel({ // #64
+  id: 'keukentrolley', naam: 'Keukentrolley / kookeiland op wielen', sv: 'Köksvagn', categorie: 'Keuken & eetkamer', wielen: true, onderplankHoogte: 220,
+  beschrijving: 'Verrijdbaar werkblad van verlijmd vurenhout (snijblok-dik), met onderplank voor pannen. Twee wielen met rem.',
+  std: { lengte: 800, breedte: 500, hoogte: 900, overstek: 40, poot: '45x70', zarge: '21x95', bladType: 'verlijmd', bladDoorsnede: '45x95', bladRichting: 'lengte', onderplank: true },
+  bereik: { lengte: [500, 1400], breedte: [400, 700], hoogte: [800, 950] },
+  info: () => [['Blad', 'werk af met spijsolie (voedselveilig); niet lakken als je erop snijdt']],
+});

@@ -55,10 +55,13 @@ function bouwLadder(p, b, preset) {
   b.blok({ naam: 'Bovenregel', doorsnede: br, groepen: buiten ? ['tryckimpregnerat', 'trall', 'planhyvlat'] : ['planhyvlat'], min: [-xi, yBR - tbr, zBR], max: [xi, yBR, zBR + wbr] });
   for (const s of [1, -1]) b.schroef({ pos: [s * Bw / 2, yBR - tbr / 2, zBR + wbr / 2], dir: [-s, 0, 0], door: ts, ontvang: 60, inslag: 30, type: schroef, label: 'stijl–bovenregel' });
 
-  const n = p.treden;
   const z0 = sport ? 300 : 250, zN = H - (sport ? 150 : 250);
-  const zs = Array.from({ length: n }, (_, i) => z0 + (i * (zN - z0)) / Math.max(1, n - 1));
-  if (n > 1 && (zN - z0) / (n - 1) < (sport ? 180 : 220)) { b.melding('fout', 'Te veel treden voor deze hoogte.'); b.afgebroken = true; return; }
+  const minAfst = sport ? 180 : 200;                       // vrije ruimte voor potten / handdoeken
+  const nMax = Math.max(1, Math.floor((zN - z0) / minAfst) + 1);
+  let n = p.treden;
+  if (n > nMax) { b.aangepast( `Bij ${H} mm hoogte passen maximaal ${nMax} ${sport ? 'sporten' : 'legplanken'} (minstens ${minAfst} mm ertussen): ${nMax} gebruikt.`); n = nMax; }
+  // gelijkmatig verdeeld tussen onderste en bovenste positie; één legplank halverwege
+  const zs = n === 1 ? [Math.round((z0 + zN) / 2)] : Array.from({ length: n }, (_, i) => Math.round(z0 + (i * (zN - z0)) / (n - 1)));
 
   if (sport) {
     const r = '27x27';
@@ -72,7 +75,8 @@ function bouwLadder(p, b, preset) {
   } else {
     const { t: tp, w: wp } = parseMaat(p.plank);
     const kl = '21x43', { t: tk, w: wk } = parseMaat(kl);
-    for (const z of zs) {
+    for (const [iz, z] of zs.entries()) {
+      b.begin(`Legplank ${iz + 1} (van onder)`, 'planken op twee klosjes; klosjes tegen de stijlen');
       // klosje aan de binnenkant van elke stijl, binnen het stijl-bereik op die hoogte
       // klosje loopt van de voorkant van de stijl tot tegen de muur; vast in het deel dat tegen de stijl ligt
       const za = z - wk, ya0 = yV(z) + 3, ya1 = -5, yStijl = (yV(z) + yA(za)) / 2;
@@ -84,17 +88,21 @@ function bouwLadder(p, b, preset) {
       }
       // legplanken van voorkant stijl tot tegen de muur
       const D = -5 - yV(z);
-      const np = Math.max(1, Math.round((D + 5) / (wp + 5)));
-      const wE = Math.min(wp, (D - (np - 1) * 5) / np);
-      for (let i = 0; i < np; i++) {
-        const y0 = yV(z) + i * (wE + 5);
-        const over = y0 >= ya0 - 1 && y0 + wE <= ya1 + 1;   // ligt (deels) op het klosje?
+      // volle planken; de achterste plank in de lengte rippen zodat de legplank tot tegen de muur loopt
+      let np = Math.max(1, Math.ceil((D + 5) / (wp + 5) - 1e-6)), gap = 5;
+      let laatste = D - (np - 1) * (wp + gap);
+      if (laatste < 25 && np > 1) { np -= 1; laatste = D - (np - 1) * (wp + gap); }
+      if (laatste > wp) { gap = 5 + (laatste - wp) / Math.max(1, np - 1); laatste = wp; }
+      const breedtes = Array.from({ length: np }, (_, i) => (i === np - 1 ? Math.min(wp, laatste) : wp));
+      let y0 = yV(z);
+      for (const wE of breedtes) {
         b.blok({ naam: 'Legplank', doorsnede: p.plank, min: [-xi, y0, z], max: [xi, y0 + wE, z + tp], rip: Math.abs(wE - wp) > 0.01 ? wE : undefined, ripSneden: 1 });
         const ys = Math.min(ya1 - 8, Math.max(ya0 + 8, y0 + wE / 2));
         if (ys > y0 + 5 && ys < y0 + wE - 5) for (const s of [1, -1]) b.schroef({ pos: [s * (xi - tk / 2), ys, z + tp], dir: [0, 0, -1], door: tp, ontvang: wk, type: buiten ? 'trallskruv' : 'traskruv', label: 'legplank–klosje' });
         else b.melding('let op', 'Een legplank ligt voor/achter het klosje: lijm of een extra latje eronder.');
-        void over;
+        y0 += wE + gap;
       }
+      b.eind();
     }
     const Dmax = -5 - yV(zs[0]);
     b.buiging({ naam: 'Legplank (10 kg potten/boeken)', L: 2 * xi - tk, t: tp, w: Math.min(wp, Dmax), n: 1, P: 100 });

@@ -144,8 +144,16 @@ function toonAfgekeurd() {
   const host = $('#viewer');
   let el = host.querySelector('.afgekeurd');
   const leeg = !res.model.delen.length;
-  if (!leeg) { el?.remove(); return; }
-  if (!el) { el = document.createElement('div'); el.className = 'afgekeurd'; host.appendChild(el); }
+  if (!leeg) {
+    const aan = res.model.aanpassingen ?? [];
+    if (!aan.length) { el?.remove(); return; }
+    if (!el) { el = document.createElement('div'); host.appendChild(el); }
+    el.className = 'afgekeurd aangepast';
+    el.innerHTML = `<strong>Instelling aangepast</strong><br>${aan.map(esc).join('<br>')}`;
+    return;
+  }
+  if (!el) { el = document.createElement('div'); host.appendChild(el); }
+  el.className = 'afgekeurd';
   const fouten = res.model.meldingen.filter((m) => m.type === 'fout').map((m) => esc(m.tekst));
   el.innerHTML = `<strong>Deze instellingen zijn niet te bouwen</strong>${fouten.length ? `<br>${fouten.join('<br>')}` : ''}<br><small>Je ziet nog het laatste geldige ontwerp.</small>`;
 }

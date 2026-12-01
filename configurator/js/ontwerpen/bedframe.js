@@ -1,6 +1,7 @@
 // Bedframe met lattenbodem: zijbalken en kopbalken 45×145 tussen vier poten,
 // middenbalk met middenpoten, latregels aan de binnenkant, latten 34×70,
 // optioneel hoofdeinde van verticale planken op verlengde hoofdpoten.
+import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
 
 export default {
@@ -83,15 +84,12 @@ export default {
       }
       const pl = '21x95', { t: tp, w: wp } = parseMaat(pl);
       const breed = 2 * (Yi - pt), gap = 8;
-      const n = Math.max(1, Math.floor((breed + gap) / (wp + gap)));
-      const sp2 = (breed - n * wp) / Math.max(1, n - 1);
-      for (let i = 0; i < n; i++) {
-        const y0 = -(Yi - pt) + i * (wp + sp2);
+      for (const q of verdeelPlanken(-(Yi - pt), Yi - pt, wp, gap)) {
+        const y0 = q.a0, wq = q.a1 - q.a0;
         // planken aan de buitenkant (muurzijde); binnen ligt de matras
-        b.blok({ naam: 'Plank hoofdeinde', doorsnede: pl, min: [x0 - tp, y0, zBalkTop + 20], max: [x0, y0 + wp, hHoofd - 20] });
-        for (const z of zr) b.schroef({ pos: [x0 - tp, y0 + wp / 2, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
+        b.blok({ naam: 'Plank hoofdeinde', doorsnede: pl, rip: q.rip, ripSneden: 1, min: [x0 - tp, y0, zBalkTop + 20], max: [x0, y0 + wq, hHoofd - 20] });
+        for (const z of zr) b.schroef({ pos: [x0 - tp, y0 + wq / 2, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
       }
-      void sp2;
     }
     // sterkte
     b.buiging({ naam: 'Lat (2 personen, 200 kg verdeeld)', L: midden ? Yi : 2 * Yi, t: tl, w: wl, n: 1, P: (2000 / nLat) * 2 });

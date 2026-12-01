@@ -1,5 +1,6 @@
 // Plantenbak / moestuinbak (odlingslåda): liggende planken rond hoekpalen,
 // tussenpalen bij lange zijden, optioneel verhoogd op poten met latten-bodem.
+import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
 
 const MATERIAAL = {
@@ -19,6 +20,7 @@ export default {
     { id: 'rijen', label: 'Aantal plankrijen', groep: 'Afmetingen', type: 'getal', min: 1, max: 8, stap: 1, standaard: 3, hint: 'bepaalt de hoogte van de bak' },
     { id: 'verhoogd', label: 'Verhoogd op poten', groep: 'Afmetingen', type: 'vink', standaard: false },
     { id: 'werkhoogte', label: 'Hoogte bovenkant', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 600, max: 1000, stap: 10, standaard: 800, zichtbaar: (p) => p.verhoogd, hint: 'rugvriendelijk: 750–850' },
+    { id: 'afdekrand', label: 'Afdekrand (verstek)', groep: 'Afmetingen', type: 'vink', standaard: true, hint: 'brede rand bovenop: netter, beschermt de kopse kanten, handig om op te zitten' },
     { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
     { id: 'plank', label: 'Planken', groep: 'Materiaal', type: 'keuze', standaard: '28x145', opties: [
       ['28x145', 'trall'], ['28x120', 'trall'], ['34x145', 'trall'], ['22x95', 'trall'], ['45x145', 'regel (zwaar)'], ['22x145', 'baspanel (onbehandeld)'], ['22x120', 'baspanel (onbehandeld)']].map(([m, l]) => ({ waarde: m, label: `${m.replace('x', ' × ')} ${l}` })) },
@@ -77,6 +79,19 @@ export default {
       }
     }
 
+    // ---- afdekrand met verstekhoeken (20 mm overstek naar buiten) ----
+    if (p.afdekrand) {
+      const ra = '28x120', ov = 20, wr = 120, Xo = L / 2 + ov, Yo = B / 2 + ov, Xi = Xo - wr, Yi = Yo - wr;
+      const rand = (naam, pts, as, Lr) => b.deel({ naam, doorsnede: ra, groepen: ['trall', 'tryckimpregnerat', 'konstruktionsvirke'], poly: pts.map(([x, y]) => [x, y, H]), n: [0, 0, 1], as, lengte: Lr, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, randen afronden' });
+      rand('Afdekrand lang', [[-Xo, -Yo], [Xo, -Yo], [Xi, -Yi], [-Xi, -Yi]], [1, 0, 0], 2 * Xo);
+      rand('Afdekrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
+      rand('Afdekrand kort', [[-Xo, -Yo], [-Xi, -Yi], [-Xi, Yi], [-Xo, Yo]], [0, 1, 0], 2 * Yo);
+      rand('Afdekrand kort', [[Xo, -Yo], [Xo, Yo], [Xi, Yi], [Xi, -Yi]], [0, 1, 0], 2 * Yo);
+      for (const x of paalXlang) for (const s of [1, -1]) b.schroef({ pos: [x, s * (yi - pp / 2), H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal' });
+      for (const y of paalYkort) for (const s of [1, -1]) if (Math.abs(y) < yi - pp) b.schroef({ pos: [s * (xi - pp / 2), y, H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal' });
+      b.lijm += 4;
+    }
+
     // ---- bodem (verhoogd) ----
     if (p.verhoogd) {
       const rs = 45; // bodemregel 45x45
@@ -97,13 +112,11 @@ export default {
       for (let i = 0; i < grenzen.length; i += 2) vrij.push([grenzen[i], grenzen[i + 1]]);
       let nLat = 0;
       for (const [a0, a1] of vrij) {
-        const n = Math.floor((a1 - a0 + spleet) / (wlat + spleet));
-        if (n < 1) continue;
-        const sp = n > 1 ? (a1 - a0 - n * wlat) / (n - 1) : 0;
-        for (let k = 0; k < n; k++) {
-          const x0 = a0 + (n === 1 ? (a1 - a0 - wlat) / 2 : k * (wlat + sp));
-          b.blok({ naam: 'Bodemlat', doorsnede: '28x120', groepen: latGroep, min: [x0, -yi, z0 + rs], max: [x0 + wlat, yi, z0 + rs + tlat] });
-          for (const s of [1, -1]) b.schroef({ pos: [x0 + wlat / 2, s * (yi - rs / 2), z0 + rs + tlat], dir: [0, 0, -1], door: tlat, ontvang: rs, type: 'trallskruv', label: 'bodemlat–bodemregel' });
+        if (a1 - a0 < 60) continue;
+        for (const q of verdeelPlanken(a0, a1, wlat, spleet)) {
+          const x0 = q.a0, wq = q.a1 - q.a0;
+          b.blok({ naam: 'Bodemlat', doorsnede: '28x120', groepen: latGroep, rip: q.rip, ripSneden: 1, min: [x0, -yi, z0 + rs], max: [x0 + wq, yi, z0 + rs + tlat] });
+          for (const s of [1, -1]) b.schroef({ pos: [x0 + wq / 2, s * (yi - rs / 2), z0 + rs + tlat], dir: [0, 0, -1], door: tlat, ontvang: rs, type: 'trallskruv', label: 'bodemlat–bodemregel' });
           nLat++;
         }
       }
@@ -125,7 +138,7 @@ export default {
     b.buiging({ naam: 'Onderste zijplank (gronddruk)', L: veld + pp, t, w, n: 1, P: 0.625 * pOnder * w * (veld + pp) });
 
     const liter = Math.round(((2 * xi) * (2 * yi) * hb) / 1e6);
-    b.infoRegel('Buitenmaat (L × B × H)', `${L} × ${B} × ${H} mm`);
+    b.infoRegel('Buitenmaat (L × B × H)', p.afdekrand ? `${L + 40} × ${B + 40} × ${H + 28} mm (incl. afdekrand)` : `${L} × ${B} × ${H} mm`);
     b.infoRegel('Inhoud', `± ${liter} liter aarde (${(liter / 50).toFixed(0)} zakken van 50 l)`);
     if (p.materiaal === 'tryck') b.melding('info', 'Tip: bekleed de binnenkant van de zijwanden met plastic folie of worteldoek (niet de bodem): het hout blijft droger en gaat langer mee.');
     if (p.verhoogd && pp < 70) b.melding('let op', 'Verhoogde bak met 45×45 poten: met natte aarde wordt het zwaar – 70×70 of 95×95 is steviger.');
@@ -141,6 +154,7 @@ export default {
     b.stap('Schroef per korte zijde de planken op twee hoekpalen (2 schroeven per plank per paal, voorboren bij de kopse kant).');
     b.stap('Zet de twee korte zijden rechtop en schroef de lange zijplanken eraan. Controleer haaksheid met de diagonalen.');
     if (nLang || nKort) b.stap('Schroef de tussenpalen vast aan de binnenkant van de lange (en brede) zijden.');
+    if (p.afdekrand) b.stap('Zaag de afdekrand met verstekhoeken van 45° (proefhoek eerst), en schroef hem op de palen met 20 mm overstek naar buiten. Rond de randen af.');
     if (p.verhoogd) b.stap('Schroef de bodemregels aan de binnenkant tegen de onderste plank, leg de bodemlatten erop met 10 mm spleet en schroef ze vast. Leg worteldoek op de bodem.');
     else b.stap('Zet de bak op een vlakke ondergrond; tegen woelmuizen eventueel gaas onder de bak.');
   },

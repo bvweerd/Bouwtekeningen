@@ -46,6 +46,7 @@ export default {
 
     // ================= A-frames =================
     if (p.metFrame) for (const s of [1, -1]) {
+      b.begin('A-frame', 'palen met dwarsregel, kopregel en middenstijl; korbeel naar de balk');
       const x0 = s > 0 ? Xp - pw : -Xp;                    // paal
       const xr = s > 0 ? Xp - pw - 45 : -Xp + pw;          // regels aan de binnenkant van de palen
       const xk = s > 0 ? Xp - pw - 90 : -Xp + pw + 45;     // middenstijl binnen de regels
@@ -72,6 +73,7 @@ export default {
       b.deel({ naam: 'Korbeel', doorsnede: fr, poly: [P(0, Hb - R), P(0, Hb - R + h45), P(R - h45, Hb), P(R, Hb)], n: [0, 1, 0], as: norm([kant, 0, 1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
       b.schroef({ pos: [s > 0 ? xk + 45 : xk, 0, Hb - R + h45 / 2], dir: [kant, 0, 0], door: 45, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'middenstijl–korbeel' });
       b.artikel('vinkel70', 4, 'bovenbalk aan de kopregel (2) en korbeel aan de balk (2)');
+      b.eind();
     }
     // ================= bovenbalk (dubbel, onderhoeken schuin afgezaagd) =================
     if (p.metFrame) for (const sy of [1, -1]) {
@@ -86,6 +88,7 @@ export default {
     }
 
     // ================= hangende bank =================
+    b.begin('Bank', 'zitframe met rugsteunen, armposten en armleuningen');
     // per zijkant (van buiten naar binnen): armpost | zitregel | rugsteun
     const nz = Math.max(3, Math.round((p.zitdiepte + 8) / (wz + 8)));
     const Dz = nz * wz + (nz - 1) * 8;
@@ -134,10 +137,12 @@ export default {
     for (let i = 0; i < nz; i++) {
       const y0 = yV + i * (wz + 8);
       b.blok({ naam: 'Zitplank', doorsnede: p.plank, min: [-X, y0, zRt], max: [X, y0 + wz, Hs] });
-      for (const x of [xKett, -xKett, ...(midden ? [0] : [])]) for (const f of wz >= 95 ? [0.28, 0.72] : [0.5]) {
-        const y = y0 + wz * f;
-        if (x === 0 && (y < yMv + 8 || y > yMa - 8)) continue;
-        b.schroef({ pos: [x, y, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
+      for (const x of [xKett, -xKett]) for (const f of wz >= 95 ? [0.28, 0.72] : [0.5]) {
+        b.schroef({ pos: [x, y0 + wz * f, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
+      }
+      if (midden) {                                   // middenregel: 2 schroeven naast elkaar, binnen de regel
+        const y = Math.min(yMa - 12, Math.max(yMv + 12, y0 + wz / 2));
+        for (const x of [-11, 11]) b.schroef({ pos: [x, y, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–middenregel' });
       }
     }
     // rugplanken tussen de armleuningen
@@ -152,6 +157,7 @@ export default {
       }
     }
 
+    b.eind();
     // ================= ophanging =================
     // voor: oogbout verticaal door de zitregel vóór de zitting; achter: horizontaal door de rugsteun,
     // hoger dan voor (zoals gangbaar: de bank kiept dan niet naar voren);
@@ -165,7 +171,17 @@ export default {
       const x = s * xKett;
       const voor = [x, yVoorOog, zRt], achter = [x, yAchterOog, zAchterOog], knoop = [x, yKnoop, zKnoop], haak = [x, 0, Hb];
       b.ketting([voor, knoop, achter]);
-      b.ketting([knoop, haak]);
+      // zonder frame: alleen een stukje ketting naar boven (naar de balk van de veranda)
+      b.ketting([knoop, p.metFrame ? haak : [x, knoop[1] + (haak[1] - knoop[1]) * 0.3, knoop[2] + 300]]);
+      // boorgaten: oogbout voor (verticaal door de zitregel), oogbout achter (door de rugsteun),
+      // doorvoer in de armleuning precies waar de ketting erdoor gaat
+      b.gat({ pos: [x, yVoorOog, zRt], dir: [0, 0, -1], d: 13, L: 95, label: 'oogbout M12' });
+      b.gat({ pos: [s * (X - 45), yAchterOog, zAchterOog], dir: [-s, 0, 0], d: 13, L: 45, label: 'oogbout M12' });
+      for (const o of [voor, achter]) {
+        const t = (zArm + 45 - o[2]) / (zKnoop - o[2]);
+        const yA = o[1] + (yKnoop - o[1]) * t;
+        if (yA > yR0 - 10 + 10 && yA < voorvlak(zArm + 45) + wh - 10) b.gat({ pos: [x, yA, zArm + 45], dir: [0, 0, -1], d: 16, L: 45, label: 'kettingdoorvoer' });
+      }
       totaal += Math.hypot(voor[1] - knoop[1], voor[2] - knoop[2]) + Math.hypot(achter[1] - knoop[1], achter[2] - knoop[2]) + (Hb - zKnoop);
       // gaten in de armleuning waar de kettingen erdoor gaan
       for (const o of [voor, achter]) {
@@ -177,7 +193,7 @@ export default {
     b.artikel('lyftogla', p.metFrame ? 6 : 4, '2 verticaal door de zitregels vóór de zitting, 2 horizontaal door de rugsteunen (hoger, tegen voorover kiepen); ring + moer, '  + (p.metFrame ? '2 door de bovenbalk' : 'plus 2 voor de bestaande balk'));
     b.artikel('karbinhake', 4, 'bij de bovenbalk en bij de knoop (V-splitsing)');
     b.artikel('katting8', nKetting, `± ${(totaal / 1000).toFixed(1).replace('.', ',')} m nodig, 8 mm, max 320 kg per ketting`);
-    b.infoRegel('Ophanging', `kettingen aan oogbouten in zitregel (voor) en rugsteun (achter), ${gaten} doorvoeren (gat Ø14) in de armleuningen`);
+    b.infoRegel('Ophanging', `kettingen aan oogbouten in zitregel (voor) en rugsteun (achter), ${gaten} doorvoeren (gat Ø16) in de armleuningen`);
 
     // ================= sterkte =================
     if (p.metFrame) b.buiging({ naam: 'Bovenbalk (2 personen + bank, schommelen ×1,5)', L: 2 * (Xp - pw / 2), t: 195, w: 45, n: 2, P: 1.5 * (1600 + 400) * 0.75 });
@@ -198,7 +214,10 @@ export default {
       b.maat('zij', [0, -(yF + d), 0], [0, yF + d, 0], 'h', 'onder', 0);
       b.tekst('zij', [0, -(yF + d) - 60, 150], `${p.pootHoek}°`);
       b.infoRegel('Buitenmaat (L × D × H)', `${Math.round(2 * Xbalk)} × ${Math.round(2 * (yF + d))} × ${Hb + 195} mm`);
-    } else b.maat('voor', [-X, 0, 0], [-X, 0, Hs], 'v', 'links', 0);
+    } else {
+      b.maat('voor', [-X, 0, 0], [-X, 0, Hs], 'v', 'links', 0);
+      b.infoRegel('Buitenmaat (L × D × H)', `${Lb + 90} × ${Math.round(voorvlak(rugTop) + 95 * cb - yR0 + 10)} × ${Math.round(Math.max(rugTop, zArm + 45))} mm (zonder kettingen)`);
+    }
     b.infoRegel('Bank', `${Lb} × ${Math.round(yA - yV)} mm, ${nz} zitplanken, ${nr} rugplanken, armleuningen`);
 
     if (p.metFrame) {
@@ -208,7 +227,7 @@ export default {
       b.stap('Veranker de palen. Boor Ø13 door de bovenbalk voor de oogbouten, recht boven de zitregels.');
     }
     b.stap('Bouw de bank: zitregels met rugsteunen en armposten (slotbouten), langsregels, dan zit- en rugplanken. Schroef de armleuningen op de armposten en tegen de rugsteunen.');
-    b.stap('Boor Ø13 verticaal door de zitregels vóór de zitting en horizontaal door de rugsteunen (± 110 mm boven de zitting) en Ø14 door de armleuningen waar de kettingen erdoor lopen. Oogbouten met ring en moer; kettingen in V-vorm naar een karabijn, één ketting naar de balk. Stel zithoogte en hoek af met de kettinglengte.');
+    b.stap('Boor Ø13 verticaal door de zitregels vóór de zitting en horizontaal door de rugsteunen (± 110 mm boven de zitting) en Ø16 door de armleuningen waar de kettingen erdoor lopen (positie: zie onderdeeltekening armleuning). Oogbouten met ring en moer; kettingen in V-vorm naar een karabijn, één ketting naar de balk. Stel zithoogte en hoek af met de kettinglengte.');
     b.stap('Rond alle randen af (vooral armleuningen en voorkant zitting), schuur en werk af.');
   },
 };

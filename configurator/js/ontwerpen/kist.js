@@ -1,5 +1,6 @@
 // Generieke kist met deksel: liggende planken rond hoekpalen, bodem op regels
 // (latten buiten / multiplex binnen), deksel van planken op dwarslatten, scharnieren.
+import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
 
 const MATERIAAL_BUITEN = {
@@ -73,12 +74,10 @@ function bouwKist(p, b, preset) {
   }
   if (buiten) {
     const lat = '28x120', { t: tl, w: wl } = parseMaat(lat);
-    const n = Math.floor((2 * xb + 10) / (wl + 10));
-    const sp = n > 1 ? (2 * xb - n * wl) / (n - 1) : 0;
-    for (let i = 0; i < n; i++) {
-      const x0 = -xb + i * (wl + sp);
-      b.blok({ naam: 'Bodemlat', doorsnede: lat, groepen: ['trall', 'tryckimpregnerat', 'panel'], min: [x0, -yi, rs], max: [x0 + wl, yi, rs + tl] });
-      for (const s of [1, -1]) b.schroef({ pos: [x0 + wl / 2, s * (yi - rs / 2), rs + tl], dir: [0, 0, -1], door: tl, ontvang: rs, type: 'trallskruv', label: 'bodemlat–regel' });
+    for (const q of verdeelPlanken(-xb, xb, wl, 10)) {
+      const x0 = q.a0, wq = q.a1 - q.a0;
+      b.blok({ naam: 'Bodemlat', doorsnede: lat, groepen: ['trall', 'tryckimpregnerat', 'panel'], rip: q.rip, ripSneden: 1, min: [x0, -yi, rs], max: [x0 + wq, yi, rs + tl] });
+      for (const s of [1, -1]) b.schroef({ pos: [x0 + wq / 2, s * (yi - rs / 2), rs + tl], dir: [0, 0, -1], door: tl, ontvang: rs, type: 'trallskruv', label: 'bodemlat–regel' });
     }
   } else {
     b.plaat({ naam: 'Bodem', soort: 'plywood', dikte: 12, min: [-xb, -yi, rs], max: [xb, yi, rs + 12] });
@@ -97,6 +96,7 @@ function bouwKist(p, b, preset) {
     const dx = xb - 40;
     const latX = L > (preset.zitten ? 600 : 1000) ? [-dx, 0, dx] : [-dx, dx];   // zitkist: middenregel eerder
     const latLen = 2 * (yi - 8);
+    b.begin('Deksel', 'planken op dekselregels, scharnieren aan de achterkant');
     for (const x of latX) {
       const x0 = x - (buiten ? tla : tla) / 2;
       if (buiten) b.blok({ naam: 'Dekselregel', doorsnede: lat, groepen: groepPaal, min: [x0, -latLen / 2, hb - hl], max: [x0 + tla, latLen / 2, hb] });
@@ -112,6 +112,7 @@ function bouwKist(p, b, preset) {
       if (ys < y0 + 10 || ys > y0 + wEcht - 10) b.melding('fout', 'Dekselplank ligt niet boven de dekselregels.');
       else for (const x of latX) b.schroef({ pos: [x, ys, hb + t], dir: [0, 0, -1], door: t, ontvang: hl, type: schroef, label: 'dekselplank–regel' });
     }
+    b.eind();
     const nS = L > 1000 ? 3 : 2;
     b.artikel(buiten ? 'tgangjarn' : 'gangjarn75', nS, 'deksel aan de achterwand');
     b.buiging({ naam: preset.zitten ? 'Dekselplank (iemand zit erop)' : 'Dekselplank (leunen)', L: latX.length === 3 ? dx : 2 * dx, t, w: wEcht, n: 2, P: preset.zitten ? 1000 : 500 });

@@ -214,7 +214,7 @@ export const droogrek = { // #85
       b.lijm += 1;
     };
     const nMax = Math.max(1, Math.floor((L - 240) / 60) + 1);
-    if (n > nMax) b.melding('let op', `Maximaal ${nMax} pennen per rij bij ${L} mm (minstens 60 mm ertussen); ${nMax} gebruikt.`);
+    if (n > nMax) b.aangepast(`Maximaal ${nMax} pennen per rij bij ${L} mm (minstens 60 mm ertussen); ${nMax} gebruikt.`);
     const nP = Math.min(n, nMax);
     for (let i = 0; i < nP; i++) {
       const x = nP === 1 ? 0 : -L / 2 + 60 + 60 + (i * (L - 240)) / (nP - 1);

@@ -87,6 +87,14 @@ function maakWandrek(preset) {
       b.blok({ naam: 'Ophanglat', doorsnede: '21x43', min: [-B / 2 + t, -21, zl], max: [B / 2 - t, 0, zl + 43] });
       for (const sx of [1, -1]) b.schroef({ pos: [sx * B / 2, -10.5, zl + 21.5], dir: [-sx, 0, 0], door: t, ontvang: B / 2, inslag: 25, type: 'traskruv', label: 'zijkant–ophanglat' });
       b.buiging({ naam: 'Legplank (potjes/flessen 5 kg)', L: B - 2 * t, t, w: D, n: 1, P: 50 });
+      if (preset.haken) {
+        const nh = Math.max(3, Math.round(B / 120));
+        for (let i = 0; i < nh; i++) {
+          const x = -B / 2 + t + ((B - 2 * t) * (i + 0.5)) / nh;
+          b.bekleding({ naam: 'Haak', poly: [[x - 4, -D / 2 - 4, -60], [x + 4, -D / 2 - 4, -60], [x + 4, -D / 2 + 4, -60], [x - 4, -D / 2 + 4, -60]], n: [0, 0, 1], as: [1, 0, 0], t: 60, kleur: '#2a2a2a' });
+        }
+        b.artikel('verktygskrok', nh, 'haken onder de onderste plank (kopjes, pannenlappen)');
+      }
       b.melding('info', 'Ophangen: door de ophanglat met 2 pluggen en schroeven in de muur.' + (preset.haken ? ' Schroef haken (S-haken / kroken) onder de onderste plank.' : ''));
       b.maat('voor', [-B / 2, 0, H], [B / 2, 0, H], 'h', 'boven', 0);
       b.maat('voor', [-B / 2, 0, 0], [-B / 2, 0, H], 'v', 'links', 0);

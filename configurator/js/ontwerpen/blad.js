@@ -93,7 +93,8 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
     if (langsX) { lo[0] = l0; hi[0] = l1; lo[1] = a; hi[1] = a + bw; } else { lo[1] = l0; hi[1] = l1; lo[0] = a; hi[0] = a + bw; }
     const ripB = Math.abs(bw - w) > 0.01 ? bw : undefined;
     const sneden = ripB ? (Math.abs(bw - wEff) < 0.5 ? 2 : (rip ? 2 : 1)) : 0;
-    b.blok({ naam, doorsnede: p.bladDoorsnede, min: lo, max: hi, rip: ripB, ripSneden: sneden });
+    const dl = b.blok({ naam, doorsnede: p.bladDoorsnede, min: lo, max: hi, rip: ripB, ripSneden: sneden });
+    if (verlijmd && breedtes.length > 1) dl.verlijmd = true;   // één paneel: 2-schroevenregel per plank geldt niet
     planken.push({ a0: a, a1: a + bw });
     a += bw + gap;
   }

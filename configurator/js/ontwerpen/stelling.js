@@ -50,6 +50,7 @@ function bouwStelling(p, b, preset) {
   const nVelden = Math.max(1, Math.ceil((B - 2 * st) / (preset.maxVeld ?? 1000)));
   const frameX = Array.from({ length: nVelden + 1 }, (_, i) => -B / 2 + (i * (B - st)) / nVelden);
   for (const [fi, x0] of frameX.entries()) {
+    b.begin(fi > 0 && fi < frameX.length - 1 ? 'Middenframe' : 'Zijframe', 'staanders met dwarsregels, plat op de vloer in elkaar zetten');
     for (const sy of [1, -1]) {
       const y0 = sy > 0 ? D / 2 - sw : -D / 2;
       b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, y0, 0], max: [x0 + st, y0 + sw, H] });
@@ -86,6 +87,7 @@ function bouwStelling(p, b, preset) {
         }
       }
     }
+    b.eind();
   }
   // legborden: planken tussen de buitenste frames (ze lopen door over middenframes)
   const nPl = Math.max(1, Math.ceil((D + gap) / (wp + gap) - 1e-6));   // legbord helemaal vol: planken op breedte rippen

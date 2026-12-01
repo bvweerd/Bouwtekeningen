@@ -70,6 +70,7 @@ export default {
     const regelX = [];
     // ---- A-frames ----
     for (const f of frames) {
+      b.begin('A-frame', 'twee poten met bladregel en bankdrager, slotbouten M10');
       const legX0 = f > 0 ? xf - tf : -xf;          // poot
       const inX0 = f > 0 ? xf - 2 * tf : -xf + tf;  // regel + bankdrager (binnen poten)
       regelX.push(inX0 + tf / 2);
@@ -92,6 +93,7 @@ export default {
         for (const z of boutZ) b.bout({ pos: [xKop, s * yc(z), z], dir: [-f, 0, 0], klem: 2 * tf, label: 'poot–bladregel' });
         for (const z of [supMid + wf * 0.23, supMid - wf * 0.23]) b.bout({ pos: [xKop, s * yc(z), z], dir: [-f, 0, 0], klem: 2 * tf, label: 'poot–bankdrager' });
       }
+      b.eind();
     }
     // ---- middenregel ----
     b.blok({ naam: 'Middenregel', doorsnede: p.frameDoorsnede, min: [-tf / 2, -Lc / 2, Hc - wf], max: [tf / 2, Lc / 2, Hc] });

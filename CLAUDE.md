@@ -30,20 +30,33 @@ README.md, PLAN.md en IDEEEN.md. Taal van code, UI en documentatie: Nederlands.
      en door de armleuning).
    - Sterkte, doorbuiging, kantelen en randafstanden van bouten/schroeven
      worden automatisch gecontroleerd (`controle.js`, `b.buiging`, `b.kantel`).
+   - Planken die een vlak vullen (blad, legplank, bodem, wand) vullen dat
+     vlak helemaal: volle planken en de laatste in de lengte rippen – nooit
+     naar beneden afronden zodat er een strook leeg blijft.
+   - Een instelling die niet past, wordt bij voorkeur automatisch aangepast
+     met een melding (bv. aantal legplanken/deuren begrenzen) in plaats van
+     het hele ontwerp af te keuren.
 
 ## Review bij elk nieuw of gewijzigd ontwerp (verplicht)
 
 1. **Automatische controle**: draai de sweep (alle ontwerpen × willekeurige
    instellingen). Geen excepties; controlefouten alleen bij instellingen
    die het ontwerp zelf al afkeurt met een duidelijke melding.
-2. **3D-review**: maak een screenshot van de 3D-weergave (standaard en een
-   paar uitersten) en bekijk die kritisch op uiterlijk en logica.
+2. **3D-review vanuit vier hoeken** (voor, opzij, achter, onder/boven) bij de
+   standaardinstelling en een paar uitersten. Kijk als een koper/vakman:
+   ontbreekt er iets wat bij dit meubel hoort (invlieggat, ophanglat, overstek,
+   afdekrand, greep, scharnierkant)? Lopen planken door tot waar ze moeten
+   (legplanken tot de muur, bladen tot de rand)? Liggen delen ergens los of
+   steken ze onlogisch uit? Een fout die je ziet is een fout, ook als de
+   automatische controle groen is.
 3. **Online vergelijking**: zoek voorbeelden van hetzelfde meubel (Byggmax,
    Bauhaus, IKEA, bouwbeschrijvingen/byggbeskrivning, Pinterest-achtige
    plannen) en vergelijk constructie en uitstraling. Neem gangbare details
    over; wijk alleen bewust af en leg uit waarom.
-4. **Tekeningen**: controleer de 2D-tekeningen (aanzichten, maatvoering,
-   ballonnen, verborgen lijnen) op leesbaarheid.
+4. **Tekeningen**: controleer de 2D-tekeningen in de UI zelf (niet alleen de
+   losse SVG's): aanzichten, maatvoering, ballonnen, leesbaarheid. Elke
+   samenstelling die je los in elkaar zet (deur, deksel, legplank met klosjes,
+   A-frame, zijframe) krijgt een deeltekening via `b.begin(naam)`/`b.eind()`.
 5. **UI-test in de browser**: open het ontwerp in de configurator en verander
    de instellingen zoals een gebruiker dat doet (elke keuzelijst, uitersten van
    de schuifjes). De preview mag nooit leeg worden; ongeldige combinaties geven
@@ -52,6 +65,54 @@ README.md, PLAN.md en IDEEEN.md. Taal van code, UI en documentatie: Nederlands.
    bouwvolgorde na alsof je het zelf moet bouwen.
 
 Meld in de samenvatting wat er bij de review is gevonden en aangepast.
+
+## Guards: lessen uit eerdere feedback (bij elk nieuw ontwerp nalopen)
+
+Elke regel hieronder komt uit feedback van de opdrachtgever. Check ze allemaal
+voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
+
+**Constructie en sterkte**
+- [auto] Minstens **2 schroeven per kruising** bij planken ≥ 70 mm breed
+  (`controle.js` regel 6; `verdubbelSchroeven` zet een tweede schroef ernaast
+  waar dat past). Ontwerp zelf al met 2 schroeven; de automaat is een vangnet.
+- Schuine delen (rugleuning) niet als poot onder de zitting door laten lopen:
+  verticale poot + aparte schuine rugstijl (tuinbank-les).
+- Ophanging zoals in de praktijk: kettingen aan het zitframe (oogbout door de
+  regel) en dóór de armleuning; achter-oog hoger dan voor (schommelbank-les).
+- Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
+  krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
+- A-frames en hoge stellingen: korbelen/schoren in beide richtingen.
+
+**Uitstraling (verzorgd, niet basic)**
+- Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.
+- Typische details van het meubel horen erbij: liggers in een wijnrek,
+  armleuningen bij een schommelbank, invlieggat + ophanglat bij een nestkast,
+  afdekrand bij een plantenbak, plint + bovenblad met overstek bij een kast,
+  zichtbare haken als de naam "met haken" zegt.
+- Afgewerkte uiteinden: balkkoppen schuin/afgerond, regels evenwijdig aan
+  schuine palen, stijlen haaks afgezaagd gelijk met de planken.
+- [regel] Planken vullen het vlak helemaal: volle planken, de laatste in de
+  lengte rippen (`verdeelPlanken` in `verdeel.js`). Geen legplank die niet tot
+  de muur loopt, geen onderplank met gaten (plantentrap-les).
+- Aantallen (legplanken, deuren, sporten) worden gelijkmatig verdeeld; één
+  legplank komt in het midden.
+
+**Configurator (UI)**
+- [auto] De preview wordt nooit leeg en moet bij elke instelling zichtbaar
+  veranderen. Past een keuze niet, pas hem dan aan met `b.aangepast(tekst)` –
+  dat geeft een gele melding boven de 3D-weergave – of keur af met een rode
+  melding; nooit stil terugzetten (berghok-deuren-les).
+- Kies grenzen zó dat de keuzes zinvol blijven (bv. deurbreedte 350–1000 mm,
+  zodat 3 én 4 deuren op 3 m kunnen).
+- Werktekeningen in de UI controleren (niet alleen de losse SVG's): bladen niet
+  samengedrukt, kettingen en uitsteeksels binnen het blad.
+- Deeltekeningen voor elke samenstelling die je los maakt: deur, deksel,
+  legplank met klosjes, A-frame, zijframe (`b.begin(naam)` / `b.eind()`).
+
+**Review**
+- 3D vanuit vier hoeken bij standaard én uitersten; elke opmerking van de
+  opdrachtgever over één ontwerp ook op alle andere ontwerpen nalopen.
+- Online vergelijken met bestaande bouwplannen/producten.
 
 ## Techniek
 

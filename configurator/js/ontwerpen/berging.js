@@ -14,7 +14,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     { id: 'diepte', label: 'Diepte (regelwerk)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 400, max: 900, stap: 10, standaard: 500 },
     { id: 'hoogte', label: 'Hoogte voorkant (bovenkant dakrand)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1850, max: 2300, stap: 10, standaard: 2000 },
     { id: 'dakhelling', label: 'Dakhelling', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 14, max: 30, stap: 1, standaard: 18, hint: 'shingles: minimaal 14°' },
-    { id: 'deuren', label: 'Deuren', groep: 'Indeling', type: 'keuze', standaard: '2', opties: [{ waarde: '1', label: '1 deur' }, { waarde: '2', label: '2 deuren (dubbel)' }, { waarde: '3', label: '3 deuren (dubbel + enkel, tussenstijl)' }, { waarde: '4', label: '4 deuren (2 × dubbel, tussenstijl)' }], hint: 'per deur 350–900 mm breed; anders wordt het dichtstbijzijnde passende aantal gekozen' },
+    { id: 'deuren', label: 'Deuren', groep: 'Indeling', type: 'keuze', standaard: '2', opties: [{ waarde: '1', label: '1 deur' }, { waarde: '2', label: '2 deuren (dubbel)' }, { waarde: '3', label: '3 deuren (dubbel + enkel, tussenstijl)' }, { waarde: '4', label: '4 deuren (2 × dubbel, tussenstijl)' }], hint: 'per deur 350–1000 mm breed; anders wordt het dichtstbijzijnde passende aantal gekozen' },
     { id: 'legplanken', label: 'Legplanken', groep: 'Indeling', type: 'getal', min: 0, max: 5, stap: 1, standaard: 3 },
     { id: 'achterwand', label: 'Eigen achterwand', groep: 'Indeling', type: 'vink', standaard: true, hint: 'aanbevolen: gevel blijft droog en geventileerd' },
     { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] },
@@ -37,15 +37,17 @@ export const berghok = { // #26-variant: berging tegen de garage
     // openingen: per opening 1 of 2 deuren, tussenstijlen ertussen
     // aantal deuren: per deur 350–850 mm; past de keuze niet, kies het dichtstbijzijnde aantal dat wel past
     let nDeur = +p.deuren;
-    const past = (n) => B / n >= 350 && B / n <= 900;
+    const past = (n) => B / n >= 350 && B / n <= 1000;
     if (!past(nDeur)) {
       const kandidaten = [1, 2, 3, 4].filter(past);
-      const nieuw = kandidaten.length ? kandidaten.reduce((a, c) => (Math.abs(c - nDeur) < Math.abs(a - nDeur) ? c : a)) : (B / 4 > 900 ? 4 : 1);
-      b.melding('let op', `${nDeur} ${nDeur === 1 ? 'deur wordt' : 'deuren worden'} ${Math.round(B / nDeur)} mm breed (350–900 mm is goed): ${nieuw} ${nieuw === 1 ? 'deur' : 'deuren'} gebruikt.`);
+      const nieuw = kandidaten.length ? kandidaten.reduce((a, c) => (Math.abs(c - nDeur) < Math.abs(a - nDeur) ? c : a)) : (B / 4 > 1000 ? 4 : 1);
+      b.aangepast(`${nDeur} ${nDeur === 1 ? 'deur wordt' : 'deuren worden'} ${Math.round(B / nDeur)} mm breed (350–1000 mm is goed): ${nieuw} ${nieuw === 1 ? 'deur' : 'deuren'} gebruikt.`);
       nDeur = nieuw;
     }
     const m = Math.ceil(nDeur / 2);
-    const xc = Array.from({ length: m - 1 }, (_, j) => -X + ((j + 1) * B) / m);     // hart tussenstijlen
+    // tussenstijlen: openingen naar verhouding van het aantal deuren (dubbel = 2, enkel = 1) → alle deuren even breed
+    const perOpening = Array.from({ length: m }, (_, k) => (nDeur % 2 === 1 && k === m - 1 ? 1 : 2));
+    const xc = Array.from({ length: m - 1 }, (_, j) => -X + (B * perOpening.slice(0, j + 1).reduce((a, c) => a + c, 0)) / nDeur);
     const opening = (k) => [k === 0 ? -X + 45 : xc[k - 1] + 22.5, k === m - 1 ? X - 45 : xc[k] - 22.5];
     const oMax = Math.max(...Array.from({ length: m }, (_, k) => opening(k)[1] - opening(k)[0]));
     // deurbalk: kleinste hoogte die de sneeuwlast (2,5 kN/m² op de halve dakdiepte) draagt
@@ -184,6 +186,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       else bladen.push([sa, sb, true]);
     }
     for (const [xa, xb, scharnierLinks] of bladen) {
+      b.begin(`Deur (scharnier ${scharnierLinks ? 'links' : 'rechts'}, ${Math.round(xb - xa)} breed)`, 'Z-deur: planken met klampen en schoor aan de buitenkant');
       for (const [x0, x1] of plankjes(xa, xb, 2)) {
         b.blok({ naam: 'Deurplank', doorsnede: bekl, rip: x1 - x0 < 94.99 ? x1 - x0 : undefined, ripSneden: 1, min: [x0, yv - 22, zD0], max: [x1, yv, zDeurTop] });
       }
@@ -202,6 +205,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       b.deel({ naam: 'Deurschoor', doorsnede: bekl, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hoek * 180 / Math.PI).toFixed(1), hoekB: +(90 - hoek * 180 / Math.PI).toFixed(1), opmerking: 'loopt van onder aan de scharnierkant naar boven aan de slotkant' });
       b.artikel('tgangjarn', zDeurTop - zD0 > 1600 ? 3 : 2, 'over de klampen, op stijl of tussenstijl');
       b.artikel('dorrgrepp', 1, '');
+      b.eind();
     }
     b.artikel('overfallshake', m, 'met hangslot, één per opening');
     const paren = Math.floor(nDeur / 2);
@@ -256,8 +260,9 @@ export const berghok = { // #26-variant: berging tegen de garage
 
     const Hach = Math.round(zT(yAch) + tDak);
     b.infoRegel('Buitenmaat (B × D × H)', `${Math.round(2 * xD)} × ${Math.round(yAch - yf + 22)} × ${Hach} mm (voor ${p.hoogte}, achter ${Hach})`);
+    b.infoRegel('Deuren', `${nDeur} × ± ${Math.round(B / nDeur)} mm breed`);
     b.infoRegel('Deurbalk', `${lat.replace('x', ' × ')} (gekozen op sneeuwlast)`);
-    b.infoRegel('Deuropening', `${m === 1 ? '' : m + ' × '}${Math.round(oMax)} × ${Math.round(zDb - zV)} mm (${nDeur} ${nDeur === 1 ? 'deur' : 'deuren'}${m > 1 ? `, ${m - 1} tussenstijl${m > 2 ? 'en' : ''}` : ''})`);
+    b.infoRegel('Deuropening', `${Array.from({ length: m }, (_, k) => Math.round(opening(k)[1] - opening(k)[0])).join(' + ')} × ${Math.round(zDb - zV)} mm (${nDeur} ${nDeur === 1 ? 'deur' : 'deuren'}${m > 1 ? `, ${m - 1} tussenstijl${m > 2 ? 'en' : ''}` : ''})`);
     b.infoRegel('Dak', `${dakM2.toFixed(1).replace('.', ',')} m², ${p.dakhelling}°, råspont + onderlaag YAP 2200 + shingles`);
     b.infoRegel('Binnenruimte', `${Math.round(B - 90)} × ${Math.round(D - 70 - 25)} mm diep`);
 

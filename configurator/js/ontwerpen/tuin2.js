@@ -236,7 +236,7 @@ export const insectenhotel = { // #34
     for (let i = 0; i < nA; i++) {
       const x0 = -W / 2 + i * (bA + 3);
       b.blok({ naam: 'Achterwandplank', doorsnede: achter, rip: bA < 94.99 ? bA : undefined, ripSneden: 1, min: [x0, ya, 0], max: [x0 + bA, ya + t, zTop(ya + t)], opmerking: 'bovenkant 15° schuin' });
-      for (const z of zs) { const xs = x0 + bA / 2; b.schroef({ pos: [xs, ya + t, z + t / 2], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 25, type: 'trallskruv', label: 'achterwand–bodem' }); }
+      for (const z of zs) for (const xs of bA >= 50 ? [x0 + bA / 2 - 12, x0 + bA / 2 + 12] : [x0 + bA / 2]) b.schroef({ pos: [xs, ya + t, z + t / 2], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 25, type: 'trallskruv', label: 'achterwand–bodem' });
     }
     // dak: planken in het schuine vlak, 60 mm overstek voor en opzij, 30 mm achter
     const ov = 60, yA = yv - ov * cs, yB = ya + t + 30;

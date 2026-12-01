@@ -24,6 +24,7 @@ export function maakKast(preset) {
       { id: 'staander', label: 'Staanders', groep: 'Materiaal', type: 'keuze', standaard: '45x45', zichtbaar: (p) => p.constructie === 'massief', opties: [{ waarde: '45x45', label: '45 × 45 mm' }, { waarde: '45x70', label: '45 × 70 mm (70 in de diepte)' }] },
       { id: 'legplank', label: 'Legplanken', groep: 'Materiaal', type: 'keuze', standaard: s.legplank ?? '21x118', zichtbaar: (p) => p.constructie === 'massief', opties: ['21x95', '21x118', '45x95', '45x120'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' + (m.startsWith('45') ? ' (constructiehout, robuust)' : ' (geschaafd grenen)') })) },
       { id: 'verlijmd', label: 'Legplanken verlijmen', groep: 'Materiaal', type: 'vink', standaard: false, zichtbaar: (p) => p.constructie === 'massief', hint: 'uit: losse planken met 3 mm spleet' },
+      { id: 'deuren', label: 'Deuren (klampdeur per kolom)', groep: 'Indeling', type: 'vink', standaard: !!s.deuren, zichtbaar: (p) => p.constructie === 'massief' },
       { id: 'zijkant', label: 'Zijkanten', groep: 'Indeling', type: 'keuze', standaard: s.zijkant ?? 'dicht', zichtbaar: (p) => p.constructie === 'massief', opties: [{ waarde: 'dicht', label: 'Dicht (verticale planken)' }, { waarde: 'open', label: 'Open (alleen staanders en latten)' }] },
       { id: 'kolommen', label: 'Kolommen', groep: 'Indeling', type: 'getal', min: 1, max: r.kolommen ?? 6, stap: 1, standaard: s.kolommen },
       { id: 'rijen', label: 'Rijen', groep: 'Indeling', type: 'getal', min: 1, max: r.rijen ?? 10, stap: 1, standaard: s.rijen },
@@ -137,6 +138,11 @@ function bouwKast(p, b, preset) {
 
 // ---------------------------------------------------------------------------
 // Massief: frame van staanders, draaglatten onder elke plank, planken.
+function plankjesV(a0, a1) {                          // planken 95 breed, 2 mm spleet, laatste gerept
+  const n = Math.max(1, Math.ceil((a1 - a0 + 2) / 97 - 1e-6)), w = (a1 - a0 - (n - 1) * 2) / n;
+  return Array.from({ length: n }, (_, i) => ({ a0: a0 + i * (w + 2), a1: a0 + i * (w + 2) + w, rip: w < 94.99 ? w : undefined }));
+}
+
 function bouwMassief(p, b, preset) {
   const { t: ps, w: pd } = parseMaat(p.staander);      // ps langs X, pd langs Y
   const { t: tp, w: wp } = parseMaat(p.legplank);
@@ -217,8 +223,23 @@ function bouwMassief(p, b, preset) {
     for (let i = 0; i < nb; i++) {
       const x0 = -X + i * (bb + 3);
       b.blok({ naam: 'Achterwandplank', doorsnede: rd, rip: bb < 94.99 ? bb : undefined, ripSneden: 1, min: [x0, ya, z0], max: [x0 + bb, ya + tb, z1] });
-      for (const z of [z1 - 30, z0 + 21]) b.schroef({ pos: [x0 + bb / 2, ya + tb, z], dir: [0, -1, 0], door: tb, ontvang: 21, inslag: 18, type: 'traskruv', label: 'achterwand–achterregel' });
-      for (let r = 1; r < R; r++) b.schroef({ pos: [x0 + bb / 2, ya + tb, zPlank(r) + tp / 2], dir: [0, -1, 0], door: tb, ontvang: 60, inslag: 20, type: 'traskruv', label: 'achterwand–legplank' });
+      // schroef in de steun met de grootste overlap: achterregel of achterste staander (nooit in de kopse kant van een draaglat)
+      const steunen = [];
+      for (let j = 0; j < k; j++) steunen.push([xL(j) + dl.t, xL(j) + cw - dl.t, 'achterregel']);
+      for (let j = 0; j <= k; j++) { const xs0 = j === 0 ? -X : xL(j - 1) + cw; steunen.push([xs0, xs0 + ps, 'staander']); }
+      for (const [a2, c2, nm] of steunen) {
+        const lo = Math.max(a2, x0), hi = Math.min(c2, x0 + bb);
+        if (hi - lo < 20) continue;
+        const xm = (lo + hi) / 2, xsS = hi - lo >= 40 ? [xm - 11, xm + 11] : [xm];
+        for (const z of [z1 - 30, z0 + 21]) for (const xx of xsS) b.schroef({ pos: [xx, ya + tb, z], dir: [0, -1, 0], door: tb, ontvang: 21, inslag: 18, type: 'traskruv', label: `achterwand–${nm}` });
+      }
+      // in de legplanken: alleen boven een vak (niet boven een staander), 2 naast elkaar
+      for (let r = 1; r < R; r++) for (let j = 0; j < k; j++) {
+        const a = Math.max(x0, xL(j) + 15), c = Math.min(x0 + bb, xL(j) + cw - 15);
+        if (c - a < 40) continue;                       // te weinig overlap: plank zit al vast op de regels boven en onder
+        const xx = [(a + c) / 2 - 11, (a + c) / 2 + 11];
+        for (const x of xx) b.schroef({ pos: [x, ya + tb, zPlank(r) + tp / 2], dir: [0, -1, 0], door: tb, ontvang: 60, inslag: 20, type: 'traskruv', label: 'achterwand–legplank' });
+      }
     }
   }
   // dichte zijkanten: zijregels boven en onder, verticale planken buitenom
@@ -236,9 +257,36 @@ function bouwMassief(p, b, preset) {
       for (let i = 0; i < ns; i++) {
         const y0 = yv + i * (bs + 3);
         b.blok({ naam: 'Zijplank', doorsnede: rd, rip: bs < 94.99 ? bs : undefined, ripSneden: 1, min: [sx > 0 ? X : -X - tb, y0, z0], max: [sx > 0 ? X + tb : -X, y0 + bs, z1] });
-        for (const z of zs) b.schroef({ pos: [sx * (X + tb), y0 + bs / 2, z + 34.5], dir: [-sx, 0, 0], door: tb, ontvang: 21, inslag: 18, type: 'traskruv', label: 'zijplank–staander/zijregel' });
+        // steun met de grootste overlap: voorste staander, zijregel of achterste staander
+        const st3 = [[yv, yv + pd], [yv + pd, ya - pd], [ya - pd, ya]];
+        const [, a3, c3] = st3.map(([a, c]) => [Math.min(c, y0 + bs) - Math.max(a, y0), a, c]).sort((p1, p2) => p2[0] - p1[0])[0];
+        const ym = (Math.max(a3, y0) + Math.min(c3, y0 + bs)) / 2;
+        for (const z of zs) b.schroef({ pos: [sx * (X + tb), ym, z + 34.5], dir: [-sx, 0, 0], door: tb, ontvang: 21, inslag: 18, type: 'traskruv', label: 'zijplank–staander/zijregel' });
       }
     }
+  }
+  // klampdeuren per kolom: verticale planken, twee klampen binnen, scharnieren op de staander
+  if (p.deuren) {
+    const zd0 = zPlank(0), zd1 = zTop - 3, yd = yv - 21;
+    for (let j = 0; j < k; j++) {
+      const xa = (j === 0 ? -X : xL(j) - ps / 2) + 1.5, xb = (j === k - 1 ? X : xL(j) + cw + ps / 2) - 1.5;
+      const links = j % 2 === 0;
+      b.begin(`Deur (${Math.round(xb - xa)} × ${Math.round(zd1 - zd0)})`, 'verticale planken op twee klampen aan de binnenkant');
+      for (const q of plankjesV(xa, xb)) b.blok({ naam: 'Deurplank', doorsnede: '21x95', rip: q.rip, ripSneden: 1, min: [q.a0, yd, zd0], max: [q.a1, yv, zd1], opmerking: 'randen licht afschuinen (V-groef)' });
+      // klampen binnen de kolom, tussen de legplanken (niet tegen een plank)
+      const ka = xL(j) + 21 + 5, kb = xL(j) + cw - 21 - 5;   // binnen de draaglatten
+      // onderste klamp in het onderste vak, bovenste klamp in het bovenste vak (nooit ter hoogte van een legplank)
+      const zk0 = zPlank(0) + tp + 25, zk1 = zTop - dl.h - 25 - 69;
+      const zk = zk1 >= zk0 + 69 + 15 ? [zk0, zk1] : [zk0];
+      for (const z of zk) {
+        b.blok({ naam: 'Deurklamp', doorsnede: '21x69', min: [ka, yv, z], max: [kb, yv + 21, z + 69] });
+        for (const q of plankjesV(xa, xb)) { const xm = (q.a0 + q.a1) / 2; if (xm > ka + 10 && xm < kb - 10) b.schroef({ pos: [xm, yv + 21, z + 34.5], dir: [0, -1, 0], door: 21, ontvang: 21, inslag: 16, type: 'traskruv', label: 'klamp–deurplank (van binnen)' }); }
+      }
+      b.eind();
+      b.artikel('gangjarn75', 2, `deur ${j + 1}: scharnier ${links ? 'links' : 'rechts'} op de staander`);
+      b.artikel('dorrgrepp', 1, 'knop/greep');
+    }
+    b.melding('info', 'Klampdeuren: de klampen houden de planken recht. Een magneetsnapper bovenin houdt de deur dicht.');
   }
   // plint voor
   if (p.onderkant === 'plint') {

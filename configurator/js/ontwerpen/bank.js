@@ -62,6 +62,7 @@ export function bouwBank(b, p) {
   const xStijl = X - 3 * tf;                         // binnenkant zitregel
 
   for (const s of [1, -1]) {
+    b.begin('Zijframe', 'voorpoot, achterpoot, zitregel en rugstijl met slotbouten');
     const xp = s > 0 ? xPoot : -X;                    // poten (buitenlaag)
     const hVoor = p.armleuning ? zArm : zRegelTop;
     b.blok({ naam: p.armleuning ? 'Voorpoot (met armsteun)' : 'Voorpoot', doorsnede: p.frame, min: [xp, yPootV, 0], max: [xp + tf, yPootV + wf, hVoor] });
@@ -82,6 +83,7 @@ export function bouwBank(b, p) {
       const yb = Math.min(yEind - 22, Math.max(yPootA + 22, voorvlak(z) + wh / 2));
       b.bout({ pos: [xKop, yb, z], dir: [-s, 0, 0], klem: 3 * tf, label: 'achterpoot–zitregel–rugstijl' });
     }
+    b.eind();
   }
 
   // ---- langsregels ----

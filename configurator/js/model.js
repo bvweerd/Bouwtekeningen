@@ -128,7 +128,30 @@ export class Bouwer {
     this.overig = [];       // extra artikelen: {naam, aantal, prijsSt, verpakkingen, toelichting}
     this.extraTijd = [];    // extra werk: {label, min}
     this.lijm = 0;          // aantal lijmverbindingen (à 5 ml)
+    this.samenstellingen = []; // deeltekeningen: {naam, delen, bev, aantal}
+    this.gaten = [];        // boorgaten zonder bevestigingsmiddel (doorvoer ketting, oogbout, kabel): {pos, dir, d, L, label}
   }
+
+  /**
+   * Samenstelling (deeltekening): alles wat tussen begin() en eind() wordt gemaakt,
+   * hoort bij die samenstelling. Een tweede samenstelling met dezelfde naam telt
+   * alleen mee in het aantal (wordt één keer getekend).
+   */
+  begin(naam, toelichting = '') { this._sam = { naam, toelichting, start: this.delen.length, bstart: this.bevestiging.length }; }
+  eind() {
+    const s = this._sam; this._sam = null;
+    if (!s) return;
+    const bestaand = this.samenstellingen.find((x) => x.naam === s.naam);
+    if (bestaand) { bestaand.aantal++; return; }
+    const delen = this.delen.slice(s.start);
+    if (delen.length) this.samenstellingen.push({ naam: s.naam, toelichting: s.toelichting, delen, bev: this.bevestiging.slice(s.bstart), aantal: 1 });
+  }
+
+  /** Boorgat (komt op de tekeningen, niet in de bestellijst): pos = begin, dir = boorrichting, L = diepte. */
+  gat({ pos, dir, d, L, label }) { this.gaten.push({ soort: 'gat', pos, dir: norm(dir), d, L, gat: d, label }); }
+
+  /** Instelling automatisch aangepast: melding + zichtbaar boven de 3D-weergave. */
+  aangepast(tekst) { this.melding('let op', tekst); (this.aanpassingen ??= []).push(tekst); }
 
   melding(type, tekst) { if (!this.meldingen.some((m) => m.tekst === tekst)) this.meldingen.push({ type, tekst }); }
 

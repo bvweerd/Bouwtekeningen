@@ -1,4 +1,5 @@
 // Tuinconstructies: fietsenrek, houtopslag (vedförråd), pergola, vogelhuisje.
+import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
 
@@ -119,12 +120,10 @@ export const houtopslag = { // #27
         void s;
       }
       const lat = '28x120', w = 120, gap = 15;
-      const nL = Math.floor((xb - xa + gap) / (w + gap));
-      const sp = nL > 1 ? (xb - xa - nL * w) / (nL - 1) : 0;
-      for (let i = 0; i < nL; i++) {
-        const x0 = xa + i * (w + sp);
-        b.blok({ naam: 'Vloerlat', doorsnede: lat, groepen: ['trall', 'tryckimpregnerat', 'panel'], min: [x0, y0, 95], max: [x0 + w, y1, 123] });
-        for (const yy of [y0 + 22.5, y1 - 22.5]) b.schroef({ pos: [x0 + w / 2, yy, 123], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerlat–vloerbalk' });
+      for (const q of verdeelPlanken(xa, xb, w, gap)) {
+        const x0 = q.a0, wq = q.a1 - q.a0;
+        b.blok({ naam: 'Vloerlat', doorsnede: lat, groepen: ['trall', 'tryckimpregnerat', 'panel'], rip: q.rip, ripSneden: 1, min: [x0, y0, 95], max: [x0 + wq, y1, 123] });
+        for (const yy of [y0 + 22.5, y1 - 22.5]) b.schroef({ pos: [x0 + wq / 2, yy, 123], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerlat–vloerbalk' });
       }
     }
     // sporen: schuin, rusten op binnenhoek voorbalk en buitenhoek achterbalk
@@ -282,42 +281,53 @@ export const vogelhuisje = { // #33
   bevMat: () => 'rvs_a2',
   bouw(p, b) {
     const t = 22, w = 145, plank = '22x145';
+    const gat = p.soort === 'blames' ? 28 : p.soort === 'talgoxe' ? 32 : 45;
     const D = p.soort === 'sparv' ? 140 : 120;               // binnendiepte
     const Bi = w - 2 * t;                                     // binnenbreedte 101
-    const hf = p.soort === 'sparv' ? 300 : 240;               // hoogte voorkant
-    const tan = Math.tan(rad(p.dakhelling));
+    const hf = p.soort === 'sparv' ? 300 : 250;               // hoogte voorkant (bovenkant)
+    const a = rad(p.dakhelling), tan = Math.tan(a), ct = Math.cos(a), st = Math.sin(a);
     const yF = -D / 2 - t, yB = D / 2 + t;
-    const r = (y) => hf + (y - yF) * tan;                    // daklijn (onderkant dak)
-    // voor/achter (volle breedte), zijkanten ertussen, bodem tussen de zijkanten
-    b.blok({ naam: 'Voorkant', doorsnede: plank, min: [-w / 2, yF, 0], max: [w / 2, yF + t, hf], opmerking: `gat ø${p.soort === 'blames' ? 28 : p.soort === 'talgoxe' ? 32 : 45} op ${hf - 60} mm hoogte` });
-    const hb = r(D / 2);
-    b.blok({ naam: 'Achterkant', doorsnede: plank, min: [-w / 2, D / 2, 0], max: [w / 2, yB, hb] });
+    // onderkant dak: rust op de voorbovenkant van de voorkant en loopt op naar achter
+    const r = (y) => hf + (y - yF) * tan;
+    // voorkant en achterkant over de volle breedte; bovenkant schuin zodat het dak sluit
+    b.deel({ naam: 'Voorkant', doorsnede: plank, poly: [[-w / 2, yF, 0], [w / 2, yF, 0], [w / 2, yF, hf], [-w / 2, yF, hf]], n: [0, 1, 0], as: [0, 0, 1], lengte: hf, opmerking: `invlieggat ø${gat} op ${hf - 70} mm (hart); binnenkant onder het gat opkrassen` });
+    b.deel({ naam: 'Achterkant', doorsnede: plank, poly: [[-w / 2, D / 2, 0], [w / 2, D / 2, 0], [w / 2, D / 2, r(D / 2)], [-w / 2, D / 2, r(D / 2)]], n: [0, 1, 0], as: [0, 0, 1], lengte: r(D / 2), opmerking: 'bovenkant schuin onder de dakhelling' });
     for (const s of [1, -1]) {
       const x0 = s > 0 ? Bi / 2 : -Bi / 2 - t;
       const poly = [[x0, -D / 2, 0], [x0, D / 2, 0], [x0, D / 2, r(D / 2)], [x0, -D / 2, r(-D / 2)]];
-      b.deel({ naam: 'Zijkant', doorsnede: plank, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: r(D / 2), hoekA: p.dakhelling, hoekB: 0, opmerking: 'bovenkant schuin onder de dakhelling; één zijkant scharnierend voor schoonmaken', rip: D, ripSneden: 1 });
-      for (const [y, d] of [[yF, 1], [yB, -1]]) for (const z of [40, r(-D / 2) - 40]) b.schroef({ pos: [s * (Bi / 2 + t / 2), y, z], dir: [0, d, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: 'voor/achter–zijkant' });
+      b.deel({ naam: s > 0 ? 'Zijkant' : 'Zijkant (opent, schoonmaken)', doorsnede: plank, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: r(D / 2), hoekA: p.dakhelling, hoekB: 0, opmerking: s > 0 ? 'bovenkant schuin onder de dakhelling' : 'draait om 2 spijkers bovenaan, onderaan een haakje', rip: D, ripSneden: 1 });
+      for (const [y, d] of [[yF, 1], [yB, -1]]) for (const z of [40, r(-D / 2) - 40]) {
+        if (s < 0 && z === 40) continue;                      // scharnierende zijkant: alleen bovenaan
+        b.schroef({ pos: [s * (Bi / 2 + t / 2), y, z], dir: [0, d, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: s > 0 ? 'voor/achter–zijkant' : 'scharnierspijker (zijkant opent)' });
+      }
     }
-    b.blok({ naam: 'Bodem', doorsnede: plank, min: [-Bi / 2, -D / 2, 0], max: [Bi / 2, D / 2, t], opmerking: '4 afwateringsgaatjes ø6', rip: Bi, ripSneden: 1 });
-    for (const s of [1, -1]) b.schroef({ pos: [s * (Bi / 2 + t), 0, t / 2], dir: [-s, 0, 0], door: t, ontvang: Bi, inslag: 20, type: 'traskruv', label: 'zijkant–bodem' });
-    // dak: één plank op de schuine bovenkant, overstek 50 voor / 20 achter
-    const ct = Math.cos(rad(p.dakhelling)), st = Math.sin(rad(p.dakhelling));
-    const dir = [0, ct, st], nrm = [0, -st, ct];
-    const ya = yF - 50, ye = yB + 20;
-    const s0 = 0, s1 = (ye - ya) / ct;
-    const P0 = [0, ya, r(ya)];
-    const Q = (s2, x) => [x, P0[1] + s2 * dir[1], P0[2] + s2 * dir[2]];
-    const dakB = w;                                          // dak uit dezelfde plank (geen zij-overstek)
-    b.deel({ naam: 'Dak', doorsnede: plank, poly: [Q(s0, -dakB / 2), Q(s0, dakB / 2), Q(s1, dakB / 2), Q(s1, -dakB / 2)], n: nrm, as: [0, ct, st], lengte: s1 });
-    for (const yy of [yF + t / 2, yB - t / 2]) b.schroef({ pos: [0, yy, r(yy) + t / ct + 0.5], dir: [0, 0, -1], door: t / ct, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achter' });
-    b.melding('info', 'Hang de nestkast op 2–4 m hoogte, met de opening naar het oosten/zuidoosten, uit de volle zon. Maak hem elk najaar schoon. Niet impregneren of verven aan de binnenkant.');
-    b.maat('zij', [0, ya, 0], [0, ye, 0], 'h', 'onder', 0);
-    b.maat('voor', [-w / 2, 0, 0], [w / 2, 0, 0], 'h', 'onder', 0);
+    b.blok({ naam: 'Bodem', doorsnede: plank, min: [-Bi / 2, -D / 2, 5], max: [Bi / 2, D / 2, 5 + t], opmerking: '5 mm hoger (druiprand), 4 afwateringsgaatjes ø6', rip: Bi, ripSneden: 1 });
+    b.schroef({ pos: [Bi / 2 + t, 0, 5 + t / 2], dir: [-1, 0, 0], door: t, ontvang: Bi, inslag: 20, type: 'traskruv', label: 'zijkant–bodem' });
+    for (const y of [yF, yB]) b.schroef({ pos: [0, y, 5 + t / 2], dir: [0, y < 0 ? 1 : -1, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: 'voor/achter–bodem' });
+    // dak: twee planken 22×95 naast elkaar (30 mm overstek opzij), 60 mm overstek voor, met een strook dakleer
+    const ya = yF - 60, ye = D / 2 + t;
+    const d = [0, ct, st], nrm = [0, -st, ct];
+    const P0 = [0, ya, r(ya)], Ls = (ye - ya) / ct, xd = w / 2 + 30;
+    const Q = (s2, x, h = 0) => [x, P0[1] + s2 * d[1] + h * nrm[1], P0[2] + s2 * d[2] + h * nrm[2]];
+    for (const [x0, x1] of [[-xd, 0], [0, xd]]) b.deel({ naam: 'Dakplank', doorsnede: '22x95', poly: [Q(0, x0), Q(0, x1), Q(Ls, x1), Q(Ls, x0)], n: nrm, as: [0, ct, st], lengte: Ls, hoekA: p.dakhelling, hoekB: p.dakhelling, rip: xd < 94.99 ? xd : undefined, ripSneden: 1, opmerking: 'naad wordt afgedekt met dakleer' });
+    b.bekleding({ naam: 'Dakleer', poly: [Q(-5, -xd - 5, t), Q(-5, xd + 5, t), Q(Ls, xd + 5, t), Q(Ls, -xd - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
+    for (const x of [-w / 2 + t / 2, w / 2 - t / 2]) for (const y of [yF + t / 2, D / 2 + t / 2]) b.schroef({ pos: Q((y - ya) / ct, x, t), dir: [0, st, -ct], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achterkant' });
+    // invlieggat (zichtbaar in 3D) en ophanglat achter
+    const zg = hf - 70, R = gat / 2;
+    b.bekleding({ naam: 'Invlieggat', poly: Array.from({ length: 16 }, (_, i) => [R * Math.cos((i * Math.PI) / 8), yF, zg + R * Math.sin((i * Math.PI) / 8)]), n: [0, -1, 0], as: [1, 0, 0], t: 1, kleur: '#1d1a17' });
+    const zl0 = -100, zl1 = r(ye) + 100;
+    b.blok({ naam: 'Ophanglat', doorsnede: '22x95', min: [-47.5, ye, zl0], max: [47.5, ye + t, zl1], opmerking: 'boven en onder een gat voor een RVS-schroef of boomband' });
+    for (const z of [40, r(D / 2) - 40]) b.schroef({ pos: [0, ye + t, z], dir: [0, -1, 0], door: t, ontvang: t, inslag: 18, type: 'traskruv', label: 'ophanglat–achterkant' });
+    b.melding('info', 'Hang de nestkast op 2–4 m hoogte, met de opening naar het oosten/zuidoosten, uit de volle zon en wat voorover hellend. Geen zitstokje (helpt rovers). Maak hem elk najaar schoon via de draaiende zijkant. Niet impregneren of verven aan de binnenkant.');
+    b.maat('zij', [0, ya, 0], [0, ye + t, 0], 'h', 'onder', 0);
+    b.maat('voor', [-xd, 0, 0], [xd, 0, 0], 'h', 'onder', 0);
     b.maat('voor', [-w / 2, 0, 0], [-w / 2, 0, hf], 'v', 'links', 0);
-    b.infoRegel('Buitenmaat (B × D × H)', `${w} × ${Math.round(ye - ya)} × ${Math.round(r(ye) + t)} mm`);
-    b.infoRegel('Binnenmaat', `${Bi} × ${D} mm (bodem)`);
-    b.stap('Zaag alle delen uit planken 22×145. Zijkanten: bovenkant schuin onder de dakhelling.');
-    b.stap('Boor het invlieggat met een gatenzaag en kras de binnenkant van de voorkant onder het gat op (opstapje voor de jongen).');
-    b.stap('Schroef voor- en achterkant op de zijkanten, de bodem ertussen, en het dak erop. Eén zijkant alleen met 2 spijkers als scharnier + een haakje, zodat je kunt schoonmaken.');
+    b.maat('voor', [w / 2, 0, 0], [w / 2, 0, zg], 'v', 'rechts', 0);
+    b.infoRegel('Buitenmaat (B × D × H)', `${2 * xd} × ${Math.round(ye + t - ya)} × ${Math.round(r(ye) + t * ct)} mm`);
+    b.infoRegel('Binnenmaat', `${Bi} × ${D} mm (bodem), gat ø${gat} op ${zg} mm`);
+    b.stap('Zaag voor- en achterkant, zijkanten (bovenkant schuin), bodem en dakplanken uit onbehandelde planken.');
+    b.stap(`Boor het invlieggat ø${gat} met een gatenzaag; kras de binnenkant onder het gat op zodat de jongen eruit kunnen klimmen.`);
+    b.stap('Schroef voor- en achterkant op de vaste zijkant en de bodem (5 mm hoger, afwateringsgaatjes). Zet de andere zijkant met 2 spijkers bovenaan vast zodat hij kan draaien; onderaan een haakje.');
+    b.stap('Schroef de dakplanken erop en leg er een strook dakleer over (naad afdekken, omvouwen en vastnieten). Schroef de ophanglat op de achterkant.');
   },
 };

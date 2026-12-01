@@ -5,12 +5,14 @@
 //     er niet uitsteken
 //  4. boutgaten niet te dicht bij de rand
 //  5. alle onderdelen vormen één geheel (raken elkaar of zijn verbonden)
+//  6. een plank van ≥ 70 mm breed zit per kruising met minstens 2 schroeven vast
+//     (anders draait hij om de schroef en splijt hij); bouten tellen mee
 
 import { dot, sub, add, mul, cross, norm, len } from './model.js';
 
 const TOL = 0.6;
 
-function binnen(d, p, tol = TOL) {
+export function binnen(d, p, tol = TOL) {
   return d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= tol);
 }
 
@@ -84,6 +86,7 @@ export function controleer(res) {
 
   // 2-4. bevestiging
   let nB = 0, nS = 0;
+  const paren = new Map();   // 'i|j' → aantal verbindingsmiddelen tussen kop-deel i en ontvangend deel j
   for (const f of res.model.bevestiging) {
     if (f.soort === 'bout') {
       nB++;
@@ -118,6 +121,12 @@ export function controleer(res) {
       const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
       const punt = add(f.pos, mul(f.dir, f.L - 1));
       const ontvanger = delen.find((x) => x !== kop && binnen(x, punt));
+      if (kop && ontvanger && f.type !== 'snedskruv' && Math.abs(dot(f.dir, kop.n)) > 0.9) {
+        const k = `${delen.indexOf(kop)}|${delen.indexOf(ontvanger)}`;
+        // past er een tweede schroef in het contactvlak? (± 20 mm opzij, punt nog in het ontvangende deel)
+        const ruimte = [mul(kop.U, 20), mul(kop.U, -20), mul(kop.V, 20), mul(kop.V, -20)].some((o) => binnen(ontvanger, add(add(f.pos, o), mul(f.dir, f.L - 1))) && binnen(kop, add(add(f.pos, o), mul(f.dir, 1))));
+        paren.set(k, { kop, ontvanger, n: (paren.get(k)?.n ?? 0) + 1, ruimte: (paren.get(k)?.ruimte ?? false) || ruimte });
+      }
       if (!kop) melding('fout', `Controle: schroef (${f.label}) begint niet in hout.`);
       else if (!ontvanger) {
         const inKop = binnen(kop, punt);
@@ -125,5 +134,64 @@ export function controleer(res) {
       }
     }
   }
+  // 6. minstens 2 schroeven per kruising bij brede planken
+  const enkel = [...paren.values()].filter(({ kop, n, ruimte }) => n < 2 && ruimte && !kop.verlijmd && kop.soort === 'balk' && kop.t <= 45 && (kop.rip ?? kop.w) >= 70);
+  if (enkel.length) {
+    const voorbeelden = [...new Set(enkel.map(({ kop, ontvanger }) => `${naam(kop)} op ${naam(ontvanger)}`))];
+    melding('fout', `Controle: ${enkel.length} kruising(en) met maar 1 schroef bij een plank ≥ 70 mm breed (min. 2, anders draait/splijt de plank): ${voorbeelden.slice(0, 3).join(', ')}${voorbeelden.length > 3 ? ' …' : ''}.`);
+  }
   return { meldingen: fouten, telling: { delen: delen.length, bouten: nB, schroeven: nS } };
+}
+
+/**
+ * Regel 6 automatisch toepassen: elke kruising waar een plank ≥ 70 mm breed met maar
+ * één schroef vastzit, krijgt een tweede schroef ernaast – dwars over de plank
+ * (± 22 % van de breedte), of anders in de lengte (± 35 mm) – als beide schroeven
+ * met kop en punt goed in hout vallen. Pocket-schroeven en bouten blijven ongemoeid.
+ */
+export function verdubbelSchroeven(model) {
+  const delen = model.delen.filter((d) => d.soort !== 'bekleding');
+  const ok = (f, pos, kop, ontv) => {
+    const p1 = add(pos, mul(f.dir, 1)), pE = add(pos, mul(f.dir, f.L - 1));
+    if (!binnen(kop, p1) || !binnen(ontv, pE)) return false;
+    // niet door een derde onderdeel heen en geen 2 schroeven op dezelfde plek
+    return !model.bevestiging.some((g) => g !== f && len(sub(g.pos, pos)) < 12);
+  };
+  const groepen = new Map();
+  const info = [];
+  for (const f of model.bevestiging) {
+    if (f.soort !== 'schroef' || f.type === 'snedskruv') continue;
+    const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
+    const ontv = kop && delen.find((x) => x !== kop && binnen(x, add(f.pos, mul(f.dir, f.L - 1))));
+    if (!kop || !ontv || Math.abs(dot(f.dir, kop.n)) < 0.9) continue;
+    if (kop.soort !== 'balk' || kop.verlijmd || kop.t > 45 || (kop.rip ?? kop.w) < 70) continue;
+    const k = `${delen.indexOf(kop)}|${delen.indexOf(ontv)}`;
+    if (!groepen.has(k)) groepen.set(k, []);
+    groepen.get(k).push(f);
+    info.push([f, kop, ontv]);
+  }
+  let toegevoegd = 0;
+  for (const lijst of groepen.values()) {
+    if (lijst.length !== 1) continue;
+    const f = lijst[0];
+    const [, kop, ontv] = info.find((x) => x[0] === f);
+    const w = kop.rip ?? kop.w;
+    const kandidaten = [];
+    for (const fr of [0.22, 0.18, 0.28]) kandidaten.push([mul(kop.V, -fr * w), mul(kop.V, fr * w)]);
+    for (const d of [35, 25, 50]) kandidaten.push([mul(kop.U, -d), mul(kop.U, d)]);
+    for (const d of [30, 45]) kandidaten.push([[0, 0, 0], mul(kop.V, d)], [[0, 0, 0], mul(kop.V, -d)], [[0, 0, 0], mul(kop.U, d)], [[0, 0, 0], mul(kop.U, -d)]);
+    // krappe contactvlakken (paal 45×45, regel 43 hoog): dichter bij elkaar en diagonaal, min. 4·d uit elkaar
+    for (const d of [20, 15, 12]) kandidaten.push([mul(kop.U, -d), mul(kop.U, d)], [mul(kop.V, -d), mul(kop.V, d)]);
+    for (const d of [10, 8]) kandidaten.push([add(mul(kop.U, -d), mul(kop.V, -d)), add(mul(kop.U, d), mul(kop.V, d))], [add(mul(kop.U, -d), mul(kop.V, d)), add(mul(kop.U, d), mul(kop.V, -d))]);
+    for (const d of [20, 15]) kandidaten.push([[0, 0, 0], mul(kop.U, d)], [[0, 0, 0], mul(kop.U, -d)], [[0, 0, 0], mul(kop.V, d)], [[0, 0, 0], mul(kop.V, -d)]);
+    for (const [a, c2] of kandidaten) {
+      const pa = add(f.pos, a), pc = add(f.pos, c2);
+      if (!ok(f, pa, kop, ontv) || !ok(f, pc, kop, ontv) || len(sub(pa, pc)) < 4 * (f.d ?? 5)) continue;
+      f.pos = pa;
+      model.bevestiging.push({ ...f, pos: pc });
+      toegevoegd++;
+      break;
+    }
+  }
+  return toegevoegd;
 }

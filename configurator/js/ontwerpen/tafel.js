@@ -72,9 +72,18 @@ function bouwTafel(p, b, preset) {
   const hp = H - tt;
   if (hp - wz < 100) { b.melding('fout', 'Te laag voor deze zarge.'); b.afgebroken = true; return; }
 
+  const zW = preset.wielen ? 75 : 0;                   // zwenkwielen Ø50: ± 75 mm bouwhoogte
   for (const sx of [1, -1]) for (const sy of [1, -1]) {
     const x0 = sx > 0 ? xo - px : -xo, y0 = sy > 0 ? yo - py : -yo;
-    b.blok({ naam: 'Poot', doorsnede: p.poot, min: [x0, y0, 0], max: [x0 + px, y0 + py, hp] });
+    b.blok({ naam: 'Poot', doorsnede: p.poot, min: [x0, y0, zW], max: [x0 + px, y0 + py, hp] });
+    if (zW) {
+      const xc = x0 + px / 2, yc = y0 + py / 2, r = Math.min(px, py) / 2 - 2;
+      b.bekleding({ naam: 'Zwenkwiel', poly: [[xc - r, yc - r, 0], [xc + r, yc - r, 0], [xc + r, yc + r, 0], [xc - r, yc + r, 0]], n: [0, 0, 1], as: [1, 0, 0], t: zW, kleur: '#2b2b2b' });
+    }
+  }
+  if (zW) {
+    b.artikel('hjul', 4, '2 met rem; plaat met 4 schroeven onder de poot');
+    b.infoRegel('Wielen', '4 zwenkwielen Ø50 (2 met rem)');
   }
 
   const lx = 2 * xo - 2 * px, ly = 2 * yo - 2 * py;

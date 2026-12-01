@@ -22,3 +22,17 @@ export const houtkist = maakKist({ // #27-klein / #84
   std: { lengte: 900, breedte: 500, hoogte: 500, plank: '22x95' },
   bereik: { lengte: [400, 1600], breedte: [300, 800], hoogte: [200, 800] },
 });
+
+export const opbergbank = maakKist({ // #16
+  id: 'opbergbank', naam: 'Bank met opbergruimte', sv: 'Förvaringsbänk', categorie: 'Tuin & terras', buiten: true, zitten: true,
+  beschrijving: 'Zitbank op zithoogte met klepdeksel: kussens en tuinspullen eronder. Tegen een muur zetten en kussens erop als rugleuning.',
+  std: { lengte: 1400, breedte: 450, hoogte: 450, plank: '28x120' },
+  bereik: { lengte: [800, 2000], breedte: [380, 550], hoogte: [400, 480] },
+});
+
+export const opbergkistje = maakKist({ // #68
+  id: 'opbergkistje', naam: 'Opbergkistje / broodtrommel', sv: 'Förvaringslåda / brödlåda', categorie: 'Keuken & eetkamer',
+  beschrijving: 'Klein kistje met klepdeksel voor brood, sjaals of speelgoed. Geschaafd grenen.',
+  std: { lengte: 450, breedte: 320, hoogte: 240, plank: '21x118' },
+  bereik: { lengte: [360, 700], breedte: [300, 450], hoogte: [200, 400] },
+});

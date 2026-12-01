@@ -120,6 +120,18 @@ groepen:
     doorsneden:
       - {maat: 27x27, zekerheid: hoog, type: rond ø27, prijs_per_m: 39.95}
 
+  bastu:
+    naam_nl: Saunalatten espen (asp) – harsvrij
+    naam_sv: Bastulav asp SHP
+    bron: Bygghemma/Bauhaus 2026-12-01 (± 130–146 kr/m)
+    opmerking: "Gebruik voor zitvlakken in de sauna geen vuren/grenen (hars, wordt heet)."
+    buiten: false
+    prijsfactor: 1.0
+    kleur: "#eadfc4"
+    lengtes: [1800, 2100, 2400, 2700, 3000]
+    doorsneden:
+      - {maat: 28x90, zekerheid: hoog, type: asp SHP, prijs_per_m: 135}
+
 platen:
   limfog_furu:
     naam_nl: Verlijmd grenen paneel (meubelpaneel)

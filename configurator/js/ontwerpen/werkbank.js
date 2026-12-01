@@ -1,5 +1,6 @@
 // Werkbank: poten met regels die aan de buitenkant op de poten geschroefd
 // worden (sterk, eenvoudig), tussenregels onder het blad, optionele onderplank.
+import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
 import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from './blad.js';
 
@@ -103,13 +104,11 @@ export default {
     if (p.onderplank) {
       const zTop = zb + wr, tsP = 22, wsP = 145;
       const binnen = 2 * (X - wl);
-      const n = Math.max(1, Math.floor((binnen + 5) / (wsP + 5)));
-      const sp = n > 1 ? (binnen - n * wsP) / (n - 1) : 0;
-      for (let i = 0; i < n; i++) {
-        const x0 = -(X - wl) + i * (wsP + sp);
-        b.blok({ naam: 'Onderplank', doorsnede: '22x145', min: [x0, -Y, zTop], max: [x0 + wsP, Y, zTop + tsP] });
+      for (const q of verdeelPlanken(-(X - wl), X - wl, wsP, 5)) {
+        const x0 = q.a0, wq = q.a1 - q.a0;
+        b.blok({ naam: 'Onderplank', doorsnede: '22x145', rip: q.rip, ripSneden: 1, min: [x0, -Y, zTop], max: [x0 + wq, Y, zTop + tsP] });
         for (const s of [1, -1]) for (const f of [0.3, 0.7])
-          b.schroef({ pos: [x0 + wsP * f, s * (Y - tr / 2), zTop + tsP], dir: [0, 0, -1], door: tsP, ontvang: wr, type: 'konstruktionsskruv5', label: 'onderplank–regel' });
+          b.schroef({ pos: [x0 + wq * f, s * (Y - tr / 2), zTop + tsP], dir: [0, 0, -1], door: tsP, ontvang: wr, type: 'konstruktionsskruv5', label: 'onderplank–regel' });
       }
       b.buiging({ naam: 'Onderplank (zware machine 50 kg)', L: 2 * Y - tr, t: tsP, w: wsP, n: 1, P: 500 });
     }

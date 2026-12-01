@@ -43,3 +43,11 @@ export const schoenenkast = maakKast({ // #30 (binnen)
   lastPerM: 0.1, lastNaam: 'schoenen',
   info: (p, wc) => [['Paar schoenen', `± ${Math.floor(wc / 170) * p.kolommen * p.rijen}`]],
 });
+
+export const dressoir = maakKast({ // #46
+  id: 'dressoir', naam: 'Dressoir / lage kast met deuren', sv: 'Skänk', categorie: 'Woonkamer',
+  beschrijving: 'Lage kast met klampdeuren per kolom, binnen een legplank. Ook als tv-meubel met dichte vakken.',
+  std: { breedte: 1500, hoogte: 800, diepte: 400, kolommen: 3, rijen: 2, onderkant: 'poten', pootHoogte: 120, legplank: '21x118', deuren: true },
+  bereik: { breedte: [800, 2400], hoogte: [500, 1000], diepte: [300, 550], kolommen: 5, rijen: 3 },
+  lastPerM: 0.3, lastNaam: 'servies (30 kg/m)',
+});
