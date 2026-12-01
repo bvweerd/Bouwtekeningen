@@ -77,7 +77,7 @@ export default {
     // hoofdeinde: verticale planken tussen de hoofdpoten, op twee dwarsregels
     if (p.hoofdeinde) {
       const x0 = -Xi;                                       // tegen de binnenkant van de hoofdpoten? → buitenkant kopbalk-zijde
-      const zr = [zBalkTop + 40, hHoofd - 120];
+      const zr = hHoofd - 120 >= zBalkTop + 40 + 70 + 20 ? [zBalkTop + 40, hHoofd - 120] : [Math.round((zBalkTop + 20 + hHoofd - 20) / 2 - 35)];   // laag hoofdeinde: één regel
       for (const z of zr) {
         b.blok({ naam: 'Regel hoofdeinde', doorsnede: '45x70', min: [x0, -(Yi - pt), z], max: [x0 + 45, Yi - pt, z + 70] });
         for (const s of [1, -1]) b.schroef({ pos: [x0 + 22.5, s * Yi, z + 35], dir: [0, -s, 0], door: pt, ontvang: 80, inslag: 60, type: 'konstruktionsskruv6', label: 'hoofdpoot–regel' }) ;
