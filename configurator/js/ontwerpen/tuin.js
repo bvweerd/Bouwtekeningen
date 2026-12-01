@@ -12,37 +12,68 @@ const bevParam = { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type:
 // ===================================================================== fietsenrek
 export const fietsenrek = { // #37
   id: 'fietsenrek', naam: 'Fietsenrek', sv: 'Cykelställ', categorie: 'Tuin & terras', buiten: true,
-  beschrijving: 'Vloerrek met wielgleuven: per fiets twee staande planken op twee onderregels.',
+  beschrijving: 'Vrijstaand rek: wielgleuven op de vloer en een achterregel op ± 40 cm waar het voorwiel tegenaan rust, op palen met schoren.',
   parameters: [
     { id: 'fietsen', label: 'Aantal fietsen', groep: 'Afmetingen', type: 'getal', min: 1, max: 8, stap: 1, standaard: 3 },
     { id: 'afstand', label: 'Hart-op-hart', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 350, max: 600, stap: 10, standaard: 400, hint: 'met stuur naast elkaar: ± 400; afwisselend hoog/laag: 350' },
     { id: 'gleuf', label: 'Breedte wielgleuf', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 45, max: 80, stap: 5, standaard: 60, hint: 'mountainbike 70–80' },
+    { id: 'hoogte', label: 'Hoogte achterregel', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 550, stap: 10, standaard: 400, hint: 'kinderfietsen ± 300' },
     matParam, bevParam,
     { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
-    const n = p.fietsen, a = p.afstand, g = p.gleuf;
-    const L = (n - 1) * a + 2 * (g / 2 + 45) + 200;
-    const yR = 160, rail = '45x95', wang = '45x145';
-    for (const s of [1, -1]) b.blok({ naam: 'Onderregel', doorsnede: rail, min: [-L / 2, s * yR - 47.5, 0], max: [L / 2, s * yR + 47.5, 45] });
+    const n = p.fietsen, a = p.afstand, g = p.gleuf, H = p.hoogte;
+    const L = (n - 1) * a + 2 * (g / 2 + 45) + 2 * 160;   // buitenkant eindregels
+    const rail = '45x95', wang = '45x145';
+    const yF = -180, yB = 180;                             // hart onderregels
+    const R = 220, h45 = 95 * Math.SQRT2;                  // schoor achter de paal
+    const yP0 = yB - 47.5, yP1 = yB + 47.5;                // paal staat op de achterste onderregel-lijn
+    // eindregels (dwars) met de onderregels ertussen
+    for (const s of [1, -1]) {
+      const x0 = s > 0 ? L / 2 - 45 : -L / 2;
+      b.blok({ naam: 'Eindregel', doorsnede: rail, min: [x0, yF - 47.5, 0], max: [x0 + 45, yP1 + R, 95], opmerking: 'achterste hoek schuin of rond afwerken' });
+      for (const y of [yF, yB]) b.schroef({ pos: [s * L / 2, y, 22.5], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'eindregel–onderregel' });
+      // paal op de eindregel
+      b.blok({ naam: 'Paal', doorsnede: rail, min: [x0, yP0, 95], max: [x0 + 45, yP1, H] });
+      for (const dy of [-25, 25]) b.schroef({ pos: [x0 + 22.5, yB + dy, 0], dir: [0, 0, 1], door: 95, ontvang: H - 95, inslag: 70, type: 'konstruktionsskruv6', label: 'eindregel–paal (van onderaf)' });
+      b.artikel('vinkel70', 1, 'paal op de eindregel (binnenkant)');
+      // schoor 45° achter de paal
+      const P = (dy, z) => [x0, yP1 + dy, z];
+      b.deel({ naam: 'Schoor', doorsnede: rail, poly: [P(0, 95 + R), P(0, 95 + R - h45), P(R - h45, 95), P(R, 95)], n: [1, 0, 0], as: norm([0, 1, -1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
+      b.schroef({ pos: [x0 + 22.5, yP1 + R - h45 / 2 - 10, 95 + 20], dir: [0, 0, -1], door: 30, ontvang: 95, inslag: 60, type: 'konstruktionsskruv6', label: 'schoor–eindregel' });
+      b.schroef({ pos: [x0 + 22.5, yP1 + 20, 95 + R - h45 / 2 - 10], dir: [0, -1, 0], door: 30, ontvang: 95, inslag: 50, type: 'konstruktionsskruv6', label: 'schoor–paal' });
+    }
+    // onderregels (langs) tussen de eindregels, plat
+    for (const y of [yF, yB]) b.blok({ naam: 'Onderregel', doorsnede: rail, min: [-L / 2 + 45, y - 47.5, 0], max: [L / 2 - 45, y + 47.5, 45], opmerking: 'plat' });
+    // achterregel tegen de voorkant van de palen
+    const yR0 = yP0 - 45;
+    b.blok({ naam: 'Achterregel', doorsnede: rail, min: [-L / 2, yR0, H - 95], max: [L / 2, yP0, H], opmerking: 'bovenkanten afronden' });
+    for (const s of [1, -1]) for (const dz of [-25, 25]) b.schroef({ pos: [s * (L / 2 - 22.5), yR0, H - 47.5 + dz], dir: [0, 1, 0], door: 45, ontvang: 95, inslag: 70, type: 'konstruktionsskruv6', label: 'achterregel–paal' });
+    // wangen (wielgleuven) op de onderregels
     for (let i = 0; i < n; i++) {
       const xc = -((n - 1) * a) / 2 + i * a;
       for (const e of [1, -1]) {
         const x0 = e > 0 ? xc + g / 2 : xc - g / 2 - 45;
-        b.blok({ naam: 'Wang', doorsnede: wang, min: [x0, -225, 45], max: [x0 + 45, 225, 190], opmerking: 'bovenhoeken afronden (R 30)' });
-        for (const s of [1, -1]) b.schroef({ pos: [x0 + 22.5, s * yR, 0], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 60, type: 'konstruktionsskruv6', label: 'onderregel–wang (van onderaf)' });
+        b.blok({ naam: 'Wang', doorsnede: wang, min: [x0, -260, 45], max: [x0 + 45, 220, 190], opmerking: 'voorste bovenhoek ruim afronden (R 60)' });
+        for (const y of [yF, yB]) b.schroef({ pos: [x0 + 22.5, y, 0], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 60, type: 'konstruktionsskruv6', label: 'onderregel–wang (van onderaf)' });
       }
     }
+    b.buiging({ naam: 'Achterregel (fiets leunt, 30 kg)', L: L - 45, t: 45, w: 95, n: 1, P: 300 });
     b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
-    b.maat('zij', [0, -225, 190], [0, 225, 190], 'h', 'boven', 0);
-    b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, 190], 'v', 'links', 0);
-    b.infoRegel('Buitenmaat', `${Math.round(L)} × 450 × 190 mm`);
-    b.stap('Zaag onderregels en wangen; rond de bovenhoeken van de wangen af (decoupeerzaag) en schuur.');
-    b.stap(`Teken op de onderregels de gleuven af (${g} mm, hart-op-hart ${a} mm).`);
-    b.stap('Zet de wangen ondersteboven op een vlakke vloer, leg de onderregels erop en schroef van onderaf door de regel in de wang.');
+    b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, H], 'v', 'links', 0);
+    b.maat('zij', [0, yF - 47.5, 0], [0, yP1 + R, 0], 'h', 'onder', 0);
+    b.maat('zij', [0, -260, 190], [0, 220, 190], 'h', 'boven', 0);
+    b.infoRegel('Buitenmaat', `${Math.round(L)} × ${Math.round(yP1 + R - (yF - 47.5))} × ${H} mm`);
+    b.infoRegel('Plaatsen', `${n} fietsen, hart-op-hart ${a} mm, gleuf ${g} mm`);
+    b.stap('Zaag eindregels, onderregels, palen, schoren, achterregel en wangen; rond de voorste bovenhoek van de wangen ruim af (decoupeerzaag) en schuur alle randen.');
+    b.stap('Schroef de onderregels tussen de eindregels (2 constructieschroeven per eind) en controleer de diagonalen.');
+    b.stap('Zet de palen op de eindregels (schroef van onderaf + hoekbeslag) en schroef de schoren erachter.');
+    b.stap('Schroef de achterregel tegen de voorkant van de palen.');
+    b.stap(`Teken de gleuven af (${g} mm, hart-op-hart ${a} mm) en schroef de wangen van onderaf door de onderregels.`);
   },
 };
+
 
 // ===================================================================== houtopslag
 export const houtopslag = { // #27

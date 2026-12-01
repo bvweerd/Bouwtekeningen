@@ -51,15 +51,15 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 | 29 | Kapbok / zaagbok (*sågbock*) | ★ | U | 45×95 | ✅ |
 | 30 | Laarzenrek / schoenenrek bij de voordeur | ★ | U | 45×45, 22×45 | ✅ |
 | 31 | Buitenkeuken / grilltafel | ★★★ | U | 45×95, 28×120 | 💡 |
-| 32 | Zandbak met zitranden en deksel | ★★ | U | 45×145, 28×120 | 💡 |
+| 32 | Zandbak met zitranden en deksel | ★★ | U | 45×145, 28×120 | ✅ |
 | 33 | Vogelhuisje / voederplank (*fågelholk*) | ★ | U | 22×145 | ✅ |
-| 34 | Insectenhotel | ★ | U | 22×145, 45×45 | 💡 |
+| 34 | Insectenhotel | ★ | U | 22×145, 45×45 | ✅ |
 | 35 | Pergola / schaduwdak boven het terras | ★★★ | U | 95×95, 45×145 | ✅ |
-| 36 | Plantenscherm / windscherm (*spaljé*) | ★★ | U | 45×45, 22×45 | 💡 |
+| 36 | Plantenscherm / windscherm (*spaljé*) | ★★ | U | 45×45, 22×45 | ✅ |
 | 37 | Fietsenrek | ★ | U | 45×95 | ✅ |
 | 38 | Tafel voor de sauna-veranda + bank | ★★ | U | 28×95, 45×70 | ✅ |
 | 39 | Steiger/zwemsteiger-bankje (*brygga*) | ★★ | U | 45×145, NTR/A | 💡 |
-| 40 | Kano-/kajakrek | ★★ | U | 45×95 | 💡 |
+| 40 | Kano-/kajakrek | ★★ | U | 45×95 | ✅ |
 
 ## Woonkamer
 

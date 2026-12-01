@@ -115,6 +115,7 @@ export default {
     let beta = rad(30), h = 0, zt = 0;
     const xb = xf - 2 * tf, xt = tf / 2, zb = supMid;
     for (let i = 0; i < 8; i++) { h = wf / Math.cos(beta); zt = Hc - h / 2; beta = Math.atan((zt - zb) / (xb - xt)); }
+    if (beta * 180 / Math.PI > 56) { b.melding('fout', `Schoor te steil (${Math.round(beta * 180 / Math.PI)}°): de tafel is te hoog t.o.v. de zitting of te kort. Lagere tafel, hogere zitting of kleinere overstek.`); b.afgebroken = true; return; }
     for (const f of frames) {
       const y0 = f > 0 ? 0 : -tf;
       const poly = [[f * xb, y0, zb - h / 2], [f * xb, y0, zb + h / 2], [f * xt, y0, zt + h / 2], [f * xt, y0, zt - h / 2]];
