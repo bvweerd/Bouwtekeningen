@@ -10,6 +10,7 @@ const r1 = (x) => Math.round(x * 10) / 10;
 export function maakStuklijst(delen) {
   const map = new Map();
   for (const d of delen) {
+    if (d.soort === 'bekleding') continue;               // dakbedekking e.d.: via artikelen
     const hk = [Math.abs(d.hoekA), Math.abs(d.hoekB)].map((h) => h.toFixed(1)).sort().join('/');
     const key = d.soort === 'plaat'
       ? `P|${d.groep}|${d.t}|${rnd(d.plaat.b)}|${rnd(d.plaat.l)}|${d.naam}`
@@ -288,7 +289,9 @@ export function maakBevestigingslijst(bev, cat, { lijm = 0, buiten = true, overi
 
 // ---------- afwerking ----------
 export function maakAfwerking(delen, cat, afwerkingId) {
-  const m2 = delen.reduce((s, d) => s + oppervlak(d), 0) / 1e6;
+  // d.afwerken === false: niet schilderen (regelwerk); d.afwerkFactor: deel van het oppervlak (bv. alleen buitenkant)
+  delen = delen.filter((d) => d.soort !== 'bekleding' && d.afwerken !== false);
+  const m2 = delen.reduce((s, d) => s + oppervlak(d) * (d.afwerkFactor ?? 1), 0) / 1e6;
   const regels = [];
   const a = cat.afw.afwerkingen[afwerkingId];
   if (a && afwerkingId !== 'geen') {

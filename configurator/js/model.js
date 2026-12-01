@@ -184,6 +184,18 @@ export class Bouwer {
   /**
    * Plaat (limfog/plywood) als as-parallel blok. b/l worden bepaald uit de maten.
    */
+  /**
+   * Bekleding (bv. dakshingels): alleen zichtbaar in 3D en op de tekening, niet in
+   * stuklijst/zaagplan/afwerking. Het materiaal komt via b.artikel() in de bestellijst.
+   * o: {naam, poly, n, as, t, kleur}
+   */
+  bekleding(o) {
+    const d = maakDeel({ ...o, soort: 'bekleding', groep: 'bekleding', w: o.w, lengte: o.lengte });
+    d.kleur = o.kleur ?? '#333333';
+    this.delen.push(d);
+    return d;
+  }
+
   plaat(o) {
     const m = sub(o.max, o.min).map(Math.abs);
     const iT = [0, 1, 2].find((i) => Math.abs(m[i] - o.dikte) < EPS);

@@ -21,6 +21,7 @@ import * as werkplaats from './werkplaats.js';
 import * as wand from './wand.js';
 import * as tuin from './tuin.js';
 import * as tuin2 from './tuin2.js';
+import * as berging from './berging.js';
 import * as decoratie from './decoratie.js';
 import * as varianten from './varianten.js';
 
@@ -37,7 +38,7 @@ export const ontwerpen = [
   ...Object.values(kisten),
   ...Object.values(rekken), kledingrek,
   bedframe, ...Object.values(vlonders), ...Object.values(werkplaats), ...Object.values(wand),
-  ...Object.values(tuin), ...Object.values(tuin2), ...Object.values(decoratie), ...Object.values(varianten),
+  ...Object.values(tuin), ...Object.values(tuin2), ...Object.values(berging), ...Object.values(decoratie), ...Object.values(varianten),
 ];
 
 export const CATEGORIEEN = ['Tuin & terras', 'Woonkamer', 'Keuken & eetkamer', 'Slaapkamer & kinderkamer', 'Opbergen', 'Werkplaats', 'Badkamer & sauna', 'Seizoen & decoratie'];

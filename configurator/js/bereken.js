@@ -32,7 +32,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   const kosten = maakKosten({ zaagplan, bevestiging, afwerking });
   const res = { ontwerp, params: p, cat, model: b, stuklijst, zaagplan, bevestiging, afwerking, kosten, grenzen: grenzen(b.delen) };
   // gewicht: volume × dichtheid (vuren/grenen ~480 kg/m³, geïmpregneerd vochtig ~600)
-  const dichtheid = (g) => (/tryck|trall/.test(g) ? 600 : 480);
+  const dichtheid = (g) => (g === 'bekleding' ? 2000 : /tryck|trall/.test(g) ? 600 : 480);   // bekleding: bitumen shingles ± 10 kg/m²
   res.gewicht = b.delen.reduce((t, d) => {
     let a = 0; const q = d.profiel;
     for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length]; a += x1 * y2 - x2 * y1; }

@@ -25,7 +25,7 @@ export function schatUren(res) {
   let m = MIN.opzet;
   const regels = [];
   const add = (label, min) => { if (min > 0.5) regels.push({ label, min }); m += min; };
-  const delen = res.model.delen;
+  const delen = res.model.delen.filter((d) => d.soort !== 'bekleding');
   const sneden = delen.reduce((t, d) => t + (Math.abs(d.hoekA) > 0.05 ? 0 : 1) + (Math.abs(d.hoekB) > 0.05 ? 0 : 1), 0);
   const schuin = delen.reduce((t, d) => t + (Math.abs(d.hoekA) > 0.05 ? 1 : 0) + (Math.abs(d.hoekB) > 0.05 ? 1 : 0), 0);
   add(`Aftekenen ${delen.length} onderdelen`, delen.length * MIN.aftekenen);

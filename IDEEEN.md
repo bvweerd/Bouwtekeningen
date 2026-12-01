@@ -60,6 +60,7 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 | 38 | Tafel voor de sauna-veranda + bank | ★★ | U | 28×95, 45×70 | ✅ |
 | 39 | Steiger/zwemsteiger-bankje (*brygga*) | ★★ | U | 45×145, NTR/A | 💡 |
 | 40 | Kano-/kajakrek | ★★ | U | 45×95 | ✅ |
+| 96 | Berghok tegen de garagemuur (*väggförråd*), 1–4 deuren, lessenaarsdak met shingles | ★★★ | U | 45×70, 22×95 ytterpanel, råspont, shingles | ✅ |
 
 ## Woonkamer
 

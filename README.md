@@ -28,7 +28,7 @@ python3 -m http.server 8000     # in de hoofdmap van deze repository
 (Een webserver is nodig omdat de configurator de catalogus-YAML inleest.
 Online kan het via GitHub Pages: Settings → Pages → deploy from branch, map `/`.)
 
-### Ontwerpen (62)
+### Ontwerpen (64)
 
 Alle afmetingen zijn instelbaar, net als (afhankelijk van het ontwerp) de houtmaten, het soort blad (losse planken, zelf verlijmd of plaat), de bevestiging en de afwerking.
 
@@ -38,7 +38,7 @@ Alle afmetingen zijn instelbaar, net als (afhankelijk van het ontwerp) de houtma
 | Woonkamer | Bijzettafel, TV-meubel, Kruk / opstapje, Plantentafel binnen, Salontafel, Voetenbank, Boekenkast, Platenkast (LP's), Haardhoutrek binnen, Ladderrek, Wandplank met consoles |
 | Keuken & eetkamer | Wijnrek, Eetbank, Eettafel, Keukenwandrek met haken, Kruidenrek |
 | Slaapkamer & kinderkamer | Kindertafel, Nachtkastje, Speelgoedkist, Kledingrek (open garderobe), Bedframe met lattenbodem |
-| Opbergen | Halbankje met schoenenrek, Schoenenkast (open), Vakkenkast / kubuskast, Opbergkist (schuur/terras) |
+| Opbergen | Halbankje met schoenenrek, Schoenenkast (open), Vakkenkast / kubuskast, Opbergkist (schuur/terras), Berghok tegen de muur, Berghok breed (4 deuren) |
 | Werkplaats | Werkbank, Rek voor restmateriaal, Voorraadstelling (schuur/kelder), Zaagbok / schraag |
 | Badkamer & sauna | Handdoekenladder, Douchemat / badmat van latten, Badkamerkrukje / douchebank, Tafel voor de sauna-veranda |
 | Seizoen & decoratie | Fotolijst / spiegellijst, Houten kerstboom, Kräftskiva-tafel (extra lang) |
@@ -52,7 +52,7 @@ Een nieuw ontwerp toevoegen: zie [PLAN.md §5](PLAN.md#5-een-nieuw-ontwerp-toevo
 ## Documenten
 
 - [PLAN.md](PLAN.md): aanpak, techniek, fasering
-- [IDEEEN.md](IDEEEN.md): ideeënlijst met 95 meubels, waarvan 60 in de configurator
+- [IDEEEN.md](IDEEEN.md): ideeënlijst met 96 meubels, waarvan 61 in de configurator
 - [catalogus/](catalogus/): Zweedse houtmaten, bevestigingsmiddelen, afwerkingen (+ prijzen)
 - [docs/ergonomie.md](docs/ergonomie.md): standaard zit- en tafelhoogtes
 - [docs/verbindingen.md](docs/verbindingen.md): schroeven, bouten, pocket holes, voorboren

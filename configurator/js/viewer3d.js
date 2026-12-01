@@ -76,9 +76,9 @@ export class Viewer {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
-      const kleur = new THREE.Color(res.cat.kleur(d.groep));
+      const kleur = new THREE.Color(d.soort === 'bekleding' ? d.kleur : res.cat.kleur(d.groep));
       const hsl = {}; kleur.getHSL(hsl);
-      kleur.setHSL(hsl.h, hsl.s, hsl.l * (0.94 + ((d.pos * 37) % 10) / 100));
+      kleur.setHSL(hsl.h, hsl.s, hsl.l * (0.94 + (((d.pos ?? 0) * 37) % 10) / 100));
       const mesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: kleur, roughness: 0.85, metalness: 0 }));
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.name = `${d.pos}_${d.naam}`;
