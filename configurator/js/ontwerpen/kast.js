@@ -220,6 +220,7 @@ function bouwMassief(p, b, preset) {
       b.blok({ naam: 'Achterregel', doorsnede: '21x69', min: [a, ya - dl.t, z1 - 69], max: [c, ya, z1] });
       b.blok({ naam: 'Achterregel', doorsnede: '21x43', min: [a, ya - dl.t, z0], max: [c, ya, zbot] });
     }
+    if (preset.kabelgat) for (let j = 0; j < k; j++) b.gat({ pos: [xL(j) + cw / 2, ya + tb, zPlank(0) + tp + hr / 2], dir: [0, -1, 0], d: 60, L: tb, label: 'kabelgat' });
     const nb = Math.max(1, Math.ceil((2 * X + 3) / (95 + 3) - 1e-6)), bb = (2 * X - (nb - 1) * 3) / nb;
     for (let i = 0; i < nb; i++) {
       const x0 = -X + i * (bb + 3);
@@ -278,7 +279,12 @@ function bouwMassief(p, b, preset) {
       const ka = xL(j) + 21 + 5, kb = xL(j) + cw - 21 - 5;   // binnen de draaglatten
       // onderste klamp in het onderste vak, bovenste klamp in het bovenste vak (nooit ter hoogte van een legplank)
       const zk0 = zPlank(0) + tp + 25, zk1 = zTop - dl.h - 25 - 69;
-      const zk = zk1 >= zk0 + 69 + 15 ? [zk0, zk1] : [zk0];
+      let zk = zk1 >= zk0 + 69 + 15 ? [zk0, zk1] : null;
+      if (!zk) {                                    // laag vak: twee klampen dicht bij elkaar in hetzelfde vak, anders melden
+        const zt = zPlank(0) + tp + 10, ze = (R > 1 ? zPlank(1) : zTop - dl.h) - 10;
+        zk = ze - zt >= 2 * 69 + 10 ? [zt, ze - 69] : [zk0];
+        if (zk.length === 1) b.melding('let op', 'Deur te laag voor twee klampen: één klamp + de schoor erop lijmen, of kies een hogere kast/minder rijen.');
+      }
       for (const z of zk) {
         b.blok({ naam: 'Deurklamp', doorsnede: '21x69', min: [ka, yv, z], max: [kb, yv + 21, z + 69] });
         for (const q of plankjesV(xa, xb)) { const xm = (q.a0 + q.a1) / 2; if (xm > ka + 10 && xm < kb - 10) b.schroef({ pos: [xm, yv + 21, z + 34.5], dir: [0, -1, 0], door: 21, ontvang: 21, inslag: 16, type: 'traskruv', label: 'klamp–deurplank (van binnen)' }); }

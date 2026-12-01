@@ -47,7 +47,7 @@ function bboxOverlap(a, b, marge = 1) {
 }
 
 export function controleer(res) {
-  const delen = res.model.delen;
+  const delen = res.model.delen.filter((d) => d.soort !== 'bekleding');   // dakbedekking, haken, wielen: alleen 3D/tekening
   const fouten = [];
   const melding = (type, tekst) => { if (!fouten.some((f) => f.tekst === tekst)) fouten.push({ type, tekst }); };
   const naam = (d) => `${d.naam} (pos ${d.pos})`;
@@ -99,6 +99,13 @@ export function controleer(res) {
         if (d) delenOpPad.add(d); else lucht++;
       }
       if (lucht > 1 || delenOpPad.size < 2) melding('fout', `Controle: bout (${f.label}) gaat niet volledig door hout.`);
+      // regel 6: een bout telt als verbindingsmiddel tussen elk paar opeenvolgende delen op zijn pad
+      const pad = [...delenOpPad];
+      for (let i = 0; i + 1 < pad.length; i++) for (const [a, c] of [[pad[i], pad[i + 1]], [pad[i + 1], pad[i]]]) {
+        const k = `${delen.indexOf(a)}|${delen.indexOf(c)}`;
+        const e = paren.get(k);
+        if (e) e.n++; else paren.set(k, { kop: a, ontvanger: c, n: 1, ruimte: false, bout: true });
+      }
       for (const d of delenOpPad) {
         const q = sub(f.pos, d.oorsprong);
         if (Math.abs(dot(f.dir, d.n)) > 0.98) {
@@ -156,8 +163,11 @@ export function verdubbelSchroeven(model) {
     if (!binnen(kop, p1) || !binnen(ontv, pE)) return false;
     // zijwaarts min. 4 mm van elke rand (geen schroef op een naad tussen twee delen)
     for (const o of [kop.U, kop.V]) for (const s of [4, -4]) if (!binnen(kop, add(p1, mul(o, s))) || !binnen(ontv, add(pE, mul(o, s)))) return false;
-    // niet door een derde onderdeel heen en geen 2 schroeven op dezelfde plek
-    return !model.bevestiging.some((g) => g !== f && len(sub(g.pos, pos)) < 12);
+    // niet door een derde onderdeel heen
+    for (let k = 2; k < f.L - 1; k += 3) { const p = add(pos, mul(f.dir, k)); if (delen.some((x) => x !== kop && x !== ontv && binnen(x, p, -0.5))) return false; }
+    // geen 2 schroeven op dezelfde plek en niet in een boorgat (oogbout, doorvoer)
+    if (model.bevestiging.some((g) => g !== f && len(sub(g.pos, pos)) < 12)) return false;
+    return !(model.gaten ?? []).some((g) => { const q = sub(pos, g.pos), a = dot(q, g.dir), r = len(sub(q, mul(g.dir, a))); return a > -f.L && a < g.L + f.L && r < g.d / 2 + 6; });
   };
   const groepen = new Map();
   const info = [];
@@ -190,7 +200,9 @@ export function verdubbelSchroeven(model) {
       const pa = add(f.pos, a), pc = add(f.pos, c2);
       if (!ok(f, pa, kop, ontv) || !ok(f, pc, kop, ontv) || len(sub(pa, pc)) < 4 * (f.d ?? 5)) continue;
       f.pos = pa;
-      model.bevestiging.push({ ...f, pos: pc });
+      const kopie = { ...f, pos: pc };
+      model.bevestiging.push(kopie);
+      for (const s of model.samenstellingen ?? []) if (s.bev.includes(f)) s.bev.push(kopie);   // ook op de deeltekening
       toegevoegd++;
       break;
     }

@@ -66,7 +66,9 @@ export const wandklaptafel = { // #18
     const kl = [-L / 2 + 60, L / 2 - 60 - 28];
     for (const [y0, y1] of plankjes(-D, 0, 120, 5)) {
       b.blok({ naam: 'Bladplank', doorsnede: '28x120', min: [-L / 2, y0, H - tb], max: [L / 2, y1, H], rip: rip(y1 - y0, 120), ripSneden: 1, opmerking: 'randen afronden' });
-      for (const x of kl) for (const y of y1 - y0 >= 60 ? [y0 + (y1 - y0) * 0.27, y0 + (y1 - y0) * 0.73] : [(y0 + y1) / 2]) if (y > -D + 30 && y < -50) b.schroef({ pos: [x + 14, y, H], dir: [0, 0, -1], door: tb, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'bladplank–klamp' });
+      const lo = Math.max(y0 + 8, -D + 28), hi = Math.min(y1 - 8, -53);   // deel van de plank boven de klamp
+      const ys2 = hi - lo >= 16 ? [lo + (hi - lo) * 0.2, lo + (hi - lo) * 0.8].map((v, k2, a) => (k2 === 1 && a[1] - a[0] < 16 ? Math.min(hi, a[0] + 16) : v)) : hi >= lo ? [(lo + hi) / 2] : [];
+      for (const x of kl) for (const y of ys2) b.schroef({ pos: [x + 14, y, H], dir: [0, 0, -1], door: tb, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'bladplank–klamp' });
     }
     for (const x of kl) b.blok({ naam: 'Klamp', doorsnede: '28x70', min: [x, -D + 20, H - tb - 70], max: [x + 28, -45, H - tb] });
     b.artikel('gangjarn75', 2, 'blad aan de muurregel (bovenkant)');

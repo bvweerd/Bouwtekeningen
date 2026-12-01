@@ -136,6 +136,11 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     const xs = hoeken.map((p) => p[0]), ys = hoeken.map((p) => p[1]);
     const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
     if (Math.min(w, h) > 0.3 || Math.max(w, h) < 1) continue;
+    // verborgen? zit er (ander) hout tussen de naad en de kijker
+    const mid = [0, 1, 2].map((i) => (n.min[i] + n.max[i]) / 2);
+    let verborgen = false;
+    for (let k = 3; k < 1500 && !verborgen; k += 5) { const p = add(mid, mul(V.d, -k)); verborgen = delen.some((d) => d !== n.a && d !== n.b && d.soort !== 'bekleding' && d.vlakken.every((v) => dot(sub(p, v.c), v.n) < -0.5)); }
+    if (verborgen) continue;
     const [x1, y1, x2, y2] = w >= h ? [Math.min(...xs), (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...xs), (Math.min(...ys) + Math.max(...ys)) / 2] : [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys), (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys)];
     out += line(x1, y1, x2, y2, 0.7, "stroke='#2e8b57' stroke-opacity='0.85'");
   }
@@ -445,7 +450,20 @@ function detail(res, r, x, y, s, breedte) {
     const [gx, gy] = map([g.u, g.v]);
     const rr = Math.max(0.7, (g.b.d * s) / 2);
     out += `<circle cx='${f(gx)}' cy='${f(gy)}' r='${f(rr)}' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>`;
-    out += maatlijn(map([0, 0]), map([g.u, g.v]), 'h', 'onder', 0, { x0: ox, x1: ox + Lu * s, y0: oy - Wv * s, y1: oy }, g.u);
+  }
+  // boorgaten die in het vlak van de tekening lopen (bv. verticaal door een regel): gestippeld (verborgen)
+  for (const g of res.model.gaten ?? []) {
+    if (Math.abs(dot(g.dir, d.n)) > 0.02) continue;
+    const q = sub(g.pos, d.oorsprong), t0 = dot(q, d.n);
+    if (t0 < -1 || t0 > d.t + 1) continue;
+    const u0 = dot(q, d.U), v0 = dot(q, d.V), du = dot(g.dir, d.U), dv = dot(g.dir, d.V);
+    const u1 = u0 + du * g.L, v1 = v0 + dv * g.L;
+    if (!inPoly([(u0 + u1) / 2, (v0 + v1) / 2], d.profiel)) continue;
+    const nu = -dv * g.d / 2, nv = du * g.d / 2;
+    for (const k of [1, -1]) { const [a1, b1] = map([u0 + k * nu, v0 + k * nv]), [a2, b2] = map([u1 + k * nu, v1 + k * nv]); out += line(a1, b1, a2, b2, 0.25, "stroke='#1d6b3a' stroke-dasharray='1 0.6'"); }
+    const [hx, hy] = map([(u0 + u1) / 2, (v0 + v1) / 2]);
+    out += txt(hx + 1.5, hy - 1, `Ø${g.d}`, { size: 2, fill: '#1d6b3a' });
+    boorgaten.push({ u: u0, v: v0, b: g });
   }
   if (boorgaten.length) {
     const g = boorgaten[0];
@@ -462,9 +480,11 @@ function detail(res, r, x, y, s, breedte) {
   }
   // maatvoering gaten (bouten): basismaat vanaf u=0 links onder
   let niveau = 0;
-  const us = [...new Set(bouten.map((g) => rnd(g.u)))].sort((a, b) => a - b);
+  // maatvoering bouten en boorgaten: elke positie op een eigen niveau (geen overlappende maatlijnen)
+  const mg = [...bouten, ...boorgaten];
+  const us = [...new Set(mg.map((g) => rnd(g.u)))].sort((a, b) => a - b);
   for (const u of us) {
-    const g = bouten.find((q) => rnd(q.u) === u);
+    const g = mg.find((q) => rnd(q.u) === u);
     out += maatlijn(map([0, 0]), map([g.u, g.v]), 'h', 'onder', niveau++, bb, g.u);
   }
   if (bouten.length) {

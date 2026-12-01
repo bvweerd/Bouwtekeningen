@@ -61,6 +61,7 @@ export class Viewer {
   toon(res) {
     // lege (afgekeurde) configuratie: het vorige model blijft staan, de app toont een melding
     if (!res.model.delen.length && this.model.children.length) { this.render(); return; }
+    if (res.model.delen.length) this.laatste = res;
     for (const g of [this.model, this.bev]) {
       g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
       g.clear();
@@ -136,6 +137,8 @@ export class Viewer {
   }
 
   passend(res) {
+    if (!res.model.delen.length) res = this.laatste ?? res;   // afgekeurde instelling: zicht op het laatst getoonde model
+    if (!res.model.delen.length) return;
     const { min, max } = res.grenzen;
     const diag = Math.hypot(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
     const afst = (diag / (2 * Math.tan((this.camera.fov * Math.PI) / 360))) * 1.15 / Math.min(1, this.camera.aspect);

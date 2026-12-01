@@ -8,7 +8,13 @@ export function verdeelPlanken(a0, a1, w, gap, min = 25) {
   let n = Math.ceil((S + gap) / (w + gap) - 1e-6);
   let laatste = S - (n - 1) * (w + gap);
   let g = gap;
-  if (laatste < min) { n -= 1; laatste = w; g = (S - n * w) / (n - 1); }
+  if (laatste < min) {
+    if (n === 2) {                                   // twee planken: beide even breed rippen, zodat het vlak vol is
+      const b2 = (S - gap) / 2;
+      return [{ a0, a1: a0 + b2, rip: b2 < w - 0.01 ? b2 : undefined }, { a0: a1 - b2, a1, rip: b2 < w - 0.01 ? b2 : undefined }];
+    }
+    n -= 1; laatste = w; g = (S - n * w) / (n - 1);
+  }
   const uit = [];
   let a = a0;
   for (let i = 0; i < n; i++) {

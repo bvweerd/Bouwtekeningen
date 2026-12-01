@@ -137,9 +137,9 @@ export class Bouwer {
    * hoort bij die samenstelling. Een tweede samenstelling met dezelfde naam telt
    * alleen mee in het aantal (wordt één keer getekend).
    */
-  begin(naam, toelichting = '') { this._sam = { naam, toelichting, start: this.delen.length, bstart: this.bevestiging.length }; }
+  begin(naam, toelichting = '') { (this._sam ??= []).push({ naam, toelichting, start: this.delen.length, bstart: this.bevestiging.length }); }
   eind() {
-    const s = this._sam; this._sam = null;
+    const s = this._sam?.pop();                    // stapel: geneste samenstellingen (bv. verlijmd blad binnen een frame) zijn toegestaan
     if (!s) return;
     const bestaand = this.samenstellingen.find((x) => x.naam === s.naam);
     if (bestaand) { bestaand.aantal++; return; }
@@ -219,6 +219,7 @@ export class Bouwer {
   bekleding(o) {
     const d = maakDeel({ ...o, soort: 'bekleding', groep: 'bekleding', w: o.w, lengte: o.lengte });
     d.kleur = o.kleur ?? '#333333';
+    d.kg = o.kg ?? 0;                               // gewicht expliciet (bv. shingles); 0 = verwaarloosbaar
     this.delen.push(d);
     return d;
   }

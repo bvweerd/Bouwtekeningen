@@ -41,7 +41,11 @@ export const kapstok = { // #55
     for (let i = 0; i < p.haken; i++) {           // haken zichtbaar in 3D (niet in de stuklijst), niet op een console
       let x = -L / 2 + (L / p.haken) * (i + 0.5);
       const c = xs.find((q) => Math.abs(q - x) < 30);
-      if (c !== undefined) x = c + (x >= c ? 30 : -30);
+      if (c !== undefined) {
+        const opz = Math.min(30, L / p.haken / 2 - 8);           // niet verder dan halverwege de buurhaak
+        x = c + (x >= c ? opz : -opz);
+      }
+      x = Math.max(-L / 2 + 12, Math.min(L / 2 - 12, x));
       b.bekleding({ naam: 'Haak', poly: [[x - 7, -21, zh + 40], [x + 7, -21, zh + 40], [x + 7, -21, zh + 90], [x - 7, -21, zh + 90]], n: [0, -1, 0], as: [0, 0, 1], t: 55, kleur: '#2a2a2a' });
     }
     b.artikel('krok', p.haken, `om de ${Math.round(L / p.haken)} mm op de hangplank`);
@@ -97,6 +101,7 @@ export const dienblad = { // #69
     for (const s of [1, -1]) {
       const x0 = s > 0 ? L / 2 - tk : -L / 2;
       b.blok({ naam: 'Kopstuk met greep', doorsnede: '15x95', min: [x0, -W / 2, 0], max: [x0 + tk, W / 2, 95], opmerking: 'greepgat 25 × 110 mm (2 gaten Ø25 + decoupeerzaag), bovenkant afronden', rip: undefined });
+      for (const dy of [-35, 35]) b.gat({ pos: [s > 0 ? L / 2 : -L / 2, dy, 65], dir: [-s, 0, 0], d: 25, L: tk, label: 'greepgat (2× Ø25, ertussen uitzagen)' });
       const y0 = s > 0 ? W / 2 - tk : -W / 2;
       b.blok({ naam: 'Zijrand', doorsnede: '15x69', min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y0 + tk, 50], rip: 50, opmerking: 'gerept op 50 mm' });
       for (const sy of [1, -1]) b.schroef({ pos: [s * L / 2, sy * (W / 2 - tk / 2), 25], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–zijrand (+ lijm)' });
@@ -172,6 +177,7 @@ export const skirek = { // #84
     b.blok({ naam: 'Stokkenregel', doorsnede: '45x95', min: [-L / 2, -45, zs], max: [L / 2, 0, zs + 95] });
     b.blok({ naam: 'Stokkenplank', doorsnede: '28x120', groepen: ['trall', 'tryckimpregnerat'], min: [-L / 2 + 45, -120, zs + 95], max: [L / 2 - 45, 0, zs + 123], opmerking: `${2 * n} gaten Ø 30 voor de stokken` });
     for (const x of [-L / 2 + 100, 0, L / 2 - 100]) b.schroef({ pos: [x, -22, zs + 123], dir: [0, 0, -1], door: 28, ontvang: 95, inslag: 40, type: 'konstruktionsskruv5', label: 'stokkenplank–regel' });
+    for (let i = 0; i < n; i++) for (const dx of [-20, 20]) b.gat({ pos: [-L / 2 + 30 + a / 2 + i * a + dx, -60, zs + 123], dir: [0, 0, -1], d: 30, L: 28, label: 'skistok' });
     // staande zijregels verbinden boven- en onderregel (één geheel, makkelijk op te hangen)
     for (const s of [1, -1]) {
       const x0 = s > 0 ? L / 2 - 45 : -L / 2;
@@ -277,6 +283,7 @@ export const adventskandelaar = { // #92
       const pts = Array.from({ length: 10 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 5), r * Math.sin((k * Math.PI) / 5), t]);
       b.bekleding({ naam: 'Kaars', poly: pts, n: [0, 0, 1], as: [1, 0, 0], t: 150 - i * 0, kleur: '#f4efe6' });
     }
+    for (let i = 0; i < 4; i++) b.gat({ pos: [-L / 2 + L / 8 + (i * L) / 4, 0, t], dir: [0, 0, -1], d: 40, L: 15, label: 'manchet' });
     b.artikel('ljuskopp', 4, 'metalen manchet, kaarsen staan nooit direct op het hout');
     b.melding('let op', 'Brandveiligheid: altijd metalen manchetten, kaarsen niet onbeheerd laten branden, blok op een onbrandbare onderzetter.');
     b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);

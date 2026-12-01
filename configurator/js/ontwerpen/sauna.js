@@ -33,7 +33,7 @@ export const saunabank = { // #86
       const xn = ix === xs.length - 1 ? x0 - 45 : x0 + 45;   // naastliggende laag (laatste spant: binnenkant)
       const xnb = ix === xs.length - 1 ? x0 - 45 : x0 + 90;  // buitenvlak van die laag (schroefkop)
       const dn = ix === xs.length - 1 ? 1 : -1;
-      b.begin('Spant', 'achterpoot, voorpoot en ligger(s); onderbank-ligger ernaast geschroefd');
+      b.begin(ix === xs.length - 1 ? 'Spant (eind, gespiegeld)' : 'Spant', ix === xs.length - 1 ? 'zoals de andere spanten, maar spantregel en onderbank-ligger aan de andere kant van de poten' : 'achterpoot, voorpoot en ligger(s); onderbank-ligger ernaast geschroefd');
       // bovenbank
       b.blok({ naam: 'Achterpoot', doorsnede: reg, min: [x0, -70, 0], max: [x0 + 45, 0, zLb - 70] });
       b.blok({ naam: 'Voorpoot boven', doorsnede: reg, min: [x0, -Db + 40, 0], max: [x0 + 45, -Db + 110, zLb - 70] });

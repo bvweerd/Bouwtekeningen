@@ -126,7 +126,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       for (const x0 of xs) b.schroef({ pos: Q(sm, x0 + 22.5, 20), dir: [0, sa, -ca], door: 20, ontvang: 95, inslag: 30, type: 'traskruv', label: 'råspont–spant' });
     }
     // onderlaag + shingles als bekleding (10 mm overstek voor/opzij)
-    b.bekleding({ naam: 'Shingles op onderlaag', poly: [Q(-10 / ca, -xD - 10, 20), Q(-10 / ca, xD + 10, 20), Q(Ls, xD + 10, 20), Q(Ls, -xD - 10, 20)], n: nD, as: [1, 0, 0], t: 5, kleur: '#2f3033' });
+    b.bekleding({ naam: 'Shingles op onderlaag', poly: [Q(-10 / ca, -xD - 10, 20), Q(-10 / ca, xD + 10, 20), Q(Ls, xD + 10, 20), Q(Ls, -xD - 10, 20)], n: nD, as: [1, 0, 0], t: 5, kleur: '#2f3033', kg: ((2 * xD + 20) * (Ls + 10)) / 1e6 * 11 });   // shingles + onderlaag ± 11 kg/m²
     const dakM2 = ((2 * xD + 20) * (Ls + 10)) / 1e6;
     b.artikel('underlagspapp', Math.ceil((dakM2 * 1.15) / 10), `${dakM2.toFixed(1).replace('.', ',')} m² dak + overlap; banen evenwijdig aan de dakrand, 10 cm overlap`);
     b.artikel('shingel', Math.ceil((dakM2 * 1.1) / 2), `${dakM2.toFixed(1).replace('.', ',')} m² + 10 % snijverlies en startrij`);

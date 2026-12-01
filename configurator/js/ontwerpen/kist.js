@@ -110,7 +110,11 @@ function bouwKist(p, b, preset) {
       // schroef in het deel van de plank dat boven de dekselregel ligt
       // 2 schroeven per regel (over de breedte van de plank), alleen boven de regel
       const lo = Math.max(y0 + 8, -latLen / 2 + 9), hi = Math.min(y0 + wEcht - 8, latLen / 2 - 9);
-      const yss = hi - lo < 0 ? [] : hi - lo < 16 ? [(lo + hi) / 2] : [Math.max(lo, y0 + wEcht * 0.28), Math.min(hi, y0 + wEcht * 0.72)].map((y, k, a) => (k === 1 && a[1] - a[0] < 16 ? Math.min(hi, a[0] + 16) : y));
+      // 2 schroeven binnen het deel van de plank dat op de regel ligt (lo..hi), bij voorkeur op 28 % en 72 % van de plank
+      const clamp = (y) => Math.min(hi, Math.max(lo, y));
+      let ya2 = clamp(y0 + wEcht * 0.28), yb2 = clamp(y0 + wEcht * 0.72);
+      if (yb2 - ya2 < 16) { ya2 = Math.max(lo, (lo + hi) / 2 - 8); yb2 = Math.min(hi, ya2 + 16); }
+      const yss = hi - lo < 0 ? [] : hi - lo < 16 ? [(lo + hi) / 2] : [ya2, yb2];
       if (!yss.length) b.melding('fout', 'Dekselplank ligt niet boven de dekselregels.');
       else for (const x of latX) for (const ys of yss) b.schroef({ pos: [x, ys, hb + t], dir: [0, 0, -1], door: t, ontvang: hl, type: schroef, label: 'dekselplank–regel' });
     }
