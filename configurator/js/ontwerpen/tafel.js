@@ -26,7 +26,8 @@ export function maakTafel(preset) {
     { id: 'lengte', label: 'Lengte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: b0.lengte[0], max: b0.lengte[1], stap: 10, standaard: s.lengte },
     { id: 'breedte', label: 'Breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: b0.breedte[0], max: b0.breedte[1], stap: 10, standaard: s.breedte },
     { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: b0.hoogte[0], max: b0.hoogte[1], stap: 10, standaard: s.hoogte, hint: preset.hoogteHint },
-    { id: 'overstek', label: 'Overstek blad', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 0, max: preset.maxOverstek ?? 100, stap: 5, standaard: s.overstek ?? 20 },
+    ...(preset.extraParameters ?? []),
+    { id: 'overstek', label: preset.overstekLabel ?? 'Overstek blad', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 0, max: preset.maxOverstek ?? 100, stap: 5, standaard: s.overstek ?? 20 },
     ...bladParameters({ binnen: !buiten, standaardType: s.bladType ?? (buiten ? 'planken' : 'verlijmd'), standaardDoorsnede: s.bladDoorsnede ?? (buiten ? '28x145' : '21x118'), doorsneden: buiten ? BLAD_BUITEN : BLAD_BINNEN, groep: preset.zitten ? 'Zitting' : 'Blad' })
       .map((x) => (x.id === 'bladRichting' ? { ...x, standaard: s.bladRichting ?? 'lengte' } : x)),
     ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
@@ -67,11 +68,11 @@ function bouwTafel(p, b, preset) {
   const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.breedte / 2, y1: p.breedte / 2, z: H - tt, buiten, naam: preset.zitten ? 'Zitplank' : 'Bladplank', overstek: p.overstek });
   const nBlad1 = b.delen.length;
   const L = blad.x1 - blad.x0, B = blad.y1 - blad.y0;
-  let ovX = ov, ovY = ov;
+  let ovX = preset.zijOverstek0 ? 0 : ov, ovY = ov;
   if (blad.type === 'planken') {
     const pl = blad.planken, wpl = Math.min(pl[0].a1 - pl[0].a0, pl[pl.length - 1].a1 - pl[pl.length - 1].a0);   // buitenste planken
     const maxOv = Math.max(0, Math.floor(wpl - terug - tz / 2 - 8));
-    if (blad.richting === 'breedte' && ov > maxOv) { ovX = maxOv; b.melding('info', `Overstek aan de korte kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
+    if (blad.richting === 'breedte' && ovX > maxOv) { ovX = maxOv; b.melding('info', `Overstek aan de korte kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
     if (blad.richting === 'lengte' && ov > maxOv) { ovY = maxOv; b.melding('info', `Overstek aan de lange kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
   }
   const xo = L / 2 - ovX, yo = B / 2 - ovY;
@@ -204,6 +205,8 @@ function bouwTafel(p, b, preset) {
   b.buiging({ naam: `Zarge lang (${last.naam})`, L: lx, t: wz, w: tz, n: 2, P: last.P });
   // zwaartepunt van iemand die op het uiteinde zit ligt ± 150 mm binnen de rand
   if (preset.zitten) (b.kantel ??= []).push({ naam: 'op het uiteinde zitten', P: 1000, armLast: Math.max(0, L / 2 - 150 - xo), armGewicht: xo, advies: 'Kleinere overstek aan de korte kanten.' });
+
+  preset.na?.(p, b, { xo, yo, px, py, hp, H, tt, L, B, buiten });
 
   // ---- maten ----
   b.maat('voor', [-L / 2, 0, H], [L / 2, 0, H], 'h', 'boven', 0);
