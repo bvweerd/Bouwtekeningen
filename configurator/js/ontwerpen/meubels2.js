@@ -189,7 +189,7 @@ export const containerberging = { // #26
       const yk = yv - 44, zk = [zd0 + 120, zd1 - 120 - 95];
       for (const z of zk) {
         b.blok({ naam: 'Deurklamp', doorsnede: lat, min: [xa + 30, yk, z], max: [xb - 30, yk + 22, z + 95] });
-        for (const [x0, x1] of plankjes(xa, xb, 95, 8)) { const xm = (x0 + x1) / 2; if (xm > xa + 40 && xm < xb - 40) b.schroef({ pos: [xm, yk, z + 47.5], dir: [0, 1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'klamp–deurlat (van binnen)' }); }
+        for (const [x0, x1] of plankjes(xa, xb, 95, 8)) { const xm = (x0 + x1) / 2; if (xm > xa + 40 && xm < xb - 40) b.schroef({ pos: [xm, yv, z + 47.5], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurlat–klamp (van binnen)' }); }
       }
       const xl = xa + 30, xr = xb - 30, z0 = zk[0] + 95, z1 = zk[1], hk = Math.atan2(z1 - z0, xr - xl), h = 95 / Math.cos(hk);
       b.deel({ naam: 'Deurschoor', doorsnede: lat, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hk * 180 / Math.PI).toFixed(1), hoekB: +(90 - hk * 180 / Math.PI).toFixed(1) });

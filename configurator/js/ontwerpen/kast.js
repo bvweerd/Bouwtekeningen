@@ -154,7 +154,7 @@ function bouwMassief(p, b, preset) {
   const B = p.breedte, D = p.diepte, H = p.hoogte, k = p.kolommen, R = p.rijen, X = B / 2;
   const tb = 15, rd = '15x95';                          // planken achterwand / zijkant
   const ov = 15;                                        // overstek bovenblad
-  const zbot = p.onderkant === 'poten' ? Math.max(60, p.pootHoogte) : p.onderkant === 'plint' ? 100 : 60;
+  const zbot = p.onderkant === 'poten' ? Math.max(60, p.pootHoogte) : p.onderkant === 'plint' ? 120 : 60;   // plint: 77 mm hoog onder de draaglatten
   const cw = (B - (k + 1) * ps) / k;                    // tussen de staanders
   const zTop = H - tp;                                  // onderkant bovenblad
   const hr = (zTop - zbot - R * tp) / R;                // vrije hoogte per vak (incl. draaglat bovenin)
@@ -311,13 +311,22 @@ function bouwMassief(p, b, preset) {
     }
     b.melding('info', 'Klampdeuren: de klampen houden de planken recht. Een magneetsnapper bovenin houdt de deur dicht.');
   }
-  // plint voor
+  // plint: tussen de staanders (die als pootjes doorlopen), 15 mm terugliggend, voor en aan beide zijkanten;
+  // met pocket-schroeven aan de binnenkant in de staanders (onzichtbaar)
   if (p.onderkant === 'plint') {
-    const xp = X + (p.zijkant === 'dicht' ? tb : 0);
-    b.blok({ naam: 'Plint', doorsnede: '21x95', min: [-xp, yv - 21, 0], max: [xp, yv, 95] });
-    for (let j = 0; j <= k; j++) {
-      const xs = j === 0 ? -X + ps / 2 : xL(j - 1) + cw + ps / 2;
-      b.schroef({ pos: [xs, yv - 21, 47.5], dir: [0, 1, 0], door: 21, ontvang: pd, inslag: 25, type: 'traskruv', label: 'plint–staander' });
+    const hP = zbot - dl.h, terug = 15, tP = 21;
+    const pocket = (pos, dir, naam) => { for (const dz of [hP * 0.3, hP * 0.7]) b.schroef({ pos: [pos[0], pos[1], dz], dir, door: 12, inslag: 25, ontvang: 45, type: 'snedskruv', label: `${naam}–staander (pocket, binnenkant)` }); };
+    for (let j = 0; j < k; j++) {
+      const a = xL(j), c = a + cw;
+      b.blok({ naam: 'Plint voor', doorsnede: '21x95', rip: hP < 94.99 ? hP : undefined, ripSneden: 1, min: [a, yv + terug, 0], max: [c, yv + terug + tP, hP], opmerking: `tussen de staanders, ${terug} mm terug` });
+      pocket([a + 12, yv + terug + tP / 2], [-1, 0, 0], 'plint');
+      pocket([c - 12, yv + terug + tP / 2], [1, 0, 0], 'plint');
+    }
+    for (const sx of [1, -1]) {
+      const x0 = sx > 0 ? X - terug - tP : -X + terug;
+      b.blok({ naam: 'Plint zij', doorsnede: '21x95', rip: hP < 94.99 ? hP : undefined, ripSneden: 1, min: [x0, yv + pd, 0], max: [x0 + tP, ya - pd, hP], opmerking: `tussen voor- en achterstaander, ${terug} mm terug` });
+      pocket([x0 + tP / 2, yv + pd + 12], [0, -1, 0], 'plint zij');
+      pocket([x0 + tP / 2, ya - pd - 12], [0, 1, 0], 'plint zij');
     }
   }
 
@@ -347,5 +356,5 @@ function bouwMassief(p, b, preset) {
   b.stap('Zet de frames rechtop, leg de legplanken op de draaglatten en schroef ze vast (voorboren, koppen verzinken). Controleer haaksheid met de diagonalen.');
   if (p.achterwand) b.stap('Schroef de achterregels tussen de draaglatten en zet de achterwandplanken erop (3 mm spleet, schroef in regels en legplanken) – dit maakt de kast stijf.');
   if (p.zijkant === 'dicht') b.stap('Plaats de zijregels (pocket-schroeven of lijm + schroef schuin) en schroef de zijplanken erop.');
-  b.stap(`Schroef het bovenblad op de staanders (${ov} mm overstek), verzink de koppen en stop ze met houtplugjes.` + (p.onderkant === 'plint' ? ' Schroef de plint voor tegen de staanders.' : ''));
+  b.stap(`Schroef het bovenblad op de staanders (${ov} mm overstek), verzink de koppen en stop ze met houtplugjes.` + (p.onderkant === 'plint' ? ' Zet de plinten tussen de staanders (voor per vak en aan de zijkanten), 15 mm terug, met pocket-schroeven aan de binnenkant.' : ''));
 }

@@ -197,7 +197,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       const zK = [zD0 + 150, zDeurTop - 150 - 95];
       for (const z of zK) {
         b.blok({ naam: 'Deurklamp', doorsnede: bekl, min: [xi0, yk, z], max: [xi1, yk + 22, z + 95], opmerking: 'randen afronden' });
-        for (const [x0, x1] of plankjes(xa, xb, 2)) { const lo = Math.max(x0, xi0) + 12, hi = Math.min(x1, xi1) - 12; if (hi >= lo) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ pos: [xm, yk, z + 47.5], dir: [0, 1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'klamp–deurplank (van binnen vastzetten)' }); }
+        for (const [x0, x1] of plankjes(xa, xb, 2)) { const lo = Math.max(x0, xi0) + 12, hi = Math.min(x1, xi1) - 12; if (hi >= lo) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ pos: [xm, yv, z + 47.5], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurplank–klamp (van binnen)' }); }
       }
       // schoor: van onder aan de scharnierkant naar boven aan de slotkant (drukstaaf)
       const xl = scharnierLinks ? xi0 : xi1, xr = scharnierLinks ? xi1 : xi0;
