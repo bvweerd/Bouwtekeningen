@@ -1,6 +1,6 @@
 // Gedeelde hulpfunctie: een vlak vullen met planken.
 // Volle planken met een vaste spleet; de laatste plank wordt in de lengte gerept
-// zodat het vlak helemaal vol is. Een reststrook < min wordt over de spleten verdeeld.
+// zodat het vlak helemaal vol is. Is die reststrook < min, dan worden de laatste twee planken gelijk gerept.
 // Geeft [{ a0, a1, rip }] terug (rip = gerepte breedte of undefined).
 export function verdeelPlanken(a0, a1, w, gap, min = 25) {
   const S = a1 - a0;
@@ -13,7 +13,10 @@ export function verdeelPlanken(a0, a1, w, gap, min = 25) {
       const b2 = (S - gap) / 2;
       return [{ a0, a1: a0 + b2, rip: b2 < w - 0.01 ? b2 : undefined }, { a0: a1 - b2, a1, rip: b2 < w - 0.01 ? b2 : undefined }];
     }
-    n -= 1; laatste = w; g = (S - n * w) / (n - 1);
+    // laatste twee planken gelijk rippen (spleten blijven gelijk, geen smal reepje)
+    const b2 = (w + laatste) / 2, uit = [];
+    for (let i = 0; i < n; i++) { const a = a0 + i * (w + gap) - (i === n - 1 ? w - b2 : 0), b = i >= n - 2 ? b2 : w; uit.push({ a0: a, a1: a + b, rip: b < w - 0.01 ? b : undefined }); }
+    return uit;
   }
   const uit = [];
   let a = a0;

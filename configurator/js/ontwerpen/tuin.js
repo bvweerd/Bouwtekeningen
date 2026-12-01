@@ -1,5 +1,6 @@
 // Tuinconstructies: fietsenrek, houtopslag (vedförråd), pergola, vogelhuisje.
 import { verdeelPlanken } from './verdeel.js';
+import { druiprand } from './dak.js';
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
 
@@ -152,7 +153,13 @@ export const houtopslag = { // #27
       for (const x0 of spX) b.schroef({ pos: [x0 + 22.5, P0[1] + sm * dir[1] + td * nrm[1], P0[2] + sm * dir[2] + td * nrm[2]], dir: [0, -st, -ct], door: td, ontvang: 95, type: 'konstruktionsskruv5', label: 'dakbeschot–spoor' });
     }
     const dakM2 = ((L + 200) * sLen) / 1e6;
-    b.infoRegel('Dakbedekking', `± ${dakM2.toFixed(1).replace('.', ',')} m² takpapp (+ 10 % overlap) en daktrimmen`);
+    // dakleer (ytpapp) over het beschot en een druiprand rondom (water druipt vrij van het hout af)
+    const Qh = (s2, x, h = 0) => [x, P0[1] + s2 * dir[1] + h * nrm[1], P0[2] + s2 * dir[2] + h * nrm[2]];
+    b.bekleding({ naam: 'Dakleer (ytpapp)', poly: [Qh(-10, -L / 2 - 110, td), Qh(-10, L / 2 + 110, td), Qh(sLen + 10, L / 2 + 110, td), Qh(sLen + 10, -L / 2 - 110, td)], n: nrm, as: [1, 0, 0], t: 3, kleur: '#2f3033', kg: dakM2 * 4 });
+    druiprand(b, Qh, { s0: 0, s1: sLen, x0: -L / 2 - 100, x1: L / 2 + 100, hTop: td + 3, flap: 45, randen: ['begin', 'eind', 'links', 'rechts'], dir });
+    b.artikel('ytpapp', Math.ceil((dakM2 * 1.15) / 8), `${dakM2.toFixed(1).replace('.', ',')} m² + overlap, banen evenwijdig aan de lage rand`);
+    b.artikel('takpappspik', 1, 'dakleer en druiprand vastnagelen');
+    b.infoRegel('Dakbedekking', `± ${dakM2.toFixed(1).replace('.', ',')} m² dakleer (ytpapp) met druiprand rondom`);
     // achterwand en zijwanden: liggende latten 28×70 met 25 mm spleet
     const latW = '28x70', gapW = 25;
     const wand = (naam, maak) => { for (let z = 150; z + 70 < zBA - 160; z += 70 + gapW) maak(z); void naam; };
@@ -185,7 +192,7 @@ export const houtopslag = { // #27
     b.stap('Schroef de bovenbalken op de palen en zet ze extra vast met hoekbeslag.');
     b.stap('Schroef de vloerbalken tussen de palen en leg de vloerlatten met 15 mm spleet.');
     b.stap('Zaag de sporen met verticale uiteinden onder de dakhelling en schroef ze op de bovenbalken (om de ± 600 mm).');
-    b.stap('Schroef het dakbeschot op de sporen, leg takpapp met overlap en zet daktrimmen langs de randen.');
+    b.stap('Schroef het dakbeschot op de sporen. Spijker eerst de druiprand langs de randen, leg dan het dakleer (vanaf de lage kant, 10 cm overlap) erover en nagel het vast.');
     b.stap('Schroef de wandlatten met 25 mm spleet aan de achter- (en zij)kant – ventilatie houdt het hout droog.');
   },
 };
@@ -311,6 +318,8 @@ export const vogelhuisje = { // #33
     const Q = (s2, x, h = 0) => [x, P0[1] + s2 * d[1] + h * nrm[1], P0[2] + s2 * d[2] + h * nrm[2]];
     for (const [x0, x1] of [[-xd, 0], [0, xd]]) b.deel({ naam: 'Dakplank', doorsnede: '22x95', poly: [Q(0, x0), Q(0, x1), Q(Ls, x1), Q(Ls, x0)], n: nrm, as: [0, ct, st], lengte: Ls, hoekA: p.dakhelling, hoekB: p.dakhelling, rip: xd < 94.99 ? xd : undefined, ripSneden: 1, opmerking: 'naad wordt afgedekt met dakleer' });
     b.bekleding({ naam: 'Dakleer', poly: [Q(-5, -xd - 5, t), Q(-5, xd + 5, t), Q(Ls, xd + 5, t), Q(Ls, -xd - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
+    // dakleer rondom 15 mm omgevouwen over de kopse kanten (werkt als druiprand)
+    druiprand(b, Q, { s0: -5, s1: Ls, x0: -xd - 5, x1: xd + 5, hTop: t + 2, flap: 17, randen: ['begin', 'eind', 'links', 'rechts'], dir: d, artikel: false, label: 'Dakleer (omgevouwen rand)' });
     for (const x of [-w / 2 + t / 2, -w / 4, w / 4, w / 2 - t / 2]) for (const y of [yF + t / 2, D / 2 + t / 2]) b.schroef({ pos: Q((y - ya) / ct, x, t), dir: [0, st, -ct], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achterkant' });
     // invlieggat (zichtbaar in 3D) en ophanglat achter
     const zg = hf - 70, R = gat / 2;

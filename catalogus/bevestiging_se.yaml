@@ -95,6 +95,7 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   # dak en deuren (berghok) – Hornbach/Bauhaus 2026-12-01; "indicatief" = geschat
   shingel:      {naam_nl: "Takshingel rechthoekig, zwart, 2 m² per pak", naam_sv: "Takshingel Precit rektangulär svart 2 m²/pkt", prijs_st: 238, opmerking: "Hornbach 119 kr/m²; min. dakhelling 14°"}
   underlagspapp: {naam_nl: "Onderlaag dakleer YAP 2200, rol 0,67 × 15 m (± 10 m²)", naam_sv: "Underlagspapp YAP 2200 0,67×15 m", prijs_st: 419, opmerking: "Hornbach/Bauhaus ± 400–430 kr"}
+  ytpapp:       {naam_nl: "Toplaag dakleer (ytpapp) YEP 2500, rol 1 × 8 m", naam_sv: "Ytpapp YEP 2500 1×8 m", prijs_st: 649, opmerking: "Byggmax/Bauhaus indicatief; enkellaags op kleine daken"}
   takpappspik:  {naam_nl: "Dakleernagels thermisch verzinkt 2,8 × 20 mm, 1 kg", naam_sv: "Takpappspik varmförzinkad 2,8×20 mm 1 kg", prijs_st: 99, opmerking: "indicatief"}
   droppkant:    {naam_nl: "Druiplijst / vindskivebeslag, zwart staal, 2 m", naam_sv: "Droppkantsplåt svart 2 m", prijs_st: 89, opmerking: "indicatief"}
   overfallshake: {naam_nl: "Overvalsluiting met hangslotoog, verzinkt", naam_sv: "Överfallshake förzinkad", prijs_st: 59, opmerking: "indicatief"}

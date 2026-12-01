@@ -2,6 +2,7 @@
 // Z-deuren aan de voorkant en een lessenaarsdak (hoog tegen de muur, laag aan de
 // voorkant) van råspont met onderlaag en shingles.
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
+import { druiprand } from './dak.js';
 import { rad, norm } from '../model.js';
 
 const GROEPEN = ['tryckimpregnerat', 'panel', 'trall'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall
@@ -131,7 +132,8 @@ export const berghok = { // #26-variant: berging tegen de garage
     b.artikel('underlagspapp', Math.ceil((dakM2 * 1.15) / 10), `${dakM2.toFixed(1).replace('.', ',')} m² dak + overlap; banen evenwijdig aan de dakrand, 10 cm overlap`);
     b.artikel('shingel', Math.ceil((dakM2 * 1.1) / 2), `${dakM2.toFixed(1).replace('.', ',')} m² + 10 % snijverlies en startrij`);
     b.artikel('takpappspik', 1, '± 4 nagels per shingle-strook + onderlaag');
-    b.artikel('droppkant', Math.ceil((2 * xD + 2 * Ls) / 1900), 'voorkant en zijkanten van het dak');
+    // druiprand over de voorkant (lage kant, boven de boeiboord) en langs de zijkanten (over de windveer)
+    druiprand(b, Q, { s0: 0, s1: Ls, x0: -xD - 10, x1: xD + 10, hTop: 25, flap: 50, randen: ['begin', 'links', 'rechts'], dir: dS });
     // boeiboord voor op de spantkoppen
     b.blok({ naam: 'Boeiboord', doorsnede: bekl, min: [-xD + 30, yf - 22, zT(yf) - 95], max: [xD - 30, yf, zT(yf)] });
     for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, yf - 22, zT(yf) - 47.5], dir: [0, 1, 0], door: 22, ontvang: 300, inslag: 40, type: 'traskruv', label: 'boeiboord–spant' });
@@ -195,7 +197,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       const zK = [zD0 + 150, zDeurTop - 150 - 95];
       for (const z of zK) {
         b.blok({ naam: 'Deurklamp', doorsnede: bekl, min: [xi0, yk, z], max: [xi1, yk + 22, z + 95], opmerking: 'randen afronden' });
-        for (const [x0, x1] of plankjes(xa, xb, 2)) { const xm = (x0 + x1) / 2; if (xm > xi0 + 10 && xm < xi1 - 10) b.schroef({ pos: [xm, yk, z + 47.5], dir: [0, 1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'klamp–deurplank (van binnen vastzetten)' }); }
+        for (const [x0, x1] of plankjes(xa, xb, 2)) { const lo = Math.max(x0, xi0) + 12, hi = Math.min(x1, xi1) - 12; if (hi >= lo) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ pos: [xm, yk, z + 47.5], dir: [0, 1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'klamp–deurplank (van binnen vastzetten)' }); }
       }
       // schoor: van onder aan de scharnierkant naar boven aan de slotkant (drukstaaf)
       const xl = scharnierLinks ? xi0 : xi1, xr = scharnierLinks ? xi1 : xi0;
@@ -203,6 +205,11 @@ export const berghok = { // #26-variant: berging tegen de garage
       const hoek = Math.atan2(z1 - z0, Math.abs(xr - xl));
       const h = 95 / Math.cos(hoek);
       b.deel({ naam: 'Deurschoor', doorsnede: bekl, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hoek * 180 / Math.PI).toFixed(1), hoekB: +(90 - hoek * 180 / Math.PI).toFixed(1), opmerking: 'loopt van onder aan de scharnierkant naar boven aan de slotkant' });
+      // schoor: van binnenuit door elke deurplank in de schoor
+      for (const [x0, x1] of plankjes(xa, xb, 2)) {
+        const xm = Math.min(Math.max((x0 + x1) / 2, Math.min(xl, xr) + 25), Math.max(xl, xr) - 25), zc = z0 + h / 2 + ((xm - xl) / (xr - xl)) * (z1 - z0 - h);
+        if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurplank–schoor (van binnen)' });
+      }
       b.artikel('tgangjarn', zDeurTop - zD0 > 1600 ? 3 : 2, 'over de klampen, op stijl of tussenstijl');
       b.artikel('dorrgrepp', 1, '');
       b.eind();

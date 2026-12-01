@@ -1,6 +1,9 @@
 // Tuin, deel 2: zandbak, spaljé (plantenscherm), insectenhotel, kano-/kajakrek.
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
+import { verdeelPlanken } from './verdeel.js';
+import { druiprand } from './dak.js';
+import { binnen as binnenDeel } from '../controle.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
@@ -72,17 +75,21 @@ export const zandbak = { // #32
     if (p.deksel) {
       const lp = '34x145', tl = 34, g = 5, zD = Hw + t;
       for (const s of [-1, 1]) {
-        const xa = s < 0 ? -Xo : 3, xb = s < 0 ? -3 : Xo;
-        const S = xb - xa, n = Math.ceil((S + g) / (145 + g) - 1e-6), bw = (S - (n - 1) * g) / n;
+        // deksel ligt op de zitrand maar laat aan de kopse kanten 60 mm rand vrij: zo ligt ook de buitenste
+        // plank nog over de klampen (die binnen de rand vallen) en is elke plank vastgeschroefd
+        const Xd = Xi + Math.max(0, w - 60);
+        const xa = s < 0 ? -Xd : 3, xb = s < 0 ? -3 : Xd;
+        const pls = s < 0 ? verdeelPlanken(xa, xb, 145, g, 70) : verdeelPlanken(xa, xb, 145, g, 70).map((q) => ({ a0: xa + xb - q.a1, a1: xa + xb - q.a0, rip: q.rip }));
         const cy = [-(Yi - 70), Yi - 70];
         const kx0 = s < 0 ? -Xi + 15 : 20, kx1 = s < 0 ? -20 : Xi - 15;
         for (const c of cy) b.blok({ naam: 'Dekselklamp', doorsnede: '28x70', min: [kx0, c - 35, Hw], max: [kx1, c + 35, zD] });
-        for (let i = 0; i < n; i++) {
-          const x0 = xa + i * (bw + g);
-          b.blok({ naam: 'Dekselplank', doorsnede: lp, rip: bw < 144.99 ? bw : undefined, ripSneden: 1, min: [x0, -Yo, zD], max: [x0 + bw, Yo, zD + tl] });
-          for (const c of cy) if (x0 + bw / 2 > kx0 + 10 && x0 + bw / 2 < kx1 - 10) b.schroef({ pos: [x0 + bw / 2, c, zD + tl], dir: [0, 0, -1], door: tl, ontvang: t, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' });
+        for (const q of pls) {
+          const x0 = q.a0, bw = q.a1 - q.a0;
+          b.blok({ naam: 'Dekselplank', doorsnede: lp, rip: q.rip, ripSneden: 1, min: [x0, -Yo, zD], max: [x0 + bw, Yo, zD + tl] });
+          const xs = Math.min(Math.max(x0 + bw / 2, kx0 + 12), kx1 - 12);
+          for (const c of cy) if (xs > x0 + 12 && xs < x0 + bw - 12) for (const dy of [-17, 17]) b.schroef({ pos: [xs, c + dy, zD + tl], dir: [0, 0, -1], door: tl, ontvang: t, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' });
         }
-        b.buiging({ naam: 'Dekselplank (kind van 25 kg zit erop)', L: 2 * Yi + w, t: tl, w: Math.min(145, bw), n: 1, P: 250 });
+        b.buiging({ naam: 'Dekselplank (kind van 25 kg zit erop)', L: 2 * Yi + w, t: tl, w: Math.min(...pls.map((q) => q.a1 - q.a0)), n: 1, P: 250 });
       }
       b.infoRegel('Deksel', 'twee losse helften; de klampen vallen binnen de zitrand zodat het deksel niet verschuift');
       b.melding('info', 'Het deksel is een afdekking, geen speelvloer: niet op staan of springen.');
@@ -136,7 +143,7 @@ export const spalje = { // #36
     const rechthoek = [[xa, za], [xb, za], [xb, zb], [xa, zb]];
     const d = p.ruit, half = 22.5;
     const lagen = [{ y0: pf - 28, richting: [1, 1] }, { y0: pf - 56, richting: [1, -1] }];
-    const middens = [];
+    const middens = [], laag2 = [];
     const binnen = (x, z) => x >= xa - 0.1 && x <= xb + 0.1 && z >= za - 0.1 && z <= zb + 0.1;
     for (const [li, laag] of lagen.entries()) {
       const r = norm([laag.richting[0], 0, laag.richting[1]]);
@@ -152,11 +159,15 @@ export const spalje = { // #36
         const langs = poly.map((q) => q[0] * dir2[0] + q[1] * dir2[1]);
         const L = Math.max(...langs) - Math.min(...langs);
         if (L < 120) continue;
-        b.deel({ naam: 'Lat latwerk', doorsnede: lat, poly: poly.map(([x, z]) => [x, laag.y0, z]), n: [0, 1, 0], as: r, lengte: L, hoekA: 45, hoekB: 45, opmerking: 'uiteinden 45°' });
+        const deel = b.deel({ naam: 'Lat latwerk', doorsnede: lat, poly: poly.map(([x, z]) => [x, laag.y0, z]), n: [0, 1, 0], as: r, lengte: L, hoekA: 45, hoekB: 45, opmerking: 'uiteinden 45°' });
+        if (li === 1) laag2.push({ deel, poly });
         lijst.push({ c });
         if (li === 0) {
           // middellijn binnen de rechthoek: uiteinden op palen/regels vastzetten
-          const P = (l) => [c * nrm[0] + l * dir2[0], c * nrm[1] + l * dir2[1]];
+          // hoekstukjes: de middellijn kan buiten de rechthoek vallen; neem dan het midden van het stukje zelf
+          const cm = proj.length && poly.reduce((s2, q) => s2 + q[0] * nrm[0] + q[1] * nrm[1], 0) / poly.length;
+          const cc = Math.abs(cm - c) > 1 ? cm : c;
+          const P = (l) => [cc * nrm[0] + l * dir2[0], cc * nrm[1] + l * dir2[1]];
           const ls = [];
           for (let l = -5000; l <= 5000; l += 2) { const [x, z] = P(l); if (binnen(x, z)) ls.push(l); }
           if (!ls.length) continue;
@@ -176,7 +187,19 @@ export const spalje = { // #36
     const det = n1[0] * n2[1] - n1[1] * n2[0];
     for (const a of A) for (const bb of B2) {
       const x = (a.c * n2[1] - n1[1] * bb.c) / det, z = (n1[0] * bb.c - a.c * n2[0]) / det;
-      if (x > xa + 25 && x < xb - 25 && z > za + 25 && z < zb - 25) { b.schroef({ pos: [x, pf - 56, z], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (kruispunt)' }); kruis++; }
+      if (x > xa + 10 && x < xb - 10 && z > za + 10 && z < zb - 10) { b.schroef({ pos: [x, pf - 56, z], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (kruispunt)' }); kruis++; }
+    }
+    // hoekstukjes van de tweede laag zonder kruispunt: vastzetten waar ze over een lat van de eerste laag liggen
+    for (const { deel, poly } of laag2) {
+      const heeft = b.bevestiging.some((f) => f.pos && binnenDeel(deel, [f.pos[0], f.pos[1] + 1, f.pos[2]]));
+      if (heeft) continue;
+      const cx = poly.reduce((a, q) => a + q[0], 0) / poly.length, cz = poly.reduce((a, q) => a + q[1], 0) / poly.length;
+      const kand = [[cx, cz]];
+      const xs2 = poly.map((q) => q[0]), zs2 = poly.map((q) => q[1]);
+      for (let x = Math.min(...xs2) + 8; x < Math.max(...xs2) - 8; x += 8) for (let z = Math.min(...zs2) + 8; z < Math.max(...zs2) - 8; z += 8) kand.push([x, z]);
+      const p1 = kand.find(([x, z]) => binnenDeel(deel, [x, pf - 56 + 14, z], -6) && b.delen.some((e) => e !== deel && e.naam === 'Lat latwerk' && binnenDeel(e, [x, pf - 28 + 14, z], -6)));   // ≥ 6 mm van de randen
+      if (p1) b.schroef({ pos: [p1[0], pf - 56, p1[1]], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (hoekstukje)' });
+      else b.delen.splice(b.delen.indexOf(deel), 1);   // ligt nergens op: weglaten (klein hoekje blijft open)
     }
     b.artikel('fotplatta', 2, 'palen verankeren (of paalpunt/stolpsko, of 60 cm in de grond met grind)');
     b.buiging({ naam: 'Paal (wind op het scherm)', L: H, t: pw, w: pw, n: 1, P: 0.5 * (2 * X) * H * 1e-6 * 300, soort: 'uitkraging' });
@@ -249,9 +272,18 @@ export const insectenhotel = { // #34
       const s0 = i * (bD + 3), s1 = s0 + bD;
       const Q = (s2, x) => [x, P0[1] + s2 * d[1], P0[2] + s2 * d[2]];
       b.deel({ naam: 'Dakplank', doorsnede: pl, poly: [Q(s0, -W / 2 - ov), Q(s0, W / 2 + ov), Q(s1, W / 2 + ov), Q(s1, -W / 2 - ov)], n: nrm, as: [1, 0, 0], lengte: W + 2 * ov, rip: bD < 144.99 ? bD : undefined, ripSneden: 1 });
-      const sm = (s0 + s1) / 2, ym = P0[1] + sm * d[1];
-      if (ym > yv + 10 && ym < ya - 10) for (const s of [1, -1]) b.schroef({ pos: [s * (W / 2 - t / 2), ym + nrm[1] * t, P0[2] + sm * d[2] + nrm[2] * t], dir: [0, -nrm[1], -nrm[2]], door: t, ontvang: 100, inslag: 30, type: 'trallskruv', label: 'dakplank–zijwand' });
+      // elke dakplank vast: in de zijwanden waar de plank erboven ligt, anders in de achterwandplanken
+      const y0p = P0[1] + s0 * d[1], y1p = P0[1] + s1 * d[1];
+      const lo = Math.max(y0p, yv) + 12, hi = Math.min(y1p, ya) - 12;
+      const opPlank = (y, x, label) => { const sm = (y - P0[1]) / d[1]; b.schroef({ pos: [x, y + nrm[1] * t, P0[2] + sm * d[2] + nrm[2] * t], dir: [0, -nrm[1], -nrm[2]], door: t, ontvang: 100, inslag: 30, type: 'trallskruv', label }); };
+      if (hi - lo >= 0) for (const sx of [1, -1]) for (const y of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) opPlank(y, sx * (W / 2 - t / 2), 'dakplank–zijwand');
+      else if (y1p > ya + 5) for (let k = 0; k < nA; k++) opPlank(ya + t / 2, -W / 2 + k * (bA + 3) + bA / 2, 'dakplank–achterwand');
     }
+    // dakleer over de dakplanken (de spleten lekken anders), rondom omgevouwen als druiprand
+    { const Qh = (s2, x, h = 0) => [x, P0[1] + s2 * d[1] + h * nrm[1], P0[2] + s2 * d[2] + h * nrm[2]];
+      b.bekleding({ naam: 'Dakleer', poly: [Qh(-5, -W / 2 - ov - 5, t), Qh(-5, W / 2 + ov + 5, t), Qh(Ls + 5, W / 2 + ov + 5, t), Qh(Ls + 5, -W / 2 - ov - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
+      druiprand(b, Qh, { s0: -5, s1: Ls + 5, x0: -W / 2 - ov - 5, x1: W / 2 + ov + 5, hTop: t + 2, flap: 17, randen: ['begin', 'eind', 'links', 'rechts'], dir: d, artikel: false, label: 'Dakleer (omgevouwen rand)' });
+      b.artikel('takpappspik', 1, 'dakleer vastnieten/-nagelen aan de kopse kanten'); }
     b.melding('info', 'Vullen: holle stengels (bamboe, riet) van 10–20 cm, blokken hardhout met gaten Ø 3–9 mm (8–10 cm diep, niet doorboren), dennenappels en stro. Hang het op 1–2 m hoogte, open kant naar het zuiden/zuidoosten, uit de wind.');
     b.maat('voor', [-W / 2 - ov, 0, Hf + 40], [W / 2 + ov, 0, Hf + 40], 'h', 'boven', 0);
     b.maat('voor', [-W / 2, 0, 0], [-W / 2, 0, Hf], 'v', 'links', 0);
@@ -260,7 +292,7 @@ export const insectenhotel = { // #34
     b.infoRegel('Vakken', `${R} rijen, ${Math.round(hr)} mm hoog, ${D} mm diep`);
     b.stap('Zaag zijwanden (bovenkant 15° schuin), bodems, scheidingsplankjes, achterwand- en dakplanken.');
     b.stap('Schroef de bodems tussen de zijwanden (van buitenaf, voorboren), dan de scheidingsplankjes en de achterwand.');
-    b.stap('Schroef het dak op de zijwanden; rond de overstekken af.');
+    b.stap('Schroef het dak op de zijwanden; rond de overstekken af. Leg er een stuk dakleer over, vouw het rondom om de kopse kanten en nagel het vast.');
     b.stap('Vul de vakken en hang het hotel op aan een muur of paal (2 schroeven door de achterwand).');
   },
 };

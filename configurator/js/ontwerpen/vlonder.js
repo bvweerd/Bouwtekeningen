@@ -22,19 +22,24 @@ function maakVlonder(preset) {
       const ys = Array.from({ length: nR }, (_, i) => -B / 2 + 40 + (i * (B - 80)) / (nR - 1));
       const hr = buiten ? wr : tr;                           // regel staand (buiten) of plat (binnen)
       const br = buiten ? tr : wr;
+      // hele latten over precies de ingestelde lengte: de spleet wordt iets aangepast (nooit de maat afronden)
+      let n = Math.max(1, Math.round((L + p.spleet) / (w + p.spleet)));
+      if (n > 1 && (L - n * w) / (n - 1) < 2) n--;
+      const sp = n > 1 ? (L - n * w) / (n - 1) : 0, L2 = n > 1 ? L : w;
+      if (n > 1 && Math.abs(sp - p.spleet) > 0.5) b.aangepast(`Spleet ${p.spleet} → ${sp.toFixed(1).replace('.', ',')} mm, zodat ${n} hele latten precies ${L} mm vullen.`);
+      const LR = L2 - 40;                                  // onderregels 20 mm binnen de buitenste latten
       for (const y of ys) {
-        if (buiten) b.blok({ naam: 'Onderregel', doorsnede: regel, min: [-L / 2 + 20, y - br / 2, 0], max: [L / 2 - 20, y + br / 2, hr] });
-        else b.blok({ naam: 'Onderregel', doorsnede: regel, min: [-L / 2 + 20, y - br / 2, 0], max: [L / 2 - 20, y + br / 2, hr] });
+        if (buiten) b.blok({ naam: 'Onderregel', doorsnede: regel, min: [-LR / 2, y - br / 2, 0], max: [LR / 2, y + br / 2, hr] });
+        else b.blok({ naam: 'Onderregel', doorsnede: regel, min: [-LR / 2, y - br / 2, 0], max: [LR / 2, y + br / 2, hr] });
       }
-      const n = Math.max(1, Math.round((L + p.spleet) / (w + p.spleet)));
-      const L2 = n * w + (n - 1) * p.spleet;
-      if (Math.abs(L2 - L) > 1) b.melding('info', `Lengte afgerond op ${n} latten: ${L2} mm.`);
       for (let i = 0; i < n; i++) {
-        const x0 = -L2 / 2 + i * (w + p.spleet);
+        const x0 = -L2 / 2 + i * (w + sp);
         b.blok({ naam: 'Lat', doorsnede: p.lat, min: [x0, -B / 2, hr], max: [x0 + w, B / 2, hr + t] });
-        for (const y of ys) if (x0 + w / 2 > -L / 2 + 30 && x0 + w / 2 < L / 2 - 30) b.schroef({ pos: [x0 + w / 2, y, hr + t], dir: [0, 0, -1], door: t, ontvang: hr, type: buiten ? 'trallskruv' : 'traskruv', label: 'lat–onderregel' });
+        // elke lat vast, ook de buitenste (onderregels beginnen 20 mm binnen de rand)
+        const xs = Math.min(Math.max(x0 + w / 2, -LR / 2 + 10), LR / 2 - 10);
+        for (const y of ys) if (xs > x0 + 6 && xs < x0 + w - 6) b.schroef({ pos: [xs, y, hr + t], dir: [0, 0, -1], door: t, ontvang: hr, type: buiten ? 'trallskruv' : 'traskruv', label: 'lat–onderregel' });
       }
-      b.buiging({ naam: 'Latten (voet van 100 kg)', L: (B - 80) / (nR - 1), t, w, n: Math.max(1, Math.floor(120 / (w + p.spleet))), P: 1000 });
+      b.buiging({ naam: 'Latten (voet van 100 kg)', L: (B - 80) / (nR - 1), t, w, n: Math.max(1, Math.floor(120 / (w + sp))), P: 1000 });
       if (!buiten) b.melding('info', 'Douchemat: RVS-schroeven, latten rondom afronden en meerdere lagen lak of olie; laat de mat na gebruik drogen.');
       b.maat('voor', [-L2 / 2, 0, 0], [L2 / 2, 0, 0], 'h', 'onder', 0);
       b.maat('zij', [0, -B / 2, 0], [0, B / 2, 0], 'h', 'onder', 0);

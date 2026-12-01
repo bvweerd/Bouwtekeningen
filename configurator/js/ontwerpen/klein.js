@@ -1,6 +1,7 @@
 // Kleine ontwerpen: kapstok, snijplankrek, dienblad, hoofdeinde, ski-rek,
 // laarzen-/handschoendroogrek, gereedschapswand, adventskandelaar, kerststal,
 // midzomerstang. Wandmodellen: muur op y = 0, het meubel steekt uit naar −y.
+import { binnen } from '../controle.js';
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
 
@@ -32,9 +33,14 @@ export const kapstok = { // #55
     const xs = Array.from({ length: nc }, (_, i) => -L / 2 + 80 + (i * (L - 160)) / (nc - 1));
     for (const x of xs) {
       const x0 = x - t / 2;
-      b.deel({ naam: 'Console', doorsnede: '21x118', poly: [[x0, -t, zt], [x0, -t - k, zt], [x0, -t, zt - k]], n: [1, 0, 0], as: norm([0, -1, -1]), lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'driehoek uit 21×118, schuine kant afronden', rip: k * Math.SQRT1_2 });
+      // console reikt tot onder de voorste hoedenplank (anders ligt die los)
+      const kh = D - t - 10, hyp = Math.hypot(kh, k), a1 = Math.atan2(k, kh) * 180 / Math.PI;
+      b.deel({ naam: 'Console', doorsnede: '21x118', poly: [[x0, -t, zt], [x0, -t - kh, zt], [x0, -t, zt - k]], n: [1, 0, 0], as: norm([0, -kh, -k]), lengte: hyp, hoekA: +a1.toFixed(1), hoekB: +(90 - a1).toFixed(1), opmerking: 'driehoek uit 21×118, schuine kant afronden', rip: Math.round(kh * k / hyp) });
       b.schroef({ pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren, + lijm)' });
       for (const y of [-t - 25, -t - 60]) b.schroef({ pos: [x, y, zt + t], dir: [0, 0, -1], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'hoedenplank–console' });
+      // voorste hoedenplank: van onderaf schuin door de console (dik genoeg: ≥ 25 mm hout)
+      const diep = (y) => k * (1 - (-t - y) / kh);
+      for (const y of [-t - kh * (1 - 28 / k), -D + 118 - 25]) b.schroef({ pos: [x, y, zt - diep(y)], dir: [0, 0, 1], door: diep(y), ontvang: t, inslag: 15, type: 'traskruv', label: 'console–voorste hoedenplank (van onderaf)' });
       b.lijm += 2;
     }
     for (const x of [-L / 2 + 60, 0, L / 2 - 60]) b.schroef({ pos: [x, -t / 2, zt + t], dir: [0, 0, -1], door: t, ontvang: hp, inslag: 30, type: 'traskruv', label: 'hoedenplank–hangplank' });
@@ -304,7 +310,7 @@ export const kerststal = { // #90
   bouw(p, b) {
     const W = p.breedte, D = p.diepte, X = W / 2, he = Math.round(W * 0.55), hn = he + Math.round(W * 0.3);   // goot- en nokhoogte
     const tb = 15, a = Math.atan2(hn - he, X), ca = Math.cos(a), sa = Math.sin(a);
-    for (const [y0, y1] of plankjes(-D / 2, D / 2, 95, 0)) b.blok({ naam: 'Bodem', doorsnede: '15x95', min: [-X - 20, y0, 0], max: [X + 20, y1, tb], rip: rip(y1 - y0, 95), ripSneden: 1 });
+    for (const [y0, y1] of plankjes(-D / 2, D / 2, 95, 0)) { const bd = b.blok({ naam: 'Bodem', doorsnede: '15x95', min: [-X - 20, y0, 0], max: [X + 20, y1, tb], rip: rip(y1 - y0, 95), ripSneden: 1, opmerking: 'planken tot een paneel verlijmen' }); bd.verlijmd = true; }
     // achterwand: verticale planken, bovenkant volgt het dak
     const yA = D / 2 - tb, zr = (x) => he + (hn - he) * (1 - Math.abs(x) / X);
     for (const [x0, x1] of plankjes(-X, X, 95, 2)) {
@@ -320,6 +326,8 @@ export const kerststal = { // #90
       b.schroef({ pos: [x0 + 10.5, -D / 2 + 21.5, 0], dir: [0, 0, 1], door: tb, ontvang: 100, inslag: 25, type: 'traskruv', label: 'bodem–paaltje (+ lijm)' });
       const xr = s > 0 ? X : -X, xr2 = 0;
       b.deel({ naam: 'Spant voor', doorsnede: '21x43', poly: [[xr, -D / 2, he - h], [xr2, -D / 2, hn - h], [xr2, -D / 2, hn], [xr, -D / 2, he]], n: [0, 1, 0], as: norm([-s * X, 0, hn - he]), lengte: X / ca, hoekA: +(a * 180 / Math.PI).toFixed(0), hoekB: +(90 - a * 180 / Math.PI).toFixed(0), rip: 30, opmerking: 'gerept op 30, onderkant ligt op het paaltje' });
+      { const xs = s * (X - 10.5), ztop = he + 10.5 * Math.tan(a);   // spant op het paaltje
+        b.schroef({ pos: [xs, -D / 2 + 10.5, ztop], dir: [0, 0, -1], door: h + 10.5 * Math.tan(a), ontvang: he - h - tb, inslag: 20, type: 'traskruv', label: 'spant–paaltje (+ lijm, onder het dak)' }); }
     }
     // dak: per kant planken langs de diepte, in het dakvlak
     for (const s of [1, -1]) {
@@ -328,10 +336,23 @@ export const kerststal = { // #90
       for (const [s0, s1] of plankjes(0, Ls, 95, 0)) {
         const Q = (u, y) => [R[0] + u * d[0], y, R[2] + u * d[2]];
         b.deel({ naam: 'Dakplank', doorsnede: '15x95', poly: [Q(s0, -D / 2 - 20), Q(s1, -D / 2 - 20), Q(s1, D / 2 + 10), Q(s0, D / 2 + 10)], n: nrm, as: [0, 1, 0], lengte: D + 30, rip: rip(s1 - s0, 95), ripSneden: 1 });
+        // op het voorspant en op de achterwand: 2 schroefjes per plank per steunpunt
+        const um = (s0 + s1) / 2, du = Math.min(20, (s1 - s0) / 2 - 10);
+        const lo = s0 + 10, hi = Math.min(s1 - 10, Ls - 30 - 8);   // niet in de overstek voorbij de gevel
+        // twee schroefjes die in hetzelfde onderdeel eronder vallen (de achterwand bestaat uit losse planken)
+        const onder = (u, y) => { const q = Q(u, y); return b.delen.find((e) => e.naam !== 'Dakplank' && binnen(e, [q[0] - nrm[0] * 5, y, q[2] - nrm[2] * 5], -3) && binnen(e, [q[0] - nrm[0] * 14, y, q[2] - nrm[2] * 14], -3)); };
+        const paar = (y) => {
+          const us = []; for (let u = lo; u <= hi + 0.01; u += 2) us.push(u);
+          for (const a of us) for (const c of us) if (c - a >= 16 && onder(a, y) && onder(a, y) === onder(c, y)) return [a, c];
+          const een = us.find((u) => onder(u, y)); return een !== undefined ? [een] : [];
+        };
+        for (const y of [-D / 2 + 10.5, yA + 7.5]) for (const u of paar(y)) {
+          const q = Q(u, y); b.schroef({ pos: [q[0] + nrm[0] * tb, y, q[2] + nrm[2] * tb], dir: [-nrm[0], 0, -nrm[2]], door: tb, ontvang: 30, inslag: 15, type: 'traskruv', label: y < 0 ? 'dakplank–spant' : 'dakplank–achterwand' });
+        }
       }
     }
     b.lijm += 10;
-    b.melding('info', 'Gebruik kleine spijkertjes of nietjes + houtlijm; het stalletje is decoratief. Strooi wat stro of mos op de bodem.');
+    b.melding('info', 'Lijm en schroefjes 4×30 (voorboren 2,5 mm); het stalletje is decoratief. Strooi wat stro of mos op de bodem.');
     b.maat('voor', [-X - 20, 0, 0], [X + 20, 0, 0], 'h', 'onder', 0);
     b.maat('voor', [-X - 20, 0, 0], [-X - 20, 0, hn], 'v', 'links', 0);
     b.infoRegel('Buitenmaat', `${W + 40} × ${D + 30} × ${hn + 20} mm`);

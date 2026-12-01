@@ -2,6 +2,7 @@
 // blad (plaat, losse planken of verlijmd), optioneel onderplank.
 // maakTafel(preset) levert een volledig ontwerp-object op.
 import { parseMaat } from '../catalogus.js';
+import { binnen } from '../controle.js';
 import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from './blad.js';
 
 const MATERIAAL_BUITEN = {
@@ -54,11 +55,11 @@ function bouwTafel(p, b, preset) {
   // pocket hole: 21 mm → 32 mm schroef, 45 mm → 63 mm schroef
   const pkDoor = zwaar ? 25 : 10, pkInslag = zwaar ? 38 : 22;
 
-  const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.breedte / 2, y1: p.breedte / 2, z: H - tt, buiten, naam: preset.zitten ? 'Zitplank' : 'Bladplank' });
+  const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.breedte / 2, y1: p.breedte / 2, z: H - tt, buiten, naam: preset.zitten ? 'Zitplank' : 'Bladplank', overstek: p.overstek });
   const L = blad.x1 - blad.x0, B = blad.y1 - blad.y0;
   let ovX = ov, ovY = ov;
   if (blad.type === 'planken') {
-    const wpl = Math.min(...blad.planken.map((q) => q.a1 - q.a0));
+    const pl = blad.planken, wpl = Math.min(pl[0].a1 - pl[0].a0, pl[pl.length - 1].a1 - pl[pl.length - 1].a0);   // buitenste planken
     const maxOv = Math.max(0, Math.floor(wpl - terug - tz / 2 - 8));
     if (blad.richting === 'breedte' && ov > maxOv) { ovX = maxOv; b.melding('info', `Overstek aan de korte kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
     if (blad.richting === 'lengte' && ov > maxOv) { ovY = maxOv; b.melding('info', `Overstek aan de lange kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
@@ -110,14 +111,14 @@ function bouwTafel(p, b, preset) {
         const inslagBlad = Math.min(tt - 6, 20);
         const verdeel = (len, n) => Array.from({ length: n }, (_, i) => -len / 2 + (len * (i + 0.5)) / n);
         const perPlank = blad.type === 'planken';
-        const xs = perPlank && blad.richting === 'breedte' ? plankMiddens(blad).filter((x) => Math.abs(x) < lx / 2 - 30) : verdeel(lx, Math.max(2, Math.round(lx / 200)));
+        const xs = perPlank && blad.richting === 'breedte' ? plankMiddens(blad).map((x) => Math.min(Math.max(x, -lx / 2 + 12), lx / 2 - 12)) : verdeel(lx, Math.max(2, Math.round(lx / 200)));
         for (const x of xs) {
-          const [a1, a2] = opBlad(blad, x, y0 + t / 2);
+          const [a1, a2] = opBlad(blad, x, y0 + t / 2, 6);
           b.schroef({ pos: [a1, a2, z0 + w - 15], dir: [0, 0, 1], door: 15, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
         }
-        const ys = perPlank && blad.richting === 'lengte' ? plankMiddens(blad).filter((y) => Math.abs(y) < ly / 2 - 30) : verdeel(ly, Math.max(1, Math.round(ly / 250)));
+        const ys = perPlank && blad.richting === 'lengte' ? plankMiddens(blad).map((y) => Math.min(Math.max(y, -ly / 2 + 12), ly / 2 - 12)) : verdeel(ly, Math.max(1, Math.round(ly / 250)));
         for (const y of ys) {
-          const [a1, a2] = opBlad(blad, x0 + t / 2, y);
+          const [a1, a2] = opBlad(blad, x0 + t / 2, y, 6);
           b.schroef({ pos: [a1, a2, z0 + w - 15], dir: [0, 0, 1], door: 15, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
         }
       }
@@ -125,6 +126,21 @@ function bouwTafel(p, b, preset) {
   };
   zarge(hp - wz, p.zarge, 'Zarge', true);
   void pkDoor; void pkInslag;
+  // bladplanken die niet over de zarge vallen maar op een poot liggen: vastzetten in de poot
+  // (verbergSchroeven maakt daar een klos naast de poot van, zodat er geen schroefkop in het blad komt)
+  if (blad.type === 'planken') {
+    const delen = b.delen, poten = delen.filter((d) => d.naam === 'Poot');
+    for (const q of blad.planken) {
+      const plank = delen.find((d) => /plank/i.test(d.naam) && binnen(d, blad.richting === 'lengte' ? [0, (q.a0 + q.a1) / 2, H - tt / 2] : [(q.a0 + q.a1) / 2, 0, H - tt / 2]));
+      if (!plank || b.bevestiging.some((f) => f.pos && binnen(plank, f.pos.map((v, i) => v + f.dir[i] * (f.L - 2))))) continue;
+      for (const poot of poten) {
+        const c = poot.oorsprong, pm = [0, 1].map((i) => (Math.min(...[...poot.onder, ...poot.boven].map((v) => v[i])) + Math.max(...[...poot.onder, ...poot.boven].map((v) => v[i]))) / 2);
+        const pt = blad.richting === 'lengte' ? [pm[0], Math.min(Math.max(pm[1], q.a0 + 12), q.a1 - 12)] : [Math.min(Math.max(pm[0], q.a0 + 12), q.a1 - 12), pm[1]];
+        void c;
+        if (binnen(poot, [pt[0], pt[1], hp - 5])) b.schroef({ pos: [pt[0], pt[1], H], dir: [0, 0, -1], door: tt, ontvang: 100, inslag: 40, type: 'konstruktionsskruv5', label: 'bladplank–poot' });
+      }
+    }
+  }
 
   // ---- onderplank ----
   if (p.onderplank) onderplank();

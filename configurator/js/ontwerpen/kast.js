@@ -138,6 +138,10 @@ function bouwKast(p, b, preset) {
 
 // ---------------------------------------------------------------------------
 // Massief: frame van staanders, draaglatten onder elke plank, planken.
+function plankjesGelijk(a0, a1) {                    // deur: alle planken even breed (geen smalle reep aan de rand)
+  const n = Math.max(1, Math.ceil((a1 - a0 + 2) / 97 - 1e-6)), w = (a1 - a0 - (n - 1) * 2) / n;
+  return Array.from({ length: n }, (_, i) => ({ a0: a0 + i * (w + 2), a1: a0 + i * (w + 2) + w, rip: w < 94.99 ? w : undefined }));
+}
 function plankjesV(a0, a1) {                          // planken 95 breed, 2 mm spleet, laatste gerept
   const n = Math.max(1, Math.ceil((a1 - a0 + 2) / 97 - 1e-6)), w = (a1 - a0 - (n - 1) * 2) / n;
   return Array.from({ length: n }, (_, i) => ({ a0: a0 + i * (w + 2), a1: a0 + i * (w + 2) + w, rip: w < 94.99 ? w : undefined }));
@@ -205,6 +209,10 @@ function bouwMassief(p, b, preset) {
       const yc = y0 + bT / 2;
       if (yc > yv + 5 && yc < yv + pd - 5 || yc > ya - pd + 5 && yc < ya - 5) b.schroef({ pos: [xs, yc, H], dir: [0, 0, -1], door: tp, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'bovenblad–staander (verzinken, stoppen)' });
     }
+    // ook in de draaglatten onder het bovenblad (die lopen over de hele diepte): elke plank zit vast
+    const yc = y0 + bT / 2;
+    if (yc > yv + 10 && yc < ya - 10) for (let j = 0; j < k; j++) for (const x0 of [xL(j), xL(j) + cw - dl.t])
+      b.schroef({ pos: [x0 + dl.t / 2, yc, H], dir: [0, 0, -1], door: tp, ontvang: dl.h, inslag: 20, type: tp > 30 ? 'konstruktionsskruv5' : 'traskruv', label: 'bovenblad–draaglat' });
   }
   if (p.verlijmd && n > 1) {
     b.lijm += Math.ceil(((n - 1) * tp * cw * 1e-6 * 200 * (R * k + 1)) / 5);
@@ -274,7 +282,15 @@ function bouwMassief(p, b, preset) {
       const xa = (j === 0 ? -X : xL(j) - ps / 2) + 1.5, xb = (j === k - 1 ? X : xL(j) + cw + ps / 2) - 1.5;
       const links = j % 2 === 0;
       b.begin(`Deur (${Math.round(xb - xa)} × ${Math.round(zd1 - zd0)})`, 'verticale planken op twee klampen aan de binnenkant');
-      for (const q of plankjesV(xa, xb)) b.blok({ naam: 'Deurplank', doorsnede: '21x95', rip: q.rip, ripSneden: 1, min: [q.a0, yd, zd0], max: [q.a1, yv, zd1], opmerking: 'randen licht afschuinen (V-groef)' });
+      // klampen liggen binnen de kolom; een randplank die er te weinig overheen valt wordt aan zijn buurman verlijmd
+      const pl = plankjesGelijk(xa, xb), lijmRand = new Set();
+      const ka0 = xL(j) + 21 + 5, kb0 = xL(j) + cw - 21 - 5;
+      for (const [r, nb] of [[0, 1], [pl.length - 1, pl.length - 2]]) if (pl.length > 2 && Math.min(pl[r].a1, kb0) - Math.max(pl[r].a0, ka0) < 30) {
+        if (r === 0) pl[0].a1 = pl[1].a0; else pl[r].a0 = pl[nb].a1;
+        lijmRand.add(r); lijmRand.add(nb);
+      }
+      for (const [qi, q] of pl.entries()) { const d = b.blok({ naam: 'Deurplank', doorsnede: '21x95', rip: q.a1 - q.a0 < 94.99 ? q.a1 - q.a0 : undefined, ripSneden: 1, min: [q.a0, yd, zd0], max: [q.a1, yv, zd1], opmerking: lijmRand.has(qi) ? 'met de buurplank verlijmd (randplank valt buiten de klampen)' : 'randen licht afschuinen (V-groef)' }); if (lijmRand.has(qi)) d.verlijmd = true; }
+      if (lijmRand.size) b.lijm += 1;
       // klampen binnen de kolom, tussen de legplanken (niet tegen een plank)
       const ka = xL(j) + 21 + 5, kb = xL(j) + cw - 21 - 5;   // binnen de draaglatten
       // onderste klamp in het onderste vak, bovenste klamp in het bovenste vak (nooit ter hoogte van een legplank)
@@ -287,7 +303,7 @@ function bouwMassief(p, b, preset) {
       }
       for (const z of zk) {
         b.blok({ naam: 'Deurklamp', doorsnede: '21x69', min: [ka, yv, z], max: [kb, yv + 21, z + 69] });
-        for (const q of plankjesV(xa, xb)) { const xm = (q.a0 + q.a1) / 2; if (xm > ka + 10 && xm < kb - 10) b.schroef({ pos: [xm, yv + 21, z + 34.5], dir: [0, -1, 0], door: 21, ontvang: 21, inslag: 16, type: 'traskruv', label: 'klamp–deurplank (van binnen)' }); }
+        for (const [qi, q] of pl.entries()) { if (lijmRand.has(qi) && (qi === 0 || qi === pl.length - 1)) continue; const lo = Math.max(q.a0, ka) + 9, hi = Math.min(q.a1, kb) - 9; if (hi >= lo) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ pos: [xm, yv + 21, z + 34.5], dir: [0, -1, 0], door: 21, ontvang: 21, inslag: 16, type: 'traskruv', label: 'klamp–deurplank (van binnen)' }); }
       }
       b.eind();
       b.artikel('gangjarn75', 2, `deur ${j + 1}: scharnier ${links ? 'links' : 'rechts'} op de staander`);

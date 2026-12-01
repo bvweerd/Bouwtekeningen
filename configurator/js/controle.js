@@ -6,6 +6,7 @@
 //  4. boutgaten niet te dicht bij de rand
 //  5. alle onderdelen vormen één geheel (raken elkaar of zijn verbonden)
 //  6. een plank van ≥ 70 mm breed zit per kruising met minstens 2 schroeven vast
+//  7. elk onderdeel zit ergens aan vast (schroef, bout, lijm of muurgat)
 //     (anders draait hij om de schroef en splijt hij); bouten tellen mee
 
 import { dot, sub, add, mul, cross, norm, len } from './model.js';
@@ -150,6 +151,17 @@ export function controleer(res) {
   if (enkel.length) {
     const voorbeelden = [...new Set(enkel.map(({ kop, ontvanger }) => `${naam(kop)} op ${naam(ontvanger)}`))];
     melding('fout', `Controle: ${enkel.length} kruising(en) met maar 1 schroef bij een plank ≥ 70 mm breed (min. 2, anders draait/splijt de plank): ${voorbeelden.slice(0, 3).join(', ')}${voorbeelden.length > 3 ? ' …' : ''}.`);
+  }
+  // 7. elk onderdeel zit ergens aan vast: schroef/bout erdoor, verlijmd, lijmnaad of (muur)gat
+  if (!res.model.afgebroken && delen.length > 1) {
+    const vast = new Set(delen.filter((d) => d.verlijmd));
+    const markeer = (p, tol) => { for (const d of delen) if (!vast.has(d) && binnen(d, p, tol)) vast.add(d); };
+    const pad = (p0, dir, L, tol = 0) => { for (let k = 0.5; k <= L; k += 3) markeer(add(p0, mul(dir, k)), tol); };
+    for (const f of res.model.bevestiging) if (f.pos && f.dir) pad(f.pos, f.dir, f.L ?? f.klem ?? 0);
+    for (const g of res.model.gaten ?? []) pad(g.pos, g.dir, g.L ?? 0);
+    for (const [p1, p2] of res.model.lijmLijnen ?? []) { const d = sub(p2, p1), L = len(d); for (let k = 0; k <= L; k += 3) markeer(add(p1, mul(d, k / (L || 1))), 3); }
+    const los = delen.filter((d) => !vast.has(d));
+    if (los.length) melding('fout', `Controle: ${los.length} onderdeel/onderdelen zitten nergens aan vast (geen schroef, bout, lijm of gat): ${[...new Set(los.map(naam))].slice(0, 4).join(', ')}${los.length > 4 ? ' …' : ''}.`);
   }
   return { meldingen: fouten, telling: { delen: delen.length, bouten: nB, schroeven: nS } };
 }
@@ -300,9 +312,18 @@ export function verbergSchroeven(model) {
       const E = add(C, mul(dir, T));
       const pad = Array.from({ length: Math.ceil(T / 4) }, (_, i) => add(C, mul(dir, (i + 0.5) * 4)));
       const ok = T >= 15 && pad.every((p) => vrij(p, ontv)) && vrij(add(E, mul(dir, 3))) && T + inslag <= 160 && binnen(kop, add(C, mul(kopVoor, inslag - 1)));
-      const lang = T + inslag;
-      const type = lang <= 60 && f.type === 'traskruv' ? 'traskruv' : lang <= 75 && f.type === 'trallskruv' ? 'trallskruv' : lang <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6';
-      return { ok, s: { pos: E, dir: kopVoor, door: T, ontvang: kopT, inslag, type, label: `${f.label} – van onderaf (onzichtbaar)`, bron: f } };
+      // kies een schroef die echt in de zichtplank grijpt (≥ 8 mm) maar er niet doorheen komt (≥ 6 mm eronder)
+      const types = [...(['traskruv', 'trallskruv'].includes(f.type) ? [f.type] : []), 'konstruktionsskruv5', 'konstruktionsskruv6'];
+      let keuze = null;
+      const gMin = Math.min(inslag, 15), gMax = kopT - 6;
+      for (const ty of types) { const l = (model.cat.bev.schroeven[ty]?.lengtes ?? []).find((x) => x >= T + gMin && x <= T + gMax); if (l) { keuze = { ty, l, cb: 0 }; break; } }
+      // past geen lengte precies: kop verzinken (verzinkgat van onderaf), zodat de punt toch goed in de plank grijpt
+      if (!keuze) for (const ty of types) {
+        const l = [...(model.cat.bev.schroeven[ty]?.lengtes ?? [])].reverse().find((x) => x <= T + gMax && x >= T + gMin - Math.min(40, T / 2));
+        if (l) { keuze = { ty, l, cb: Math.max(0, T + Math.min(gMax, Math.max(gMin, 15)) - l) }; break; }
+      }
+      const P = keuze ? add(E, mul(kopVoor, keuze.cb)) : E, Tb = T - (keuze?.cb ?? 0);
+      return { ok: ok && !!keuze, s: keuze && { pos: P, dir: kopVoor, door: Tb, ontvang: kopT, inslag: keuze.l - Tb, type: keuze.ty, label: `${f.label} – van onderaf${keuze.cb ? ` (kop ${Math.round(keuze.cb)} mm verzonken, gat Ø10)` : ''} (onzichtbaar)`, bron: f } };
     });
     for (const { f } of lijst) weg.add(f);
     if (plannen.every((p) => p.ok)) { for (const p of plannen) nieuw.push(p.s); omgedraaid += plannen.length; continue; }
@@ -313,7 +334,10 @@ export function verbergSchroeven(model) {
     const Cm = lijst[0].C, u0 = Math.min(...proj) - dot(Cm, U), u1 = Math.max(...proj) - dot(Cm, U);
     const Lk = Math.max(70, u1 - u0 + 50), um = (u0 + u1) / 2;
     let gelukt = false;
-    for (const s of [1, -1]) {
+    // eerst de kant naar het midden van het meubel proberen (klos uit het zicht, niet onder een overstek)
+    const mid = (() => { const ds = actueel(); const m = [0, 0, 0]; for (const d of ds) for (let i = 0; i < 3; i++) m[i] += d.oorsprong[i] / ds.length; return m; })();
+    const kanten = dot(sub(mid, lijst[0].C), e) >= 0 ? [1, -1] : [-1, 1];
+    for (const s of kanten) {
       const es = mul(e, s);
       const w1 = diepte(ontv, add(Cm, mul(dir, 5)), es);
       const S = add(add(Cm, mul(es, w1)), mul(U, um));      // midden van de klos op het zijvlak van de regel, in het contactvlak
@@ -330,7 +354,7 @@ export function verbergSchroeven(model) {
       const d2s = kand.length >= 2 ? [kand[0], kand.find((x) => Math.abs(x - kand[0]) >= 16) ?? null] : [];
       if (d2s.length < 2 || d2s[1] == null) { model.delen.splice(model.delen.indexOf(k), 1); continue; }
       for (const d2 of d2s) nieuw.push({ pos: kPos(d2), dir: mul(es, -1), door: kw, ontvang: w1 * 2, inslag: Math.min(30, w1), type: 'konstruktionsskruv5', label: 'klos–regel (+ lijm)' });
-      for (const { f, C } of lijst) nieuw.push({ pos: add(add(C, mul(es, w1 + kw / 2)), mul(dir, kt)), dir: kopVoor, door: kt, ontvang: kopT, inslag, type: kt + inslag <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: `${f.label} – door klos (onzichtbaar)`, bron: f });
+      for (const { f, C } of lijst) nieuw.push({ pos: add(add(C, mul(es, w1 + kw / 2 - dot(sub(C, Cm), es))), mul(dir, kt)), dir: kopVoor, door: kt, ontvang: kopT, inslag, type: kt + inslag <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: `${f.label} – door klos (onzichtbaar)`, bron: f });
       klossen++; gelukt = true; break;
     }
     if (gelukt) continue;

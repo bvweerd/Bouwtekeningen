@@ -34,6 +34,11 @@ export const wandplank = { // #47
       const poly = [[x0, -wc, s0], [x0, -wc, s0 + h45], [x0, -wc - reach + h45, zs - wc], [x0, -wc - reach, zs - wc]];
       b.deel({ naam: 'Console schoor', doorsnede: '21x43', poly, n: [1, 0, 0], as: norm([0, -1, 1]), lengte: Math.SQRT2 * reach + 0, hoekA: 45, hoekB: 45, opmerking: 'uiteinden 45°, één verticaal, één horizontaal', rip: bs, ripSneden: 1 });
       b.schroef({ pos: [xc, 0, zs - wc / 2], dir: [0, -1, 0], door: wc, ontvang: armL - wc, inslag: Math.min(40, armL - wc - 12), type: wc > 50 ? 'konstruktionsskruv5' : 'traskruv', label: 'muurdeel–arm (+ lijm)' });
+      // schoor: lijm + een schroef door de arm (van boven, onder de plank) en door het muurdeel (van achteren)
+      // op 70 % van de snede: daar is de schoor (45°) diep genoeg voor de schroefpunt
+      const u = 0.7 * h45, ins = Math.max(10, Math.min(30, Math.floor(u - 4))), ty = wc + ins <= 60 ? 'traskruv' : 'konstruktionsskruv5';
+      b.schroef({ pos: [xc, -wc - reach + u, zs], dir: [0, 0, -1], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'arm–schoor (+ lijm)' });
+      b.schroef({ pos: [xc, 0, s0 + u], dir: [0, -1, 0], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'muurdeel–schoor (+ lijm)' });
       b.lijm += 3;
       b.schroef({ pos: [xc, -armL / 2 - wc / 2, zs + tp], dir: [0, 0, -1], door: tp, ontvang: wc, type: 'traskruv', label: 'plank–arm' });
     }
@@ -44,7 +49,7 @@ export const wandplank = { // #47
     b.maat('zij', [0, -D, zs + tp], [0, 0, zs + tp], 'h', 'boven', 0);
     b.infoRegel('Plank', `${L} × ${D} × ${tp} mm op ${n} consoles`);
     b.stap(`Zaag de consoledelen; schoor met beide uiteinden 45° (een verticaal, een horizontaal), uit 21×43 gerept op ${bs} mm.`);
-    b.stap('Lijm en schroef per console: arm tegen het muurdeel (schroef van achteren), schoor ertussen (lijm + spijkertjes).');
+    b.stap('Lijm en schroef per console: arm tegen het muurdeel (schroef van achteren), schoor ertussen (lijm + een schroef door arm en muurdeel).');
     b.stap('Schroef de consoles waterpas aan de muur en de plank van bovenaf op de armen.');
   },
 };

@@ -33,12 +33,12 @@ export default {
     const hp = H - tt;
 
     // ---- blad ----
-    const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.diepte / 2, y1: p.diepte / 2, z: hp });
+    const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.diepte / 2, y1: p.diepte / 2, z: hp, overstek: p.overstek });
     const L = blad.x1 - blad.x0, B = blad.y1 - blad.y0;
     let ovX = ov, ovY = ov;
     if (blad.type === 'planken') { // buitenste plank moet op een regel rusten
-      const wpl = Math.min(...blad.planken.map((q) => q.a1 - q.a0));
-      const max = Math.max(0, Math.floor(wpl - 20));
+      const pl = blad.planken, wpl = Math.min(pl[0].a1 - pl[0].a0, pl[pl.length - 1].a1 - pl[pl.length - 1].a0);   // buitenste planken
+      const max = Math.max(0, Math.floor(wpl - 35));   // ≥ 35 mm van de buitenste plank op de regel
       if (blad.richting === 'lengte' && ov > max) { ovY = max; b.melding('info', `Overstek aan de lange kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
       if (blad.richting === 'breedte' && ov > max) { ovX = max; b.melding('info', `Overstek aan de korte kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
     }
@@ -99,10 +99,10 @@ export default {
     };
     const perPlankX = blad.type === 'planken' && blad.richting === 'breedte';
     const perPlankY = blad.type === 'planken' && blad.richting === 'lengte';
-    const xs = perPlankX ? plankMiddens(blad) : Array.from({ length: Math.max(2, Math.round((2 * X) / 300)) }, (_, i) => -X + 60 + (i * (2 * X - 120)) / Math.max(1, Math.round((2 * X) / 300) - 1));
+    const xs = perPlankX ? plankMiddens(blad).map((x) => Math.min(Math.max(x, -X + 12), X - 12)) : Array.from({ length: Math.max(2, Math.round((2 * X) / 300)) }, (_, i) => -X + 60 + (i * (2 * X - 120)) / Math.max(1, Math.round((2 * X) / 300) - 1));
     for (const x of xs) for (const s of [1, -1]) schroefBlad(x, s * (Y - tr / 2));
     const dwars = [-xInner - tr / 2, xInner + tr / 2, ...midX.map((x) => x + tr / 2)];
-    const ys = perPlankY ? plankMiddens(blad).filter((y) => Math.abs(y) < Y - tr - 10) : [-(Y - tr) / 2, (Y - tr) / 2];
+    const ys = perPlankY ? plankMiddens(blad).map((y) => Math.min(Math.max(y, -Y + 12), Y - 12)) : [-(Y - tr) / 2, (Y - tr) / 2];
     for (const x of dwars) for (const y of ys) schroefBlad(x, y);
 
     // ---- onderplank ----

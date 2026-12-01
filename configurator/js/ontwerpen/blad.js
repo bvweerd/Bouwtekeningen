@@ -45,7 +45,7 @@ export function bladDikte(p) {
  *  richting       : 'lengte' (planken langs X) of 'breedte' (planken langs Y)
  * Geeft terug: {t, x0, x1, y0, y1, planken:[{a0,a1}] (positie dwars op de planken), richting, type}
  */
-export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bladplank', buiten = false }) {
+export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bladplank', buiten = false, overstek = 0 }) {
   const type = p.bladType;
   richting = richting ?? p.bladRichting ?? 'breedte';
   if (type === 'plaat') {
@@ -68,8 +68,22 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
   if (aantal) {
     for (let i = 0; i < aantal; i++) breedtes.push(wEff);
   } else if (!verlijmd) {
-    const n = Math.max(1, Math.round((S + gap) / (w + gap)));
-    for (let i = 0; i < n; i++) breedtes.push(w);
+    // losse planken: het vlak precies vullen (nooit afronden). Bij voorkeur de twee buitenste planken
+    // gelijk rippen; valt een buitenplank dan te weinig op het onderstel (overstek), dan blijven de
+    // buitenste planken vol en komt de gerepte plank in het midden.
+    const n = Math.max(1, Math.ceil((S + gap) / (w + gap) - 1e-6));
+    const buiten2 = n >= 2 ? (S - (n - 1) * gap - (n - 2) * w) / 2 : S;
+    const rest = S - (n - 1) * (w + gap);
+    if (n === 1) breedtes.push(S);
+    else if (rest >= w - 0.5) for (let i = 0; i < n; i++) breedtes.push(w);
+    else if (buiten2 >= Math.max(0.5 * w, overstek + 30)) { for (let i = 0; i < n; i++) breedtes.push(i === 0 || i === n - 1 ? buiten2 : w); }
+    else {
+      const mid = Math.floor((n - 1) / 2);
+      for (let i = 0; i < n; i++) breedtes.push(w);
+      if (rest >= 0.5 * w) breedtes[mid] = rest;
+      else if (n >= 3) { breedtes[mid] = (w + rest) / 2; breedtes[mid + 1] = (w + rest) / 2; breedtes.splice(mid + 2, 1); }
+      else breedtes.splice(0, 2, S / 2 - gap / 2, S / 2 - gap / 2);
+    }
   } else {
     // verlijmd: exacte maat; buitenste planken op breedte rippen
     const n = Math.max(1, Math.ceil(S / wEff - 1e-6));
@@ -127,12 +141,12 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
 /**
  * Geeft een punt [x, y] terug dat zeker op een plank ligt (niet in een spleet).
  */
-export function opBlad(blad, x, y) {
+export function opBlad(blad, x, y, marge = 15) {
   if (!blad.planken.length || blad.type !== 'planken') return [x, y];
   const langsX = blad.richting === 'lengte';
   const v = langsX ? y : x;
   const pl = blad.planken.reduce((best, q) => (Math.abs((q.a0 + q.a1) / 2 - v) < Math.abs((best.a0 + best.a1) / 2 - v) ? q : best));
-  const r = Math.min(15, (pl.a1 - pl.a0) / 2);           // ≥ 15 mm van de rand van de plank
+  const r = Math.min(marge, (pl.a1 - pl.a0) / 2);       // standaard ≥ 15 mm van de rand van de plank
   const v2 = Math.min(pl.a1 - r, Math.max(pl.a0 + r, v));
   return langsX ? [x, v2] : [v2, y];
 }

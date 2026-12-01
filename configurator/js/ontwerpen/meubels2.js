@@ -71,6 +71,7 @@ export const wandklaptafel = { // #18
       for (const x of kl) for (const y of ys2) b.schroef({ pos: [x + 14, y, H], dir: [0, 0, -1], door: tb, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'bladplank–klamp' });
     }
     for (const x of kl) b.blok({ naam: 'Klamp', doorsnede: '28x70', min: [x, -D + 20, H - tb - 70], max: [x + 28, -45, H - tb] });
+    for (let i = 0; i < 4; i++) b.gat({ pos: [-L / 2 + 60 + (i * (L - 120)) / 3, -45, H - tb - 35], dir: [0, 1, 0], d: 10, L: 45, label: 'muurplug/keilbout Ø8' });
     b.artikel('gangjarn75', 2, 'blad aan de muurregel (bovenkant)');
     const nk = L > 1000 ? 3 : 2;
     b.artikel('klapkonsol', nk, 'opklapbare console onder het blad, op de muurregel');
@@ -160,7 +161,7 @@ export const containerberging = { // #26
       b.blok({ naam: 'Voorpaal', doorsnede: st, min: [x0, yv, 0], max: [x0 + 45, yv + 70, zB(yv)] });
       b.blok({ naam: 'Achterpaal', doorsnede: st, min: [x0, ya - 70, 0], max: [x0 + 45, ya, zB(ya - 70)] });
       b.deel({ naam: 'Zijregel boven', doorsnede: st, poly: [[x0, yv, zB(yv)], [x0, ya, zB(ya)], [x0, ya, zT(ya)], [x0, yv, zT(yv)]], n: [1, 0, 0], as: norm([0, 1, Math.tan(helling)]), lengte: D / Math.cos(helling), hoekA: 6, hoekB: 6, opmerking: 'uiteinden loodrecht' });
-      b.artikel('vinkel70', 2, 'zijregel op de palen');
+      for (const y of [yv + 35, ya - 35]) b.schroef({ pos: [x0 + 22.5, y, zT(y)], dir: [0, 0, -1], door: 70, ontvang: 300, inslag: 70, type: 'konstruktionsskruv6', label: 'zijregel–paal (van boven, onder het deksel)' });
       b.blok({ naam: 'Zijregel onder', doorsnede: st, min: [x0, yv + 70, 150], max: [x0 + 45, ya - 70, 220] });
       for (const [y, d] of [[yv, 1], [ya, -1]]) b.schroef({ pos: [x0 + 22.5, y, 185], dir: [0, d, 0], door: 70, ontvang: D - 140, inslag: 80, type: 'konstruktionsskruv6', label: 'paal–zijregel' });
     }
@@ -192,6 +193,10 @@ export const containerberging = { // #26
       }
       const xl = xa + 30, xr = xb - 30, z0 = zk[0] + 95, z1 = zk[1], hk = Math.atan2(z1 - z0, xr - xl), h = 95 / Math.cos(hk);
       b.deel({ naam: 'Deurschoor', doorsnede: lat, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hk * 180 / Math.PI).toFixed(1), hoekB: +(90 - hk * 180 / Math.PI).toFixed(1) });
+      for (const [x0, x1] of plankjes(xa, xb, 95, 8)) {
+        const xm = Math.min(Math.max((x0 + x1) / 2, xl + 25), xr - 25), zc = z0 + h / 2 + ((xm - xl) / (xr - xl)) * (z1 - z0 - h);
+        if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurlat–schoor (van binnen)' });
+      }
       b.artikel('tgangjarn', 2, 'deur aan de voorpaal');
       b.eind();
       b.begin('Deksel', 'latten op twee klampen, scharnieren achter');
@@ -208,7 +213,7 @@ export const containerberging = { // #26
         const geschikt = xk > xf[k] + 45 && xk + 22 < xf[k + 1];
         if (geschikt) {
           b.deel({ naam: 'Dekselklamp', doorsnede: '22x95', poly: pk.map(([x, y, z], i) => [x, y, z]), n: [1, 0, 0], as: norm([0, 1, Math.tan(helling)]), lengte: (ya - 30 - ys0 - 60) / ca, hoekA: 6, hoekB: 6, rip: 70 / ca < 94.99 ? 70 : undefined, ripSneden: 1 });
-          for (const [s0, s1] of plankjes(0, Ls, 95, 5)) { const sm = (s0 + s1) / 2, q = Q(sm, xk + 11, 22); if (q[1] > ys0 + 70 && q[1] < ya - 40) b.schroef({ pos: q, dir: [0, sa, -ca], door: 22, ontvang: 60, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' }); }
+          for (const [s0, s1] of plankjes(0, Ls, 95, 5)) { const lo = Math.max(s0 + 10, (68 - (ys0 - P0[1])) / ca), hi = Math.min(s1 - 10, (ya - 38 - P0[1]) / ca); if (hi - lo >= 0) for (const sm of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) b.schroef({ pos: Q(sm, xk + 11, 22), dir: [0, sa, -ca], door: 22, ontvang: 60, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' }); }
         }
       }
       b.artikel('tgangjarn', 2, 'deksel achteraan op de achterlat/paal');
@@ -259,6 +264,7 @@ export const afkortzaagtafel = { // #81
     // langsregels voor/achter onder de vleugels (stijfheid)
     for (const [a, c] of [[-X + 45, -xm - 45], [xm + 45, X - 45]]) for (const y0 of [yv, ya - 45]) {
       b.blok({ naam: 'Langsregel', doorsnede: reg, min: [a, y0, H - tb - 95], max: [c, y0 + 45, H - tb] });
+      for (const [x, d] of [[a - 45, 1], [c + 45, -1]]) for (const z of [H - tb - 70, H - tb - 25]) b.schroef({ pos: [x, y0 + 22.5, z], dir: [d, 0, 0], door: 45, ontvang: c - a, inslag: 80, type: 'konstruktionsskruv6', label: 'poot–langsregel' });
     }
     // bladen: vleugels en verlaagd platform, planken 45×145 in de lengte
     for (const [a, c, z, naam] of [[-X, -xm, H - tb, 'Vleugelplank'], [xm, X, H - tb, 'Vleugelplank'], [-xm, xm, zp - tb, 'Platformplank']]) {
@@ -270,8 +276,11 @@ export const afkortzaagtafel = { // #81
     }
     // onderplank over de hele lengte
     for (const [y0, y1] of plankjes(yv + 70, ya - 70, 145, 10)) {
-      b.blok({ naam: 'Onderplank', doorsnede: pl, min: [-X + 45, y0, 245], max: [-xm - 45, y1, 290], rip: rip(y1 - y0, 145), ripSneden: 1 });
-      b.blok({ naam: 'Onderplank', doorsnede: pl, min: [xm + 45, y0, 245], max: [X - 45, y1, 290], rip: rip(y1 - y0, 145), ripSneden: 1 });
+      // onderplanken liggen op de onderste dwarsregels (tot over de regels heen)
+      for (const [a, c] of [[-X, -xm], [xm, X]]) {
+        b.blok({ naam: 'Onderplank', doorsnede: pl, min: [a, y0, 245], max: [c, y1, 290], rip: rip(y1 - y0, 145), ripSneden: 1 });
+        for (const x of [a + 22.5, c - 22.5]) for (const dy of (y1 - y0 >= 70 ? [-0.25, 0.25] : [0])) b.schroef({ pos: [x, (y0 + y1) / 2 + dy * (y1 - y0), 290], dir: [0, 0, -1], door: 45, ontvang: 95, inslag: 50, type: 'konstruktionsskruv5', label: 'onderplank–dwarsregel' });
+      }
     }
     b.buiging({ naam: 'Vleugelplank (plank + leunen 40 kg)', L: X - xm - 45, t: tb, w: 145, n: 2, P: 400 });
     b.buiging({ naam: 'Platformplank (zaag 25 kg)', L: Wz, t: tb, w: 145, n: 2, P: 250 });

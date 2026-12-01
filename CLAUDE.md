@@ -82,6 +82,14 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames en hoge stellingen: korbelen/schoren in beide richtingen.
+- [auto] **Elk onderdeel zit ergens aan vast** (schroef/bout erdoorheen, verlijmd,
+  lijmnaad of muurgat) – ook randplanken, dakplanken over de achterwand,
+  hoekstukjes en schoren (insectenhotel-les; `controle.js` regel 7). Randplanken
+  die maar half op een regel/klamp vallen: schroefpositie naar de overlap
+  schuiven, of de plank met de buurman verlijmen.
+- **Daken buiten**: dakleer/shingles op het beschot en een druiprand
+  (droppkantsplåt) langs de randen (`druiprand` in `dak.js`); kleine daken
+  (vogelhuisje, insectenhotel) een strook dakleer, rondom omgevouwen.
 - **Knieruimte onder tafels**: geen dwarsregel halverwege onder het blad. Het
   blad rust op regels bij de poten en een **langsbalk op z'n kant** in het
   midden; schoren lopen naast die balk (picknicktafel-les). Lange tafels
