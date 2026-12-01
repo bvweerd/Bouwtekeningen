@@ -66,6 +66,19 @@ README.md, PLAN.md en IDEEEN.md. Taal van code, UI en documentatie: Nederlands.
 
 Meld in de samenvatting wat er bij de review is gevonden en aangepast.
 
+## Werkvolgorde en gereedschap (verplicht)
+
+1. **Feedback eerst als guard** hieronder vastleggen (en nagaan in welke andere ontwerpen hij geldt).
+2. **Opbouwen uit bouwstenen** (`configurator/js/bouwstenen/`): `assen` (lokaal u/v/z),
+   `paneel` (staande/liggende planken die een vlak exact vullen), `laag` (bodem, legplank, blad,
+   zitting, deksel), `hoekklos`, `vastzetten`. Die bevestigen standaard **van binnenuit** met 2
+   schroeven per kruising. Nieuwe constructies worden eerst een bouwsteen, niet een losse oplossing
+   in één ontwerp. `verbergSchroeven`/`verdubbelSchroeven` zijn alleen een vangnet.
+3. **`node tools/review.mjs <id> [--variant "a=1&b=2"]`**: controle + gerichte sweep, 3D vanuit 4
+   hoeken, werktekeningen en UI-test (`tools/out/<id>/`). Daarna de beelden zelf bekijken.
+4. **`node tools/check.mjs`** (alle ontwerpen, ± 1 min) moet schoon zijn vóór elke commit.
+5. Commit + push (branch en `main`), artifact bijwerken.
+
 ## Guards: lessen uit eerdere feedback (bij elk nieuw ontwerp nalopen)
 
 Elke regel hieronder komt uit feedback van de opdrachtgever. Check ze allemaal
@@ -105,6 +118,16 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   verlijmde panelen (`verlijmd: true` op het deel), verbindingen met "+ lijm"
   in het schroeflabel, en verstek/pen-in-gat via `b.lijmLijn(p1, p2)`. Elke
   `b.lijm += …` hoort bij zo'n zichtbare lijmnaad.
+
+- **Hoekbalkjes i.p.v. zichtbare schroeven of pocket holes**: planken van een zichtzijde (voorkant,
+  zijkant, wand, deur) worden van binnenuit door een hoekbalkje, regel of paal geschroefd
+  (`paneel`, `hoekklos`). Pocket holes niet meer gebruiken. Balkjes niet zichtbaar op een bodem of
+  legplank laten liggen: onderaan liever van onderaf door de regel vastzetten (dressoir-les).
+- **Kasten als romp**: zijkant begint even laag als de voorkant (onderregel); bodem en bovenblad
+  lopen door; tussen de vakken een dichte tussenwand (geen open gat tussen twee staanders);
+  deuren werken bij elk aantal kolommen (dressoir-les).
+- **Banken**: rugleuning schuin (instelbaar, ± 12°), niet haaks; armleuningkasten lopen tot achter
+  door en de zitting/rug zitten ertussen; armleuning en rug met afdekplank (hoekbank-les).
 
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.

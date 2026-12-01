@@ -1,7 +1,7 @@
 // Generieke kist met deksel: liggende planken rond hoekpalen, bodem op regels
 // (latten buiten / multiplex binnen), deksel van planken op dwarslatten, scharnieren.
-import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
+import { assen, laag, paneel } from '../bouwstenen/basis.js';
 
 const MATERIAAL_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
@@ -33,108 +33,68 @@ export function maakKist(preset) {
 }
 
 function bouwKist(p, b, preset) {
+  // Kist op bouwstenen: hoekpalen (hoekbalkjes) binnenin, wanden van liggende planken die van binnenuit
+  // door de hoekpalen en bodemregels zijn geschroefd; bodem en deksel van onderaf door hun regels.
   const buiten = !!preset.buiten;
+  const A = assen(b);
   const { t, w } = parseMaat(p.plank);
   const pp = 45, paal = '45x45';
   const groepPaal = buiten ? ['tryckimpregnerat', 'konstruktionsvirke'] : ['konstruktionsvirke'];
-  const L = p.lengte, B = p.breedte;
-  const rijen = Math.max(1, Math.round(p.hoogte / w));
-  const hb = rijen * w;
-  if (Math.abs(hb - p.hoogte) > 5) b.melding('info', `Hoogte afgerond op ${rijen} planken: ${hb} mm.`);
+  const L = p.lengte, B = p.breedte, hb = p.hoogte;
   const xi = L / 2 - t, yi = B / 2 - t;
   if (xi - pp < 80 || yi - pp < 80) { b.melding('fout', 'Kist te klein.'); b.afgebroken = true; return; }
-  const schroef = t <= 28 && buiten ? 'trallskruv' : 'traskruv';
-  const dz = w >= 95 ? [0.27, 0.73] : [0.5];
+  const filter = /Hoekpaal|Bodemregel/;
 
-  // ---- hoekpalen + wanden ----
+  // ---- hoekpalen + bodemregels (eerst: de wanden worden erop geschroefd) ----
+  b.begin('Kistromp', 'hoekpalen en bodemregels; wanden van binnenuit vastgeschroefd');
   for (const sx of [1, -1]) for (const sy of [1, -1]) {
     const x0 = sx > 0 ? xi - pp : -xi, y0 = sy > 0 ? yi - pp : -yi;
-    b.blok({ naam: 'Hoekpaal', doorsnede: paal, groepen: groepPaal, min: [x0, y0, 0], max: [x0 + pp, y0 + pp, hb] });
+    A.blok('Hoekpaal', paal, [x0, y0, 0], [x0 + pp, y0 + pp, hb], { groepen: groepPaal, opmerking: 'hoekbalkje: wandplanken van binnenuit erop schroeven' });
   }
-  for (let r = 0; r < rijen; r++) {
-    const z = r * w;
-    for (const s of [1, -1]) {
-      const y0 = s > 0 ? yi : -B / 2;
-      b.blok({ naam: 'Wandplank lang', doorsnede: p.plank, min: [-L / 2, y0, z], max: [L / 2, y0 + t, z + w] });
-      const x0 = s > 0 ? xi : -L / 2;
-      b.blok({ naam: 'Wandplank kort', doorsnede: p.plank, min: [x0, -yi, z], max: [x0 + t, yi, z + w] });
-      for (const e of [1, -1]) for (const f of dz) {
-        b.schroef({ pos: [e * (xi - pp / 2), s * B / 2, z + f * w], dir: [0, -s, 0], door: t, ontvang: pp, type: schroef, label: 'wand–hoekpaal' });
-        b.schroef({ pos: [s * L / 2, e * (yi - pp / 2), z + f * w], dir: [-s, 0, 0], door: t, ontvang: pp, type: schroef, label: 'wand–hoekpaal' });
-      }
-    }
+  const rs = 45, xb = xi - pp;
+  for (const sy of [1, -1]) {
+    const y0 = sy > 0 ? yi - rs : -yi;
+    A.blok('Bodemregel', '45x45', [-xb, y0, 0], [xb, y0 + rs, rs], { groepen: groepPaal });
   }
+  // ---- wanden: lange wanden over de volle lengte, korte wanden ertussen ----
+  for (const sy of [1, -1]) paneel(A.sub({ o: [0, sy * yi, 0], u: [1, 0, 0], v: [0, sy, 0] }), { naam: 'Wandplank lang', maat: p.plank, s: [-L / 2, L / 2], r: [0, hb], vlak: 0, kant: 1, spleet: 0, label: 'wandplank–hoekpaal/regel', filter, buiten });
+  for (const sx of [1, -1]) paneel(A.sub({ o: [sx * xi, 0, 0], u: [0, 1, 0], v: [sx, 0, 0] }), { naam: 'Wandplank kort', maat: p.plank, s: [-yi, yi], r: [0, hb], vlak: 0, kant: 1, spleet: 0, label: 'wandplank–hoekpaal', filter, buiten });
+  b.eind();
   // ---- bodem ----
-  const rs = 45;
-  const xb = xi - pp;                                      // tussen de hoekpalen
-  for (const s of [1, -1]) {
-    const y0 = s > 0 ? yi - rs : -yi;
-    b.blok({ naam: 'Bodemregel', doorsnede: '45x45', groepen: groepPaal, min: [-xb, y0, 0], max: [xb, y0 + rs, rs] });
-    for (const x of [-xb + 40, 0, xb - 40]) b.schroef({ pos: [x, s * B / 2, rs / 2], dir: [0, -s, 0], door: t, ontvang: rs, type: schroef, label: 'wand–bodemregel' });
-  }
   if (buiten) {
-    const lat = '28x120', { t: tl, w: wl } = parseMaat(lat);
-    for (const q of verdeelPlanken(-xb, xb, wl, 10)) {
-      const x0 = q.a0, wq = q.a1 - q.a0;
-      b.blok({ naam: 'Bodemlat', doorsnede: lat, groepen: ['trall', 'tryckimpregnerat', 'panel'], rip: q.rip, ripSneden: 1, min: [x0, -yi, rs], max: [x0 + wq, yi, rs + tl] });
-      for (const s of [1, -1]) b.schroef({ pos: [x0 + wq / 2, s * (yi - rs / 2), rs + tl], dir: [0, 0, -1], door: tl, ontvang: rs, type: 'trallskruv', label: 'bodemlat–regel' });
-    }
+    const lat = '28x120';
+    laag(A.sub({ u: [0, 1, 0], v: [1, 0, 0] }), { naam: 'Bodemlat', maat: lat, s: [-yi, yi], r: [-xb, xb], vlak: rs, spleet: 10, label: 'bodemlat–regel', filter: /Bodemregel/, buiten, extra: { groepen: ['trall', 'tryckimpregnerat', 'panel'] } });
   } else {
     b.plaat({ naam: 'Bodem', soort: 'plywood', dikte: 12, min: [-xb, -yi, rs], max: [xb, yi, rs + 12] });
-    for (const s of [1, -1]) for (const x of [-xb + 40, 0, xb - 40]) b.schroef({ pos: [x, s * (yi - rs / 2), rs + 12], dir: [0, 0, -1], door: 12, ontvang: rs, type: 'traskruv', label: 'bodem–regel' });
+    for (const sy of [1, -1]) for (const x of [-xb + 40, 0, xb - 40]) b.schroef({ pos: [x, sy * (yi - rs / 2), 0], dir: [0, 0, 1], door: rs, ontvang: 12, inslag: 8, type: 'traskruv', label: 'bodemregel–bodem (van onderaf)' });
   }
 
-  // ---- deksel ----
+  // ---- deksel: planken op dekselregels, van onderaf door de regels geschroefd ----
   if (p.deksel) {
     const ov = 15, gap = buiten ? 5 : 2;
-    const Bd = B + 2 * ov;
-    const n = Math.max(2, Math.ceil((Bd + gap) / (w + gap)));
-    const wEcht = (Bd - (n - 1) * gap) / n;
     const lat = buiten ? '45x45' : '21x69';
     const { t: tla, w: wla } = parseMaat(lat);
-    const hl = buiten ? tla : wla;                          // hoogte dwarslat onder het deksel
+    const hl = buiten ? tla : wla;
     const dx = xb - 40;
-    const latX = L > (preset.zitten ? 600 : 1000) ? [-dx, 0, dx] : [-dx, dx];   // zitkist: middenregel eerder
+    const latX = L > (preset.zitten ? 600 : 1000) ? [-dx, 0, dx] : [-dx, dx];
     const latLen = 2 * (yi - 8);
-    b.begin('Deksel', 'planken op dekselregels, scharnieren aan de achterkant');
-    for (const x of latX) {
-      const x0 = x - (buiten ? tla : tla) / 2;
-      if (buiten) b.blok({ naam: 'Dekselregel', doorsnede: lat, groepen: groepPaal, min: [x0, -latLen / 2, hb - hl], max: [x0 + tla, latLen / 2, hb] });
-      else b.blok({ naam: 'Dekselregel', doorsnede: lat, min: [x0, -latLen / 2, hb - hl], max: [x0 + tla, latLen / 2, hb] });
-    }
-    for (let i = 0; i < n; i++) {
-      const y0 = -Bd / 2 + i * (wEcht + gap);
-      const rip = Math.abs(wEcht - w) > 0.01 ? wEcht : undefined;
-      if (rip && rip > w) { b.melding('fout', 'Dekselplanken te smal.'); break; }
-      b.blok({ naam: 'Dekselplank', doorsnede: p.plank, min: [-L / 2 - ov, y0, hb], max: [L / 2 + ov, y0 + wEcht, hb + t], rip, ripSneden: rip ? 1 : 0 });
-      // schroef in het deel van de plank dat boven de dekselregel ligt
-      // 2 schroeven per regel (over de breedte van de plank), alleen boven de regel
-      const lo = Math.max(y0 + 8, -latLen / 2 + 9), hi = Math.min(y0 + wEcht - 8, latLen / 2 - 9);
-      // 2 schroeven binnen het deel van de plank dat op de regel ligt (lo..hi), bij voorkeur op 28 % en 72 % van de plank
-      const clamp = (y) => Math.min(hi, Math.max(lo, y));
-      let ya2 = clamp(y0 + wEcht * 0.28), yb2 = clamp(y0 + wEcht * 0.72);
-      if (yb2 - ya2 < 16) { ya2 = Math.max(lo, (lo + hi) / 2 - 8); yb2 = Math.min(hi, ya2 + 16); }
-      const yss = hi - lo < 0 ? [] : hi - lo < 16 ? [(lo + hi) / 2] : [ya2, yb2];
-      if (!yss.length) b.melding('fout', 'Dekselplank ligt niet boven de dekselregels.');
-      else for (const x of latX) for (const ys of yss) b.schroef({ pos: [x, ys, hb + t], dir: [0, 0, -1], door: t, ontvang: hl, type: schroef, label: 'dekselplank–regel' });
-    }
+    b.begin('Deksel', 'planken op dekselregels (van onderaf geschroefd), scharnieren aan de achterkant');
+    for (const x of latX) A.blok('Dekselregel', lat, [x - tla / 2, -latLen / 2, hb - hl], [x + tla / 2, latLen / 2, hb], buiten ? { groepen: groepPaal } : {});
+    const dek = laag(A, { naam: 'Dekselplank', maat: p.plank, s: [-L / 2 - ov, L / 2 + ov], r: [-B / 2 - ov, B / 2 + ov], vlak: hb, verdeling: 'gelijk', spleet: gap, label: 'dekselplank–regel', filter: /Dekselregel/, buiten });
     b.eind();
-    const nS = L > 1000 ? 3 : 2;
-    b.artikel(buiten ? 'tgangjarn' : 'gangjarn75', nS, 'deksel aan de achterwand');
+    const wEcht = dek.verdeling[0].a1 - dek.verdeling[0].a0;
+    b.artikel(buiten ? 'tgangjarn' : 'gangjarn75', L > 1000 ? 3 : 2, 'deksel aan de achterwand');
     b.buiging({ naam: preset.zitten ? 'Dekselplank (iemand zit erop)' : 'Dekselplank (leunen)', L: latX.length === 3 ? dx : 2 * dx, t, w: wEcht, n: 2, P: preset.zitten ? 1000 : 500 });
     if (preset.veiligheid) b.melding('let op', preset.veiligheid);
   }
   const liter = Math.round(((2 * xi) * (2 * yi) * (hb - rs)) / 1e6);
   b.infoRegel('Buitenmaat (L × D × H)', `${L} × ${B} × ${hb + (p.deksel ? t : 0)} mm`);
   b.infoRegel('Inhoud', `± ${liter} liter`);
-
   b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
   b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, hb], 'v', 'links', 0);
   b.maat('zij', [0, -B / 2, 0], [0, B / 2, 0], 'h', 'onder', 0);
-
-  b.stap('Zaag wandplanken, hoekpalen, bodemregels en dekseldelen op lengte. Korte wandplanken zijn 2 × plankdikte korter dan de diepte.');
-  b.stap('Schroef per korte zijde de planken op twee hoekpalen (2 schroeven per plank per paal, voorboren).');
-  b.stap('Zet de korte zijden rechtop en schroef de lange wandplanken eraan; controleer de diagonalen.');
-  b.stap(`Schroef de bodemregels tegen de onderste plank en leg de ${buiten ? 'bodemlatten (spleet voor afwatering)' : 'bodemplaat'} erop.`);
-  if (p.deksel) b.stap('Deksel: leg de planken met de goede kant naar beneden, schroef de dekselregels erop (zo dat ze precies binnen de wanden vallen) en monteer de scharnieren aan de achterkant.');
+  b.stap('Zaag wandplanken, hoekpalen, bodemregels en dekseldelen op lengte; de bovenste wandplank wordt in de lengte op breedte gerept zodat de hoogte precies klopt.');
+  b.stap('Zet de hoekpalen en bodemregels neer en schroef de wandplanken er van binnenuit op (2 schroeven per plank per paal, + lijm): geen schroefkoppen aan de buitenkant.');
+  b.stap(`Leg de ${buiten ? 'bodemlatten (spleet voor afwatering)' : 'bodemplaat'} op de bodemregels en schroef ze van onderaf vast.`);
+  if (p.deksel) b.stap('Deksel: schroef de planken van onderaf door de dekselregels (die precies binnen de wanden vallen) en monteer de scharnieren aan de achterkant.');
 }

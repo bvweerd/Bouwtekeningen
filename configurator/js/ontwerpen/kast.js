@@ -208,14 +208,20 @@ function bouwMassief(p, b, preset) {
   // ---- tussenwanden (dicht, tussen de vakken) met hoekbalkjes onder en boven ----
   const xsWand = Array.from({ length: k - 1 }, (_, j) => xL(j + 1) - tD);
   for (const x0 of xsWand) {
-    b.begin('Tussenwand', 'staande planken 45 mm, met hoekbalkjes op de bodem en onder het bovenblad');
+    b.begin('Tussenwand', 'staande planken 45 mm; onder van onderaf vastgezet, boven met hoekbalkjes onder het bovenblad');
     const za = zbot + tp, zb = zTop;
     for (const q of verdeling(yv, ya, parseMaat(wand).w, 0, 'gelijk')) {
       const d = A.blok('Tussenwand', wand, [x0, q.a0, za], [x0 + tD, q.a1, zb], { rip: q.rip, ripSneden: q.rip ? 1 : 0 });
       d.verlijmd = true;                                // planken van de wand onderling verlijmd
     }
     b.lijm += 2;
-    for (const [x1, d] of [[x0 - 45, 1], [x0 + tD, -1]]) for (const [z0, dz] of [[za, 1], [zb - 45, -1]]) {
+    // onderkant: van onderaf door de dwarsregel en de bodem in de tussenwand (geen balkjes op de bodem)
+    const yO = bod.verdeling.map((q) => (q.a0 + q.a1) / 2).filter((y) => y > yv + 30 && y < ya - 30);   // midden op een bodemplank, niet in een spleet
+    for (const y of yO.length >= 2 ? yO : [yv + 50, ya - 50]) {
+      A.schroef([x0 + tD / 2, y, zr0], [0, 0, 1], { door: rH + tp, ontvang: 300, inslag: 40, type: 'konstruktionsskruv6', label: 'dwarsregel–bodem–tussenwand (van onderaf, + lijm)' });
+    }
+    // bovenkant: hoekbalkjes onder het bovenblad (in de bovenhoek, zoals een kastbouwer dat doet)
+    for (const [x1, d] of [[x0 - 45, 1], [x0 + tD, -1]]) for (const [z0, dz] of [[zb - 45, -1]]) {
       A.blok('Hoekbalkje', '45x45', [x1, yv + 20, z0], [x1 + 45, yA - 20, z0 + 45]);
       const n = Math.max(2, Math.ceil((yA - yv - 40) / 250));
       for (let i = 0; i < n; i++) {
@@ -297,7 +303,7 @@ function bouwMassief(p, b, preset) {
       const Ad = A.sub({ o: [0, yv, 0], u: [1, 0, 0], v: [0, -1, 0] });
       const ka = xL(j) + 3, kb = xL(j) + cw - 3;
       // klampen op een vrije hoogte: niet bij een legplank/draaglat of bij de hoekbalkjes van een tussenwand
-      const bezet = [[zbot, zbot + tp + 50], [zTop - 50, zTop + tp]];
+      const bezet = [[zbot, zbot + tp + 5], [zTop - 50, zTop + tp]];
       for (let i = 1; i < R; i++) bezet.push([zPlank(i) - 48, zPlank(i) + tp + 5]);
       const vrij = (z) => bezet.every(([lo, hi]) => z + 69 <= lo || z >= hi);
       let zk0 = null, zk1 = null;
@@ -357,7 +363,7 @@ function bouwMassief(p, b, preset) {
   if (preset.info) for (const [a, c] of preset.info(p, cw, hr, D)) b.infoRegel(a, c);
   b.stap('Zaag staanders, regels, draaglatten, hoekbalkjes en planken op lengte (zaaglijst). Rip op breedte waar nodig, schuur alles vóór montage (K120 → K180) en rond zichtkanten licht af.');
   b.stap('Romp: zet de onderregels (voor/achter) met hoekklossen tussen de hoekstaanders, en de dwarsregels onder de bodem met hoekklossen tegen de onderregels.');
-  b.stap('Leg de bodem op de regels en schroef hem van onderaf vast. ' + (k > 1 ? 'Zet de tussenwanden (verlijmde planken) op de bodem met hoekbalkjes aan beide kanten.' : ''));
+  b.stap('Leg de bodem op de regels en schroef hem van onderaf vast. ' + (k > 1 ? 'Zet de tussenwanden (verlijmde planken) op de bodem; schroef ze van onderaf door dwarsregel en bodem vast en bovenin met hoekbalkjes onder het bovenblad.' : ''));
   b.stap('Schroef per vak de draaglatten (+ lijm) en leg de legplanken erop; schroef ze van onderaf door de draaglatten vast.');
   if (p.achterwand) b.stap('Achterwand: staande planken (3 mm spleet) van binnenuit door de achterregels en staanders vastzetten – dit maakt de kast stijf.');
   if (p.zijkant === 'dicht') b.stap('Zijkanten: staande planken van binnenuit door de zijregels en staanders vastzetten; de onderkant ligt gelijk met de onderregel aan de voorkant.');
