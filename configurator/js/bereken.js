@@ -24,7 +24,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
     b.melding('fout', `Ontwerp kon niet worden opgebouwd: ${e.message}`);
     console.error(e);
   }
-  verdubbelSchroeven(b);                               // regel: min. 2 schroeven per kruising bij brede planken
+  b.verdubbeld = verdubbelSchroeven(b);                // regel: min. 2 schroeven per kruising bij brede planken (vangnet)
   b.verborgen = verbergSchroeven(b);                   // regel: geen schroefkoppen in zichtvlakken
   b.lijmnaden = lijmnaden(b);                          // voor de tekeningen
   const stuklijst = maakStuklijst(b.delen);
