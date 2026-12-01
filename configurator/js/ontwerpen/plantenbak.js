@@ -87,8 +87,23 @@ export default {
       rand('Afdekrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
       rand('Afdekrand kort', [[-Xo, -Yo], [-Xi, -Yi], [-Xi, Yi], [-Xo, Yo]], [0, 1, 0], 2 * Yo);
       rand('Afdekrand kort', [[Xo, -Yo], [Xo, Yo], [Xi, Yi], [Xi, -Yi]], [0, 1, 0], 2 * Yo);
-      for (const x of paalXlang) for (const s of [1, -1]) b.schroef({ pos: [x, s * (yi - pp / 2), H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal' });
-      for (const y of paalYkort) for (const s of [1, -1]) if (Math.abs(y) < yi - pp) b.schroef({ pos: [s * (xi - pp / 2), y, H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal' });
+      // per paal en per randstuk 2 schroeven, binnen paal én randstuk (niet op de verstekvoeg), min. 20 mm uit elkaar
+      const randen = [
+        { y0: Yi, y1: Yo, kant: 'lang', s: 1 }, { y0: -Yo, y1: -Yi, kant: 'lang', s: -1 },
+        { x0: Xi, x1: Xo, kant: 'kort', s: 1 }, { x0: -Xo, x1: -Xi, kant: 'kort', s: -1 },
+      ];
+      const inRand = (r, x, y) => (r.kant === 'lang'
+        ? y > r.y0 + 6 && y < r.y1 - 6 && Math.abs(x) - Xi < Math.abs(y) - Yi - 6 && Math.sign(y) === r.s
+        : x > r.x0 + 6 && x < r.x1 - 6 && Math.abs(y) - Yi < Math.abs(x) - Xi - 6 && Math.sign(x) === r.s);
+      const palenXY = [...paalXlang.flatMap((x) => [[x, yi - pp / 2], [x, -(yi - pp / 2)]]), ...paalYkort.filter((y) => Math.abs(y) < yi - pp).flatMap((y) => [[xi - pp / 2, y], [-(xi - pp / 2), y]])];
+      for (const [cx, cy] of palenXY) for (const r of randen) {
+        const kand = [];
+        for (let dx = -pp / 2 + 7; dx <= pp / 2 - 7; dx += 4) for (let dy = -pp / 2 + 7; dy <= pp / 2 - 7; dy += 4) if (inRand(r, cx + dx, cy + dy)) kand.push([cx + dx, cy + dy]);
+        if (!kand.length) continue;
+        let paar = null;
+        for (const p1 of kand) for (const p2 of kand) if (Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) >= 20 && (!paar || Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) < Math.hypot(paar[0][0] - paar[1][0], paar[0][1] - paar[1][1]))) paar = [p1, p2];
+        for (const [x, y] of paar ?? [kand[Math.floor(kand.length / 2)]]) b.schroef({ pos: [x, y, H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal (+ lijm)' });
+      }
       b.lijm += 4;
     }
 

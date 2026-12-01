@@ -64,8 +64,8 @@ export const zandbak = { // #32
     rand('Zitrand kort', [[Xo, -Yo], [Xo, Yo], [Xi, Yi], [Xi, -Yi]], [0, 1, 0], 2 * Yo);
     const nx = Math.max(2, Math.round(2 * X / 400)), ny = Math.max(2, Math.round(2 * Y / 400));
     for (const s of [1, -1]) {
-      for (let i = 0; i <= nx; i++) b.schroef({ pos: [-X + 120 + (i * (2 * X - 240)) / nx, s * (Y - t / 2), Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand' });
-      for (let i = 0; i <= ny; i++) b.schroef({ pos: [s * (X - t / 2), -Y + 120 + (i * (2 * Y - 240)) / ny, Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand' });
+      for (let i = 0; i <= nx; i++) b.schroef({ pos: [-X + 120 + (i * (2 * X - 240)) / nx, s * (Y - t / 2), Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
+      for (let i = 0; i <= ny; i++) b.schroef({ pos: [s * (X - t / 2), -Y + 120 + (i * (2 * Y - 240)) / ny, Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
     }
     b.lijm += 4;
     // deksel: twee helften, planken over de breedte op twee klampen

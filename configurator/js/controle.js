@@ -154,6 +154,8 @@ export function verdubbelSchroeven(model) {
   const ok = (f, pos, kop, ontv) => {
     const p1 = add(pos, mul(f.dir, 1)), pE = add(pos, mul(f.dir, f.L - 1));
     if (!binnen(kop, p1) || !binnen(ontv, pE)) return false;
+    // zijwaarts min. 4 mm van elke rand (geen schroef op een naad tussen twee delen)
+    for (const o of [kop.U, kop.V]) for (const s of [4, -4]) if (!binnen(kop, add(p1, mul(o, s))) || !binnen(ontv, add(pE, mul(o, s)))) return false;
     // niet door een derde onderdeel heen en geen 2 schroeven op dezelfde plek
     return !model.bevestiging.some((g) => g !== f && len(sub(g.pos, pos)) < 12);
   };
@@ -194,4 +196,44 @@ export function verdubbelSchroeven(model) {
     }
   }
   return toegevoegd;
+}
+
+/**
+ * Lijmnaden bepalen: (1) planken van een verlijmd paneel die tegen elkaar liggen,
+ * (2) verbindingen waarvan een schroef/label "lijm" noemt. Geeft [{a, b, min, max}]
+ * met het contactvlak als (platte) doos in wereldcoördinaten.
+ */
+export function lijmnaden(model) {
+  const delen = model.delen.filter((d) => d.soort !== 'bekleding');
+  const bb = (d) => { const pts = [...d.onder, ...d.boven]; return [0, 1, 2].map((i) => [Math.min(...pts.map((p) => p[i])), Math.max(...pts.map((p) => p[i]))]); };
+  const contact = (a, b2) => {
+    const A = bb(a), B = bb(b2);
+    for (let k = 0; k < 3; k++) {
+      const vlak = Math.abs(A[k][1] - B[k][0]) < 0.8 ? A[k][1] : Math.abs(B[k][1] - A[k][0]) < 0.8 ? A[k][0] : null;
+      if (vlak === null) continue;
+      const lo = [0, 0, 0], hi = [0, 0, 0]; let ok = true;
+      for (let i = 0; i < 3; i++) {
+        if (i === k) { lo[i] = hi[i] = vlak; continue; }
+        lo[i] = Math.max(A[i][0], B[i][0]); hi[i] = Math.min(A[i][1], B[i][1]);
+        if (hi[i] - lo[i] < 5) ok = false;
+      }
+      if (ok) return { min: lo, max: hi };
+    }
+    return null;
+  };
+  const uit = [], gezien = new Set();
+  const voeg = (a, b2) => {
+    const k = [delen.indexOf(a), delen.indexOf(b2)].sort((x, y) => x - y).join('|');
+    if (gezien.has(k)) return; const c2 = contact(a, b2); if (!c2) return;
+    gezien.add(k); uit.push({ a, b: b2, ...c2 });
+  };
+  const vl = delen.filter((d) => d.verlijmd);
+  for (let i = 0; i < vl.length; i++) for (let j = i + 1; j < vl.length; j++) voeg(vl[i], vl[j]);
+  for (const f of model.bevestiging) {
+    if (!/lijm/i.test(f.label ?? '')) continue;
+    const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
+    const ontv = kop && delen.find((x) => x !== kop && binnen(x, add(f.pos, mul(f.dir, (f.L ?? 20) - 1))));
+    if (kop && ontv) voeg(kop, ontv);
+  }
+  return uit;
 }

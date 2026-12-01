@@ -102,8 +102,8 @@ function bouwTafel(p, b, preset) {
       const yIn = s > 0 ? y0 : y0 + t, xIn = s > 0 ? x0 : x0 + t;
       const dz = w >= 60 ? [w * 0.3, w * 0.7] : [w / 2];
       for (const e of [1, -1]) for (const zz of dz) {
-        b.schroef({ pos: [e * (lx / 2 - 25), yIn, z0 + zz], dir: [e, 0, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole)' });
-        b.schroef({ pos: [xIn, e * (ly / 2 - 25), z0 + zz], dir: [0, e, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole)' });
+        b.schroef({ pos: [e * (lx / 2 - 25), yIn, z0 + zz], dir: [e, 0, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
+        b.schroef({ pos: [xIn, e * (ly / 2 - 25), z0 + zz], dir: [0, e, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
         b.lijm += 2;
       }
       if (metPocketBlad) {

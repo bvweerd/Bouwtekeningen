@@ -108,9 +108,11 @@ function bouwKist(p, b, preset) {
       if (rip && rip > w) { b.melding('fout', 'Dekselplanken te smal.'); break; }
       b.blok({ naam: 'Dekselplank', doorsnede: p.plank, min: [-L / 2 - ov, y0, hb], max: [L / 2 + ov, y0 + wEcht, hb + t], rip, ripSneden: rip ? 1 : 0 });
       // schroef in het deel van de plank dat boven de dekselregel ligt
-      const ys = Math.min(latLen / 2 - 15, Math.max(-latLen / 2 + 15, y0 + wEcht / 2));
-      if (ys < y0 + 10 || ys > y0 + wEcht - 10) b.melding('fout', 'Dekselplank ligt niet boven de dekselregels.');
-      else for (const x of latX) b.schroef({ pos: [x, ys, hb + t], dir: [0, 0, -1], door: t, ontvang: hl, type: schroef, label: 'dekselplank–regel' });
+      // 2 schroeven per regel (over de breedte van de plank), alleen boven de regel
+      const lo = Math.max(y0 + 8, -latLen / 2 + 9), hi = Math.min(y0 + wEcht - 8, latLen / 2 - 9);
+      const yss = hi - lo < 0 ? [] : hi - lo < 16 ? [(lo + hi) / 2] : [Math.max(lo, y0 + wEcht * 0.28), Math.min(hi, y0 + wEcht * 0.72)].map((y, k, a) => (k === 1 && a[1] - a[0] < 16 ? Math.min(hi, a[0] + 16) : y));
+      if (!yss.length) b.melding('fout', 'Dekselplank ligt niet boven de dekselregels.');
+      else for (const x of latX) for (const ys of yss) b.schroef({ pos: [x, ys, hb + t], dir: [0, 0, -1], door: t, ontvang: hl, type: schroef, label: 'dekselplank–regel' });
     }
     b.eind();
     const nS = L > 1000 ? 3 : 2;

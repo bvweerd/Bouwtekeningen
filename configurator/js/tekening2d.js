@@ -127,6 +127,19 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     const shade = vulling ? Math.round(255 - 18 * (1 - Math.abs(dot(v.n, V.d)))) : 255;
     out += `<polygon points='${pts}' fill='rgb(${shade},${shade},${Math.max(shade - 4, 0)})' stroke='#111' stroke-width='0.3' stroke-linejoin='round'/>`;
   }
+  // lijmnaden: alleen waar het contactvlak als lijn (op zijn kant) te zien is
+  const set = delen === res.model.delen ? null : new Set(delen);
+  for (const n of res.model.lijmnaden ?? []) {
+    if (set && !(set.has(n.a) && set.has(n.b))) continue;
+    const hoeken = [];
+    for (const x of [n.min[0], n.max[0]]) for (const y of [n.min[1], n.max[1]]) for (const z of [n.min[2], n.max[2]]) hoeken.push(map([x, y, z]));
+    const xs = hoeken.map((p) => p[0]), ys = hoeken.map((p) => p[1]);
+    const w = Math.max(...xs) - Math.min(...xs), h = Math.max(...ys) - Math.min(...ys);
+    if (Math.min(w, h) > 0.3 || Math.max(w, h) < 1) continue;
+    const [x1, y1, x2, y2] = w >= h ? [Math.min(...xs), (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...xs), (Math.min(...ys) + Math.max(...ys)) / 2] : [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys), (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys)];
+    out += line(x1, y1, x2, y2, 0.7, "stroke='#2e8b57' stroke-opacity='0.85'");
+  }
+  if (!set) for (const [p1, p2] of res.model.lijmLijnen ?? []) { const [x1, y1] = map(p1), [x2, y2] = map(p2); if (Math.hypot(x2 - x1, y2 - y1) > 0.8) out += line(x1, y1, x2, y2, 0.7, "stroke='#2e8b57' stroke-opacity='0.85'"); }
   for (const k of kettingen ? res.model.kettingen ?? [] : []) {
     const pts = k.map(map).map(([x, y]) => `${f(x)},${f(y)}`).join(' ');
     out += `<polyline points='${pts}' fill='none' stroke='#555' stroke-width='0.35' stroke-dasharray='1.2 0.6'/>`;
@@ -297,6 +310,8 @@ function bladOverzicht(res, blad, totaal) {
   out += `<circle cx='16' cy='282.5' r='1' fill='#fff' stroke='#c0392b' stroke-width='0.25'/>` + txt(18.5, 283.4, 'slotbout (boorgat)', { size: 2.2 });
   out += line(42, 281.7, 43.6, 283.3, 0.2, "stroke='#1f5fa8'") + line(42, 283.3, 43.6, 281.7, 0.2, "stroke='#1f5fa8'") + txt(45.5, 283.4, 'schroefpositie', { size: 2.2 });
   if ((res.model.gaten ?? []).length) out += `<circle cx='70' cy='282.5' r='1' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>` + txt(72.5, 283.4, 'boorgat (oogbout, doorvoer)', { size: 2.2 });
+  const nLijm = (res.model.lijmnaden ?? []).length + (res.model.lijmLijnen ?? []).length;
+  if (nLijm) out += line(112, 282.5, 118, 282.5, 0.7, "stroke='#2e8b57'") + txt(120, 283.4, `lijmnaad (${nLijm}×)`, { size: 2.2 });
   out += titelblok(res, 256, 238, 148, 46, { blad, totaal, schaal: `1:${nl(d)}`, titel: 'Overzicht' });
   return svgDoc(out);
 }
@@ -361,6 +376,8 @@ function bladSamenstelling(res, sam, blad) {
   out += txt(tx, isoY0 + 4, 'ONDERDELEN', { size: 2.4, weight: 'bold' });
   out += tabel(tx, isoY0 + 6, [{ t: 'Pos', w: 7 }, { t: 'St', w: 6, r: true }, { t: 'Onderdeel', w: 27 }], rijen.map(({ r, ds }) => [r.pos, ds.length, r.naam]), { size: 2, rijH: 3.6 }).svg;
   const nS = sam.bev.filter((b) => b.soort === 'schroef').length, nB = sam.bev.filter((b) => b.soort === 'bout').length;
+  const nL = (res.model.lijmnaden ?? []).filter((n) => set.has(n.a) && set.has(n.b)).length;
+  if (nL) out += line(16, 276.5, 22, 276.5, 0.7, "stroke='#2e8b57'") + txt(24, 277.4, `lijmnaad (${nL}×): lijm op beide vlakken, klemmen, overtollige lijm na 30 min afsteken`, { size: 2.3 });
   out += txt(16, 282, `${sam.aantal}× te maken${nS ? ` · ${nS} schroeven` : ''}${nB ? ` · ${nB} bouten` : ''} per stuk${sam.toelichting ? ' · ' + sam.toelichting : ''}`.slice(0, 140), { size: 2.4, weight: 'bold' });
   out += titelblok(res, 256, 238, 148, 46, { blad, totaal: '{T}', schaal: `1:${nl(dS)}`, titel: `Deeltekening: ${sam.naam}${sam.aantal > 1 ? ` (${sam.aantal}×)` : ''}` });
   return out;

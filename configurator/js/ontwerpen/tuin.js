@@ -311,7 +311,7 @@ export const vogelhuisje = { // #33
     const Q = (s2, x, h = 0) => [x, P0[1] + s2 * d[1] + h * nrm[1], P0[2] + s2 * d[2] + h * nrm[2]];
     for (const [x0, x1] of [[-xd, 0], [0, xd]]) b.deel({ naam: 'Dakplank', doorsnede: '22x95', poly: [Q(0, x0), Q(0, x1), Q(Ls, x1), Q(Ls, x0)], n: nrm, as: [0, ct, st], lengte: Ls, hoekA: p.dakhelling, hoekB: p.dakhelling, rip: xd < 94.99 ? xd : undefined, ripSneden: 1, opmerking: 'naad wordt afgedekt met dakleer' });
     b.bekleding({ naam: 'Dakleer', poly: [Q(-5, -xd - 5, t), Q(-5, xd + 5, t), Q(Ls, xd + 5, t), Q(Ls, -xd - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
-    for (const x of [-w / 2 + t / 2, w / 2 - t / 2]) for (const y of [yF + t / 2, D / 2 + t / 2]) b.schroef({ pos: Q((y - ya) / ct, x, t), dir: [0, st, -ct], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achterkant' });
+    for (const x of [-w / 2 + t / 2, -w / 4, w / 4, w / 2 - t / 2]) for (const y of [yF + t / 2, D / 2 + t / 2]) b.schroef({ pos: Q((y - ya) / ct, x, t), dir: [0, st, -ct], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achterkant' });
     // invlieggat (zichtbaar in 3D) en ophanglat achter
     const zg = hf - 70, R = gat / 2;
     b.bekleding({ naam: 'Invlieggat', poly: Array.from({ length: 16 }, (_, i) => [R * Math.cos((i * Math.PI) / 8), yF, zg + R * Math.sin((i * Math.PI) / 8)]), n: [0, -1, 0], as: [1, 0, 0], t: 1, kleur: '#1d1a17' });

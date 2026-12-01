@@ -150,6 +150,9 @@ export class Bouwer {
   /** Boorgat (komt op de tekeningen, niet in de bestellijst): pos = begin, dir = boorrichting, L = diepte. */
   gat({ pos, dir, d, L, label }) { this.gaten.push({ soort: 'gat', pos, dir: norm(dir), d, L, gat: d, label }); }
 
+  /** Lijmnaad als lijn (verstek, pen in een gat): komt op de tekeningen. */
+  lijmLijn(p1, p2) { (this.lijmLijnen ??= []).push([p1, p2]); }
+
   /** Instelling automatisch aangepast: melding + zichtbaar boven de 3D-weergave. */
   aangepast(tekst) { this.melding('let op', tekst); (this.aanpassingen ??= []).push(tekst); }
 
@@ -173,6 +176,7 @@ export class Bouwer {
     const groep = o.groep ?? this._groep(o.doorsnede, o.groepen);
     const d = maakDeel({ ...o, t, w: o.rip ?? w, groep });
     if (o.rip) { d.rip = o.rip; d.ripSneden = o.ripSneden ?? 1; }
+    if (o.verlijmd) d.verlijmd = true;             // deel van een verlijmd paneel (lijmnaden op de tekening)
     this._checkLengte(d);
     this.delen.push(d);
     return d;

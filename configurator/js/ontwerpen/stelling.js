@@ -64,12 +64,12 @@ function bouwStelling(p, b, preset) {
         // middenframe: regel aan beide kanten van de staander
         for (const xx of [x0 - tr, x0 + st]) {
           b.blok({ naam: 'Dwarsregel', doorsnede: regel, min: [xx, -D / 2, za], max: [xx + tr, D / 2, z] });
-          for (const sy of [1, -1]) b.schroef({ pos: [xx === x0 - tr ? xx : xx + tr, sy * (D / 2 - sw / 2), za + wr / 2], dir: [xx === x0 - tr ? 1 : -1, 0, 0], door: tr, ontvang: st, type: 'konstruktionsskruv5', label: 'dwarsregel–staander' });
+          for (const sy of [1, -1]) b.schroef({ pos: [xx === x0 - tr ? xx : xx + tr, sy * (D / 2 - sw / 2), za + wr / 2], dir: [xx === x0 - tr ? 1 : -1, 0, 0], door: tr, ontvang: st, type: 'konstruktionsskruv5', label: 'dwarsregel–staander (+ lijm)' });
         }
       } else {
         b.blok({ naam: 'Dwarsregel', doorsnede: regel, min: [xr, -D / 2, za], max: [xr + tr, D / 2, z] });
         const kant = fi === 0 ? -1 : 1;                  // schroef vanaf de binnenkant door de regel
-        for (const sy of [1, -1]) b.schroef({ pos: [fi === 0 ? xr + tr : xr, sy * (D / 2 - sw / 2), za + wr / 2], dir: [kant, 0, 0], door: tr, ontvang: st, type: 'konstruktionsskruv5', label: 'dwarsregel–staander' });
+        for (const sy of [1, -1]) b.schroef({ pos: [fi === 0 ? xr + tr : xr, sy * (D / 2 - sw / 2), za + wr / 2], dir: [kant, 0, 0], door: tr, ontvang: st, type: 'konstruktionsskruv5', label: 'dwarsregel–staander (+ lijm)' });
       }
       b.lijm += 2;
     }

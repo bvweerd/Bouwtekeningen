@@ -33,7 +33,7 @@ export const kapstok = { // #55
     for (const x of xs) {
       const x0 = x - t / 2;
       b.deel({ naam: 'Console', doorsnede: '21x118', poly: [[x0, -t, zt], [x0, -t - k, zt], [x0, -t, zt - k]], n: [1, 0, 0], as: norm([0, -1, -1]), lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'driehoek uit 21×118, schuine kant afronden', rip: k * Math.SQRT1_2 });
-      b.schroef({ pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren)' });
+      b.schroef({ pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren, + lijm)' });
       for (const y of [-t - 25, -t - 60]) b.schroef({ pos: [x, y, zt + t], dir: [0, 0, -1], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'hoedenplank–console' });
       b.lijm += 2;
     }
@@ -103,7 +103,7 @@ export const dienblad = { // #69
     }
     // bodem: latten 15×69 in de lengte, ingelijmd tussen de randen
     for (const [y0, y1] of plankjes(-W / 2 + tk, W / 2 - tk, 69, 0)) {
-      b.blok({ naam: 'Bodemlat', doorsnede: '15x69', min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y1, 15], rip: rip(y1 - y0, 69), ripSneden: 1 });
+      b.blok({ naam: 'Bodemlat', doorsnede: '15x69', verlijmd: true, min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y1, 15], rip: rip(y1 - y0, 69), ripSneden: 1 });
       for (const s of [1, -1]) b.schroef({ pos: [s * L / 2, (y0 + y1) / 2, 7.5], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–bodem' });
     }
     b.lijm += 6;
@@ -212,6 +212,7 @@ export const droogrek = { // #85
       const y0 = -21, P = (l, h) => [x - d / 2, y0 - l * dy, z + l * dz + h];
       b.deel({ naam: len > 200 ? 'Pen laarzen (rondhout Ø27)' : 'Pen wanten (rondhout Ø27)', doorsnede: '27x27', groepen: ['rundstav'], poly: [P(0, -d / 2), P(len, -d / 2 - 0), P(len, d / 2), P(0, d / 2)].map((q, i) => (i < 2 ? q : q)), n: [1, 0, 0], as: norm([0, -dy, dz]), lengte: len, hoekA: 20, opmerking: '15 mm diep in een gat Ø27 onder 20° gelijmd; uiteinde afronden' });
       b.lijm += 1;
+      b.lijmLijn([x - d / 2, y0, z], [x + d / 2, y0, z]);   // pen in het gat gelijmd
     };
     const nMax = Math.max(1, Math.floor((L - 240) / 60) + 1);
     if (n > nMax) b.aangepast(`Maximaal ${nMax} pennen per rij bij ${L} mm (minstens 60 mm ertussen); ${nMax} gebruikt.`);
@@ -309,7 +310,7 @@ export const kerststal = { // #90
       const x0 = s > 0 ? X - 21 : -X;
       const h = 30 / ca;
       b.blok({ naam: 'Paaltje', doorsnede: '21x43', min: [x0, -D / 2, tb], max: [x0 + 21, -D / 2 + 43, he - h] });
-      b.schroef({ pos: [x0 + 10.5, -D / 2 + 21.5, 0], dir: [0, 0, 1], door: tb, ontvang: 100, inslag: 25, type: 'traskruv', label: 'bodem–paaltje' });
+      b.schroef({ pos: [x0 + 10.5, -D / 2 + 21.5, 0], dir: [0, 0, 1], door: tb, ontvang: 100, inslag: 25, type: 'traskruv', label: 'bodem–paaltje (+ lijm)' });
       const xr = s > 0 ? X : -X, xr2 = 0;
       b.deel({ naam: 'Spant voor', doorsnede: '21x43', poly: [[xr, -D / 2, he - h], [xr2, -D / 2, hn - h], [xr2, -D / 2, hn], [xr, -D / 2, he]], n: [0, 1, 0], as: norm([-s * X, 0, hn - he]), lengte: X / ca, hoekA: +(a * 180 / Math.PI).toFixed(0), hoekB: +(90 - a * 180 / Math.PI).toFixed(0), rip: 30, opmerking: 'gerept op 30, onderkant ligt op het paaltje' });
     }

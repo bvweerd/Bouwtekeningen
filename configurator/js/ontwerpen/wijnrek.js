@@ -51,8 +51,8 @@ export default {
       b.blok({ naam: 'Regel voor', doorsnede: p.lat, min: [-X, yV, zr], max: [X, yV + lt, zr + lw] });
       b.blok({ naam: 'Regel achter', doorsnede: p.lat, min: [-X, yA - lt, zr], max: [X, yA, zr + lw] });
       for (const sx of [1, -1]) {
-        b.schroef({ pos: [sx * (X - pt / 2), yV + lt, zr + lw / 2], dir: [0, -1, 0], door: lt, ontvang: pw, type: 'traskruv', label: 'regel–staander' });
-        b.schroef({ pos: [sx * (X - pt / 2), yA - lt, zr + lw / 2], dir: [0, 1, 0], door: lt, ontvang: pw, type: 'traskruv', label: 'regel–staander' });
+        b.schroef({ pos: [sx * (X - pt / 2), yV + lt, zr + lw / 2], dir: [0, -1, 0], door: lt, ontvang: pw, type: 'traskruv', label: 'regel–staander (+ lijm)' });
+        b.schroef({ pos: [sx * (X - pt / 2), yA - lt, zr + lw / 2], dir: [0, 1, 0], door: lt, ontvang: pw, type: 'traskruv', label: 'regel–staander (+ lijm)' });
       }
       for (const x of xs) {
         b.blok({ naam: 'Ligger', doorsnede: lig.maat, min: [x - lig.w / 2, yV, zr + lw], max: [x + lig.w / 2, yA, zr + lw + lig.t], opmerking: 'voorkant afronden' });
@@ -66,7 +66,7 @@ export default {
     for (const sx of [1, -1]) for (const z of zZij) {
       const x0 = sx > 0 ? X : -X - lt;
       b.blok({ naam: 'Zijlat', doorsnede: p.lat, min: [x0, -D / 2, z], max: [x0 + lt, D / 2, z + lw] });
-      for (const sy of [1, -1]) b.schroef({ pos: [sx * (X + lt), sy * (D / 2 - pw / 2), z + lw / 2], dir: [-sx, 0, 0], door: lt, ontvang: pt, type: 'traskruv', label: 'zijlat–staander' });
+      for (const sy of [1, -1]) b.schroef({ pos: [sx * (X + lt), sy * (D / 2 - pw / 2), z + lw / 2], dir: [-sx, 0, 0], door: lt, ontvang: pt, type: 'traskruv', label: 'zijlat–staander (+ lijm)' });
       b.lijm += 2;
     }
     // ---- bovenblad van planken (dwars, 10 mm overstek rondom) ----

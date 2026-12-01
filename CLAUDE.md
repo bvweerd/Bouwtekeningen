@@ -82,6 +82,10 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames en hoge stellingen: korbelen/schoren in beide richtingen.
+- [auto] Waar gelijmd wordt, staat dat op de tekening (groene lijmnaad):
+  verlijmde panelen (`verlijmd: true` op het deel), verbindingen met "+ lijm"
+  in het schroeflabel, en verstek/pen-in-gat via `b.lijmLijn(p1, p2)`. Elke
+  `b.lijm += …` hoort bij zo'n zichtbare lijmnaad.
 
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.

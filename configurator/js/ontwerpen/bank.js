@@ -111,12 +111,16 @@ export function bouwBank(b, p) {
 
   // ---- zitplanken (met armleuningen: tussen de doorlopende voorpoten) ----
   const Xz = p.armleuning ? X - tf : X;
-  const steunen = [[xRegel + tf / 2, yPootV, null], [-(xRegel + tf / 2), yPootV, null], ...(midden ? [[0, yLV, yLA + tf]] : [])];
+  const steunen = [[xRegel + tf / 2, yPootV, null], [-(xRegel + tf / 2), yPootV, null], ...(midden ? [[0, yLV + tf, yLA]] : [])];   // middenregel loopt tussen de langsregels
   for (let i = 0; i < nz; i++) {
     const y0 = yV + i * (wz + sp);
     b.blok({ naam: 'Zitplank', doorsnede: p.zitplank, min: [-Xz, y0, zRegelTop], max: [Xz, y0 + wz, Hs] });
-    for (const [x, ya, yb] of steunen) for (const f of wz >= 95 ? [0.28, 0.72] : [0.5])
-      if (y0 + wz * f > ya + 8 && y0 + wz * f < (yb ?? yRegelEind()) - 8) b.schroef({ pos: [x, y0 + wz * f, Hs], dir: [0, 0, -1], door: tz, ontvang: wf, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
+    for (const [x, ya, yb] of steunen) {
+      // 2 schroeven per kruising; valt er maar één binnen de regel, dan 2 naast elkaar in x (binnen de regel)
+      const yy = (wz >= 95 ? [0.28, 0.72] : [0.5]).map((f) => y0 + wz * f).filter((y) => y > ya + 8 && y < (yb ?? yRegelEind()) - 8);
+      const pos = yy.length >= 2 ? yy.map((y) => [x, y]) : yy.length === 1 ? [[x - 11, yy[0]], [x + 11, yy[0]]] : [];
+      for (const [px, py] of pos) b.schroef({ pos: [px, py, Hs], dir: [0, 0, -1], door: tz, ontvang: wf, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
+    }
   }
   function yRegelEind() { return yEind; }
 

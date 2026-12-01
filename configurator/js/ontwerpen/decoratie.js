@@ -22,6 +22,7 @@ export const fotolijst = { // #57
     stuk('Bovenlat', [[-B / 2, Ho - w], [B / 2, Ho - w], [Bo / 2, Ho], [-Bo / 2, Ho]], [1, 0, 0], Bo);
     stuk('Zijlat', [[-Bo / 2, 0], [-B / 2, w], [-B / 2, Ho - w], [-Bo / 2, Ho]], [0, 0, 1], Ho);
     stuk('Zijlat', [[Bo / 2, 0], [Bo / 2, Ho], [B / 2, Ho - w], [B / 2, w]], [0, 0, 1], Ho);
+    for (const [sx, sz] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) b.lijmLijn([sx * B / 2, 0, sz ? Ho - w : w], [sx * Bo / 2, 0, sz ? Ho : 0]);   // verstekken
     b.lijm += 4;
     b.melding('info', `Frees aan de achterkant een sponning van 8 × ${Math.min(10, t - 6)} mm (bovenfrees, sponningfrees). Glas/spiegel en achterplaat (bv. multiplex 4 mm) op maat ${B + 16} × ${H + 16} mm laten snijden.`);
     b.maat('voor', [-Bo / 2, 0, Ho], [Bo / 2, 0, Ho], 'h', 'boven', 0);

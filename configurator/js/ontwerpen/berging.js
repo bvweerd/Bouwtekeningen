@@ -75,7 +75,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       for (let i = 0; i < n; i++) {
         const y0 = yv + i * (bw + g);
         b.blok({ naam: 'Vloerplank', doorsnede: vloer, rip: bw < 119.99 ? bw : undefined, ripSneden: 1, min: [-X, y0, zS], max: [X, y0 + bw, zV] });
-        for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, y0 + bw / 2, zV], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerplank–balk' });
+        for (const x0 of xs) for (const yy of bw >= 60 ? [y0 + bw * 0.27, y0 + bw * 0.73] : [y0 + bw / 2]) b.schroef({ pos: [x0 + 22.5, yy, zV], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerplank–balk' });
       }
     }
     b.melding('info', 'Fundering: zet de vloerbalken op betontegels of plintstenen (vorstvrij genoeg voor een licht berghok), waterpas, met grind eronder. Houd 20 mm tussen achterwand en gevel voor ventilatie.');
@@ -150,8 +150,8 @@ export const berghok = { // #26-variant: berging tegen de garage
         const ym = (y0 + y1) / 2;
         const zm = Math.round((zV + zDb) / 2) + 35;
         if (ym > yv + 70 && ym < ya - 70) {
-          for (const z of [zS / 2, zm]) b.schroef({ pos: [s * (X + 22), ym, z], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'bekleding–regelwerk' });
-        } else if (ym > yv && ym < ya) for (const z of [zS / 2, zm, zDb - 40]) b.schroef({ pos: [s * (X + 22), ym, z], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'bekleding–stijl' });
+          for (const z of [45, 80, zm]) b.schroef({ pos: [s * (X + 22), ym, z], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'bekleding–regelwerk' });
+        } else if (ym > yv && ym < ya) for (const z of [45, 80, zm, zDb - 40]) b.schroef({ pos: [s * (X + 22), ym, z], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'bekleding–stijl' });
       }
       // windveer over de bovenkant van de zijbekleding, onder het dakbeschot
       const xw = s > 0 ? X + 22 : -X - 44;

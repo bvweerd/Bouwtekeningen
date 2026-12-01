@@ -88,6 +88,7 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
   }
   const planken = [];
   let a = a0;
+  if (verlijmd && breedtes.length > 1) b.begin(`Verlijmd ${naam.toLowerCase().includes('zit') ? 'zitvlak' : 'blad'}`, `${breedtes.length} planken, ${breedtes.length - 1} lijmnaden; daarna vlak schuren en op maat zagen`);
   for (const bw of breedtes) {
     const lo = [0, 0, z], hi = [0, 0, z + t];
     if (langsX) { lo[0] = l0; hi[0] = l1; lo[1] = a; hi[1] = a + bw; } else { lo[1] = l0; hi[1] = l1; lo[0] = a; hi[0] = a + bw; }
@@ -98,6 +99,7 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
     planken.push({ a0: a, a1: a + bw });
     a += bw + gap;
   }
+  if (verlijmd && breedtes.length > 1) b.eind();
   const L = l1 - l0;
   if (verlijmd && breedtes.length > 1) {
     const naden = breedtes.length - 1;

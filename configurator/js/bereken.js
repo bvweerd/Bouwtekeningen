@@ -1,7 +1,7 @@
 // Koppelt een ontwerp + parameters aan model, lijsten, controle en kosten.
 import { Bouwer, grenzen } from './model.js';
 import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten, parseVoorraad } from './lijsten.js';
-import { controleer, verdubbelSchroeven } from './controle.js';
+import { controleer, verdubbelSchroeven, lijmnaden } from './controle.js';
 import { maakVerkoop } from './verkoop.js';
 
 export function standaardParams(ontwerp) {
@@ -25,6 +25,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
     console.error(e);
   }
   verdubbelSchroeven(b);                               // regel: min. 2 schroeven per kruising bij brede planken
+  b.lijmnaden = lijmnaden(b);                          // voor de tekeningen
   const stuklijst = maakStuklijst(b.delen);
   const zaagplan = maakZaagplan(stuklijst, cat, parseVoorraad(opties.voorraad));
   for (const s of zaagplan.secties) for (const pl of s.planken) if (pl.te_lang) b.melding('fout', `Stuk ${s.doorsnede} past niet in een koopbare lengte.`);

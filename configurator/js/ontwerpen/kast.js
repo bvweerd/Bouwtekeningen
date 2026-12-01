@@ -171,7 +171,8 @@ function bouwMassief(p, b, preset) {
   const legLaag = (z, x0, x1, naam) => {
     for (let i = 0; i < n; i++) {
       const y0 = yv + i * (bw + gap);
-      b.blok({ naam, doorsnede: p.legplank, rip: bw < wp - 0.01 ? bw : undefined, ripSneden: 1, min: [x0, y0, z], max: [x1, y0 + bw, z + tp] });
+      const dl = b.blok({ naam, doorsnede: p.legplank, rip: bw < wp - 0.01 ? bw : undefined, ripSneden: 1, min: [x0, y0, z], max: [x1, y0 + bw, z + tp] });
+      if (p.verlijmd && n > 1) dl.verlijmd = true;
     }
   };
   for (let j = 0; j < k; j++) {
