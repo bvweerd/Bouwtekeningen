@@ -10,9 +10,15 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] Stap 1: kastfamilie (dressoir) en kisten.
 - [x] Stap 2: banken (hoekbank, tuinbank, loungebank, schommelbank, palletbank).
 - [x] Stap 3: tafels – zarge met hoekklossen + bladklosjes i.p.v. pocket holes (ook kast in plaatmateriaal); geen pocket holes meer.
-- [ ] Stap 4: overige – berghok, houtopslag, containerberging, rekken, ladders, plantenbak, tuin, klein.
+- [x] Stap 4: overige – nacorrectie 0, alle ontwerpen schoon in de sweep (visuele steekproef).
 - [x] Nacorrectie naar 0 (`node tools/nacorrectie.mjs`).
-- [ ] Stap 5: openstaande ontwerpen (zie IDEEEN.md) direct op bouwstenen.
+- [x] Stap 5: openstaande ontwerpen: stoel, loungestoel (Adirondack-stijl), ligbed met verstelbare rug,
+      stapelbed/hoogslaper, boomrondbank.
+- [ ] Klap-picknicktafel (bank ↔ tafel): vraagt een bouwsteen voor een scharnierend paneel met
+      armen (rugleuning die over de zitting naar voren klapt en op de armleuningen van beide banken
+      rust). Eerst de bouwsteen `scharnierPaneel(A, {as, hoek, …})` maken (ook bruikbaar voor de
+      ligbed-rug en deksels), dan het ontwerp.
+- [ ] Bedframe: zijbalk–poot nog met schroeven van buitenaf → hoekklossen zoals bij het stapelbed.
 - [ ] Code-review van de hele codebase.
 
 ## Nieuwe ideeën

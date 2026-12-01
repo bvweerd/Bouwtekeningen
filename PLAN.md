@@ -184,7 +184,7 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 
 ### Fase 3: Uitbreidingen configurator
 - [x] Volgende ontwerpen uit IDEEEN.md: 87 ontwerpen in 8 categorieën, via families (tafel, kast, kist, stelling, ladder) en losse ontwerpen.
-- [ ] Nog open (complexer): Adirondack-stoel, ligbed, stoel, stapelbed, boomrondbank, klap-picknicktafel, saunabank, gereedschapswand (french cleat: schuine ripsnede in het model), containerberging, keukentrolley.
+- [x] Adirondack-achtige loungestoel, ligbed, stoel, stapelbed/hoogslaper, boomrondbank (zie open_work.md voor de klap-picknicktafel).
 - [ ] Uitsparingen, inkepingen en halfhoutse verbindingen (niet-convexe contouren).
 - [ ] 2D-nesting voor plaatmateriaal (meerdere delen uit één plaat).
 - [ ] STEP-export (OpenCascade.js).
