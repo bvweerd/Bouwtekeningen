@@ -124,7 +124,7 @@ export const houtopslag = { // #27
       for (const q of verdeelPlanken(xa, xb, w, gap)) {
         const x0 = q.a0, wq = q.a1 - q.a0;
         b.blok({ naam: 'Vloerlat', doorsnede: lat, groepen: ['trall', 'tryckimpregnerat', 'panel'], rip: q.rip, ripSneden: 1, min: [x0, y0, 95], max: [x0 + wq, y1, 123] });
-        for (const yy of [y0 + 22.5, y1 - 22.5]) b.schroef({ pos: [x0 + wq / 2, yy, 123], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerlat–vloerbalk' });
+        for (const yy of [y0 + 22.5, y1 - 22.5]) b.schroef({ vanAchter: true, pos: [x0 + wq / 2, yy, 123], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerlat–vloerbalk' });
       }
     }
     // sporen: schuin, rusten op binnenhoek voorbalk en buitenhoek achterbalk

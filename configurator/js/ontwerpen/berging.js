@@ -76,7 +76,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       for (let i = 0; i < n; i++) {
         const y0 = yv + i * (bw + g);
         b.blok({ naam: 'Vloerplank', doorsnede: vloer, rip: bw < 119.99 ? bw : undefined, ripSneden: 1, min: [-X, y0, zS], max: [X, y0 + bw, zV] });
-        for (const x0 of xs) for (const yy of bw >= 60 ? [y0 + bw * 0.27, y0 + bw * 0.73] : [y0 + bw / 2]) b.schroef({ pos: [x0 + 22.5, yy, zV], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerplank–balk' });
+        for (const x0 of xs) for (const yy of bw >= 60 ? [y0 + bw * 0.27, y0 + bw * 0.73] : [y0 + bw / 2]) b.schroef({ vanAchter: true, pos: [x0 + 22.5, yy, zV], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerplank–balk' });
       }
     }
     b.melding('info', 'Fundering: zet de vloerbalken op betontegels of plintstenen (vorstvrij genoeg voor een licht berghok), waterpas, met grind eronder. Houd 20 mm tussen achterwand en gevel voor ventilatie.');
@@ -234,7 +234,7 @@ export const berghok = { // #26-variant: berging tegen de garage
           const ly0 = yv + 25, ly1 = ya - 70;
           for (const [x0, x1] of plankjes(o0, o1, 10)) {
             b.blok({ naam: 'Legplank', doorsnede: bekl, rip: x1 - x0 < 94.99 ? x1 - x0 : undefined, ripSneden: 1, min: [x0, ly0, z], max: [x1, ly1, z + 22] });
-            for (const y of [ly0 + 22, ly1 - 22]) b.schroef({ pos: [(x0 + x1) / 2, y, z + 22], dir: [0, 0, -1], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'legplank–regel' });
+            for (const y of [ly0 + 22, ly1 - 22]) b.schroef({ vanAchter: true, pos: [(x0 + x1) / 2, y, z + 22], dir: [0, 0, -1], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'legplank–regel' });
           }
         }
       }

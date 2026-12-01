@@ -53,7 +53,7 @@ export default {
         const y0 = sy > 0 ? sw / 2 + 5 : -sw / 2 - 5 - wpl;
         if (Math.max(Math.abs(y0), Math.abs(y0 + wpl)) > D / 2 - 10) { b.melding('let op', 'Voet te ondiep voor de onderplank.'); break; }
         b.blok({ naam: 'Onderplank', doorsnede: pl, min: [xa, y0, wv], max: [xb, y0 + wpl, wv + 22] });
-        for (const s of [1, -1]) b.schroef({ pos: [s * (B / 2 - st / 2), y0 + wpl / 2, wv + 22], dir: [0, 0, -1], door: 22, ontvang: wv, type: 'traskruv', label: 'onderplank–voetbalk' });
+        for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [s * (B / 2 - st / 2), y0 + wpl / 2, wv + 22], dir: [0, 0, -1], door: 22, ontvang: wv, type: 'traskruv', label: 'onderplank–voetbalk' });
       }
     }
     b.buiging({ naam: 'Roede (kleding 15 kg)', L: B - 2 * st, t: 27, w: 27, n: 1, P: 150 * 0.625 });

@@ -40,7 +40,7 @@ export const wandplank = { // #47
       b.schroef({ pos: [xc, -wc - reach + u, zs], dir: [0, 0, -1], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'arm–schoor (+ lijm)' });
       b.schroef({ pos: [xc, 0, s0 + u], dir: [0, -1, 0], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'muurdeel–schoor (+ lijm)' });
       b.lijm += 3;
-      b.schroef({ pos: [xc, -armL / 2 - wc / 2, zs + tp], dir: [0, 0, -1], door: tp, ontvang: wc, type: 'traskruv', label: 'plank–arm' });
+      b.schroef({ vanAchter: true, pos: [xc, -armL / 2 - wc / 2, zs + tp], dir: [0, 0, -1], door: tp, ontvang: wc, type: 'traskruv', label: 'plank–arm' });
     }
     b.blok({ naam: 'Plank', doorsnede: p.plank, min: [-L / 2, -D, zs], max: [L / 2, 0, zs + tp] });
     b.buiging({ naam: 'Plank (boeken 25 kg/m)', L: (L - 200) / (n - 1), t: tp, w: D, n: 1, P: 0.625 * 0.25 * ((L - 200) / (n - 1)) * 1.5 });

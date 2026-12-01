@@ -37,7 +37,7 @@ function maakVlonder(preset) {
         b.blok({ naam: 'Lat', doorsnede: p.lat, min: [x0, -B / 2, hr], max: [x0 + w, B / 2, hr + t] });
         // elke lat vast, ook de buitenste (onderregels beginnen 20 mm binnen de rand)
         const xs = Math.min(Math.max(x0 + w / 2, -LR / 2 + 10), LR / 2 - 10);
-        for (const y of ys) if (xs > x0 + 6 && xs < x0 + w - 6) b.schroef({ pos: [xs, y, hr + t], dir: [0, 0, -1], door: t, ontvang: hr, type: buiten ? 'trallskruv' : 'traskruv', label: 'lat–onderregel' });
+        for (const y of ys) if (xs > x0 + 6 && xs < x0 + w - 6) b.schroef({ vanAchter: true, pos: [xs, y, hr + t], dir: [0, 0, -1], door: t, ontvang: hr, type: buiten ? 'trallskruv' : 'traskruv', label: 'lat–onderregel' });
       }
       b.buiging({ naam: 'Latten (voet van 100 kg)', L: (B - 80) / (nR - 1), t, w, n: Math.max(1, Math.floor(120 / (w + sp))), P: 1000 });
       if (!buiten) b.melding('info', 'Douchemat: RVS-schroeven, latten rondom afronden en meerdere lagen lak of olie; laat de mat na gebruik drogen.');

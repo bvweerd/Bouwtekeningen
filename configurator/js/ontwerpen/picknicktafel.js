@@ -108,17 +108,17 @@ export default {
       for (const [x, sy, dx] of [[-70, -1, 1], [tf + 70, 1, -1]]) for (const z of [Hc - wf * 0.3, Hc - wf * 0.7])
         b.schroef({ pos: [x, sy * tf / 2, z], dir: norm([dx, -sy * 0.6, 0]), door: 82, ontvang: 50, inslag: 50, type: 'konstruktionsskruv6', label: 'langsbalk–middelste regel (schuin)' });
     }
-    for (const f of frames) for (const dz of [-0.25, 0.25]) b.schroef({ pos: [f * (xb + tf), 0, Hc - wf / 2 + dz * wf], dir: [-f, 0, 0], door: tf, ontvang: 2 * xb, inslag: 80, type: 'konstruktionsskruv6', label: 'bladregel–langsbalk' });
+    for (const f of frames) for (const dz of [-0.25, 0.25]) b.schroef({ vanAchter: true, pos: [f * (xb + tf), 0, Hc - wf / 2 + dz * wf], dir: [-f, 0, 0], door: tf, ontvang: 2 * xb, inslag: 80, type: 'konstruktionsskruv6', label: 'bladregel–langsbalk' });
 
     // ---- blad ----
     const blad = bouwBlad(b, p, { x0: -L / 2, x1: L / 2, y0: -B / 2, y1: B / 2, z: Hc, aantal: n, richting: 'lengte', buiten: true });
     for (const pl of blad.planken) {
       const pw = pl.a1 - pl.a0;
       for (const x of regelX) for (const fy of [0.27, 0.73])
-        b.schroef({ pos: [x, pl.a0 + pw * fy, H], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'blad–regel' });
+        b.schroef({ vanAchter: true, pos: [x, pl.a0 + pw * fy, H], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'blad–regel' });
       // planken boven de langsbalk ook daarop vastzetten
       const lo = Math.max(pl.a0 + 8, -tf / 2 + 10), hi = Math.min(pl.a1 - 8, tf / 2 - 10);
-      if (hi >= lo) for (const x of [-xb / 2, xb / 2]) for (const dx of [-15, 15]) b.schroef({ pos: [x + dx, (lo + hi) / 2, H], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'blad–langsbalk' });
+      if (hi >= lo) for (const x of [-xb / 2, xb / 2]) for (const dx of [-15, 15]) b.schroef({ vanAchter: true, pos: [x + dx, (lo + hi) / 2, H], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'blad–langsbalk' });
     }
     // ---- zittingen ----
     for (const s of [1, -1]) for (let j = 0; j < 2; j++) {

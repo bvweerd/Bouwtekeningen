@@ -287,7 +287,28 @@ export class Bouwer {
    * Schroef. door = dikte van het eerste (vast te zetten) deel,
    * ontvang = beschikbare diepte in het tweede deel.
    */
-  schroef({ pos, dir, door, ontvang = Infinity, type, label, inslag }) {
+  schroef({ pos, dir, door, ontvang = Infinity, type, label, inslag, vanAchter = false }) {
+    // vanAchter: de schroef is getekend door de zichtplank (pos op het zichtvlak, dir naar de ondergrond).
+    // Hij wordt van de andere kant gezet: door de ondergrond heen, met de punt ≥ 6 mm onder het zichtvlak.
+    if (vanAchter) {
+      const n = norm(dir), op = (k) => pos.map((v, i) => v + n[i] * k);
+      const binnenD = (d, pt) => d.vlakken.every((v) => (pt[0] - v.c[0]) * v.n[0] + (pt[1] - v.c[1]) * v.n[1] + (pt[2] - v.c[2]) * v.n[2] <= 0.3);
+      const steun = this.delen.find((d) => d.soort !== 'bekleding' && binnenD(d, op(door + 2)) && !binnenD(d, op(door / 2)));
+      if (steun) {
+        let T = 2; while (T < 400 && binnenD(steun, op(door + T + 0.5))) T += 0.5;
+        // lengte uit de catalogus die ≥ 8 mm in de plank grijpt en ≥ 6 mm onder het zichtvlak blijft;
+        // past er geen, dan wordt de kop van onderaf verzonken (verzinkgat Ø10)
+        const gMin = Math.min(8, door - 6), gMax = door - 6;
+        const soorten = [...(['traskruv', 'trallskruv'].includes(type) ? [type] : []), 'konstruktionsskruv5', 'konstruktionsskruv6'];
+        let keuze = null;
+        for (const ty of soorten) { const l = this.cat.bev.schroeven[ty].lengtes.find((x) => x >= T + gMin && x <= T + gMax); if (l) { keuze = { ty, l, cb: 0 }; break; } }
+        if (!keuze) for (const ty of soorten) { const l = [...this.cat.bev.schroeven[ty].lengtes].reverse().find((x) => x <= T + gMax && x >= T + gMin - Math.min(50, T / 2)); if (l) { keuze = { ty, l, cb: T + gMin - l }; break; } }
+        if (keuze && T + gMax <= 200) {
+          const Tb = T - keuze.cb;
+          return this.schroef({ pos: op(door + Tb), dir: n.map((v) => -v), door: Tb, ontvang: door, inslag: keuze.l - Tb, type: keuze.ty, label: `${label} (van onderaf/achteren${keuze.cb ? `, kop ${Math.round(keuze.cb)} mm verzonken` : ''})` });
+        }
+      }
+    }
     const s0 = this.cat.bev.schroeven[type];
     const gewenst = door + (inslag ?? Math.max(8 * s0.diameter, door));
     const maxL = door + ontvang - 5;

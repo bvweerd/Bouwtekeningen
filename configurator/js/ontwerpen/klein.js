@@ -37,13 +37,13 @@ export const kapstok = { // #55
       const kh = D - t - 10, hyp = Math.hypot(kh, k), a1 = Math.atan2(k, kh) * 180 / Math.PI;
       b.deel({ naam: 'Console', doorsnede: '21x118', poly: [[x0, -t, zt], [x0, -t - kh, zt], [x0, -t, zt - k]], n: [1, 0, 0], as: norm([0, -kh, -k]), lengte: hyp, hoekA: +a1.toFixed(1), hoekB: +(90 - a1).toFixed(1), opmerking: 'driehoek uit 21×118, schuine kant afronden', rip: Math.round(kh * k / hyp) });
       b.schroef({ pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren, + lijm)' });
-      for (const y of [-t - 25, -t - 60]) b.schroef({ pos: [x, y, zt + t], dir: [0, 0, -1], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'hoedenplank–console' });
+      for (const y of [-t - 25, -t - 60]) b.schroef({ vanAchter: true, pos: [x, y, zt + t], dir: [0, 0, -1], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'hoedenplank–console' });
       // voorste hoedenplank: van onderaf schuin door de console (dik genoeg: ≥ 25 mm hout)
       const diep = (y) => k * (1 - (-t - y) / kh);
       for (const y of [-t - kh * (1 - 28 / k), -D + 118 - 25]) b.schroef({ pos: [x, y, zt - diep(y)], dir: [0, 0, 1], door: diep(y), ontvang: t, inslag: 15, type: 'traskruv', label: 'console–voorste hoedenplank (van onderaf)' });
       b.lijm += 2;
     }
-    for (const x of [-L / 2 + 60, 0, L / 2 - 60]) b.schroef({ pos: [x, -t / 2, zt + t], dir: [0, 0, -1], door: t, ontvang: hp, inslag: 30, type: 'traskruv', label: 'hoedenplank–hangplank' });
+    for (const x of [-L / 2 + 60, 0, L / 2 - 60]) b.schroef({ vanAchter: true, pos: [x, -t / 2, zt + t], dir: [0, 0, -1], door: t, ontvang: hp, inslag: 30, type: 'traskruv', label: 'hoedenplank–hangplank' });
     for (let i = 0; i < p.haken; i++) {           // haken zichtbaar in 3D (niet in de stuklijst), niet op een console
       let x = -L / 2 + (L / p.haken) * (i + 0.5);
       const c = xs.find((q) => Math.abs(q - x) < 30);
@@ -145,10 +145,10 @@ export const hoofdeinde = { // #72
     }
     for (const [x0, x1] of plankjes(-X + 45, X - 45, wp, 3)) {
       b.blok({ naam: 'Paneel', doorsnede: p.paneel, min: [x0, -45 - 21, 200], max: [x1, -45, H - 21], rip: rip(x1 - x0, wp), ripSneden: 1, opmerking: 'randen licht afgeschuind' });
-      for (const z of zr) b.schroef({ pos: [(x0 + x1) / 2, -66, z + 35], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'paneel–regel (verzinken, stoppen)' });
+      for (const z of zr) b.schroef({ vanAchter: true, pos: [(x0 + x1) / 2, -66, z + 35], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'paneel–regel (verzinken, stoppen)' });
     }
     b.blok({ naam: 'Afdekplank', doorsnede: '21x118', min: [-X - 15, -100, H - 21], max: [X + 15, 18, H], opmerking: 'voorkant en hoeken afronden' });
-    for (const s of [1, -1]) b.schroef({ pos: [s * (X - 22.5), -35, H], dir: [0, 0, -1], door: 21, ontvang: 300, inslag: 60, type: 'traskruv', label: 'afdekplank–staander' });
+    for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [s * (X - 22.5), -35, H], dir: [0, 0, -1], door: 21, ontvang: 300, inslag: 60, type: 'traskruv', label: 'afdekplank–staander' });
     b.artikel('vinkel70', 2, 'hoofdeinde aan de muur (kantelen)');
     b.maat('voor', [-X - 15, 0, H], [X + 15, 0, H], 'h', 'boven', 0);
     b.maat('voor', [-X, 0, 0], [-X, 0, H], 'v', 'links', 0);
@@ -260,7 +260,7 @@ export const gereedschapswand = { // #79
     for (let i = 0; i < n; i++) {
       const z = z0 + i * (w + g);
       b.blok({ naam: 'Lat', doorsnede: '21x95', min: [-B / 2, -45 - 21, z], max: [B / 2, -45, z + w], rip: rip(w, 95), ripSneden: 1, opmerking: 'bovenkant licht afschuinen (haken haken beter)' });
-      for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, -66, z + w / 2], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'lat–regel' });
+      for (const x0 of xs) b.schroef({ vanAchter: true, pos: [x0 + 22.5, -66, z + w / 2], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'lat–regel' });
     }
     b.artikel('verktygskrok', Math.round(B / 100), 'haken om tussen de latten te hangen');
     b.melding('info', 'Staande regels met pluggen in de muur (om de ± 400 mm). Spleet ' + g + ' mm: gebruik een afstandslatje bij het schroeven.');

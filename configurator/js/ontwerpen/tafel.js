@@ -169,7 +169,7 @@ function bouwTafel(p, b, preset) {
     for (let i = 0; i < n; i++) {
       const x0 = -binnenX / 2 + i * (wl + sp) + (n === 1 ? (binnenX - wl) / 2 : 0);
       b.blok({ naam: 'Onderplank lat', doorsnede: lat, groepen: groepenLat, rip: wl < ws - 0.01 ? wl : undefined, ripSneden: 1, min: [x0, -ly2 / 2, zTop], max: [x0 + wl, ly2 / 2, zTop + ts] });
-      for (const s2 of [1, -1]) b.schroef({ pos: [x0 + wl / 2, s2 * (ly2 / 2 - parseMaat(regel).t / 2), zTop + ts], dir: [0, 0, -1], door: ts, ontvang: wr, type: buiten ? 'trallskruv' : 'traskruv', label: 'onderplank–onderregel' });
+      for (const s2 of [1, -1]) b.schroef({ vanAchter: true, pos: [x0 + wl / 2, s2 * (ly2 / 2 - parseMaat(regel).t / 2), zTop + ts], dir: [0, 0, -1], door: ts, ontvang: wr, type: buiten ? 'trallskruv' : 'traskruv', label: 'onderplank–onderregel' });
     }
     if (n > 1 && sp > 40) b.melding('info', `Ruimte tussen onderplank-latten is ${Math.round(sp)} mm.`);
     if (n >= 1) b.buiging({ naam: 'Onderplank-lat', L: ly, t: ts, w: wl, n: 1, P: 300 });

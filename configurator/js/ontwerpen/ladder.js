@@ -98,7 +98,7 @@ function bouwLadder(p, b, preset) {
       for (const wE of breedtes) {
         b.blok({ naam: 'Legplank', doorsnede: p.plank, min: [-xi, y0, z], max: [xi, y0 + wE, z + tp], rip: Math.abs(wE - wp) > 0.01 ? wE : undefined, ripSneden: 1 });
         const ys = Math.min(ya1 - 8, Math.max(ya0 + 8, y0 + wE / 2));
-        if (ys > y0 + 5 && ys < y0 + wE - 5) for (const s of [1, -1]) b.schroef({ pos: [s * (xi - tk / 2), ys, z + tp], dir: [0, 0, -1], door: tp, ontvang: wk, type: buiten ? 'trallskruv' : 'traskruv', label: 'legplank–klosje' });
+        if (ys > y0 + 5 && ys < y0 + wE - 5) for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [s * (xi - tk / 2), ys, z + tp], dir: [0, 0, -1], door: tp, ontvang: wk, type: buiten ? 'trallskruv' : 'traskruv', label: 'legplank–klosje' });
         else b.melding('let op', 'Een legplank ligt voor/achter het klosje: lijm of een extra latje eronder.');
         y0 += wE + gap;
       }

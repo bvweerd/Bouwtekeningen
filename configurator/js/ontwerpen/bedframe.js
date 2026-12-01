@@ -52,7 +52,7 @@ export default {
       const yr = s > 0 ? Yi - 45 : -Yi;
       b.blok({ naam: 'Latregel', doorsnede: latregel, min: [-(Xi - pt), yr, zRegelBot], max: [Xi - pt, yr + 45, zRegelTop] });
       const n = Math.max(2, Math.round((2 * (Xi - pt)) / 300));
-      for (let i = 0; i < n; i++) b.schroef({ pos: [-(Xi - pt) + 50 + (i * (2 * (Xi - pt) - 100)) / (n - 1), s > 0 ? yr : yr + 45, zRegelBot + 22.5], dir: [0, s, 0], door: 45, ontvang: tb, type: 'konstruktionsskruv5', label: 'latregel–zijbalk (+ lijm)' });
+      for (let i = 0; i < n; i++) b.schroef({ vanAchter: true, pos: [-(Xi - pt) + 50 + (i * (2 * (Xi - pt) - 100)) / (n - 1), s > 0 ? yr : yr + 45, zRegelBot + 22.5], dir: [0, s, 0], door: 45, ontvang: tb, type: 'konstruktionsskruv5', label: 'latregel–zijbalk (+ lijm)' });
     }
     // middenbalk met middenpoten (breedte ≥ 1200)
     const midden = MB >= 1200;
@@ -72,7 +72,7 @@ export default {
     for (let i = 0; i < nLat; i++) {
       const x0 = xa + i * (wl + sp);
       b.blok({ naam: 'Lat', doorsnede: lat, min: [x0, -Yi, zRegelTop], max: [x0 + wl, Yi, zLat] });
-      for (const y of [-(Yi - 22.5), Yi - 22.5, ...(midden ? [0] : [])]) b.schroef({ pos: [x0 + wl / 2, y, zLat], dir: [0, 0, -1], door: tl, ontvang: 45, type: 'traskruv', label: 'lat–regel' });
+      for (const y of [-(Yi - 22.5), Yi - 22.5, ...(midden ? [0] : [])]) b.schroef({ vanAchter: true, pos: [x0 + wl / 2, y, zLat], dir: [0, 0, -1], door: tl, ontvang: 45, type: 'traskruv', label: 'lat–regel' });
     }
     // hoofdeinde: verticale planken tussen de hoofdpoten, op twee dwarsregels
     if (p.hoofdeinde) {
@@ -88,7 +88,7 @@ export default {
         const y0 = q.a0, wq = q.a1 - q.a0;
         // planken aan de buitenkant (muurzijde); binnen ligt de matras
         b.blok({ naam: 'Plank hoofdeinde', doorsnede: pl, rip: q.rip, ripSneden: 1, min: [x0 - tp, y0, zBalkTop + 20], max: [x0, y0 + wq, hHoofd - 20] });
-        for (const z of zr) for (const fy of wq >= 40 ? [0.25, 0.75] : wq >= 30 ? [10 / wq, 1 - 10 / wq] : [0.5]) b.schroef({ pos: [x0 - tp, y0 + wq * fy, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
+        for (const z of zr) for (const fy of wq >= 40 ? [0.25, 0.75] : wq >= 30 ? [10 / wq, 1 - 10 / wq] : [0.5]) b.schroef({ vanAchter: true, pos: [x0 - tp, y0 + wq * fy, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
       }
     }
     // sterkte

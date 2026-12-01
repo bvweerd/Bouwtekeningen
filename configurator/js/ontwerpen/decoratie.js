@@ -57,7 +57,7 @@ export const kerstboom = { // #91
     b.blok({ naam: 'Voet half', doorsnede: voet, min: [-22.5, 22.5, 0], max: [22.5, Lv / 2, 45] });
     b.blok({ naam: 'Middenpaal', doorsnede: paal, min: [-22.5, -22.5, 45], max: [22.5, 22.5, H] });
     b.schroef({ pos: [0, 0, 0], dir: [0, 0, 1], door: 45, ontvang: 200, inslag: 60, type: 'konstruktionsskruv6', label: 'voet–paal (van onderaf)' });
-    for (const s of [1, -1]) b.schroef({ pos: [12, -s * 22.5, 22.5], dir: [0, s, 0], door: 45, ontvang: 100, inslag: 40, type: 'konstruktionsskruv5', label: 'voet lang–voet half' });
+    for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [12, -s * 22.5, 22.5], dir: [0, s, 0], door: 45, ontvang: 100, inslag: 40, type: 'konstruktionsskruv5', label: 'voet lang–voet half' });
     b.artikel('vinkel70', 4, 'paal op de kruisvoet');
     const z0 = 250, z1 = H - 80;
     if ((z1 - z0) / Math.max(1, n - 1) < 50) { b.melding('fout', `Te veel latten voor deze hoogte (min. 50 mm tussen de latten): max. ${Math.floor((z1 - z0) / 50) + 1}.`); b.afgebroken = true; return; }
@@ -69,11 +69,11 @@ export const kerstboom = { // #91
       if (fy !== 0) {
         const y0 = fy < 0 ? -22.5 - 21 : 22.5;
         b.blok({ naam: 'Lat', doorsnede: lat, min: [-L / 2, y0, z - 21.5], max: [L / 2, y0 + 21, z + 21.5] });
-        b.schroef({ pos: [0, fy < 0 ? y0 : y0 + 21, z], dir: [0, -fy, 0], door: 21, ontvang: 45, type: 'traskruv', label: 'lat–paal' });
+        b.schroef({ vanAchter: true, pos: [0, fy < 0 ? y0 : y0 + 21, z], dir: [0, -fy, 0], door: 21, ontvang: 45, type: 'traskruv', label: 'lat–paal' });
       } else {
         const x0 = fx < 0 ? -22.5 - 21 : 22.5;
         b.blok({ naam: 'Lat', doorsnede: lat, min: [x0, -L / 2, z - 21.5], max: [x0 + 21, L / 2, z + 21.5] });
-        b.schroef({ pos: [fx < 0 ? x0 : x0 + 21, 0, z], dir: [-fx, 0, 0], door: 21, ontvang: 45, type: 'traskruv', label: 'lat–paal' });
+        b.schroef({ vanAchter: true, pos: [fx < 0 ? x0 : x0 + 21, 0, z], dir: [-fx, 0, 0], door: 21, ontvang: 45, type: 'traskruv', label: 'lat–paal' });
       }
     }
     b.melding('info', 'Tip: zaag de latten iets korter dan berekend als je een smallere, slankere boom wilt; de lattenlengtes staan in de stuklijst.');

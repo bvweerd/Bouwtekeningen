@@ -67,8 +67,8 @@ export const zandbak = { // #32
     rand('Zitrand kort', [[Xo, -Yo], [Xo, Yo], [Xi, Yi], [Xi, -Yi]], [0, 1, 0], 2 * Yo);
     const nx = Math.max(2, Math.round(2 * X / 400)), ny = Math.max(2, Math.round(2 * Y / 400));
     for (const s of [1, -1]) {
-      for (let i = 0; i <= nx; i++) b.schroef({ pos: [-X + 120 + (i * (2 * X - 240)) / nx, s * (Y - t / 2), Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
-      for (let i = 0; i <= ny; i++) b.schroef({ pos: [s * (X - t / 2), -Y + 120 + (i * (2 * Y - 240)) / ny, Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
+      for (let i = 0; i <= nx; i++) b.schroef({ vanAchter: true, pos: [-X + 120 + (i * (2 * X - 240)) / nx, s * (Y - t / 2), Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
+      for (let i = 0; i <= ny; i++) b.schroef({ vanAchter: true, pos: [s * (X - t / 2), -Y + 120 + (i * (2 * Y - 240)) / ny, Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
     }
     b.lijm += 4;
     // deksel: twee helften, planken over de breedte op twee klampen
@@ -87,7 +87,7 @@ export const zandbak = { // #32
           const x0 = q.a0, bw = q.a1 - q.a0;
           b.blok({ naam: 'Dekselplank', doorsnede: lp, rip: q.rip, ripSneden: 1, min: [x0, -Yo, zD], max: [x0 + bw, Yo, zD + tl] });
           const xs = Math.min(Math.max(x0 + bw / 2, kx0 + 12), kx1 - 12);
-          for (const c of cy) if (xs > x0 + 12 && xs < x0 + bw - 12) for (const dy of [-17, 17]) b.schroef({ pos: [xs, c + dy, zD + tl], dir: [0, 0, -1], door: tl, ontvang: t, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' });
+          for (const c of cy) if (xs > x0 + 12 && xs < x0 + bw - 12) for (const dy of [-17, 17]) b.schroef({ vanAchter: true, pos: [xs, c + dy, zD + tl], dir: [0, 0, -1], door: tl, ontvang: t, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' });
         }
         b.buiging({ naam: 'Dekselplank (kind van 25 kg zit erop)', L: 2 * Yi + w, t: tl, w: Math.min(...pls.map((q) => q.a1 - q.a0)), n: 1, P: 250 });
       }
@@ -174,7 +174,7 @@ export const spalje = { // #36
           for (const l of [ls[0] + 14, ls[ls.length - 1] - 14]) {
             const [x, z] = P(l);
             const opFrame = x < -X + pw - 2 || x > X - pw + 2 || z < zOnder + 43 || z > zBoven + 2;
-            if (opFrame) b.schroef({ pos: [x, laag.y0, z], dir: [0, 1, 0], door: 28, ontvang: 45, inslag: 20, type: 'trallskruv', label: 'lat–frame' });
+            if (opFrame) b.schroef({ vanAchter: true, pos: [x, laag.y0, z], dir: [0, 1, 0], door: 28, ontvang: 45, inslag: 20, type: 'trallskruv', label: 'lat–frame' });
           }
         }
       }
@@ -187,7 +187,7 @@ export const spalje = { // #36
     const det = n1[0] * n2[1] - n1[1] * n2[0];
     for (const a of A) for (const bb of B2) {
       const x = (a.c * n2[1] - n1[1] * bb.c) / det, z = (n1[0] * bb.c - a.c * n2[0]) / det;
-      if (x > xa + 10 && x < xb - 10 && z > za + 10 && z < zb - 10) { b.schroef({ pos: [x, pf - 56, z], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (kruispunt)' }); kruis++; }
+      if (x > xa + 10 && x < xb - 10 && z > za + 10 && z < zb - 10) { b.schroef({ vanAchter: true, pos: [x, pf - 56, z], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (kruispunt)' }); kruis++; }
     }
     // hoekstukjes van de tweede laag zonder kruispunt: vastzetten waar ze over een lat van de eerste laag liggen
     for (const { deel, poly } of laag2) {
@@ -198,7 +198,7 @@ export const spalje = { // #36
       const xs2 = poly.map((q) => q[0]), zs2 = poly.map((q) => q[1]);
       for (let x = Math.min(...xs2) + 8; x < Math.max(...xs2) - 8; x += 8) for (let z = Math.min(...zs2) + 8; z < Math.max(...zs2) - 8; z += 8) kand.push([x, z]);
       const p1 = kand.find(([x, z]) => binnenDeel(deel, [x, pf - 56 + 14, z], -6) && b.delen.some((e) => e !== deel && e.naam === 'Lat latwerk' && binnenDeel(e, [x, pf - 28 + 14, z], -6)));   // ≥ 6 mm van de randen
-      if (p1) b.schroef({ pos: [p1[0], pf - 56, p1[1]], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (hoekstukje)' });
+      if (p1) b.schroef({ vanAchter: true, pos: [p1[0], pf - 56, p1[1]], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (hoekstukje)' });
       else b.delen.splice(b.delen.indexOf(deel), 1);   // ligt nergens op: weglaten (klein hoekje blijft open)
     }
     b.artikel('fotplatta', 2, 'palen verankeren (of paalpunt/stolpsko, of 60 cm in de grond met grind)');

@@ -102,7 +102,7 @@ function bouwStelling(p, b, preset) {
     for (const z of zs) for (let i = 0; i < nPl; i++) {
       const y0 = -D / 2 + i * (breedte + sp);
       b.blok({ naam: 'Legbordplank', doorsnede: p.plank, min: [x0, y0, z], max: [x1, y0 + breedte, z + tp], rip: Math.abs(breedte - wp) > 0.01 ? breedte : undefined, ripSneden: 1 });
-      for (const x of [rL, rR]) b.schroef({ pos: [x, y0 + breedte / 2, z + tp], dir: [0, 0, -1], door: tp, ontvang: wr, type: schroef, label: 'legbord–regel' });
+      for (const x of [rL, rR]) b.schroef({ vanAchter: true, pos: [x, y0 + breedte / 2, z + tp], dir: [0, 0, -1], door: tp, ontvang: wr, type: schroef, label: 'legbord–regel' });
     }
   }
   // langsregels achter (stabiliteit in de lengte)

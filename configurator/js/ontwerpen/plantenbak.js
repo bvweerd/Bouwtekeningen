@@ -72,10 +72,10 @@ export default {
       for (const s of [1, -1]) {
         const y0 = s > 0 ? yi : -B / 2;
         b.blok({ naam: 'Zijplank lang', doorsnede: p.plank, min: [-L / 2, y0, z], max: [L / 2, y0 + t, z + w] });
-        for (const x of paalXlang) for (const f of nSchroef) b.schroef({ pos: [x, s * B / 2, z + f * w], dir: [0, -s, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
+        for (const x of paalXlang) for (const f of nSchroef) b.schroef({ vanAchter: true, pos: [x, s * B / 2, z + f * w], dir: [0, -s, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
         const x0 = s > 0 ? xi : -L / 2;
         b.blok({ naam: 'Zijplank kort', doorsnede: p.plank, min: [x0, -yi, z], max: [x0 + t, yi, z + w] });
-        for (const y of paalYkort) for (const f of nSchroef) b.schroef({ pos: [s * L / 2, y, z + f * w], dir: [-s, 0, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
+        for (const y of paalYkort) for (const f of nSchroef) b.schroef({ vanAchter: true, pos: [s * L / 2, y, z + f * w], dir: [-s, 0, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
       }
     }
 
@@ -102,7 +102,7 @@ export default {
         if (!kand.length) continue;
         let paar = null;
         for (const p1 of kand) for (const p2 of kand) if (Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) >= 20 && (!paar || Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) < Math.hypot(paar[0][0] - paar[1][0], paar[0][1] - paar[1][1]))) paar = [p1, p2];
-        for (const [x, y] of paar ?? [kand[Math.floor(kand.length / 2)]]) b.schroef({ pos: [x, y, H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal (+ lijm)' });
+        for (const [x, y] of paar ?? [kand[Math.floor(kand.length / 2)]]) b.schroef({ vanAchter: true, pos: [x, y, H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal (+ lijm)' });
       }
       b.lijm += 4;
     }
@@ -117,7 +117,7 @@ export default {
         const y0 = s > 0 ? yi - rs : -yi;
         b.blok({ naam: 'Bodemregel', doorsnede: '45x45', min: [a0, y0, z0], max: [a1, y0 + rs, z0 + rs] });
         const n = Math.max(2, Math.round((a1 - a0) / 250));
-        for (let k = 0; k < n; k++) b.schroef({ pos: [a0 + 30 + (k * (a1 - a0 - 60)) / (n - 1), s * B / 2, z0 + rs / 2], dir: [0, -s, 0], door: t, ontvang: rs, type: 'konstruktionsskruv5', label: 'zijplank–bodemregel' });
+        for (let k = 0; k < n; k++) b.schroef({ vanAchter: true, pos: [a0 + 30 + (k * (a1 - a0 - 60)) / (n - 1), s * B / 2, z0 + rs / 2], dir: [0, -s, 0], door: t, ontvang: rs, type: 'konstruktionsskruv5', label: 'zijplank–bodemregel' });
       }
       // latten dwars, niet ter plaatse van palen
       const { t: tlat, w: wlat } = parseMaat('28x120');

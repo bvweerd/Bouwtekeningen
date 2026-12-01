@@ -6,6 +6,7 @@
 //  - langsregels onder de zitting (voor/achter) en een lage regel tussen de voorpoten
 //  - optioneel armleuningen op verlengde voorpoten
 import { parseMaat } from '../catalogus.js';
+import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { rad, norm } from '../model.js';
 
 const MATERIAAL = {
@@ -119,7 +120,7 @@ export function bouwBank(b, p) {
       // 2 schroeven per kruising; valt er maar één binnen de regel, dan 2 naast elkaar in x (binnen de regel)
       const yy = (wz >= 95 ? [0.28, 0.72] : [0.5]).map((f) => y0 + wz * f).filter((y) => y > ya + 8 && y < (yb ?? yRegelEind()) - 8);
       const pos = yy.length >= 2 ? yy.map((y) => [x, y]) : yy.length === 1 ? [[x - 11, yy[0]], [x + 11, yy[0]]] : [];
-      for (const [px, py] of pos) b.schroef({ pos: [px, py, Hs], dir: [0, 0, -1], door: tz, ontvang: wf, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
+      for (const [px, py] of pos) { const dr = zRegelTop - zRegelBot, ins = Math.max(9, tz - 6); b.schroef({ pos: [px, py, zRegelBot], dir: [0, 0, 1], door: dr, ontvang: tz, inslag: ins, type: dr + ins <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6', label: 'regel–zitplank (van onderaf)' }); }
     }
   }
   function yRegelEind() { return yEind; }
@@ -140,8 +141,10 @@ export function bouwBank(b, p) {
     const sm = (sa + sbE) / 2;
     for (const s of [1, -1]) for (const f of wz >= 95 ? [-0.22, 0.22] : [0]) {
       const ss = sm + f * wz;
-      const pos = [s * (xStijl + tf / 2), voorvlak(z0) + ss * d[1] + nVoor[1] * tz, z0 + ss * d[2] + nVoor[2] * tz];
-      b.schroef({ pos, dir: [0, -nVoor[1], -nVoor[2]], door: tz, ontvang: wf, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'rugplank–rugstijl' });
+      // van achteren door de rugstijl in de rugplank (geen schroefkop aan de voorkant van de rug)
+      const voor = [s * (xStijl + tf / 2), voorvlak(z0) + ss * d[1] + nVoor[1] * tz, z0 + ss * d[2] + nVoor[2] * tz];
+      const pos = voor.map((v, i) => v + [0, -nVoor[1], -nVoor[2]][i] * (tz + wf)), ins = Math.max(9, tz - 6);
+      b.schroef({ pos, dir: [0, nVoor[1], nVoor[2]], door: wf, ontvang: tz, inslag: ins, type: wf + ins <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6', label: 'rugstijl–rugplank (van achteren)' });
     }
   }
   const rugBoven = z0 + (sStart + nr * (wz + sp) - sp) * cb;
@@ -155,8 +158,11 @@ export function bouwBank(b, p) {
       // binnenkant armleuning gelijk met de binnenkant van de poten; steekt naar buiten uit
       const x0 = s > 0 ? X - tf : -X + tf - wa;
       b.blok({ naam: 'Armleuning', doorsnede: p.armplank, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [x0, yA0, zArm], max: [x0 + wa, yA1, zArm + ta] });
-      for (const [y0] of [[yPootV], [yPootA]]) for (const dy of [0.3, 0.7])
-        b.schroef({ pos: [s * (X - tf / 2), y0 + wf * dy, zArm + ta], dir: [0, 0, -1], door: ta, ontvang: 100, inslag: 70, type: 'konstruktionsskruv6', label: 'armleuning–poot' });
+      // van onderaf: hoekklos onder de overstekende armleuning, tegen de buitenkant van de poot
+      for (const y0 of [yPootV, yPootA]) {
+        const xk = s > 0 ? X : -X - 45;
+        hoekklos(assen(b), { van: [xk, y0, zArm - 70], tot: [xk + 45, y0 + Math.min(wf, 70), zArm], maat: Math.min(wf, 70) >= 70 ? '45x70' : '45x45', doelen: [{ dir: [-s, 0, 0], dikte: tf, label: 'klos–poot' }, { dir: [0, 0, 1], dikte: ta, label: 'klos–armleuning' }] });
+      }
     }
     b.infoRegel('Armleuning', `${zArm + ta - Hs} mm boven de zitting`);
   }

@@ -118,8 +118,8 @@ export default {
       const xl = s > 0 ? X - 45 : -X - 50;
       const yL1 = voorvlak(zArm + 45) + wh;
       b.blok({ naam: 'Armleuning', doorsnede: arm, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [xl, yR0 - 10, zArm], max: [xl + 95, yL1, zArm + 45] });
-      for (const dy of [30, 65]) b.schroef({ pos: [s * (X + 22.5), yV + 10 + dy, zArm + 45], dir: [0, 0, -1], door: 45, ontvang: 120, inslag: 70, type: 'konstruktionsskruv6', label: 'armleuning–armpost' });
-      b.schroef({ pos: [s * (X + 50), voorvlak(zArm + 22.5) + wh / 2, zArm + 22.5], dir: [-s, 0, 0], door: 95, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'armleuning–rugsteun' });
+      for (const dy of [30, 65]) b.schroef({ vanAchter: true, pos: [s * (X + 22.5), yV + 10 + dy, zArm + 45], dir: [0, 0, -1], door: 45, ontvang: 120, inslag: 70, type: 'konstruktionsskruv6', label: 'armleuning–armpost' });
+      b.schroef({ vanAchter: true, pos: [s * (X + 50), voorvlak(zArm + 22.5) + wh / 2, zArm + 22.5], dir: [-s, 0, 0], door: 95, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'armleuning–rugsteun' });
     }
     // langsregels onder de zitting (tussen de zitregels)
     const xi = X - 45;
@@ -138,11 +138,11 @@ export default {
       const y0 = yV + i * (wz + 8);
       b.blok({ naam: 'Zitplank', doorsnede: p.plank, min: [-X, y0, zRt], max: [X, y0 + wz, Hs] });
       for (const x of [xKett, -xKett]) for (const f of wz >= 95 ? [0.28, 0.72] : [0.5]) {
-        b.schroef({ pos: [x, y0 + wz * f, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
+        b.schroef({ vanAchter: true, pos: [x, y0 + wz * f, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
       }
       if (midden) {                                   // middenregel: 2 schroeven naast elkaar, binnen de regel
         const y = Math.min(yMa - 12, Math.max(yMv + 12, y0 + wz / 2));
-        for (const x of [-11, 11]) b.schroef({ pos: [x, y, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–middenregel' });
+        for (const x of [-11, 11]) b.schroef({ vanAchter: true, pos: [x, y, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–middenregel' });
       }
     }
     // rugplanken tussen de armleuningen
@@ -153,7 +153,7 @@ export default {
       b.deel({ naam: 'Rugplank', doorsnede: p.plank, poly: [P(sa, -xi), P(sa, xi), P(se, xi), P(se, -xi)], n: [0, -nV[1], -nV[2]], as: [1, 0, 0], lengte: 2 * xi });
       for (const s of [1, -1]) {
         const sm = (sa + se) / 2;
-        b.schroef({ pos: [s * (X - 67.5), voorvlak(Hs) + sm * dR[1] + nV[1] * tz, Hs + sm * dR[2] + nV[2] * tz], dir: [0, -nV[1], -nV[2]], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'rugplank–rugsteun' });
+        b.schroef({ vanAchter: true, pos: [s * (X - 67.5), voorvlak(Hs) + sm * dR[1] + nV[1] * tz, Hs + sm * dR[2] + nV[2] * tz], dir: [0, -nV[1], -nV[2]], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'rugplank–rugsteun' });
       }
     }
 

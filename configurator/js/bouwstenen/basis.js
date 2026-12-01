@@ -86,7 +86,7 @@ export function vastzetten(b, { r0, r1, s0, s1, achter, rOf, plaats, behalve = [
 }
 
 /** Schroeftype bij een totale lengte (houtschroef binnen, terras-/constructieschroef langer). */
-export const schroefType = (L, buiten = false) => (L <= 60 ? (buiten ? 'trallskruv' : 'traskruv') : 'konstruktionsskruv5');
+export const schroefType = (L, buiten = false) => (L <= 60 ? (buiten ? 'trallskruv' : 'traskruv') : L <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6');
 
 /** Verdeling van planken over [a0, a1]: 'vol' = volle planken + laatste gerept, 'gelijk' = allemaal even breed. */
 export function verdeling(a0, a1, w, gap, soort = 'vol') {
@@ -124,6 +124,7 @@ export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1
       const loc = (vv) => (richting === 'liggend' ? [s, vv, r] : [r, vv, s]);
       if (bevestiging === 'binnen') {
         const [a, c] = A.omvang(d, 'v'), ver = kant > 0 ? a : c, door = Math.abs(vlak - ver), ins = Math.max(9, t - 6);
+        if (door + ins > 160) return;
         A.schroef(loc(ver), [0, kant, 0], { door, ontvang: t, inslag: ins, type: schroefType(door + ins, buiten), label: `${label ?? naam.toLowerCase()} (van binnenuit)` });
       } else {
         A.schroef(loc(vlak + kant * t), [0, -kant, 0], { door: t, ontvang: 45, inslag: 30, type: schroefType(t + 30, buiten), label: label ?? naam.toLowerCase() });
@@ -151,8 +152,9 @@ export function laag(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1, 
     r0: q.a0, r1: q.a1, s0, s1, achter: (s, r) => A.p(s, r, vlak - kant * 6), rOf: A.vOf, behalve: alle, filter,
     plaats: (s, r, d) => {
       if (bevestiging === 'binnen') {
-        const [a, c] = A.omvang(d, 'z'), ver = kant > 0 ? a : c, door = Math.min(Math.abs(vlak - ver), 70), ins = Math.max(9, t - 6);
-        A.schroef([s, r, vlak - kant * door], [0, 0, kant], { door, ontvang: t, inslag: ins, type: schroefType(door + ins, buiten), label: `${label ?? naam.toLowerCase()} (van onderaf)` });
+        const [a, c] = A.omvang(d, 'z'), ver = kant > 0 ? a : c, door = Math.abs(vlak - ver), ins = Math.max(9, t - 6);
+        if (door + ins > 160) return;                   // ondergrond te hoog (bv. een paal tot de vloer): daar niet
+        A.schroef([s, r, ver], [0, 0, kant], { door, ontvang: t, inslag: ins, type: schroefType(door + ins, buiten), label: `${label ?? naam.toLowerCase()} (van onderaf)` });
       } else A.schroef([s, r, vlak + kant * t], [0, 0, -kant], { door: t, ontvang: 45, inslag: 30, type: schroefType(t + 30, buiten), label: label ?? naam.toLowerCase() });
     },
   });

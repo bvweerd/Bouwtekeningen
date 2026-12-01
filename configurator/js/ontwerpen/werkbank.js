@@ -95,7 +95,7 @@ export default {
         for (const naad of [q.a0, q.a1]) if (Math.abs(v - naad) < 12) { const v2 = naad + (v >= naad ? 12 : -12); if (langs) y2 = v2; else x2 = v2; }
       }
       if (!opRegel(x2, y2)) return;
-      b.schroef({ pos: [x2, y2, H], dir: [0, 0, -1], door: tt, ontvang: wr, type: 'konstruktionsskruv5', label: 'blad–regel' });
+      b.schroef({ vanAchter: true, pos: [x2, y2, H], dir: [0, 0, -1], door: tt, ontvang: wr, type: 'konstruktionsskruv5', label: 'blad–regel' });
     };
     const perPlankX = blad.type === 'planken' && blad.richting === 'breedte';
     const perPlankY = blad.type === 'planken' && blad.richting === 'lengte';
@@ -113,7 +113,7 @@ export default {
         const x0 = q.a0, wq = q.a1 - q.a0;
         b.blok({ naam: 'Onderplank', doorsnede: '22x145', rip: q.rip, ripSneden: 1, min: [x0, -Y, zTop], max: [x0 + wq, Y, zTop + tsP] });
         for (const s of [1, -1]) for (const f of [0.3, 0.7])
-          b.schroef({ pos: [x0 + wq * f, s * (Y - tr / 2), zTop + tsP], dir: [0, 0, -1], door: tsP, ontvang: wr, type: 'konstruktionsskruv5', label: 'onderplank–regel' });
+          b.schroef({ vanAchter: true, pos: [x0 + wq * f, s * (Y - tr / 2), zTop + tsP], dir: [0, 0, -1], door: tsP, ontvang: wr, type: 'konstruktionsskruv5', label: 'onderplank–regel' });
       }
       b.buiging({ naam: 'Onderplank (zware machine 50 kg)', L: 2 * Y - tr, t: tsP, w: wsP, n: 1, P: 500 });
     }
