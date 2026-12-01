@@ -59,6 +59,8 @@ export class Viewer {
   render() { this.renderer.render(this.scene, this.camera); }
 
   toon(res) {
+    // lege (afgekeurde) configuratie: het vorige model blijft staan, de app toont een melding
+    if (!res.model.delen.length && this.model.children.length) { this.render(); return; }
     for (const g of [this.model, this.bev]) {
       g.traverse((o) => { o.geometry?.dispose(); o.material?.dispose?.(); });
       g.clear();

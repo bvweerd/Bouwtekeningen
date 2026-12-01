@@ -129,6 +129,7 @@ function update() {
   schrijfHash();
   toonInfo();
   viewer.toon(res);
+  toonAfgekeurd();
   tekeningVerouderd = true;
   if (tab === 'tekening') toonTekeningen();
   toonZaag();
@@ -136,6 +137,17 @@ function update() {
   toonMontage();
   toonVerkoop();
   $('#totaal').innerHTML = `${kr(res.kosten.totaal)} <small>indicatief</small>`;
+}
+
+/** Melding over de 3D-weergave als de huidige instellingen niet te bouwen zijn. */
+function toonAfgekeurd() {
+  const host = $('#viewer');
+  let el = host.querySelector('.afgekeurd');
+  const leeg = !res.model.delen.length;
+  if (!leeg) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.className = 'afgekeurd'; host.appendChild(el); }
+  const fouten = res.model.meldingen.filter((m) => m.type === 'fout').map((m) => esc(m.tekst));
+  el.innerHTML = `<strong>Deze instellingen zijn niet te bouwen</strong>${fouten.length ? `<br>${fouten.join('<br>')}` : ''}<br><small>Je ziet nog het laatste geldige ontwerp.</small>`;
 }
 
 function toonInfo() {

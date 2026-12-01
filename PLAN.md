@@ -183,7 +183,7 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 7. **Schommelbank** (#7): sterkteberekening en ophangpunten.
 
 ### Fase 3: Uitbreidingen configurator
-- [x] Volgende ontwerpen uit IDEEEN.md: 64 ontwerpen in 8 categorieën, via families (tafel, kast, kist, stelling, ladder) en losse ontwerpen.
+- [x] Volgende ontwerpen uit IDEEEN.md: 74 ontwerpen in 8 categorieën, via families (tafel, kast, kist, stelling, ladder) en losse ontwerpen.
 - [ ] Nog open (complexer): Adirondack-stoel, ligbed, stoel, stapelbed, boomrondbank, klap-picknicktafel, saunabank, gereedschapswand (french cleat: schuine ripsnede in het model), containerberging, keukentrolley.
 - [ ] Uitsparingen, inkepingen en halfhoutse verbindingen (niet-convexe contouren).
 - [ ] 2D-nesting voor plaatmateriaal (meerdere delen uit één plaat).

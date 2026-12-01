@@ -80,7 +80,7 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 | 52 | Plantentafel / plantenstandaard binnen | ★ | B | 45×45 | ✅ |
 | 53 | Krukje / opstapje (*pall*) | ★ | B | 22×145, 45×45 | ✅ |
 | 54 | Voetenbank met zitkussen | ★ | B | 45×45, limfog | ✅ |
-| 55 | Kapstok / garderoberek (*hall*) | ★★ | B | 45×45, 22×95 | 💡 |
+| 55 | Kapstok / garderoberek (*hall*) | ★★ | B | 45×45, 22×95 | ✅ |
 | 56 | Halbankje met schoenenrek | ★★ | B | 45×45, 22×95 | ✅ |
 | 57 | Spiegel-/fotolijst (verstek) | ★★ | B | 22×45 | ✅ |
 
@@ -96,10 +96,10 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 | 63 | Eenvoudige stoel | ★★★ | B | 45×45, 22×95 | 💡 |
 | 64 | Keukentrolley / kookeiland op wieltjes | ★★ | B | 45×45, limfog 28 mm | 💡 |
 | 65 | Kruidenrek | ★ | B | 22×45, 22×95 | ✅ |
-| 66 | Snijplank-/pannendekselrek | ★ | B | 22×95 | 💡 |
+| 66 | Snijplank-/pannendekselrek | ★ | B | 22×95 | ✅ |
 | 67 | Open keukenwandrek met haken | ★ | B | 22×145 | ✅ |
 | 68 | Broodtrommel / opbergkistje | ★★ | B | 15/18 mm limfog | 💡 |
-| 69 | Dienblad met handgrepen | ★ | B | 22×95, 12 mm plywood | 💡 |
+| 69 | Dienblad met handgrepen | ★ | B | 22×95, 12 mm plywood | ✅ |
 
 ## Slaapkamer en kinderkamer
 
@@ -107,7 +107,7 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 |---|---|---|---|---|---|
 | 70 | Nachtkastje | ★★ | B | limfog 18 mm, 45×45 | ✅ |
 | 71 | Bedframe (140/160/180) met lattenbodem | ★★ | B | 45×145, 45×70, 22×70 | ✅ |
-| 72 | Hoofdeinde (*sänggavel*) van panelen | ★ | B | 22×95 panel | 💡 |
+| 72 | Hoofdeinde (*sänggavel*) van panelen | ★ | B | 22×95 panel | ✅ |
 | 73 | Hoogslaper / stapelbed (kinderen) | ★★★ | B | 45×95, 45×145 | 💡 |
 | 74 | Kledingrek (open garderobe) | ★ | B | 45×45, rondhout | ✅ |
 | 75 | Speelgoedkist met deksel | ★★ | B | 22×95, limfog | ✅ |
@@ -119,13 +119,13 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 | # | Meubel | ★ | Waar | Hoofdmaterialen | Status |
 |---|---|---|---|---|---|
 | 78 | **Werkbank** (eerste project: daarop bouw je alles!) | ★★ | B | 45×95, 45×145 blad | ✅ |
-| 79 | Gereedschapswand (*french cleat*) | ★ | B | 22×95, plywood | 💡 |
+| 79 | Gereedschapswand (*french cleat*) | ★ | B | 22×95, plywood | ✅ |
 | 80 | Opbergstelling schuur/kelder (*förrådshylla*) | ★ | B | 45×70, 22×95 | ✅ |
 | 81 | Afkortzaagtafel met verlenging | ★★ | B | 45×95, plywood 18 | 💡 |
 | 82 | Houtrek voor restmateriaal | ★ | B | 45×95 | ✅ |
 | 83 | Mobiele zaagbok-set (inklapbaar) | ★★ | B | 45×95 | 💡 |
-| 84 | Ski-/sleerek (de Zweedse winter!) | ★ | B/U | 45×95, 22×95 | 💡 |
-| 85 | Laarzen-/handschoendroogrek | ★ | B | 22×45, rondhout | 💡 |
+| 84 | Ski-/sleerek (de Zweedse winter!) | ★ | B/U | 45×95, 22×95 | ✅ |
+| 85 | Laarzen-/handschoendroogrek | ★ | B | 22×45, rondhout | ✅ |
 
 ## Badkamer en sauna
 
@@ -143,10 +143,10 @@ espen (*asp*) of els (*al*) gebruikelijk.
 
 | # | Meubel | ★ | Waar | Hoofdmaterialen | Status |
 |---|---|---|---|---|---|
-| 90 | Kerststal / julkrubba | ★ | B | 22×95 | 💡 |
+| 90 | Kerststal / julkrubba | ★ | B | 22×95 | ✅ |
 | 91 | Houten kerstboom (plankjes op een stok) | ★ | B | 22×45, 22×95 | ✅ |
-| 92 | Adventskandelaar | ★ | B | 45×95 | 💡 |
-| 93 | Midzomerstang (*midsommarstång*) | ★ | U | rondhout, 45×45 | 💡 |
+| 92 | Adventskandelaar | ★ | B | 45×95 | ✅ |
+| 93 | Midzomerstang (*midsommarstång*) | ★ | U | rondhout, 45×45 | ✅ |
 | 94 | Sneeuwschuiver-/skiwas-werkbankje | ★ | B | 45×70 | 💡 |
 | 95 | Kreeftenfeesttafel (*kräftskiva*): extra lange klaptafel | ★★ | U | 45×95, 28×120 | ✅ |
 

@@ -26,9 +26,9 @@ python3 -m http.server 8000     # in de hoofdmap van deze repository
 ```
 
 (Een webserver is nodig omdat de configurator de catalogus-YAML inleest.
-Online kan het via GitHub Pages: Settings → Pages → deploy from branch, map `/`.)
+Online: GitHub Pages publiceert automatisch vanaf de branch `main` (Settings → Pages → Deploy from branch, map `/`): https://bvweerd.github.io/Bouwtekeningen/ )
 
-### Ontwerpen (64)
+### Ontwerpen (74)
 
 Alle afmetingen zijn instelbaar, net als (afhankelijk van het ontwerp) de houtmaten, het soort blad (losse planken, zelf verlijmd of plaat), de bevestiging en de afwerking.
 
@@ -36,12 +36,12 @@ Alle afmetingen zijn instelbaar, net als (afhankelijk van het ontwerp) de houtma
 |---|---|
 | Tuin & terras | Picknicktafel, Tuinbank met rugleuning, Loungebank buiten, Schommelbank, Plantenbak / moestuinbak, Tuinbank zonder leuning, Bar-/statafel buiten, Kruk / voetenbank buiten, Pottafel / planteringsbord, Tuintafel, Kussenkist / tuinkist, Plantentrap / etagère, Laarzen-/schoenenrek buiten, Vlonder / tegelvlonder, Fietsenrek, Houtopslag (vedförråd), Pergola, Vogelhuisje / nestkast, Insectenhotel, Kano-/kajakrek, Spaljé / plantenscherm, Zandbak met zitrand en deksel, Hangende schommelbank (zonder frame), Picknicktafel voor kinderen, Loungetafel buiten, Bankje voor de vuurplaats |
 | Woonkamer | Bijzettafel, TV-meubel, Kruk / opstapje, Plantentafel binnen, Salontafel, Voetenbank, Boekenkast, Platenkast (LP's), Haardhoutrek binnen, Ladderrek, Wandplank met consoles |
-| Keuken & eetkamer | Wijnrek, Eetbank, Eettafel, Keukenwandrek met haken, Kruidenrek |
-| Slaapkamer & kinderkamer | Kindertafel, Nachtkastje, Speelgoedkist, Kledingrek (open garderobe), Bedframe met lattenbodem |
-| Opbergen | Halbankje met schoenenrek, Schoenenkast (open), Vakkenkast / kubuskast, Opbergkist (schuur/terras), Berghok tegen de muur, Berghok breed (4 deuren) |
-| Werkplaats | Werkbank, Rek voor restmateriaal, Voorraadstelling (schuur/kelder), Zaagbok / schraag |
+| Keuken & eetkamer | Wijnrek, Eetbank, Eettafel, Keukenwandrek met haken, Kruidenrek, Dienblad met handgrepen, Snijplank-/pannendekselrek |
+| Slaapkamer & kinderkamer | Kindertafel, Nachtkastje, Speelgoedkist, Kledingrek (open garderobe), Bedframe met lattenbodem, Hoofdeinde (sänggavel) |
+| Opbergen | Halbankje met schoenenrek, Schoenenkast (open), Vakkenkast / kubuskast, Opbergkist (schuur/terras), Berghok tegen de muur, Berghok breed (4 deuren), Laarzen- en handschoendroogrek, Kapstok met hoedenplank, Ski- en stokkenrek (wand) |
+| Werkplaats | Werkbank, Rek voor restmateriaal, Voorraadstelling (schuur/kelder), Zaagbok / schraag, Gereedschapswand (latwand) |
 | Badkamer & sauna | Handdoekenladder, Douchemat / badmat van latten, Badkamerkrukje / douchebank, Tafel voor de sauna-veranda |
-| Seizoen & decoratie | Fotolijst / spiegellijst, Houten kerstboom, Kräftskiva-tafel (extra lang) |
+| Seizoen & decoratie | Adventskandelaar, Kerststal, Midzomerstang (majstång), Fotolijst / spiegellijst, Houten kerstboom, Kräftskiva-tafel (extra lang) |
 
 Ontwerpen die op elkaar lijken delen een familie: tafel (`tafel.js`), kast (`kast.js`), kist (`kist.js`), stelling (`stelling.js`) en ladder (`ladder.js`). Varianten met andere standaardmaten staan in `varianten.js`.
 
@@ -52,7 +52,7 @@ Een nieuw ontwerp toevoegen: zie [PLAN.md §5](PLAN.md#5-een-nieuw-ontwerp-toevo
 ## Documenten
 
 - [PLAN.md](PLAN.md): aanpak, techniek, fasering
-- [IDEEEN.md](IDEEEN.md): ideeënlijst met 96 meubels, waarvan 61 in de configurator
+- [IDEEEN.md](IDEEEN.md): ideeënlijst met 96 meubels, waarvan 71 in de configurator
 - [catalogus/](catalogus/): Zweedse houtmaten, bevestigingsmiddelen, afwerkingen (+ prijzen)
 - [docs/ergonomie.md](docs/ergonomie.md): standaard zit- en tafelhoogtes
 - [docs/verbindingen.md](docs/verbindingen.md): schroeven, bouten, pocket holes, voorboren

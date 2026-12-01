@@ -44,7 +44,11 @@ README.md, PLAN.md en IDEEEN.md. Taal van code, UI en documentatie: Nederlands.
    over; wijk alleen bewust af en leg uit waarom.
 4. **Tekeningen**: controleer de 2D-tekeningen (aanzichten, maatvoering,
    ballonnen, verborgen lijnen) op leesbaarheid.
-5. **Technische review**: loop krachtsoverdracht, bevestiging, stabiliteit en
+5. **UI-test in de browser**: open het ontwerp in de configurator en verander
+   de instellingen zoals een gebruiker dat doet (elke keuzelijst, uitersten van
+   de schuifjes). De preview mag nooit leeg worden; ongeldige combinaties geven
+   een duidelijke melding of worden automatisch aangepast. Geen console-fouten.
+6. **Technische review**: loop krachtsoverdracht, bevestiging, stabiliteit en
    bouwvolgorde na alsof je het zelf moet bouwen.
 
 Meld in de samenvatting wat er bij de review is gevonden en aangepast.
