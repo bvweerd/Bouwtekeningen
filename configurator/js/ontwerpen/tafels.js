@@ -53,7 +53,7 @@ export const krukBinnen = maakTafel({ // #53
 export const krukBuiten = maakTafel({ // #19
   id: 'krukbuiten', naam: 'Kruk / voetenbank buiten', sv: 'Pall utomhus', categorie: 'Tuin & terras', buiten: true, zitten: true,
   beschrijving: 'Krukje of voetenbank voor het terras, van terrasplanken.',
-  std: { lengte: 500, breedte: 400, hoogte: 400, overstek: 20, poot: '45x45', zarge: '45x70', bladType: 'planken', bladDoorsnede: '28x120', bladRichting: 'lengte' },
+  std: { lengte: 500, breedte: 400, hoogte: 400, overstek: 20, poot: '70x70', zarge: '45x70', bladType: 'planken', bladDoorsnede: '28x120', bladRichting: 'lengte' },
   bereik: { lengte: [350, 800], breedte: [300, 600], hoogte: [250, 480] }, last: zit,
 });
 
@@ -102,7 +102,7 @@ export const pottafel = maakTafel({ // #24
 export const skiwasbank = maakTafel({ // #94
   id: 'skiwasbank', naam: 'Skiwas-werkbankje', sv: 'Vallabänk', categorie: 'Werkplaats', onderplank: true,
   beschrijving: 'Smalle, stevige werkbank om ski\'s te waxen en te slijpen: op werkhoogte, met onderplank voor strijkijzer en was. Schroef er een skiklem (vallabock) op.',
-  std: { lengte: 1300, breedte: 300, hoogte: 850, overstek: 30, poot: '45x70', zarge: '45x95', bladType: 'planken', bladDoorsnede: '45x145', bladRichting: 'lengte', onderplank: true, afwerking: 'geen' },
+  std: { lengte: 1300, breedte: 300, hoogte: 850, overstek: 30, poot: '70x70', zarge: '45x95', bladType: 'planken', bladDoorsnede: '45x145', bladRichting: 'lengte', onderplank: true, afwerking: 'geen' },
   bereik: { lengte: [900, 2000], breedte: [250, 450], hoogte: [750, 950] },
   info: () => [['Tip', 'skiklem (vallabock) met 2 schroeven op het blad; rubber mat tegen glijden']],
 });

@@ -174,8 +174,8 @@ export function pocket(A, { pos, dir, n = 2, dz = 20, label, door = 12, ontvangD
  * dir = richting van de klos naar het onderdeel; dikte = dikte van dat onderdeel in die richting.
  * Per doel twee schroeven (verdeeld over de langste zijde van het contactvlak), + lijm.
  */
-export function hoekklos(A, { van, tot, doelen, naam = 'Hoekklos', maat = '45x45', opmerking = 'lijmen en schroeven' }) {
-  const k = A.blok(naam, maat, van, tot, { opmerking });
+export function hoekklos(A, { van, tot, doelen, naam = 'Hoekklos', maat = '45x45', opmerking = 'lijmen en schroeven', extra = {} }) {
+  const k = A.blok(naam, maat, van, tot, { opmerking, ...extra });
   const lo = van.map((x, i) => Math.min(x, tot[i])), hi = van.map((x, i) => Math.max(x, tot[i]));
   for (const { dir, dikte = 45, label } of doelen) {
     const as = dir.findIndex((x) => x !== 0), sgn = Math.sign(dir[as]);

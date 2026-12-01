@@ -8,10 +8,10 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] Review-gereedschap in de repo (`tools/check.mjs`, `beeld.cjs`, `review.mjs`, `nacorrectie.mjs`).
 - [x] Bouwstenen-basis: `assen`, `paneel`, `laag`, `hoekklos`, `vastzetten`; `vanAchter` in de Bouwer.
 - [x] Stap 1: kastfamilie (dressoir) en kisten.
-- [ ] Stap 2: banken – hoekbank, tuinbank en loungebank klaar; schommelbank/hangschommel, palletbank.
-- [ ] Stap 3: tafels – zarge met hoekklossen i.p.v. pocket holes; picknicktafel/kräftskiva.
+- [x] Stap 2: banken (hoekbank, tuinbank, loungebank, schommelbank, palletbank).
+- [x] Stap 3: tafels – zarge met hoekklossen + bladklosjes i.p.v. pocket holes (ook kast in plaatmateriaal); geen pocket holes meer.
 - [ ] Stap 4: overige – berghok, houtopslag, containerberging, rekken, ladders, plantenbak, tuin, klein.
-- [ ] Nacorrectie naar 0 (`node tools/nacorrectie.mjs`).
+- [x] Nacorrectie naar 0 (`node tools/nacorrectie.mjs`).
 - [ ] Stap 5: openstaande ontwerpen (zie IDEEEN.md) direct op bouwstenen.
 - [ ] Code-review van de hele codebase.
 

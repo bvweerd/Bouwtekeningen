@@ -53,33 +53,40 @@ function bouwKast(p, b, preset) {
   const wc = (Wi - (k - 1) * t) / k;
   if (hr < 120 || wc < 120) { b.melding('fout', `Vakken te klein (${Math.round(wc)} × ${Math.round(hr)} mm): minder rijen/kolommen of een grotere kast.`); b.afgebroken = true; return; }
   const plaat = (naam, min, max) => b.plaat({ naam, soort: pl.soort, dikte: t, min, max });
-  const ins = Math.min(t - 6, 20);
   const nP = Math.max(2, Math.round(Dk / 150));
   const ysP = Array.from({ length: nP }, (_, i) => y0 + (Dk * (i + 0.5)) / nP);
-  const pocket = (pos, dir, label) => b.schroef({ pos, dir, door: 15, inslag: ins, ontvang: t, type: 'snedskruv', label });
+  const A = assen(b, {});
+  // hoekklos 21x43 in een binnenhoek: 21 breed tegen de wand, 43 hoog onder de plaat erboven
+  const klos = (x0, x1, z0, z1, dirWand, label) => hoekklos(A, {
+    van: [x0, y0 + 15, z0], tot: [x1, y1 - 15, z1], naam: 'Hoekklos', maat: '21x43',
+    doelen: [{ dir: dirWand, dikte: t, label }, { dir: [0, 0, 1], dikte: t, label: label.replace(/–.*/, '') + '–plaat erboven' }],
+  });
+  // van onderaf door de plaat in de kopse kant van de wand (onderkant is geen zichtvlak)
+  const vanOnder = (x, zOnder, label) => { for (const y of ysP) b.schroef({ pos: [x, y, zOnder], dir: [0, 0, 1], door: t, ontvang: 60, inslag: 35, type: 'traskruv', label }); b.lijm += 1; };
   const zb = hs;                                         // onderkant bodem
 
   plaat('Bodem', [-B / 2, y0, zb], [B / 2, y1, zb + t]);
   plaat('Bovenblad', [-B / 2, y0, H - t], [B / 2, y1, H]);
   for (const s of [1, -1]) {
-    const x0 = s > 0 ? B / 2 - t : -B / 2;
+    const x0 = s > 0 ? B / 2 - t : -B / 2, xi = s > 0 ? x0 : x0 + t;
     plaat('Zijwand', [x0, y0, zb + t], [x0 + t, y1, H - t]);
-    for (const y of ysP) { pocket([x0 + t / 2, y, H - t - 15], [0, 0, 1], 'zijwand–bovenblad (pocket)'); pocket([x0 + t / 2, y, zb + t + 15], [0, 0, -1], 'zijwand–bodem (pocket)'); b.lijm += 2; }
+    klos(xi - s * 21, xi, H - t - 43, H - t, [s, 0, 0], 'klos–zijwand');
+    vanOnder(x0 + t / 2, zb, 'bodem–zijwand (van onderaf + lijm)');
   }
-  // legplanken (doorlopend)
+  // legplanken (doorlopend) op een hoekklos aan elke zijwand
   const zRij = (i) => zb + t + i * (hr + t);           // onderkant vak i (= bovenkant plank eronder)
   for (let i = 1; i < R; i++) {
     const z = zRij(i) - t;
     plaat('Legplank', [-B / 2 + t, y0, z], [B / 2 - t, y1, z + t]);
-    for (const s of [1, -1]) for (const y of ysP) pocket([s * (B / 2 - t - 15), y, z + t / 2], [s, 0, 0], 'legplank–zijwand (pocket)');
-    b.lijm += 2;
+    for (const s of [1, -1]) { const xi = s * (B / 2 - t); klos(xi - s * 21, xi, z - 43, z, [s, 0, 0], 'klos–zijwand'); }
   }
-  // tussenwanden per rij
+  // tussenwanden per rij: boven een hoekklos onder de plaat, onder van onderaf door de plaat eronder
   for (let i = 0; i < R; i++) for (let j = 1; j < k; j++) {
     const x0 = -B / 2 + t + j * wc + (j - 1) * t;
     const za = zRij(i), ze = za + hr;
     plaat('Tussenwand', [x0, y0, za], [x0 + t, y1, ze]);
-    for (const y of ysP) { pocket([x0 + t / 2, y, ze - 15], [0, 0, 1], 'tussenwand (pocket)'); pocket([x0 + t / 2, y, za + 15], [0, 0, -1], 'tussenwand (pocket)'); b.lijm += 2; }
+    klos(x0 + t, x0 + t + 21, ze - 43, ze, [-1, 0, 0], 'klos–tussenwand');
+    vanOnder(x0 + t / 2, za - t, 'plaat–tussenwand (van onderaf + lijm)');
   }
   // achterwand
   if (p.achterwand) {
@@ -131,8 +138,8 @@ function bouwKast(p, b, preset) {
   if (preset.info) for (const [a, c] of preset.info(p, wc, hr, Dk)) b.infoRegel(a, c);
 
   b.stap('Laat de platen op maat zagen (zaaglijst) of zaag ze met een geleiderail. Schuur de zichtkanten vóór montage.');
-  b.stap('Boor pocket holes: zij- en tussenwanden boven en onder (binnenkant), legplanken aan beide uiteinden (onderkant).');
-  b.stap('Monteer bodem, zijwanden en bovenblad (lijm + pocket-schroeven). Plaats daarna van onder naar boven de legplanken en tussenwanden; gebruik afstandsklosjes zodat alle vakken gelijk worden.');
+  b.stap('Zaag de hoekklossen (21 × 43, 30 mm korter dan de diepte) en boor ze voor in twee richtingen.');
+  b.stap('Schroef de zijwanden van onderaf door de bodem vast (lijm). Lijm en schroef de hoekklossen onder het bovenblad en onder elke legplank tegen de zijwanden; leg de platen erop en schroef ze van onderaf door de klossen vast. Tussenwanden van onderaf door de plaat eronder, boven met een hoekklos.');
   if (p.achterwand) b.stap('Leg de kast op de voorkant en schroef de achterwand erop – dat maakt hem haaks en stijf.');
   if (p.onderkant !== 'geen') b.stap(`Schroef de ${p.onderkant === 'plint' ? 'plint' : 'poten'} van binnenuit door de bodem vast.`);
 }

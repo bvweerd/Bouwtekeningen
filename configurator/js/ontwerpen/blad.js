@@ -130,7 +130,7 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
     }
     if (!p.bladRippen && /konstruktionsvirke|tryck/.test(b.cat.zoekDoorsnede(p.bladDoorsnede, b.groepen)?.groep ?? '')) b.melding('let op', 'Constructiehout heeft afgeronde randen: zonder rippen krijg je zichtbare groeven in de lijmnaden.');
     if (buiten) b.melding('let op', 'Verlijmd blad buiten: gebruik D4- of PU-lijm, en reken op scheurtjes door krimpen en zwellen. Losse planken met een spleet zijn duurzamer.');
-    else if (S > 400) b.melding('info', `Massief verlijmd blad werkt ± ${r0(S * 0.01)} mm in de breedte per seizoen: bevestig met wat ruimte (sleufgaten, of pocket-schroeven niet te strak).`);
+    else if (S > 400) b.melding('info', `Massief verlijmd blad werkt ± ${r0(S * 0.01)} mm in de breedte per seizoen: bevestig met wat ruimte (ovale gaten in de bladklosjes).`);
     b.stap(`Blad verlijmen: ${rip ? 'rip de randen recht (3 mm per kant), ' : ''}leg de planken met afwisselende jaarringen, ${p.bladDeuvels ? 'boor deuvelgaten, ' : ''}lijm de naden en zet ${Math.max(2, Math.ceil(L / 300) + 1)} lijmklemmen afwisselend boven/onder. Lijm na 30 min afsteken, na 24 uur vlak schuren (K80 → K120).`);
   }
   // sterkte: last op één plank (los) of op een strook van 300 mm (verlijmd/plaat)

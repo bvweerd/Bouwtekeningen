@@ -1,8 +1,9 @@
-// Generieke tafel / kruk / bank zonder rug: vier poten, zarge met pocket holes,
+// Generieke tafel / kruk / bank zonder rug: vier poten, zarge met hoekklossen,
 // blad (plaat, losse planken of verlijmd), optioneel onderplank.
 // maakTafel(preset) levert een volledig ontwerp-object op.
 import { parseMaat } from '../catalogus.js';
 import { binnen } from '../controle.js';
+import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from './blad.js';
 
 const MATERIAAL_BUITEN = {
@@ -29,7 +30,7 @@ export function maakTafel(preset) {
     ...bladParameters({ binnen: !buiten, standaardType: s.bladType ?? (buiten ? 'planken' : 'verlijmd'), standaardDoorsnede: s.bladDoorsnede ?? (buiten ? '28x145' : '21x118'), doorsneden: buiten ? BLAD_BUITEN : BLAD_BINNEN, groep: preset.zitten ? 'Zitting' : 'Blad' })
       .map((x) => (x.id === 'bladRichting' ? { ...x, standaard: s.bladRichting ?? 'lengte' } : x)),
     ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
-    { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: s.poot ?? '45x45', opties: opt(['45x45', '45x70', '70x70', '95x95']) },
+    { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: s.poot ?? (buiten ? '70x70' : '45x45'), opties: opt(buiten ? ['70x70', '95x95'] : ['45x45', '45x70', '70x70', '95x95']) },
     { id: 'zarge', label: 'Zarge (randregel)', groep: 'Materiaal', type: 'keuze', standaard: s.zarge ?? (buiten ? '45x95' : '21x69'), opties: opt(zarges) },
     { id: 'onderplank', label: preset.onderplankLabel ?? 'Onderplank', groep: 'Opties', type: 'vink', standaard: !!s.onderplank },
     ...(buiten ? [{ id: 'bevMat', label: 'Schroeven', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] }] : []),
@@ -46,16 +47,25 @@ export function maakTafel(preset) {
 
 function bouwTafel(p, b, preset) {
   const buiten = !!preset.buiten;
+  // de hoekklossen moeten naast de zarge nog ≥ 19 mm op de poot vallen: zo nodig dikkere poot
+  {
+    const { t: t1, w: w1 } = parseMaat(p.poot), { t: tz1 } = parseMaat(p.zarge), m = Math.min(t1, w1);
+    if (m - tz1 - Math.max(0, Math.min(5, m - tz1)) < 19) {
+      const nieuw = tz1 + 24 <= 70 ? '70x70' : '95x95';
+      b.aangepast(`Poot ${p.poot} → ${nieuw}: bij een zarge van ${tz1} mm dik moet de poot naar binnen uitsteken, zodat de hoekklossen erop vastgeschroefd kunnen worden.`);
+      p = { ...p, poot: nieuw };
+    }
+  }
   const { t: tp, w: wp } = parseMaat(p.poot);
   const { t: tz, w: wz } = parseMaat(p.zarge);
   const ov = p.overstek, H = p.hoogte;
   const terug = 5;
   const tt = bladDikte(p);
   const zwaar = tz >= 40;
-  // pocket hole: 21 mm → 32 mm schroef, 45 mm → 63 mm schroef
-  const pkDoor = zwaar ? 25 : 10, pkInslag = zwaar ? 38 : 22;
 
+  const nBlad0 = b.delen.length;
   const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.breedte / 2, y1: p.breedte / 2, z: H - tt, buiten, naam: preset.zitten ? 'Zitplank' : 'Bladplank', overstek: p.overstek });
+  const nBlad1 = b.delen.length;
   const L = blad.x1 - blad.x0, B = blad.y1 - blad.y0;
   let ovX = ov, ovY = ov;
   if (blad.type === 'planken') {
@@ -88,62 +98,73 @@ function bouwTafel(p, b, preset) {
   }
 
   const lx = 2 * xo - 2 * px, ly = 2 * yo - 2 * py;
-  const pocketTekst = (w, metBlad) => `pocket holes binnenzijde: ${w >= 60 ? 2 : 1}× per uiteinde${metBlad ? ' + gaten voor het blad' : ''}`;
-  const rad15 = Math.PI / 12;
-  const zarge = (z0, maat, naam, metPocketBlad) => {
+  const klosTekst = (metBlad) => `hoekklossen aan de binnenzijde${metBlad ? ' + bladklosjes' : ''} (lijmen en schroeven)`;
+  const A = assen(b, {});
+  const zarge = (z0, maat, naam, metBlad) => {
     const { t, w } = parseMaat(maat);
-    const zw = t >= 40, dDoor = zw ? 25 : 10, dIns = zw ? 38 : 22;
     // terugsprong: max 5 mm, maar de regel moet binnen de poot blijven (anders botsen de hoeken)
     const terug = Math.max(0, Math.min(5, Math.min(px, py) - t));
     if (t > Math.min(px, py)) { b.melding('fout', `${naam} (${maat}) is dikker dan de poot – kies een dikkere poot.`); return; }
+    const dBlad = metBlad ? [{ dir: [0, 0, 1], dikte: tt, label: `klos–${preset.zitten ? 'zitting' : 'blad'} (van onderaf)` }] : [];
+    // hoekklos per zarge-uiteinde: tegen de binnenkant van de zarge én tegen de poot (binnen de
+    // schaduw van de poot, zodat de twee klossen in een hoek elkaar niet raken)
+    const klos = (van, tot, doelen) => {
+      const kd = Math.min(...[0, 1].map((i) => Math.abs(tot[i] - van[i])));
+      return hoekklos(A, { van, tot, doelen, extra: kd < 44.99 ? { rip: kd, ripSneden: 1 } : {} });
+    };
     for (const s of [1, -1]) {
       const y0 = s > 0 ? yo - terug - t : -yo + terug;
-      b.blok({ naam, doorsnede: maat, min: [-lx / 2, y0, z0], max: [lx / 2, y0 + t, z0 + w], opmerking: pocketTekst(w, metPocketBlad) });
+      b.blok({ naam, doorsnede: maat, min: [-lx / 2, y0, z0], max: [lx / 2, y0 + t, z0 + w], opmerking: klosTekst(metBlad) });
       const x0 = s > 0 ? xo - terug - t : -xo + terug;
-      b.blok({ naam: naam + ' kort', doorsnede: maat, min: [x0, -ly / 2, z0], max: [x0 + t, ly / 2, z0 + w], opmerking: pocketTekst(w, metPocketBlad) });
+      b.blok({ naam: naam + ' kort', doorsnede: maat, min: [x0, -ly / 2, z0], max: [x0 + t, ly / 2, z0 + w], opmerking: klosTekst(metBlad) });
       const yIn = s > 0 ? y0 : y0 + t, xIn = s > 0 ? x0 : x0 + t;
-      const dz = w >= 60 ? [w * 0.3, w * 0.7] : [w / 2];
-      // pocket hole: onder 15° vanaf de binnenkant, komt halverwege de dikte uit de kopse kant de poot in
-      // de kop zit dDoor vóór dat uittreepunt, diep in het (verzonken) pocket-gat
-      const ca = Math.cos(rad15), sa = Math.sin(rad15);
-      for (const e of [1, -1]) for (const zz of dz) {
-        const yUit = yIn + s * (t / 2), xUit = xIn + s * (t / 2);
-        b.schroef({ pos: [e * (lx / 2 - dDoor * ca), yUit - s * dDoor * sa, z0 + zz], dir: [e * ca, s * sa, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
-        b.schroef({ pos: [xUit - s * dDoor * sa, e * (ly / 2 - dDoor * ca), z0 + zz], dir: [s * sa, e * ca, 0], door: dDoor, inslag: dIns, ontvang: Math.min(px, py), type: 'snedskruv', label: 'zarge–poot (pocket hole + lijm)' });
-        b.lijm += 2;
+      const kdY = Math.min(45, py - t - terug), kdX = Math.min(45, px - t - terug);
+      for (const e of [1, -1]) {
+        if (metBlad) zRects.push([[e * (lx / 2 - 45), yIn - s * kdY], [e * lx / 2, yIn]].map((q, i, a) => [0, 1].map((k) => (i ? Math.max : Math.min)(a[0][k], a[1][k]))),
+          [[xIn - s * kdX, e * (ly / 2 - 45)], [xIn, e * ly / 2]].map((q, i, a) => [0, 1].map((k) => (i ? Math.max : Math.min)(a[0][k], a[1][k]))));
+        klos([e * (lx / 2 - 45), yIn - s * kdY, z0], [e * lx / 2, yIn, z0 + w],
+          [{ dir: [0, s, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [e, 0, 0], dikte: px, label: 'klos–poot' }]);
+        klos([xIn - s * kdX, e * (ly / 2 - 45), z0], [xIn, e * ly / 2, z0 + w],
+          [{ dir: [s, 0, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [0, e, 0], dikte: py, label: 'klos–poot' }]);
       }
-      if (metPocketBlad) {
-        const inslagBlad = Math.min(tt - 6, 20);
-        const verdeel = (len, n) => Array.from({ length: n }, (_, i) => -len / 2 + (len * (i + 0.5)) / n);
-        const perPlank = blad.type === 'planken';
-        const xs = perPlank && blad.richting === 'breedte' ? plankMiddens(blad).map((x) => Math.min(Math.max(x, -lx / 2 + 12), lx / 2 - 12)) : verdeel(lx, Math.max(2, Math.round(lx / 200)));
-        for (const x of xs) {
-          const [a1, a2] = opBlad(blad, x, y0 + t / 2, 6);
-          b.schroef({ pos: [a1, a2, z0 + w - 15], dir: [0, 0, 1], door: 15, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
-        }
-        const ys = perPlank && blad.richting === 'lengte' ? plankMiddens(blad).map((y) => Math.min(Math.max(y, -ly / 2 + 12), ly / 2 - 12)) : verdeel(ly, Math.max(1, Math.round(ly / 250)));
-        for (const y of ys) {
-          const [a1, a2] = opBlad(blad, x0 + t / 2, y, 6);
-          b.schroef({ pos: [a1, a2, z0 + w - 15], dir: [0, 0, 1], door: 15, inslag: inslagBlad, ontvang: tt, type: 'snedskruv', label: 'zarge–blad (pocket hole)' });
-        }
+      if (metBlad) {
+        zRects.push([[-lx / 2, y0], [lx / 2, y0 + t]], [[x0, -ly / 2], [x0 + t, ly / 2]]);
+        // bladklosjes 21x43x60 aan de binnenkant van de zarge, bovenkant gelijk: 2 schroeven in de zarge,
+        // 2 omhoog in het blad (per plank die over de zarge loopt, anders gelijk verdeeld)
+        const zk = z0 + w - Math.min(43, w), H2 = 30, dS = 0.22 * 60;
+        const raak = (x, y) => blad.type !== 'planken' || blad.planken.some((q) => { const v = blad.richting === 'lengte' ? y : x; return v >= q.a0 + 5 && v <= q.a1 - 5; });
+        const reeks = (half, dwars) => {
+          const m = half - 45 - H2 - 3;
+          if (m < 0) return [];
+          let c;
+          if (blad.type === 'planken' && blad.richting === dwars) c = blad.planken.map((q) => [Math.max(q.a0 + 18, -m), Math.min(q.a1 - 18, m), (q.a0 + q.a1) / 2]).filter(([a0, a1]) => a0 <= a1).map(([a0, a1, mid]) => Math.min(a1, Math.max(a0, mid)));
+          else { const n = Math.max(2, Math.ceil((2 * m) / 450) + 1); c = Array.from({ length: n }, (_, i) => -m + (2 * m * i) / (n - 1)); }
+          const uit = [];
+          for (const x of c.sort((p1, p2) => p1 - p2)) if (!uit.length || x - uit[uit.length - 1] >= 62) uit.push(x);
+          return uit;
+        };
+        const yk = yIn - s * 10.5, xk = xIn - s * 10.5;
+        for (const x of reeks(lx / 2, 'breedte')) if (raak(x - dS, yk) && raak(x + dS, yk))
+          hoekklos(A, { van: [x - H2, yIn - s * 21, zk], tot: [x + H2, yIn, z0 + w], naam: 'Bladklosje', maat: '21x43', doelen: [{ dir: [0, s, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
+        for (const y of reeks(ly / 2, 'lengte')) if (raak(xk, y - dS) && raak(xk, y + dS))
+          hoekklos(A, { van: [xIn - s * 21, y - H2, zk], tot: [xIn, y + H2, z0 + w], naam: 'Bladklosje', maat: '21x43', doelen: [{ dir: [s, 0, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
       }
     }
   };
+  const zRects = [];
   zarge(hp - wz, p.zarge, 'Zarge', true);
-  void pkDoor; void pkInslag;
-  // bladplanken die niet over de zarge vallen maar op een poot liggen: vastzetten in de poot
-  // (verbergSchroeven maakt daar een klos naast de poot van, zodat er geen schroefkop in het blad komt)
-  if (blad.type === 'planken') {
-    const delen = b.delen, poten = delen.filter((d) => d.naam === 'Poot');
-    for (const q of blad.planken) {
-      const plank = delen.find((d) => /plank/i.test(d.naam) && binnen(d, blad.richting === 'lengte' ? [0, (q.a0 + q.a1) / 2, H - tt / 2] : [(q.a0 + q.a1) / 2, 0, H - tt / 2]));
-      if (!plank || b.bevestiging.some((f) => f.pos && binnen(plank, f.pos.map((v, i) => v + f.dir[i] * (f.L - 2))))) continue;
-      for (const poot of poten) {
-        const c = poot.oorsprong, pm = [0, 1].map((i) => (Math.min(...[...poot.onder, ...poot.boven].map((v) => v[i])) + Math.max(...[...poot.onder, ...poot.boven].map((v) => v[i]))) / 2);
-        const pt = blad.richting === 'lengte' ? [pm[0], Math.min(Math.max(pm[1], q.a0 + 12), q.a1 - 12)] : [Math.min(Math.max(pm[0], q.a0 + 12), q.a1 - 12), pm[1]];
-        void c;
-        if (binnen(poot, [pt[0], pt[1], hp - 5])) b.schroef({ pos: [pt[0], pt[1], H], dir: [0, 0, -1], door: tt, ontvang: 100, inslag: 40, type: 'konstruktionsskruv5', label: 'bladplank–poot' });
-      }
+  // delen van het blad zonder bladklosje (smalle plank, plank boven de hoek, klein blad): van onderaf
+  // door de zarge schroeven (verzonken gat, Bouwer.vanAchter) – nooit een schroefkop in het blad
+  for (const d of b.delen.slice(nBlad0, nBlad1)) {
+    if (b.bevestiging.some((f) => f.pos && binnen(d, f.pos.map((v, i) => v + f.dir[i] * (f.L - 2))))) continue;
+    const pts = [...d.onder, ...d.boven], lo = [0, 1].map((i) => Math.min(...pts.map((q) => q[i]))), hi = [0, 1].map((i) => Math.max(...pts.map((q) => q[i])));
+    let n = 0;
+    for (const [r0, r1] of zRects) {
+      const a0 = [0, 1].map((i) => Math.max(lo[i], r0[i]) + 7), a1 = [0, 1].map((i) => Math.min(hi[i], r1[i]) - 7);
+      if (a0[0] > a1[0] || a0[1] > a1[1]) continue;
+      const c = [0, 1].map((i) => (a0[i] + a1[i]) / 2);
+      b.schroef({ vanAchter: true, pos: [c[0], c[1], H], dir: [0, 0, -1], door: tt, ontvang: wz, type: buiten ? 'trallskruv' : 'traskruv', label: `${preset.zitten ? 'zitting' : 'blad'}–zarge` });
+      if (++n >= 2 && blad.type === 'planken') break;
     }
   }
 
@@ -197,10 +218,10 @@ function bouwTafel(p, b, preset) {
   if (preset.info) for (const [k, v] of preset.info(p, L, B)) b.infoRegel(k, v);
 
   b.stap('Zaag poten, zarge en (indien gekozen) onderregels en latten volgens de zaaglijst. Schuur alles vóór montage (K120).');
-  b.stap(`Boor met de pocket-hole mal (instelling ${zwaar ? '38 mm, schroeven 63 mm' : '19 mm, schroeven 32 mm'}) gaten aan beide uiteinden van elke zarge- en onderregel, aan de binnenkant. Boor in de bovenste zarge ook gaten voor het blad.`);
-  b.stap(`Maak twee zijframes: 2 poten + korte zarge (+ korte onderregel). Lijm + pocket-schroeven; zarge ${terug} mm terug van de buitenkant poot (afstandsklosje).`);
+  b.stap(`Zaag de hoekklossen (45 × 45, zo nodig op dikte geript) en de bladklosjes (21 × 43 × 60). Boor ze voor: dwars naar zarge en poot, en verticaal voor de schroeven naar het ${preset.zitten ? 'zitvlak' : 'blad'}.`);
+  b.stap(`Maak twee zijframes: 2 poten + korte zarge (+ korte onderregel), zarge ${terug} mm terug van de buitenkant poot (afstandsklosje). Lijm en schroef in elke hoek een hoekklos aan de binnenkant: 2 schroeven in de zarge, 2 in de poot.`);
   b.stap('Verbind beide zijframes met de lange zargen. Controleer haaksheid (diagonalen gelijk) voordat de lijm droogt.');
   if (p.onderplank) b.stap('Schroef de latten van de onderplank op de onderregels (voorboren).');
-  b.stap(`Leg het ${preset.zitten ? 'zitvlak' : 'blad'} met de goede kant naar beneden op een deken, zet het onderstel ondersteboven erop, centreer en schroef vast via de pocket holes.`);
+  b.stap(`Leg het ${preset.zitten ? 'zitvlak' : 'blad'} met de goede kant naar beneden op een deken, zet het onderstel ondersteboven erop, centreer en schroef het van onderaf vast door de hoekklossen en bladklosjes (bij een verlijmd blad de gaten in de bladklosjes dwars ovaal maken, zodat het blad kan werken).`);
   b.stap('Afwerken volgens de afwerkingslijst.');
 }
