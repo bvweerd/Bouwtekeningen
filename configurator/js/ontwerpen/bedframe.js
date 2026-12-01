@@ -3,6 +3,7 @@
 // optioneel hoofdeinde van verticale planken op verlengde hoofdpoten.
 import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
+import { assen, hoekklos } from '../bouwstenen/basis.js';
 
 export default {
   id: 'bedframe', naam: 'Bedframe met lattenbodem', sv: 'Sängram med ribbotten', categorie: 'Slaapkamer & kinderkamer', buiten: false,
@@ -19,6 +20,7 @@ export default {
   groepen: () => ['konstruktionsvirke', 'planhyvlat', 'panel'],
   bevMat: () => 'forzinkad',
   bouw(p, b) {
+    const A = assen(b, {});
     const MB = +p.matrasB, ML = +p.matrasL;
     const { t: pt } = parseMaat(p.poot);
     const balk = '45x145', { t: tb, w: wb } = parseMaat(balk);
@@ -45,21 +47,23 @@ export default {
       b.blok({ naam: 'Kopbalk', doorsnede: balk, min: [x0, -Yi, zBalkBot], max: [x0 + tb, Yi, zBalkTop] });
       for (const e of [1, -1]) for (const dz of [-0.25, 0.25]) {
         const z = (zBalkTop + zBalkBot) / 2 + dz * wb;
-        b.schroef({ pos: [e * (Xi - pt / 2), s * Yo, z], dir: [0, -s, 0], door: tb, ontvang: pt, type: 'konstruktionsskruv6', label: 'zijbalk–poot' });
-        b.schroef({ pos: [s * Xo, e * (Yi - pt / 2), z], dir: [-s, 0, 0], door: tb, ontvang: pt, type: 'konstruktionsskruv6', label: 'kopbalk–poot' });
+        // van binnenuit door de poot in de balk: geen schroefkop aan de buitenkant
+        b.schroef({ pos: [e * (Xi - pt / 2), s * (Yi - pt), z], dir: [0, s, 0], door: pt, ontvang: tb, inslag: 35, type: 'konstruktionsskruv6', label: 'poot–zijbalk (van binnenuit)' });
+        b.schroef({ pos: [s * (Xi - pt), e * (Yi - pt / 2), z], dir: [s, 0, 0], door: pt, ontvang: tb, inslag: 35, type: 'konstruktionsskruv6', label: 'poot–kopbalk (van binnenuit)' });
       }
       // latregel aan de binnenkant van de zijbalk, tussen de poten
       const yr = s > 0 ? Yi - 45 : -Yi;
       b.blok({ naam: 'Latregel', doorsnede: latregel, min: [-(Xi - pt), yr, zRegelBot], max: [Xi - pt, yr + 45, zRegelTop] });
       const n = Math.max(2, Math.round((2 * (Xi - pt)) / 300));
-      for (let i = 0; i < n; i++) b.schroef({ vanAchter: true, pos: [-(Xi - pt) + 50 + (i * (2 * (Xi - pt) - 100)) / (n - 1), s > 0 ? yr : yr + 45, zRegelBot + 22.5], dir: [0, s, 0], door: 45, ontvang: tb, type: 'konstruktionsskruv5', label: 'latregel–zijbalk (+ lijm)' });
+      for (let i = 0; i < n; i++) b.schroef({ pos: [-(Xi - pt) + 50 + (i * (2 * (Xi - pt) - 100)) / (n - 1), s > 0 ? yr : yr + 45, zRegelBot + 22.5], dir: [0, s, 0], door: 45, ontvang: tb, inslag: 35, type: 'konstruktionsskruv5', label: 'latregel–zijbalk (van binnenuit + lijm)' });
     }
     // middenbalk met middenpoten (breedte ≥ 1200)
     const midden = MB >= 1200;
     if (midden) {
       b.blok({ naam: 'Middenbalk', doorsnede: balk, min: [-Xi, -tb / 2, zRegelTop - wb], max: [Xi, tb / 2, zRegelTop] });
       const zo0 = Math.max(zBalkBot, zRegelTop - wb), zo1 = Math.min(zBalkTop, zRegelTop);   // overlap kopbalk/middenbalk
-      for (const s of [1, -1]) for (const dz of [-0.25, 0.25]) b.schroef({ pos: [s * Xo, 0, (zo0 + zo1) / 2 + dz * (zo1 - zo0)], dir: [-s, 0, 0], door: tb, ontvang: 80, type: 'konstruktionsskruv6', label: 'kopbalk–middenbalk' });
+      // hoekklossen naast het uiteinde van de middenbalk, tegen de kopbalk
+      for (const s of [1, -1]) for (const e of [1, -1]) hoekklos(A, { van: [s * (Xi - 45), e * tb / 2, zo0], tot: [s * Xi, e * (tb / 2 + 45), zo1], doelen: [{ dir: [s, 0, 0], dikte: tb, label: 'klos–kopbalk' }, { dir: [0, -e, 0], dikte: tb, label: 'klos–middenbalk' }] });
       for (const x of [-ML / 4, ML / 4]) {
         b.blok({ naam: 'Middenpoot', doorsnede: p.poot, min: [x - pt / 2, tb / 2, 0], max: [x + pt / 2, tb / 2 + pt, zRegelTop] });
         for (const dz of [-25, 25]) b.schroef({ pos: [x, -tb / 2, zRegelTop - wb / 2 + dz], dir: [0, 1, 0], door: tb, ontvang: pt, type: 'konstruktionsskruv6', label: 'middenbalk–middenpoot' });
@@ -77,10 +81,11 @@ export default {
     // hoofdeinde: verticale planken tussen de hoofdpoten, op twee dwarsregels
     if (p.hoofdeinde) {
       const x0 = -Xi;                                       // tegen de binnenkant van de hoofdpoten? → buitenkant kopbalk-zijde
-      const zr = hHoofd - 120 >= zBalkTop + 40 + 70 + 20 ? [zBalkTop + 40, hHoofd - 120] : [Math.round((zBalkTop + 20 + hHoofd - 20) / 2 - 35)];   // laag hoofdeinde: één regel
+      const zr = hHoofd - 120 >= zBalkTop + 40 + 70 + 60 ? [zBalkTop + 40, hHoofd - 120] : [Math.round((zBalkTop + 20 + hHoofd - 20) / 2 - 35)];   // laag hoofdeinde: één regel
       for (const z of zr) {
         b.blok({ naam: 'Regel hoofdeinde', doorsnede: '45x70', min: [x0, -(Yi - pt), z], max: [x0 + 45, Yi - pt, z + 70] });
-        for (const s of [1, -1]) b.schroef({ pos: [x0 + 22.5, s * Yi, z + 35], dir: [0, -s, 0], door: pt, ontvang: 80, inslag: 60, type: 'konstruktionsskruv6', label: 'hoofdpoot–regel' }) ;
+        // hoekklos onder het uiteinde van de regel, tegen de binnenkant van de hoofdpoot
+        for (const s of [1, -1]) hoekklos(A, { van: [x0, s * (Yi - pt), z - 45], tot: [x0 + 45, s * (Yi - pt - 45), z], doelen: [{ dir: [0, s, 0], dikte: pt, label: 'klos–hoofdpoot' }, { dir: [0, 0, 1], dikte: 70, label: 'klos–regel' }] });
       }
       const pl = '21x95', { t: tp, w: wp } = parseMaat(pl);
       const breed = 2 * (Yi - pt), gap = 8;

@@ -67,7 +67,7 @@ export default {
       const y0 = s > 0 ? Yi - 45 : -Yi;
       b.blok({ naam: 'Latregel', doorsnede: '45x45', min: [xl0, y0, zL - tl - 45], max: [xV, y0 + 45, zL - tl] });
       const n = Math.max(3, Math.round((xV - xl0) / 350));
-      for (let i = 0; i < n; i++) b.schroef({ vanAchter: true, pos: [xl0 + 40 + (i * (xV - xl0 - 80)) / (n - 1), s * (Yi - 45), zL - tl - 22.5], dir: [0, s, 0], door: 45, ontvang: 45, type: 'konstruktionsskruv5', label: 'latregel–zijbalk (+ lijm)' });
+      for (let i = 0; i < n; i++) b.schroef({ pos: [xl0 + 40 + (i * (xV - xl0 - 80)) / (n - 1), s * (Yi - 45), zL - tl - 22.5], dir: [0, s, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'latregel–zijbalk (van binnenuit + lijm)' });
     }
     const vast = verdeling(xl0, xV, wl, 20, 'gelijk');
     for (const q of vast) {

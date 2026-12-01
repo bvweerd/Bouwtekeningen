@@ -1,0 +1,22 @@
+// Rapport: schroeven waarvan de kop op de buitenomtrek van het meubel zit (zijkant, voor-, achter- of
+// bovenkant van de omhullende doos) – kandidaten voor hoekklossen / van binnenuit schroeven.
+//   node tools/zicht.mjs [id …]
+import { ontwerpen, zoek, draai } from './lib.mjs';
+const ids = process.argv.slice(2).length ? process.argv.slice(2) : ontwerpen.map((o) => o.id);
+let tot = 0;
+for (const id of ids) {
+  const x = draai(zoek(id), {});
+  if (x.exceptie) continue;
+  const pts = x.model.delen.flatMap((d) => [...d.onder, ...d.boven]);
+  const lo = [0, 1, 2].map((i) => Math.min(...pts.map((q) => q[i]))), hi = [0, 1, 2].map((i) => Math.max(...pts.map((q) => q[i])));
+  const per = {};
+  for (const f of x.model.bevestiging) {
+    if (!f.pos || f.soort === 'bout' || /scharnier/i.test(f.label ?? '')) continue;
+    const kant = [0, 1].flatMap((i) => [[i, lo[i], -1], [i, hi[i], 1]]).concat([[2, hi[2], 1]])
+      .find(([i, v, s]) => Math.abs(f.pos[i] - v) < 1.5 && f.dir[i] * s < -0.5);
+    if (kant) per[f.label] = (per[f.label] ?? 0) + 1;
+  }
+  const n = Object.values(per).reduce((a, c) => a + c, 0);
+  if (n) { tot++; console.log(`${id}: ${Object.entries(per).map(([l, c]) => `${c}× ${l}`).join(', ')}`); }
+}
+console.log(`\n${tot} van ${ids.length} ontwerpen hebben schroefkoppen op de buitenomtrek.`);
