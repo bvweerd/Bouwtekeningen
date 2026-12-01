@@ -132,7 +132,7 @@ export function controleer(res) {
       const ontvanger = delen.find((x) => x !== kop && binnen(x, punt));
       // regel 6: de plank kan het kop-deel zijn (schroef van boven) of het ontvangende deel (van onderaf, onzichtbaar)
       const isPlank = (x) => Math.abs(dot(f.dir, x.n)) > 0.9 && x.soort === 'balk' && x.t <= 45 && (x.rip ?? x.w) >= 70 && !x.verlijmd;
-      const plank = kop && ontvanger && f.type !== 'snedskruv' ? (isPlank(kop) ? kop : f.verborgen && isPlank(ontvanger) ? ontvanger : null) : null;
+      const plank = kop && ontvanger && f.type !== 'snedskruv' && !/scharnier/i.test(f.label) ? (isPlank(kop) ? kop : f.verborgen && isPlank(ontvanger) ? ontvanger : null) : null;
       if (plank) {
         const ander = plank === kop ? ontvanger : kop;
         const k = `${delen.indexOf(plank)}|${delen.indexOf(ander)}`;
@@ -191,7 +191,7 @@ export function verdubbelSchroeven(model) {
   const groepen = new Map();
   const info = [];
   for (const f of model.bevestiging) {
-    if (f.soort !== 'schroef' || f.type === 'snedskruv') continue;
+    if (f.soort !== 'schroef' || f.type === 'snedskruv' || /scharnier/i.test(f.label)) continue;   // scharnierpen: bewust één
     const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
     const ontv = kop && delen.find((x) => x !== kop && binnen(x, add(f.pos, mul(f.dir, f.L - 1))));
     if (!kop || !ontv || Math.abs(dot(f.dir, kop.n)) < 0.9) continue;
@@ -219,7 +219,7 @@ export function verdubbelSchroeven(model) {
       const pa = add(f.pos, a), pc = add(f.pos, c2);
       if (!ok(f, pa, kop, ontv) || !ok(f, pc, kop, ontv) || len(sub(pa, pc)) < 4 * (f.d ?? 5)) continue;
       f.pos = pa;
-      const kopie = { ...f, pos: pc };
+      const kopie = { ...f, pos: pc, verdubbeld: true };
       model.bevestiging.push(kopie);
       for (const s of model.samenstellingen ?? []) if (s.bev.includes(f)) s.bev.push(kopie);   // ook op de deeltekening
       toegevoegd++;

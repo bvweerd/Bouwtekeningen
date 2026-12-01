@@ -287,7 +287,31 @@ export class Bouwer {
    * Schroef. door = dikte van het eerste (vast te zetten) deel,
    * ontvang = beschikbare diepte in het tweede deel.
    */
-  schroef({ pos, dir, door, ontvang = Infinity, type, label, inslag, vanAchter = false }) {
+  schroef(o) {
+    // paar: twee schroeven naast elkaar (regel: min. 2 per kruising), binnen beide onderdelen
+    if (o.paar) {
+      const { paar, ...r } = o, n = norm(o.dir);
+      const binnenD = (d, pt, tol = -3) => d.vlakken.every((v) => (pt[0] - v.c[0]) * v.n[0] + (pt[1] - v.c[1]) * v.n[1] + (pt[2] - v.c[2]) * v.n[2] <= tol);
+      const op = (p, k) => p.map((v, i) => v + n[i] * k);
+      const kop = this.delen.find((d) => d.soort !== 'bekleding' && binnenD(d, op(o.pos, 1), 0.3));
+      const L = (o.door ?? 0) + (o.inslag ?? 20);
+      const ontv = kop && this.delen.find((d) => d !== kop && d.soort !== 'bekleding' && binnenD(d, op(o.pos, L - 2), 0.3));
+      const assen = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].filter((a) => Math.abs(a[0] * n[0] + a[1] * n[1] + a[2] * n[2]) < 0.5);
+      const mv = (a, k) => o.pos.map((v, i) => v + a[i] * k);
+      const kand = [];
+      for (const d of [15, 12, 20, 10, 8]) for (const a of assen) kand.push([mv(a, -d), mv(a, d)]);
+      if (assen.length === 2) for (const d of [10, 8]) { const [a, c] = assen; kand.push([mv(a, -d).map((v, i) => v - c[i] * d), mv(a, d).map((v, i) => v + c[i] * d)], [mv(a, -d).map((v, i) => v + c[i] * d), mv(a, d).map((v, i) => v - c[i] * d)]); }
+      for (const d of [20, 16]) for (const a of assen) kand.push([o.pos, mv(a, d)], [o.pos, mv(a, -d)]);
+      if (kop && ontv) for (const [pa, pc] of kand) {
+        if ([pa, pc].every((p) => binnenD(kop, op(p, (o.door ?? 2) / 2), -2.5) && binnenD(ontv, op(p, ((o.door ?? 0) + L) / 2), -2.5) && binnenD(ontv, op(p, L - 2), 0.3))) { this.schroef({ ...r, pos: pa }); this.schroef({ ...r, pos: pc }); return; }
+      }
+      this.schroef(r);
+      return;
+    }
+    return this._schroef(o);
+  }
+
+  _schroef({ pos, dir, door, ontvang = Infinity, type, label, inslag, vanAchter = false }) {
     // vanAchter: de schroef is getekend door de zichtplank (pos op het zichtvlak, dir naar de ondergrond).
     // Hij wordt van de andere kant gezet: door de ondergrond heen, met de punt ≥ 6 mm onder het zichtvlak.
     if (vanAchter) {
@@ -305,7 +329,7 @@ export class Bouwer {
         if (!keuze) for (const ty of soorten) { const l = [...this.cat.bev.schroeven[ty].lengtes].reverse().find((x) => x <= T + gMax && x >= T + gMin - Math.min(50, T / 2)); if (l) { keuze = { ty, l, cb: T + gMin - l }; break; } }
         if (keuze && T + gMax <= 200) {
           const Tb = T - keuze.cb;
-          return this.schroef({ pos: op(door + Tb), dir: n.map((v) => -v), door: Tb, ontvang: door, inslag: keuze.l - Tb, type: keuze.ty, label: `${label} (van onderaf/achteren${keuze.cb ? `, kop ${Math.round(keuze.cb)} mm verzonken` : ''})` });
+          return this._schroef({ pos: op(door + Tb), dir: n.map((v) => -v), door: Tb, ontvang: door, inslag: keuze.l - Tb, type: keuze.ty, label: `${label} (van onderaf/achteren${keuze.cb ? `, kop ${Math.round(keuze.cb)} mm verzonken` : ''})` });
         }
       }
     }

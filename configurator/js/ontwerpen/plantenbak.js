@@ -1,5 +1,6 @@
 // Plantenbak / moestuinbak (odlingslåda): liggende planken rond hoekpalen,
 // tussenpalen bij lange zijden, optioneel verhoogd op poten met latten-bodem.
+import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { verdeelPlanken } from './verdeel.js';
 import { parseMaat } from '../catalogus.js';
 
@@ -87,22 +88,20 @@ export default {
       rand('Afdekrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
       rand('Afdekrand kort', [[-Xo, -Yo], [-Xi, -Yi], [-Xi, Yi], [-Xo, Yo]], [0, 1, 0], 2 * Yo);
       rand('Afdekrand kort', [[Xo, -Yo], [Xo, Yo], [Xi, Yi], [Xi, -Yi]], [0, 1, 0], 2 * Yo);
-      // per paal en per randstuk 2 schroeven, binnen paal én randstuk (niet op de verstekvoeg), min. 20 mm uit elkaar
-      const randen = [
-        { y0: Yi, y1: Yo, kant: 'lang', s: 1 }, { y0: -Yo, y1: -Yi, kant: 'lang', s: -1 },
-        { x0: Xi, x1: Xo, kant: 'kort', s: 1 }, { x0: -Xo, x1: -Xi, kant: 'kort', s: -1 },
-      ];
-      const inRand = (r, x, y) => (r.kant === 'lang'
-        ? y > r.y0 + 6 && y < r.y1 - 6 && Math.abs(x) - Xi < Math.abs(y) - Yi - 6 && Math.sign(y) === r.s
-        : x > r.x0 + 6 && x < r.x1 - 6 && Math.abs(y) - Yi < Math.abs(x) - Xi - 6 && Math.sign(x) === r.s);
-      const palenXY = [...paalXlang.flatMap((x) => [[x, yi - pp / 2], [x, -(yi - pp / 2)]]), ...paalYkort.filter((y) => Math.abs(y) < yi - pp).flatMap((y) => [[xi - pp / 2, y], [-(xi - pp / 2), y]])];
-      for (const [cx, cy] of palenXY) for (const r of randen) {
-        const kand = [];
-        for (let dx = -pp / 2 + 7; dx <= pp / 2 - 7; dx += 4) for (let dy = -pp / 2 + 7; dy <= pp / 2 - 7; dy += 4) if (inRand(r, cx + dx, cy + dy)) kand.push([cx + dx, cy + dy]);
-        if (!kand.length) continue;
-        let paar = null;
-        for (const p1 of kand) for (const p2 of kand) if (Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) >= 20 && (!paar || Math.hypot(p1[0] - p2[0], p1[1] - p2[1]) < Math.hypot(paar[0][0] - paar[1][0], paar[0][1] - paar[1][1]))) paar = [p1, p2];
-        for (const [x, y] of paar ?? [kand[Math.floor(kand.length / 2)]]) b.schroef({ vanAchter: true, pos: [x, y, H + 28], dir: [0, 0, -1], door: 28, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'afdekrand–paal (+ lijm)' });
+      // vastzetten van binnenuit: per paal een hoekklos naast de paal, tegen de wand en onder de afdekrand
+      // (in de paal en omhoog in de rand geschroefd; geen schroeven in de bovenkant van de rand)
+      const A = assen(b);
+      const hK = Math.max(30, Math.min(70, H - z0 - 45 - 28 - 5));   // lage bak: klos boven de bodemlatten houden
+      const klos = (van, tot, dirPaal) => hoekklos(A, { van: [van[0], van[1], H - hK], tot, maat: '45x45', doelen: [{ dir: dirPaal, dikte: pp, label: 'klos–paal' }, { dir: [0, 0, 1], dikte: 28, label: 'klos–afdekrand' }] });
+      for (const sy of [1, -1]) for (const x0 of [-xi, xi - pp, ...xsMid]) {              // lange wanden
+        const naar = x0 + pp + 45 <= xi - pp - 2 ? 1 : -1, xk = naar > 0 ? x0 + pp : x0 - 45;
+        const yk = sy > 0 ? yi - 45 : -yi;
+        klos([xk, yk, H - 70], [xk + 45, yk + 45, H], [-naar, 0, 0]);
+      }
+      for (const sx of [1, -1]) for (const y0 of [-yi, yi - pp, ...ysMid]) {              // korte wanden
+        const naar = y0 + pp + 45 <= yi - pp - 2 ? 1 : -1, yk = naar > 0 ? y0 + pp : y0 - 45;
+        const xk = sx > 0 ? xi - 45 : -xi;
+        klos([xk, yk, H - 70], [xk + 45, yk + 45, H], [0, -naar, 0]);
       }
       b.lijm += 4;
     }

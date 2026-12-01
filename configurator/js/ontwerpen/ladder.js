@@ -53,7 +53,7 @@ function bouwLadder(p, b, preset) {
   // bovenregel binnen de stijl op zijn laagste punt (stijl helt naar achter)
   const yBR = yA(zBR) - 2;
   b.blok({ naam: 'Bovenregel', doorsnede: br, groepen: buiten ? ['tryckimpregnerat', 'trall', 'planhyvlat'] : ['planhyvlat'], min: [-xi, yBR - tbr, zBR], max: [xi, yBR, zBR + wbr] });
-  for (const s of [1, -1]) b.schroef({ pos: [s * Bw / 2, yBR - tbr / 2, zBR + wbr / 2], dir: [-s, 0, 0], door: ts, ontvang: 60, inslag: 30, type: schroef, label: 'stijl–bovenregel' });
+  for (const s of [1, -1]) b.schroef({ paar: true, pos: [s * Bw / 2, yBR - tbr / 2, zBR + wbr / 2], dir: [-s, 0, 0], door: ts, ontvang: 60, inslag: 30, type: schroef, label: 'stijl–bovenregel' });
 
   const z0 = sport ? 300 : 250, zN = H - (sport ? 150 : 250);
   const minAfst = sport ? 180 : 200;                       // vrije ruimte voor potten / handdoeken

@@ -35,7 +35,7 @@ export const fietsenrek = { // #37
     for (const s of [1, -1]) {
       const x0 = s > 0 ? L / 2 - 45 : -L / 2;
       b.blok({ naam: 'Eindregel', doorsnede: rail, afschuin: { richting: [0, 0, 1], maat: 30 },  min: [x0, yF - 47.5, 0], max: [x0 + 45, yP1 + R, 95], opmerking: 'achterste hoek schuin of rond afwerken' });
-      for (const y of [yF, yB]) b.schroef({ pos: [s * L / 2, y, 22.5], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'eindregel–onderregel' });
+      for (const y of [yF, yB]) for (const dz of [-11, 11]) b.schroef({ pos: [s * L / 2, y, 22.5 + dz], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'eindregel–onderregel' });
       // paal op de eindregel
       b.blok({ naam: 'Paal', doorsnede: rail, min: [x0, yP0, 95], max: [x0 + 45, yP1, H] });
       for (const dy of [-25, 25]) b.schroef({ pos: [x0 + 22.5, yB + dy, 0], dir: [0, 0, 1], door: 95, ontvang: H - 95, inslag: 70, type: 'konstruktionsskruv6', label: 'eindregel–paal (van onderaf)' });
@@ -58,7 +58,7 @@ export const fietsenrek = { // #37
       for (const e of [1, -1]) {
         const x0 = e > 0 ? xc + g / 2 : xc - g / 2 - 45;
         b.blok({ naam: 'Wang', doorsnede: wang, min: [x0, -260, 45], max: [x0 + 45, 220, 190], opmerking: 'voorste bovenhoek ruim afronden (R 60)' });
-        for (const y of [yF, yB]) b.schroef({ pos: [x0 + 22.5, y, 0], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 60, type: 'konstruktionsskruv6', label: 'onderregel–wang (van onderaf)' });
+        for (const y of [yF, yB]) b.schroef({ paar: true, pos: [x0 + 22.5, y, 0], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 60, type: 'konstruktionsskruv6', label: 'onderregel–wang (van onderaf)' });
       }
     }
     b.buiging({ naam: 'Achterregel (fiets leunt, 30 kg)', L: L - 45, t: 45, w: 95, n: 1, P: 300 });
@@ -150,7 +150,7 @@ export const houtopslag = { // #27
       if (rip !== undefined && rip < 20) continue;
       b.deel({ naam: 'Dakbeschot', doorsnede: dak, groepen: ['panel', 'trall', 'tryckimpregnerat'], poly: [Q(sa, -L / 2 - 100), Q(sa, L / 2 + 100), Q(se, L / 2 + 100), Q(se, -L / 2 - 100)], n: nrm, as: [1, 0, 0], lengte: L + 200, rip, ripSneden: rip ? 1 : 0 });
       const sm = (sa + se) / 2;
-      for (const x0 of spX) b.schroef({ pos: [x0 + 22.5, P0[1] + sm * dir[1] + td * nrm[1], P0[2] + sm * dir[2] + td * nrm[2]], dir: [0, -st, -ct], door: td, ontvang: 95, type: 'konstruktionsskruv5', label: 'dakbeschot–spoor' });
+      for (const x0 of spX) b.schroef({ paar: true, pos: [x0 + 22.5, P0[1] + sm * dir[1] + td * nrm[1], P0[2] + sm * dir[2] + td * nrm[2]], dir: [0, -st, -ct], door: td, ontvang: 95, type: 'konstruktionsskruv5', label: 'dakbeschot–spoor' });
     }
     const dakM2 = ((L + 200) * sLen) / 1e6;
     // dakleer (ytpapp) over het beschot en een druiprand rondom (water druipt vrij van het hout af)
@@ -165,12 +165,12 @@ export const houtopslag = { // #27
     const wand = (naam, maak) => { for (let z = 150; z + 70 < zBA - 160; z += 70 + gapW) maak(z); void naam; };
     wand('achter', (z) => {
       b.blok({ naam: 'Wandlat achter', doorsnede: latW, groepen: ['tryckimpregnerat', 'trall', 'panel'], min: [-L / 2, y1, z], max: [L / 2, y1 + 28, z + 70] });
-      for (const x0 of xs) b.schroef({ pos: [x0 + pw / 2, y1 + 28, z + 35], dir: [0, -1, 0], door: 28, ontvang: pw, type: 'trallskruv', label: 'wandlat–paal' });
+      for (const x0 of xs) b.schroef({ paar: true, pos: [x0 + pw / 2, y1 + 28, z + 35], dir: [0, -1, 0], door: 28, ontvang: pw, type: 'trallskruv', label: 'wandlat–paal' });
     });
     if (p.zijwanden) for (const s of [1, -1]) wand('zij', (z) => {
       const x0 = s > 0 ? L / 2 : -L / 2 - 28;
       b.blok({ naam: 'Wandlat zij', doorsnede: latW, groepen: ['tryckimpregnerat', 'trall', 'panel'], min: [x0, y0, z], max: [x0 + 28, y1, z + 70] });
-      for (const yy of [y0 + pw / 2, y1 - pw / 2]) b.schroef({ pos: [s > 0 ? x0 + 28 : x0, yy, z + 35], dir: [-s, 0, 0], door: 28, ontvang: pw, type: 'trallskruv', label: 'wandlat–paal' });
+      for (const yy of [y0 + pw / 2, y1 - pw / 2]) b.schroef({ paar: true, pos: [s > 0 ? x0 + 28 : x0, yy, z + 35], dir: [-s, 0, 0], door: 28, ontvang: pw, type: 'trallskruv', label: 'wandlat–paal' });
     });
     // sterkte met sneeuwlast
     const q = p.sneeuw * 1000 / 1e6;                         // N/mm²
@@ -309,8 +309,8 @@ export const vogelhuisje = { // #33
       }
     }
     b.blok({ naam: 'Bodem', doorsnede: plank, min: [-Bi / 2, -D / 2, 5], max: [Bi / 2, D / 2, 5 + t], opmerking: '5 mm hoger (druiprand), 4 afwateringsgaatjes ø6', rip: Bi, ripSneden: 1 });
-    b.schroef({ pos: [Bi / 2 + t, 0, 5 + t / 2], dir: [-1, 0, 0], door: t, ontvang: Bi, inslag: 20, type: 'traskruv', label: 'zijkant–bodem' });
-    for (const y of [yF, yB]) b.schroef({ pos: [0, y, 5 + t / 2], dir: [0, y < 0 ? 1 : -1, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: 'voor/achter–bodem' });
+    b.schroef({ paar: true, pos: [Bi / 2 + t, 0, 5 + t / 2], dir: [-1, 0, 0], door: t, ontvang: Bi, inslag: 20, type: 'traskruv', label: 'zijkant–bodem' });
+    for (const y of [yF, yB]) b.schroef({ paar: true, pos: [0, y, 5 + t / 2], dir: [0, y < 0 ? 1 : -1, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: 'voor/achter–bodem' });
     // dak: twee planken 22×95 naast elkaar (30 mm overstek opzij), 60 mm overstek voor, met een strook dakleer
     const ya = yF - 60, ye = D / 2 + t;
     const d = [0, ct, st], nrm = [0, -st, ct];

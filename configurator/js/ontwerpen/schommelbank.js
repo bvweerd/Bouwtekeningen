@@ -1,5 +1,6 @@
 // Schommelbank: vrijstaand A-frame met bovenbalk, en een hangende bank met
 // rugleuning aan kettingen (oogbouten + karabijnhaken).
+import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
 
@@ -71,7 +72,7 @@ export default {
       const R = Math.min(400, Math.abs(xFace) - xKett - 40), h45 = 95 * Math.SQRT2;
       const P = (dx, z) => [xFace + kant * dx, -22.5, z];
       b.deel({ naam: 'Korbeel', doorsnede: fr, poly: [P(0, Hb - R), P(0, Hb - R + h45), P(R - h45, Hb), P(R, Hb)], n: [0, 1, 0], as: norm([kant, 0, 1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
-      b.schroef({ pos: [s > 0 ? xk + 45 : xk, 0, Hb - R + h45 / 2], dir: [kant, 0, 0], door: 45, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'middenstijl–korbeel' });
+      b.schroef({ paar: true, pos: [s > 0 ? xk + 45 : xk, 0, Hb - R + h45 / 2], dir: [kant, 0, 0], door: 45, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'middenstijl–korbeel' });
       b.artikel('vinkel70', 4, 'bovenbalk aan de kopregel (2) en korbeel aan de balk (2)');
       b.eind();
     }
@@ -118,8 +119,9 @@ export default {
       const xl = s > 0 ? X - 45 : -X - 50;
       const yL1 = voorvlak(zArm + 45) + wh;
       b.blok({ naam: 'Armleuning', doorsnede: arm, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [xl, yR0 - 10, zArm], max: [xl + 95, yL1, zArm + 45] });
-      for (const dy of [30, 65]) b.schroef({ vanAchter: true, pos: [s * (X + 22.5), yV + 10 + dy, zArm + 45], dir: [0, 0, -1], door: 45, ontvang: 120, inslag: 70, type: 'konstruktionsskruv6', label: 'armleuning–armpost' });
-      b.schroef({ vanAchter: true, pos: [s * (X + 50), voorvlak(zArm + 22.5) + wh / 2, zArm + 22.5], dir: [-s, 0, 0], door: 95, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'armleuning–rugsteun' });
+      // armleuning op de armpost: hoekklos onder de armleuning, tegen de binnenkant van de armpost
+      { const xk = s > 0 ? X - 45 : -X; hoekklos(assen(b), { van: [xk, yV + 10, zArm - 70], tot: [xk + 45, yV + 55, zArm], maat: '45x45', doelen: [{ dir: [s, 0, 0], dikte: 45, label: 'klos–armpost' }, { dir: [0, 0, 1], dikte: 45, label: 'klos–armleuning' }] }); }
+      b.schroef({ paar: true, vanAchter: true, pos: [s * (X + 50), voorvlak(zArm + 22.5) + wh / 2, zArm + 22.5], dir: [-s, 0, 0], door: 95, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'armleuning–rugsteun' });
     }
     // langsregels onder de zitting (tussen de zitregels)
     const xi = X - 45;

@@ -125,7 +125,7 @@ export default {
       const ya = yi + j * (wb + gapZit), yb = ya + wb;
       b.blok({ naam: 'Zitplank', doorsnede: p.bladDoorsnede, min: [-L / 2, s > 0 ? ya : -yb, supTop], max: [L / 2, s > 0 ? yb : -ya, Hs] });
       for (const x of regelX) for (const fy of [0.27, 0.73])
-        b.schroef({ pos: [x, s * (ya + wb * fy), Hs], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'zitting–bankdrager' });
+        b.schroef({ vanAchter: true, pos: [x, s * (ya + wb * fy), Hs], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'zitting–bankdrager' });
     }
     // ---- schoren: van de bankdrager schuin omhoog naar de langsbalk, naast de balk ----
     let beta = rad(45), h = 0, zt = 0;

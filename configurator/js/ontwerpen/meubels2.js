@@ -1,6 +1,7 @@
 // Groep 2: C-bijzettafel, wandklaptafel (balkon), palletbank, containerberging,
 // afkortzaagtafel.
 import { parseMaat } from '../catalogus.js';
+import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { rad, norm } from '../model.js';
 
 const plankjes = (a0, a1, w, g) => {
@@ -34,8 +35,9 @@ export const cBijzettafel = { // #42
     paneel('Staander', xs, L / 2, t, H - t, false);
     paneel('Voet', -L / 2, L / 2, 0, t, true);
     const ys = plankjes(-W / 2, W / 2, 118, 0).map(([a, c]) => (a + c) / 2);
+    // blad aan de staander: hoekklos in de binnenhoek (van binnenuit, geen schroef door het blad)
+    hoekklos(assen(b), { van: [L / 2 - t - 45, -W / 2 + 20, H - t - 45], tot: [L / 2 - t, W / 2 - 20, H - t], maat: '45x45', doelen: [{ dir: [1, 0, 0], dikte: t, label: 'klos–staander' }, { dir: [0, 0, 1], dikte: t, label: 'klos–blad' }] });
     for (const y of ys) {
-      b.schroef({ vanAchter: true, pos: [L / 2 - t / 2, y, H], dir: [0, 0, -1], door: t, ontvang: H - 2 * t, inslag: 35, type: 'traskruv', label: 'blad–staander (verzinken, stoppen) + 2 deuvels' });
       b.schroef({ pos: [L / 2 - t / 2, y, 0], dir: [0, 0, 1], door: t, ontvang: H - 2 * t, inslag: 35, type: 'traskruv', label: 'voet–staander (van onderaf) + 2 deuvels' });
     }
     const n = ys.length;
@@ -64,13 +66,13 @@ export const wandklaptafel = { // #18
     b.blok({ naam: 'Muurregel', doorsnede: '45x70', min: [-L / 2, -45, H - tb - 70], max: [L / 2, 0, H - tb], opmerking: 'bovenkant 2° afschuinen naar voren' });
     // blad: planken in de lengte, met twee klampen eronder
     const kl = [-L / 2 + 60, L / 2 - 60 - 28];
+    for (const x of kl) b.blok({ naam: 'Klamp', doorsnede: '28x70', min: [x, -D + 20, H - tb - 70], max: [x + 28, -45, H - tb] });
     for (const [y0, y1] of plankjes(-D, 0, 120, 5)) {
       b.blok({ naam: 'Bladplank', doorsnede: '28x120', min: [-L / 2, y0, H - tb], max: [L / 2, y1, H], rip: rip(y1 - y0, 120), ripSneden: 1, opmerking: 'randen afronden' });
       const lo = Math.max(y0 + 8, -D + 28), hi = Math.min(y1 - 8, -53);   // deel van de plank boven de klamp
       const ys2 = hi - lo >= 16 ? [lo + (hi - lo) * 0.2, lo + (hi - lo) * 0.8].map((v, k2, a) => (k2 === 1 && a[1] - a[0] < 16 ? Math.min(hi, a[0] + 16) : v)) : hi >= lo ? [(lo + hi) / 2] : [];
       for (const x of kl) for (const y of ys2) b.schroef({ vanAchter: true, pos: [x + 14, y, H], dir: [0, 0, -1], door: tb, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'bladplank–klamp' });
     }
-    for (const x of kl) b.blok({ naam: 'Klamp', doorsnede: '28x70', min: [x, -D + 20, H - tb - 70], max: [x + 28, -45, H - tb] });
     for (let i = 0; i < 4; i++) b.gat({ pos: [-L / 2 + 60 + (i * (L - 120)) / 3, -45, H - tb - 35], dir: [0, 1, 0], d: 10, L: 45, label: 'muurplug/keilbout Ø8' });
     b.artikel('gangjarn75', 2, 'blad aan de muurregel (bovenkant)');
     const nk = L > 1000 ? 3 : 2;
@@ -102,16 +104,16 @@ export const palletbank = { // #14
     const L = p.lengte, D = p.diepte, X = L / 2, ld = '22x95', reg = '45x95';
     const ns = 4, xs = Array.from({ length: ns }, (_, i) => -X + (i * (L - 45)) / (ns - 1));   // 4 liggers
     const pallet = (z0, label) => {
+      for (const x0 of xs) b.blok({ naam: 'Ligger', doorsnede: reg, afschuin: { richting: [0, 0, -1], maat: 15 },  min: [x0, -D / 2, z0 + 22], max: [x0 + 45, D / 2, z0 + 117], opmerking: 'kopse kanten afronden' });
       // onderdek: 3 planken in de lengte
       for (const y of [-D / 2, -47.5, D / 2 - 95]) {
         b.blok({ naam: 'Onderdekplank', doorsnede: ld, min: [-X, y, z0], max: [X, y + 95, z0 + 22] });
-        for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, y + 47.5, z0], dir: [0, 0, 1], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: `onderdek–ligger (${label})` });
+        for (const x0 of xs) b.schroef({ paar: true, pos: [x0 + 22.5, y + 47.5, z0], dir: [0, 0, 1], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: `onderdek–ligger (${label})` });
       }
-      for (const x0 of xs) b.blok({ naam: 'Ligger', doorsnede: reg, afschuin: { richting: [0, 0, -1], maat: 15 },  min: [x0, -D / 2, z0 + 22], max: [x0 + 45, D / 2, z0 + 117], opmerking: 'kopse kanten afronden' });
       // bovendek: planken met spleet
       for (const [y0, y1] of plankjes(-D / 2, D / 2, 95, 25)) {
         b.blok({ naam: 'Dekplank', doorsnede: ld, min: [-X, y0, z0 + 117], max: [X, y1, z0 + 139], rip: rip(y1 - y0, 95), ripSneden: 1, opmerking: 'randen afronden' });
-        for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, (y0 + y1) / 2, z0 + 139], dir: [0, 0, -1], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: `dekplank–ligger (${label})` });
+        for (const x0 of xs) b.schroef({ vanAchter: true, pos: [x0 + 22.5, (y0 + y1) / 2, z0 + 139], dir: [0, 0, -1], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: `dekplank–ligger (${label})` });
       }
     };
     for (let i = 0; i < p.lagen; i++) pallet(i * 139, `laag ${i + 1}`);
@@ -121,11 +123,11 @@ export const palletbank = { // #14
       // staande pallet achter de zitting: liggers verticaal, dekplanken naar voren
       const ya = D / 2, Hr = Math.max(Hs + 400, 750);
       const xr = xs;
+      for (const x0 of xr) b.blok({ naam: 'Rugligger', doorsnede: reg, min: [x0, ya + 22, 0], max: [x0 + 45, ya + 117, Hr], opmerking: 'bovenkant afronden' });
       for (const [z0, z1] of plankjes(0, Hr, 95, 25)) {
         b.blok({ naam: 'Rugplank', doorsnede: ld, min: [-X, ya, z0], max: [X, ya + 22, z1], rip: rip(z1 - z0, 95), ripSneden: 1, opmerking: 'randen afronden' });
         for (const x0 of xr) b.schroef({ vanAchter: true, pos: [x0 + 22.5, ya, (z0 + z1) / 2], dir: [0, 1, 0], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: 'rugplank–rugligger' });
       }
-      for (const x0 of xr) b.blok({ naam: 'Rugligger', doorsnede: reg, min: [x0, ya + 22, 0], max: [x0 + 45, ya + 117, Hr], opmerking: 'bovenkant afronden' });
       b.artikel('vinkel70', 4, 'rug aan de zitting (2 per laag, binnenkant)');
       b.melding('info', `Rug ${Hr - Hs} mm boven de dekplanken; met een zitkussen van 10 cm en een rugkussen zit het als een loungebank.`);
       b.buiging({ naam: 'Rugplank (achterover leunen)', L: (L - 45) / (ns - 1), t: 22, w: 95, n: 2, P: 400 });
@@ -169,7 +171,7 @@ export const containerberging = { // #26
     for (let k = 0; k < n; k++) {
       const a = xf[k] + 45, c = xf[k + 1];
       b.blok({ naam: 'Voordorpel', doorsnede: '45x95', min: [a, yv, zB(yv) - 95], max: [c, yv + 45, zB(yv)] });
-      for (const [x, d] of [[a - 45, 1], [c + 45, -1]]) b.schroef({ pos: [x, yv + 22.5, zB(yv) - 47.5], dir: [d, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'paal–voordorpel' });
+      for (const [x, d] of [[a - 45, 1], [c + 45, -1]]) b.schroef({ paar: true, pos: [x, yv + 22.5, zB(yv) - 47.5], dir: [d, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'paal–voordorpel' });
     }
     // lattenwanden: achter en de twee buitenzijden, 10 mm luchtspleet
     const zTop = zB(yv) - 5;
@@ -178,7 +180,7 @@ export const containerberging = { // #26
       for (const x0 of xf) b.schroef({ vanAchter: true, pos: [x0 + 22.5, ya + 22, (z0 + z1) / 2], dir: [0, -1, 0], door: 22, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'lat–paal' });
       for (const s of [1, -1]) {
         b.blok({ naam: 'Zijlat', doorsnede: lat, min: [s > 0 ? X : -X - 22, yv, z0], max: [s > 0 ? X + 22 : -X, ya + 22, z1], rip: rip(z1 - z0, 95), ripSneden: 1 });
-        for (const y of [yv + 35, ya - 35]) b.schroef({ pos: [s * (X + 22), y, (z0 + z1) / 2], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 30, type: 'trallskruv', label: 'zijlat–paal' });
+        for (const y of [yv + 35, ya - 35]) b.schroef({ paar: true, pos: [s * (X + 22), y, (z0 + z1) / 2], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 30, type: 'trallskruv', label: 'zijlat–paal' });
       }
     }
     // per vak: deur (verticale latten op Z-klampen) en klepdeksel
@@ -189,7 +191,7 @@ export const containerberging = { // #26
       const yk = yv - 44, zk = [zd0 + 120, zd1 - 120 - 95];
       for (const z of zk) {
         b.blok({ naam: 'Deurklamp', doorsnede: lat, min: [xa + 30, yk, z], max: [xb - 30, yk + 22, z + 95] });
-        for (const [x0, x1] of plankjes(xa, xb, 95, 8)) { const xm = (x0 + x1) / 2; if (xm > xa + 40 && xm < xb - 40) b.schroef({ pos: [xm, yv, z + 47.5], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurlat–klamp (van binnen)' }); }
+        for (const [x0, x1] of plankjes(xa, xb, 95, 8)) { const xm = (x0 + x1) / 2; if (xm > xa + 40 && xm < xb - 40) b.schroef({ paar: true, pos: [xm, yv, z + 47.5], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurlat–klamp (van binnen)' }); }
       }
       const xl = xa + 30, xr = xb - 30, z0 = zk[0] + 95, z1 = zk[1], hk = Math.atan2(z1 - z0, xr - xl), h = 95 / Math.cos(hk);
       b.deel({ naam: 'Deurschoor', doorsnede: lat, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hk * 180 / Math.PI).toFixed(1), hoekB: +(90 - hk * 180 / Math.PI).toFixed(1) });
@@ -258,7 +260,7 @@ export const afkortzaagtafel = { // #81
       if (i === 1 || i === 2) {
         const xx = i === 1 ? x0 + 45 : x0 - 45, z = zp - tb - 95;
         b.blok({ naam: 'Dwarsregel zaagvak', doorsnede: reg, min: [xx, yv, z], max: [xx + 45, ya, z + 95] });
-        for (const y of [yv + 35, ya - 35]) b.schroef({ pos: [i === 1 ? xx + 45 : xx, y, z + 47.5], dir: [i === 1 ? -1 : 1, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'dwarsregel zaagvak–poot' });
+        for (const y of [yv + 35, ya - 35]) b.schroef({ paar: true, pos: [i === 1 ? xx + 45 : xx, y, z + 47.5], dir: [i === 1 ? -1 : 1, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'dwarsregel zaagvak–poot' });
       }
     }
     // langsregels voor/achter onder de vleugels (stijfheid)
@@ -271,7 +273,7 @@ export const afkortzaagtafel = { // #81
       for (const [y0, y1] of plankjes(yv, ya, 145, 3)) {
         b.blok({ naam, doorsnede: pl, min: [a, y0, z], max: [c, y1, z + tb], rip: rip(y1 - y0, 145), ripSneden: 1 });
         const xsch = naam === 'Platformplank' ? [a + 22.5, c - 22.5] : a < 0 ? [-X + 22.5, -xm - 22.5] : [xm + 22.5, X - 22.5];
-        for (const x of xsch) for (const dx of [-11, 11]) b.schroef({ vanAchter: true, pos: [x + dx, (y0 + y1) / 2, z + tb], dir: [0, 0, -1], door: tb, ontvang: 95, inslag: 50, type: 'konstruktionsskruv5', label: 'plank–dwarsregel' });
+        for (const x of xsch) for (const dx of [-11, 11]) b.schroef({ vanAchter: true, pos: [x + dx, Math.min(Math.max((y0 + y1) / 2, yv + 70 + 12), ya - 70 - 12), z + tb], dir: [0, 0, -1], door: tb, ontvang: 95, inslag: 50, type: 'konstruktionsskruv5', label: 'plank–dwarsregel' });
       }
     }
     // onderplank over de hele lengte

@@ -90,7 +90,7 @@ function maakWandrek(preset) {
       // ophanglat achter, onder de bovenste plank
       const zl = H - t - 43;
       b.blok({ naam: 'Ophanglat', doorsnede: '21x43', min: [-B / 2 + t, -21, zl], max: [B / 2 - t, 0, zl + 43] });
-      for (const sx of [1, -1]) b.schroef({ pos: [sx * B / 2, -10.5, zl + 21.5], dir: [-sx, 0, 0], door: t, ontvang: B / 2, inslag: 25, type: 'traskruv', label: 'zijkant–ophanglat' });
+      for (const sx of [1, -1]) b.schroef({ paar: true, pos: [sx * B / 2, -10.5, zl + 21.5], dir: [-sx, 0, 0], door: t, ontvang: B / 2, inslag: 25, type: 'traskruv', label: 'zijkant–ophanglat' });
       b.buiging({ naam: 'Legplank (potjes/flessen 5 kg)', L: B - 2 * t, t, w: D, n: 1, P: 50 });
       if (preset.haken) {
         const nh = Math.max(3, Math.round(B / 120));

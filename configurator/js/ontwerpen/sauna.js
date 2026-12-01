@@ -41,11 +41,11 @@ export const saunabank = { // #86
       for (const y of [-35, -Db + 75]) b.schroef({ pos: [x0 + 22.5, y, zLb], dir: [0, 0, -1], door: 70, ontvang: zLb - 70, inslag: 70, type: 'konstruktionsskruv6', label: 'ligger–poot (van boven, onder de latten)' });
       // verbindingslat tussen achter- en voorpoot, laag (stijfheid)
       b.blok({ naam: 'Spantregel', doorsnede: reg, min: [xn, -Db + 40, 150], max: [xn + 45, 0, 220] });
-      for (const y of [-35, -Db + 75]) b.schroef({ pos: [xnb, y, 185], dir: [dn, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'spantregel–poot' });
+      for (const y of [-35, -Db + 75]) b.schroef({ paar: true, pos: [xnb, y, 185], dir: [dn, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'spantregel–poot' });
       if (onder) {
         const yo0 = -Db - Do + 20;
         b.blok({ naam: 'Ligger onder', doorsnede: reg, min: [xn, yo0, zLo - 70], max: [xn + 45, -Db + 110, zLo] });
-        b.schroef({ pos: [xnb, -Db + 75, zLo - 35], dir: [dn, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'ligger onder–voorpoot boven' });
+        b.schroef({ paar: true, pos: [xnb, -Db + 75, zLo - 35], dir: [dn, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'ligger onder–voorpoot boven' });
         b.blok({ naam: 'Voorpoot onder', doorsnede: reg, min: [xn, yo0 + 20, 0], max: [xn + 45, yo0 + 90, zLo - 70] });
         b.schroef({ pos: [xn + 22.5, yo0 + 55, zLo], dir: [0, 0, -1], door: 70, ontvang: zLo - 70, inslag: 70, type: 'konstruktionsskruv6', label: 'ligger onder–voorpoot' });
       }

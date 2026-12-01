@@ -250,7 +250,7 @@ export const insectenhotel = { // #34
       // verticale scheiding in elke tweede rij
       if (i % 2 === 1 || R === 2 && i === 0) {
         b.blok({ naam: 'Scheidingsplankje', doorsnede: pl, rip: D - 10, ripSneden: 1, min: [-t / 2, yv + 10, z + t], max: [t / 2, ya, z + t + hr] });
-        if (i < R - 1) b.schroef({ pos: [0, (yv + ya) / 2, z + t + hr + t], dir: [0, 0, -1], door: t, ontvang: hr, inslag: 30, type: 'trallskruv', label: 'tussenbodem–scheiding' });
+        if (i < R - 1) for (const dy of [-30, 30]) b.schroef({ pos: [0, (yv + ya) / 2 + dy, z + t + hr + t], dir: [0, 0, -1], door: t, ontvang: hr, inslag: 30, type: 'trallskruv', label: 'tussenbodem–scheiding' });
         else b.schroef({ pos: [0, (yv + ya) / 2, z], dir: [0, 0, 1], door: t, ontvang: hr, inslag: 30, type: 'trallskruv', label: 'bodem–scheiding (van onderaf)' });
       }
     }

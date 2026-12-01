@@ -36,7 +36,7 @@ export const kapstok = { // #55
       // console reikt tot onder de voorste hoedenplank (anders ligt die los)
       const kh = D - t - 10, hyp = Math.hypot(kh, k), a1 = Math.atan2(k, kh) * 180 / Math.PI;
       b.deel({ naam: 'Console', doorsnede: '21x118', poly: [[x0, -t, zt], [x0, -t - kh, zt], [x0, -t, zt - k]], n: [1, 0, 0], as: norm([0, -kh, -k]), lengte: hyp, hoekA: +a1.toFixed(1), hoekB: +(90 - a1).toFixed(1), opmerking: 'driehoek uit 21×118, schuine kant afronden', rip: Math.round(kh * k / hyp) });
-      b.schroef({ pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren, + lijm)' });
+      b.schroef({ paar: true, pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren, + lijm)' });
       for (const y of [-t - 25, -t - 60]) b.schroef({ vanAchter: true, pos: [x, y, zt + t], dir: [0, 0, -1], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'hoedenplank–console' });
       // voorste hoedenplank: van onderaf schuin door de console (dik genoeg: ≥ 25 mm hout)
       const diep = (y) => k * (1 - (-t - y) / kh);
@@ -82,7 +82,7 @@ export const snijplankrek = { // #66
       const x0 = -L / 2 + i * (v + ts);
       const hoog = i === 0 || i === n;
       b.blok({ naam: hoog ? 'Eindschot' : 'Schot', doorsnede: '15x95', min: [x0, -47.5, 21], max: [x0 + ts, 47.5, 21 + (hoog ? 160 : 120)], opmerking: 'bovenhoeken afronden' });
-      b.schroef({ pos: [x0 + ts / 2, 0, 0], dir: [0, 0, 1], door: 21, ontvang: 95, inslag: 20, type: 'traskruv', label: 'voetplank–schot (van onderaf, + lijm)' });
+      b.schroef({ paar: true, pos: [x0 + ts / 2, 0, 0], dir: [0, 0, 1], door: 21, ontvang: 95, inslag: 20, type: 'traskruv', label: 'voetplank–schot (van onderaf, + lijm)' });
       b.lijm += 1;
     }
     b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
@@ -110,12 +110,12 @@ export const dienblad = { // #69
       for (const dy of [-35, 35]) b.gat({ pos: [s > 0 ? L / 2 : -L / 2, dy, 65], dir: [-s, 0, 0], d: 25, L: tk, label: 'greepgat (2× Ø25, ertussen uitzagen)' });
       const y0 = s > 0 ? W / 2 - tk : -W / 2;
       b.blok({ naam: 'Zijrand', doorsnede: '15x69', min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y0 + tk, 50], rip: 50, opmerking: 'gerept op 50 mm' });
-      for (const sy of [1, -1]) b.schroef({ pos: [s * L / 2, sy * (W / 2 - tk / 2), 25], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–zijrand (+ lijm)' });
+      for (const sy of [1, -1]) for (const dz of [-8, 8]) b.schroef({ pos: [s * L / 2, sy * (W / 2 - tk / 2), 25 + dz], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–zijrand (+ lijm)' });
     }
     // bodem: latten 15×69 in de lengte, ingelijmd tussen de randen
     for (const [y0, y1] of plankjes(-W / 2 + tk, W / 2 - tk, 69, 0)) {
       b.blok({ naam: 'Bodemlat', doorsnede: '15x69', verlijmd: true, min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y1, 15], rip: rip(y1 - y0, 69), ripSneden: 1 });
-      for (const s of [1, -1]) b.schroef({ pos: [s * L / 2, (y0 + y1) / 2, 7.5], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–bodem' });
+      for (const s of [1, -1]) b.schroef({ paar: true, pos: [s * L / 2, (y0 + y1) / 2, 7.5], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–bodem' });
     }
     b.lijm += 6;
     b.maat('voor', [-L / 2, 0, 95], [L / 2, 0, 95], 'h', 'boven', 0);
@@ -141,14 +141,14 @@ export const hoofdeinde = { // #72
     const zr = [250, H - 21 - 70];
     for (const z of zr) {
       b.blok({ naam: 'Regel', doorsnede: '45x70', min: [-X + 45, -45, z], max: [X - 45, 0, z + 70] });
-      for (const s of [1, -1]) b.schroef({ pos: [s * X, -22.5, z + 35], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'staander–regel' });
+      for (const s of [1, -1]) b.schroef({ paar: true, pos: [s * X, -22.5, z + 35], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'staander–regel' });
     }
     for (const [x0, x1] of plankjes(-X + 45, X - 45, wp, 3)) {
       b.blok({ naam: 'Paneel', doorsnede: p.paneel, min: [x0, -45 - 21, 200], max: [x1, -45, H - 21], rip: rip(x1 - x0, wp), ripSneden: 1, opmerking: 'randen licht afgeschuind' });
-      for (const z of zr) b.schroef({ vanAchter: true, pos: [(x0 + x1) / 2, -66, z + 35], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'paneel–regel (verzinken, stoppen)' });
+      for (const z of zr) b.schroef({ paar: true, vanAchter: true, pos: [(x0 + x1) / 2, -66, z + 35], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'paneel–regel (verzinken, stoppen)' });
     }
     b.blok({ naam: 'Afdekplank', doorsnede: '21x118', min: [-X - 15, -100, H - 21], max: [X + 15, 18, H], opmerking: 'voorkant en hoeken afronden' });
-    for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [s * (X - 22.5), -35, H], dir: [0, 0, -1], door: 21, ontvang: 300, inslag: 60, type: 'traskruv', label: 'afdekplank–staander' });
+    { const n = Math.max(2, Math.ceil((2 * X - 90) / 400) + 1); for (let i = 0; i < n; i++) b.schroef({ paar: true, vanAchter: true, pos: [-X + 45 + 25 + (i * (2 * X - 140)) / (n - 1), -22.5, H], dir: [0, 0, -1], door: 21, ontvang: 70, inslag: 15, type: 'traskruv', label: 'afdekplank–regel' }); }
     b.artikel('vinkel70', 2, 'hoofdeinde aan de muur (kantelen)');
     b.maat('voor', [-X - 15, 0, H], [X + 15, 0, H], 'h', 'boven', 0);
     b.maat('voor', [-X, 0, 0], [-X, 0, H], 'v', 'links', 0);
@@ -175,7 +175,7 @@ export const skirek = { // #84
       for (const s of [1, -1]) {
         const x0 = s > 0 ? xc + g / 2 : xc - g / 2 - 45;
         b.blok({ naam: 'Pen', doorsnede: '45x45', min: [x0, -45 - 180, zl + 25], max: [x0 + 45, -45, zl + 70], opmerking: 'voorkant afronden, bovenkant 5° aflopend naar de muur' });
-        b.schroef({ pos: [x0 + 22.5, 0, zl + 47.5], dir: [0, -1, 0], door: 45, ontvang: 180, inslag: 80, type: 'konstruktionsskruv6', label: 'muurregel–pen (van achteren, + lijm)' });
+        b.schroef({ paar: true, pos: [x0 + 22.5, 0, zl + 47.5], dir: [0, -1, 0], door: 45, ontvang: 180, inslag: 80, type: 'konstruktionsskruv6', label: 'muurregel–pen (van achteren, + lijm)' });
       }
     }
     // stokkenplank met gaten, lager
