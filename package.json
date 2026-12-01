@@ -1,0 +1,13 @@
+{
+  "name": "bouwtekeningen",
+  "private": true,
+  "type": "module",
+  "description": "Configurator en bouwtekeningen voor meubels van vurenhout",
+  "scripts": {
+    "check": "node tools/check.mjs",
+    "review": "node tools/review.mjs"
+  },
+  "devDependencies": {
+    "js-yaml": "4.1.0"
+  }
+}
