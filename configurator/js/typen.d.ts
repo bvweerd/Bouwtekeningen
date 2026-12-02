@@ -13,6 +13,8 @@ export interface Deel {
   naam: string;
   /** Functie van het onderdeel (standaard gelijk aan de naam). */
   rol: string;
+  /** Zichtvlak: 'boven' (bovenkant) of 'voor' (voor-/buitenkant); geen schroefkoppen daarin (correcties.js). */
+  zicht?: 'boven' | 'voor';
   /** 'bekleding' = geen hout: beslag, kussens, dakleer (wordt nog in delen bewaard, zie herontwerp fase 2). */
   soort: 'balk' | 'plaat' | 'bekleding';
   doorsnede?: string;

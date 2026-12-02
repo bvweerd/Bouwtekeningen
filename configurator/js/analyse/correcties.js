@@ -72,8 +72,6 @@ export function verdubbelSchroeven(model) {
  *  2. een klos (45×45) tegen de regel onder de plank: klos aan de regel geschroefd,
  *     plank van onderaf door de klos vastgezet.
  */
-const ZICHT = /^(Zitplank|Bladplank|Rugplank|Ruglat|Zitlat|Dekselplank|Bovenblad|Bovenplank|Legplank|Legbordplank|Armleuning|Afdekrand|Zitrand|Hoedenplank|Plank|Plank hoofdeinde|Paneel|Zijplank|Afdekplank|Onderplank|Onderplank lat|Vleugelplank|Platformplank|Dekplank|Blad|Voet|Vloerplank)/;
-const RUG = /^(Rugplank|Ruglat|Paneel|Plank hoofdeinde|Zijplank)/;   // zichtzijde is de voorkant/buitenkant
 export function verbergSchroeven(model) {
   const inDeel = (d, p) => binnen(d, p, -0.3);
   const diepte = (d, p0, dir) => { let k = 0; while (k < 400 && inDeel(d, add(p0, mul(dir, k + 0.5)))) k += 0.5; return k; };
@@ -85,9 +83,9 @@ export function verbergSchroeven(model) {
     if (f.soort !== 'schroef' || f.type === 'snedskruv' || f.verborgen) continue;
     const delen = actueel();
     const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
-    if (!kop || kop.soort !== 'balk' || !ZICHT.test(kop.naam)) continue;
+    if (!kop || kop.soort !== 'balk' || !kop.zicht) continue;
     const kopVoor = mul(f.dir, -1);
-    if (!RUG.test(kop.naam) && kopVoor[2] < 0.7) continue;
+    if (kop.zicht !== 'voor' && kopVoor[2] < 0.7) continue;   // 'boven': alleen schroeven van bovenaf
     if (Math.abs(dot(f.dir, kop.n)) < 0.9) continue;
     const kopT = diepte(kop, add(f.pos, mul(f.dir, 0.5)), f.dir) + 0.5;
     const C = add(f.pos, mul(f.dir, kopT));
