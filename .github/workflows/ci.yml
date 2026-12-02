@@ -25,6 +25,8 @@ jobs:
       - run: npm run snapshot
       # typecontrole (JSDoc) op de bestanden in tsconfig.typen.json
       - run: npm run typen
+      # lagen met één richting en geen importcycli (docs/architectuur-herontwerp.md §3)
+      - run: npm run lagen
 
   handleiding:
     name: Handleiding past op de pagina
