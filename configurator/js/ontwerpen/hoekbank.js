@@ -119,10 +119,19 @@ export const hoekloungebank = {
       for (const uc of ucs) {
         ud.push(uc);
         regel(AA(sw), { naam: 'Dwarsregel', maat: REG70, van: [uc - 22.5, dv0, zr1 - 70], tot: [uc + 22.5, v1 - 45, zr1], langs: 'v', eindes: [[v1, -1], [vSteun !== null ? vSteun : v0, 1]], door: 45, zs: zs70, inslag: 70, label: 'regel–dwarsregel' });
-        if (u1 - u0 > 1300) for (const vv of [v0, v1 - 70]) {
+        // tussenpoot náást de langsregel (binnenkant, naast de dwarsregel) tot onder de zitting, dwars geschroefd in de
+        // zijkant van langsregel en dwarsregel – geen lange schroef in de kopse kant van de poot (rugleuning-les)
+        // met opslag eronder (steunlatten, deksels) is binnen geen plek: dan onder de langsregel, met 2 hoekijzers
+        if (u1 - u0 > 1300 && vSteun !== null) for (const vv of [v0, v1 - 70]) {
           blok(sw, 'Poot', P70, [uc - 35, vv, 0], [uc + 35, vv + 70, zr1 - hL]);
           const vr = vv === v0 ? v0 + 22.5 : v1 - 22.5;
-          for (const du of [-15, 15]) schroef(sw, [uc + du, vr, zr1], [0, 0, -1], { door: hL, ontvang: zr1 - hL, inslag: 60, type: 'konstruktionsskruv6', label: 'langsregel–tussenpoot (onder de zitting)' });
+          for (const du of [-1, 1]) b.hoekijzer({ c: P(sw, uc + du * 35, vr, zr1 - hL), nA: R(sw, 0, 0, -1), nB: R(sw, du, 0, 0), toelichting: 'tussenpoot onder de langsregel (2 per poot)' });
+        }
+        else if (u1 - u0 > 1300) for (const voor of [true, false]) {
+          const va = voor ? v0 + 45 : v1 - 115, vb = va + 70, vIn = voor ? vb : va, dv = voor ? -1 : 1;
+          blok(sw, 'Poot', P70, [uc + 22.5, va, 0], [uc + 92.5, vb, zr1]);
+          for (const z of [zr1 - hL / 2 - 15, zr1 - hL / 2 + 15]) schroef(sw, [uc + 57.5, vIn, z], [0, dv, 0], { door: 70, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'tussenpoot–langsregel' });
+          for (const z of [zr1 - 50, zr1 - 20]) schroef(sw, [uc + 92.5, (va + vb) / 2, z], [-1, 0, 0], { door: 70, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'tussenpoot–dwarsregel' });
         }
       }
       if (vSteun !== null) {

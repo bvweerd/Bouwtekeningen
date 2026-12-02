@@ -37,22 +37,21 @@ export const fietsenrek = { // #37
       b.blok({ naam: 'Eindregel', doorsnede: rail, afschuin: { richting: [0, 0, 1], maat: 30 },  min: [x0, yF - 47.5, 0], max: [x0 + 45, yP1 + R, 95], opmerking: 'achterste hoek schuin of rond afwerken' });
       // hoekklos naast elke onderregel, tegen de binnenkant van de eindregel (geen koppen aan de kopse kant)
       for (const [y, e] of [[yF, 1], [yB, -1]]) hoekklos(assen(b), { van: [s * (L / 2 - 90), y + e * 47.5, 0], tot: [s * (L / 2 - 45), y + e * 92.5, 45], doelen: [{ dir: [s, 0, 0], dikte: 45, label: 'klos–eindregel' }, { dir: [0, -e, 0], dikte: 95, label: 'klos–onderregel' }] });
-      // paal op de eindregel
-      b.blok({ naam: 'Paal', doorsnede: rail, min: [x0, yP0, 95], max: [x0 + 45, yP1, H] });
-      for (const dy of [-25, 25]) b.schroef({ pos: [x0 + 22.5, yB + dy, 0], dir: [0, 0, 1], door: 95, ontvang: H - 95, inslag: 70, type: 'konstruktionsskruv6', label: 'eindregel–paal (van onderaf)' });
-      b.hoekijzer({ c: [x0 + 22.5, yP0, 95], nA: [0, 0, 1], nB: [0, -1, 0], toelichting: 'paal op de eindregel' });
-      // schoor 45° achter de paal
-      const P = (dy, z) => [x0, yP1 + dy, z];
-      korbeel(b, { naam: 'Schoor', maat: rail, hoek: P(0, 95), paal: [0, 0, 1], balk: [0, 1, 0], r: R, n: [1, 0, 0], opmerking: 'één uiteinde verticaal, één horizontaal' });
-      b.schroef({ pos: [x0 + 22.5, yP1 + R - h45 / 2 - 10, 95 + 20], dir: [0, 0, -1], door: 30, ontvang: 95, inslag: 60, type: 'konstruktionsskruv6', label: 'schoor–eindregel' });
-      b.schroef({ pos: [x0 + 22.5, yP1 + 20, 95 + R - h45 / 2 - 10], dir: [0, -1, 0], door: 30, ontvang: 95, inslag: 50, type: 'konstruktionsskruv6', label: 'schoor–paal' });
+      // paal náást de eindregel (buitenkant), vanaf de grond, met 2 slotbouten – geen lange schroef in de kopse kant
+      // (rugleuning-les); de schoor ligt in het vlak van de paal en is aangeplat tegen de eindregel
+      const xp = s > 0 ? L / 2 : -L / 2 - 45, xBuiten = s > 0 ? xp + 45 : xp;
+      b.blok({ naam: 'Paal', doorsnede: rail, min: [xp, yP0, 0], max: [xp + 45, yP1, H], opmerking: 'naast de eindregel, met 2 slotbouten' });
+      for (const z of [45, 75]) b.bout({ pos: [xBuiten, yB, z], dir: [-s, 0, 0], klem: 90, d: 10, label: 'paal–eindregel' });
+      korbeel(b, { naam: 'Schoor', maat: rail, hoek: [xp, yP1, 0], paal: [0, 0, 1], balk: [0, 1, 0], r: R, n: [1, 0, 0], opmerking: 'één uiteinde verticaal (tegen de paal), één horizontaal (op de grond); aangeplat tegen de eindregel' });
+      b.schroef({ pos: [xp + 22.5, yP1 + 20, R - h45 / 2 - 10], dir: [0, -1, 0], door: 30, ontvang: 95, inslag: 50, type: 'konstruktionsskruv6', label: 'schoor–paal' });
+      for (const [y, z] of [[yP1 + 150, 35], [yP1 + 110, 60]]) b.schroef({ pos: [xBuiten, y, z], dir: [-s, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'schoor–eindregel (aangeplat)' });
     }
     // onderregels (langs) tussen de eindregels, plat
     for (const y of [yF, yB]) b.blok({ naam: 'Onderregel', doorsnede: rail, min: [-L / 2 + 45, y - 47.5, 0], max: [L / 2 - 45, y + 47.5, 45], opmerking: 'plat' });
     // achterregel tegen de voorkant van de palen
     const yR0 = yP0 - 45;
-    b.blok({ naam: 'Achterregel', doorsnede: rail, min: [-L / 2, yR0, H - 95], max: [L / 2, yP0, H], opmerking: 'bovenkanten afronden' });
-    for (const s of [1, -1]) for (const dz of [-25, 25]) b.schroef({ pos: [s * (L / 2 - 22.5), yR0, H - 47.5 + dz], dir: [0, 1, 0], door: 45, ontvang: 95, inslag: 70, type: 'konstruktionsskruv6', label: 'achterregel–paal' });
+    b.blok({ naam: 'Achterregel', doorsnede: rail, min: [-L / 2 - 45, yR0, H - 95], max: [L / 2 + 45, yP0, H], opmerking: 'bovenkanten afronden' });
+    for (const s of [1, -1]) for (const dz of [-25, 25]) b.schroef({ pos: [s * (L / 2 + 22.5), yR0, H - 47.5 + dz], dir: [0, 1, 0], door: 45, ontvang: 95, inslag: 70, type: 'konstruktionsskruv6', label: 'achterregel–paal' });
     // wangen (wielgleuven) op de onderregels
     for (let i = 0; i < n; i++) {
       const xc = -((n - 1) * a) / 2 + i * a;
@@ -62,16 +61,16 @@ export const fietsenrek = { // #37
         for (const y of [yF, yB]) b.schroef({ paar: true, pos: [x0 + 22.5, y, 0], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 60, type: 'konstruktionsskruv6', label: 'onderregel–wang (van onderaf)' });
       }
     }
-    b.buiging({ naam: 'Achterregel (fiets leunt, 30 kg)', L: L - 45, t: 45, w: 95, n: 1, P: 300 });
-    b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
-    b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, H], 'v', 'links', 0);
+    b.buiging({ naam: 'Achterregel (fiets leunt, 30 kg)', L: L + 45, t: 45, w: 95, n: 1, P: 300 });
+    b.maat('voor', [-L / 2 - 45, 0, 0], [L / 2 + 45, 0, 0], 'h', 'onder', 0);
+    b.maat('voor', [-L / 2 - 45, 0, 0], [-L / 2 - 45, 0, H], 'v', 'links', 0);
     b.maat('zij', [0, yF - 47.5, 0], [0, yP1 + R, 0], 'h', 'onder', 0);
     b.maat('zij', [0, -260, 190], [0, 220, 190], 'h', 'boven', 0);
-    b.infoRegel('Buitenmaat', `${Math.round(L)} × ${Math.round(yP1 + R - (yF - 47.5))} × ${H} mm`);
+    b.infoRegel('Buitenmaat', `${Math.round(L + 90)} × ${Math.round(yP1 + R - (yF - 47.5))} × ${H} mm`);
     b.infoRegel('Plaatsen', `${n} fietsen, hart-op-hart ${a} mm, gleuf ${g} mm`);
     b.stap('Zaag eindregels, onderregels, palen, schoren, achterregel en wangen; rond de voorste bovenhoek van de wangen ruim af (decoupeerzaag) en schuur alle randen.');
     b.stap('Schroef de onderregels tussen de eindregels (2 constructieschroeven per eind) en controleer de diagonalen.');
-    b.stap('Zet de palen op de eindregels (schroef van onderaf + hoekbeslag) en schroef de schoren erachter.');
+    b.stap('Zet de palen buiten tegen de eindregels (boor Ø11, 2 slotbouten M10) en schroef de schoren erachter: tegen de paal en aangeplat tegen de eindregel.');
     b.stap('Schroef de achterregel tegen de voorkant van de palen.');
     b.stap(`Teken de gleuven af (${g} mm, hart-op-hart ${a} mm) en schroef de wangen van onderaf door de onderregels.`);
   },
