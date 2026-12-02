@@ -27,7 +27,7 @@ export const wandplank = { // #47
     for (const xc of xs) {
       const x0 = xc - tc / 2;
       b.blok({ naam: 'Console muurdeel', doorsnede: c, min: [x0, -wc, zs - hMuur], max: [x0 + tc, 0, zs] });
-      b.blok({ naam: 'Console arm', doorsnede: c, afschuin: { richting: [0, 0, -1], maat: Math.round(wc * 0.3) },  min: [x0, -armL, zs - wc], max: [x0 + tc, -wc, zs] });
+      b.blok({ naam: 'Console arm', doorsnede: c, afschuin: { richting: [0, -1, -1], maat: Math.round(wc * 0.3) },   min: [x0, -armL, zs - wc], max: [x0 + tc, -wc, zs] });
       // schoor 45°: van muurdeel (voorvlak y=-wc) naar onderkant arm (z = zs - wc)
       const s0 = zs - wc - reach;                          // onderkant schoor op het muurdeel (45°)
       const h45 = Math.SQRT2 * bs;                         // schoor gerept uit 21×43

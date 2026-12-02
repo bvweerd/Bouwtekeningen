@@ -89,13 +89,19 @@ export function controleer(res) {
           // afstand tot elke rand van de contour: zijkant (∥ lengte) en kopse kant
           const P = [dot(q, d.U) - dot(sub(d.oorsprong, d.oorsprong), d.U), dot(q, d.V)];
           const pr = d.profiel;
-          let zij = Infinity, kop = Infinity;
-          for (let i = 0; i < pr.length; i++) {
-            const a = pr[i], b2 = pr[(i + 1) % pr.length];
-            const e = [b2[0] - a[0], b2[1] - a[1]], L = Math.hypot(...e) || 1;
-            const afst = Math.abs((P[0] - a[0]) * e[1] - (P[1] - a[1]) * e[0]) / L;
-            if (Math.abs(e[0] / L) > 0.9) zij = Math.min(zij, afst); else kop = Math.min(kop, afst);
-          }
+          // afstanden langs de vezel (kopse kant) en haaks erop (zijkant): straal vanaf het boutgat tot de contour
+          const straal = (dx, dy) => {
+            let best = Infinity;
+            for (let i = 0; i < pr.length; i++) {
+              const a = pr[i], b2 = pr[(i + 1) % pr.length], ex = b2[0] - a[0], ey = b2[1] - a[1];
+              const den = dx * ey - dy * ex;
+              if (Math.abs(den) < 1e-9) continue;
+              const t = ((a[0] - P[0]) * ey - (a[1] - P[1]) * ex) / den, u2 = ((a[0] - P[0]) * dy - (a[1] - P[1]) * dx) / den;
+              if (t >= 0 && u2 >= -1e-6 && u2 <= 1 + 1e-6) best = Math.min(best, t);
+            }
+            return best;
+          };
+          const kop = Math.min(straal(1, 0), straal(-1, 0)), zij = Math.min(straal(0, 1), straal(0, -1));
           if (zij < 2 * f.d) melding('let op', `Controle: boutgat in ${naam(d)} ligt ${Math.round(zij)} mm van de zijkant (min. ${2 * f.d}).`, 'controle.randafstandZij');
           if (kop < 4 * f.d) melding('fout', `Controle: boutgat in ${naam(d)} ligt ${Math.round(kop)} mm van de kopse kant (min. ${4 * f.d}) – splijtgevaar.`, 'controle.randafstandKop');
         }

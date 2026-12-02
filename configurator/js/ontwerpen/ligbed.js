@@ -84,14 +84,17 @@ export default {
     b.begin('Rugdeel', 'twee rugregels met latten; scharniert op slotbouten, nokklossen voor de standen');
     for (const s of [1, -1]) {
       const y0 = s > 0 ? yR - 45 : -yR;
-      b.deel({ naam: 'Rugregel', doorsnede: '45x70', poly: [W(-45, -35, y0), W(Lr, -35, y0), W(Lr, 35, y0), W(-45, 35, y0)], n: [0, 1, 0], as: u, lengte: Lr + 45 });
+      // ronde kop om de scharnierbout (R 35): draait vrij en heeft geen scherpe hoek
+      // middelpunt 10 mm achter de bout: 45 mm hout achter de bout (≥ 4·d), draaicirkel 45 i.p.v. 57 mm
+      const kop = Array.from({ length: 9 }, (_, i) => { const t = Math.PI / 2 + (i * Math.PI) / 8; return W(-10 + 35 * Math.cos(t), 35 * Math.sin(t), y0); });
+      b.deel({ naam: 'Rugregel', doorsnede: '45x70', poly: [W(Lr, -35, y0), W(Lr, 35, y0), ...kop], n: [0, 1, 0], as: u, lengte: Lr + 45, opmerking: 'kop bij het scharnier rond (R 35)' });
     }
     const rugLat = verdeling(-25, Lr - 5, wl, 20, 'gelijk');
     for (const q of rugLat) {
       const yl = q.a0 < Math.hypot(50, 35) + 2 ? yR : Yi - 5;   // bij het scharnier: vrij van de vulklos
       b.deel({ naam: 'Lat rug', doorsnede: lat, rip: q.rip, ripSneden: q.rip ? 1 : 0, poly: [W(q.a0, 35, -yl), W(q.a1, 35, -yl), W(q.a1, 35, yl), W(q.a0, 35, yl)], n: nn, as: [0, 1, 0], lengte: 2 * yl, opmerking: yl === yR ? 'korter: draait langs de vulklossen' : undefined });
       const am = (q.a0 + q.a1) / 2, da = (q.a1 - q.a0) >= 60 ? [-14, 14] : [0];
-      for (const s of [1, -1]) for (const d of da) b.schroef({ pos: W(am + d, -35, s * (yR - 22.5)), dir: nn, door: 70, ontvang: tl, inslag: tl - 6, type: 'konstruktionsskruv5', label: 'rugregel–lat (van onderaf)' });
+      for (const s of [1, -1]) for (const d of da) b.schroef({ pos: W(Math.max(am + d, 4), -35, s * (yR - 22.5)), dir: nn, door: 70, ontvang: tl, inslag: tl - 6, type: 'konstruktionsskruv5', label: 'rugregel–lat (van onderaf)' });
     }
     // nokklossen onder de rugregels: de dwarsregel van de steunbeugel valt erachter
     const aVan = (deg) => {
@@ -137,7 +140,8 @@ export default {
     for (const s of [1, -1]) {
       const y0 = s > 0 ? yR : -Yi;
       const P = (t2, q) => [Q[0] + eu[0] * t2 + ep[0] * q, y0, Q[1] + eu[1] * t2 + ep[1] * q];
-      b.deel({ naam: 'Steunarm', doorsnede: '45x45', poly: [P(-45, -22.5), P(le + 22.5, -22.5), P(le + 22.5, 22.5), P(-45, 22.5)], n: [0, 1, 0], as: [eu[0], 0, eu[1]], lengte: le + 67.5, opmerking: 'gat Ø11 voor de slotbout, 45 mm uit het eind' });
+      const kopS = Array.from({ length: 9 }, (_, i) => { const t = Math.PI / 2 + (i * Math.PI) / 8; return P(-20 + 22.5 * Math.cos(t), 22.5 * Math.sin(t)); });
+      b.deel({ naam: 'Steunarm', doorsnede: '45x45', poly: [P(le + 22.5, -22.5), P(le + 22.5, 22.5), ...kopS], n: [0, 1, 0], as: [eu[0], 0, eu[1]], lengte: le + 65, opmerking: 'gat Ø11 voor de slotbout, 45 mm uit het eind' });
       b.bout({ pos: [Q[0], s * Yo, Q[1]], dir: [0, -s, 0], klem: 90, d: 10, label: 'draaipunt steunbeugel (slotbout)' });
       for (const dt of [-10, 10]) b.schroef({ pos: [C[0] + eu[0] * dt, s * Yi, C[1] + eu[1] * dt], dir: [0, -s, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'steunarm–dwarsregel (+ lijm)' });
     }

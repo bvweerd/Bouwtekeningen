@@ -11,7 +11,7 @@ import { add, sub, mul, dot, cross, len, norm, gem, binnen, omhullende } from '.
 /** Scharnieren: binnen één groep (deur, deksel, raam) moeten ze op één draaias liggen. */
 const SCHARNIEREN = new Set(['gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn']);
 /** IJzerwaren die altijd een plaats op de tekening moeten hebben (via b.beslag). */
-const PLAATSGEBONDEN = new Set(['vinkel70', 'vinkel40', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
+const PLAATSGEBONDEN = new Set(['vinkel70', 'vinkel40', 'lockstod', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
 
 const EPS = 0.01;
 
@@ -301,11 +301,19 @@ export class Bouwer {
     let poly = [P(0, 0), P(1, 0), P(1, 1), P(0, 1)];
     // afgeschuinde hoeken (45°): o.afschuin = { richting: [x,y,z], maat } of een lijst daarvan.
     // richting langs de breedte → beide hoeken aan die kant (bv. onderkant van een regel, aan beide uiteinden);
-    // richting langs de lengte → beide hoeken aan dat uiteinde (bv. voorkant van een armleuning).
+    // richting langs de lengte → beide hoeken aan dat uiteinde (bv. voorkant van een armleuning);
+    // richting langs lengte én breedte (bv. [0, -1, -1]) → alleen die ene hoek (vrije voorkant onder).
     const lijst = o.afschuin ? (Array.isArray(o.afschuin) ? o.afschuin : [o.afschuin]) : [];
     if (lijst.length) {
       const hoeken = [[0, 0], [1, 0], [1, 1], [0, 1]], schuin = new Map();
       for (const a of lijst) {
+        // richting met twee componenten (langs lengte én breedte, bv. [0, -1, -1]): alleen die ene hoek
+        if (Math.abs(a.richting[iL]) > 0.3 && Math.abs(a.richting[iW]) > 0.3) {
+          const pL = a.richting[iL] > 0 ? 1 : 0, pW = a.richting[iW] > 0 ? 1 : 0;
+          const maat = Math.min(a.maat ?? 25, m[iW] / 2 - 1, m[iL] / 2 - 1);
+          hoeken.forEach(([ha, hb], i) => { if (ha === pL && hb === pW) schuin.set(i, maat); });
+          continue;
+        }
         const k = [0, 1, 2].reduce((x, y) => (Math.abs(a.richting[y]) > Math.abs(a.richting[x]) ? y : x), 0);
         const pos = a.richting[k] > 0 ? 1 : 0;
         const maat = Math.min(a.maat ?? 25, m[iW] / 2 - 1, m[iL] / 2 - 1);

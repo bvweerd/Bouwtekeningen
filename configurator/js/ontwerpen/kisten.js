@@ -13,7 +13,7 @@ export const speelgoedkist = maakKist({ // #75
   beschrijving: 'Speelgoedkist met deksel, ook als bankje te gebruiken.', zitten: true,
   std: { lengte: 800, breedte: 450, hoogte: 450, plank: '21x118', grepen: 'handgat' },
   bereik: { lengte: [500, 1200], breedte: [300, 600], hoogte: [250, 600] },
-  veiligheid: 'Kinderen: monteer een deksel-rem (lockstöd / soft-close) zodat het deksel niet op vingers valt, en laat een kier of boor ventilatiegaten.',
+  veiligheid: 'Kinderen: de dekselhouders zijn soft-close (lockstöd), zodat het deksel niet op vingers valt; laat een kier of boor ventilatiegaten.',
 });
 
 export const houtkist = maakKist({ // #27-klein / #84

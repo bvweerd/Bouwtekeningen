@@ -164,6 +164,8 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   zijkant, wand, deur) worden van binnenuit door een hoekbalkje, regel of paal geschroefd
   (`paneel`, `hoekklos`). Pocket holes niet meer gebruiken. Balkjes niet zichtbaar op een bodem of
   legplank laten liggen: onderaan liever van onderaf door de regel vastzetten (dressoir-les).
+- **Open kast**: bovenin een voorregel tussen de staanders, gelijk met de voorkant (verstijft het bovenblad, dekt de
+  draaglatten af); draaglatten onder legplanken 8 mm terug en voor-onder afgeschuind – nachtkastje-les.
 - **Kasten als romp**: zijkant begint even laag als de voorkant (onderregel); bodem en bovenblad
   lopen door; tussen de vakken een dichte tussenwand (geen open gat tussen twee staanders);
   deuren werken bij elk aantal kolommen (dressoir-les).
@@ -196,10 +198,21 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   zitregel/zarge (niet 50 mm eronder door); latwerk krijgt een afdeklijst rondom over de latuiteinden; draaiende
   armen ronde koppen om de bout; het bovenblad van een kast steekt ook vóór de opdekdeuren uit. Controleer met
   `node tools/closeup.mjs <id …>` (orthogonale aanzichten, schuine delen donker) – afwerkings-les.
+  Draaiende delen (rugregel, steunarm, klaparm) krijgen een ronde kop om de bout met ≥ 4·d hout langs de vezel;
+  afschuinen alleen aan de vrije kant (`afschuin: { richting: [0, -1, -1] }` = één hoek); een dak sluit op de nok
+  (de ene helft loopt door over de andere); losse bladplanken: een paar mm tekort verdelen over de spleten, nooit
+  een strook rippen of een plank laten wegvallen.
 - [auto] **Rabat en potdekselwerk werken**: één schroef per stijl in de dikke onderkant, ± 25 mm boven de zichtbare
   onderrand (boven de sponning, dus maar door één plank) – nooit twee naast elkaar of door de overlap; zulke planken
   krijgen `werkt: true` (controle regel 6 slaat ze over). Scharnieren nooit op de schuine kant van rabat: paumelles op
   de kant van de deur of een vlakke klamp (rabat-les).
+
+- **Gebouwen (tuinhuis, friggebod) zoals een timmerman ze bouwt**: poeren onder randbalken, vloerbalken h.o.h. ≤ 600;
+  wanden onderregel + stijlen h.o.h. 600 + bovenregel; elke opening hoofdstijl + kreupelstijl en een dubbele overligger
+  op zijn kant (raam: borstweringsregel + kortlingen); spanten = twee sparren + bindbalk (geen spatkracht op de wanden);
+  liggende gevelplanken geschroefd in het hout dat er echt achter zit; topgevel tot onder de råspont, windveer erover,
+  in het overstek een opvulregel; kozijnen uit `kozijn.js` (`bouwDeur`/`bouwRaam` via `verplaatst`), nooit opnieuw
+  getekend. Friggebod: ≤ 15 m² en nok ≤ 3,0 m – de standaardinstelling blijft daarbinnen (tuinhuis-les).
 
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.

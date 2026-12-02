@@ -33,6 +33,7 @@ import { ontwerpen as wand } from './wand.js';
 import { ontwerpen as tuin } from './tuin.js';
 import { ontwerpen as tuin2 } from './tuin2.js';
 import { ontwerpen as berging } from './berging.js';
+import tuinhuis from './tuinhuis.js';
 import { ontwerpen as overkapping } from './overkapping.js';
 import { ontwerpen as kas } from './kas.js';
 import { ontwerpen as klein } from './klein.js';
@@ -55,7 +56,7 @@ export const ontwerpen = [
   ...kisten,
   ...rekken, kledingrek,
   bedframe, stapelbed, ...vlonders, ...werkplaats, ...wand,
-  ...tuin, ...tuin2, ...berging, ...overkapping, ...kas, ...klein, ...meubels2, ...sauna, ...decoratie, ...varianten,
+  ...tuin, ...tuin2, ...berging, tuinhuis, ...overkapping, ...kas, ...klein, ...meubels2, ...sauna, ...decoratie, ...varianten,
 ];
 
 /** Controleert bij het laden of elk ontwerp de velden heeft die de rest van de app verwacht. */

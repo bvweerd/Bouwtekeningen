@@ -332,7 +332,9 @@ export const kerststal = { // #90
     for (const s of [1, -1]) {
       const d = [s * ca, 0, -sa], nrm = [s * sa, 0, ca];
       const Ls = X / ca + 30, R = [0, 0, hn];
-      for (const [s0, s1] of plankjes(0, Ls, 95, 0)) {
+      // nok gesloten: de rechter helft loopt door tot over de linker, de linker stopt eronder (geen V-gleuf)
+      const s2a = Math.sin(2 * a), uStart = s > 0 ? -tb / s2a : (tb * Math.cos(2 * a)) / s2a;
+      for (const [s0, s1] of plankjes(uStart, Ls, 95, 0)) {
         const Q = (u, y) => [R[0] + u * d[0], y, R[2] + u * d[2]];
         b.deel({ naam: 'Dakplank', doorsnede: '15x95', poly: [Q(s0, -D / 2 - 20), Q(s1, -D / 2 - 20), Q(s1, D / 2 + 10), Q(s0, D / 2 + 10)], n: nrm, as: [0, 1, 0], lengte: D + 30, rip: rip(s1 - s0, 95), ripSneden: 1 });
         // op het voorspant en op de achterwand: 2 schroefjes per plank per steunpunt

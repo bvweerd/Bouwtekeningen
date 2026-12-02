@@ -115,6 +115,9 @@ function bouwKist(p, b, preset) {
     // scharnieren buiten op de achterwand, bovenaan (het andere blad onder het deksel)
     const xsch = L > 1000 ? [-(L / 2 - 120), 0, L / 2 - 120] : [-(L / 2 - 120), L / 2 - 120];
     for (const x of xsch) b.beslag({ id: buiten ? 'tgangjarn' : 'gangjarn75', pos: [x, B / 2, hb - (buiten ? 60 : 40)], n: [0, 1, 0], as: [0, 0, 1], draaias: [1, 0, 0], groep: 'deksel', maat: buiten ? [110, 40, 3] : [75, 35, 2], label: buiten ? 'T-scharnier' : 'scharnier 75', toelichting: 'deksel aan de achterwand' });
+    // dekselhouder (gasveer/lockstöd) aan beide korte wanden, vóór de achterste hoekpaal: deksel blijft open staan
+    // en valt niet dicht (bij kinderkisten soft-close) – zoals bij gekochte kussenboxen
+    for (const sx of [1, -1]) b.beslag({ id: 'lockstod', aantal: sx > 0 ? 1 : 0, pos: [sx * xi, yi - pp - 70, hb - 110], n: [-sx, 0, 0], as: [0, 0, 1], maat: [140, 25, 4], label: 'dekselhouder (gasveer)', toelichting: preset.veiligheid ? 'soft-close: deksel valt niet op vingers' : 'houdt het deksel open' });
     b.buiging({ naam: preset.zitten ? 'Dekselplank (iemand zit erop)' : 'Dekselplank (leunen)', L: latX.length === 3 ? dx : 2 * dx, t, w: wEcht, n: 2, P: preset.zitten ? 1000 : 500 });
     if (preset.veiligheid) b.melding('let op', preset.veiligheid);
   }
@@ -127,5 +130,5 @@ function bouwKist(p, b, preset) {
   b.stap('Zaag wandplanken, hoekpalen, bodemregels en dekseldelen op lengte; de bovenste wandplank wordt in de lengte op breedte gerept zodat de hoogte precies klopt.');
   b.stap('Zet de hoekpalen en bodemregels neer en schroef de wandplanken er van binnenuit op (2 schroeven per plank per paal, + lijm): geen schroefkoppen aan de buitenkant.');
   b.stap(`Leg de ${buiten ? 'bodemlatten (spleet voor afwatering)' : 'bodemplaat'} op de bodemregels en schroef ze van onderaf vast.`);
-  if (p.deksel) b.stap('Deksel: schroef de planken van onderaf door de dekselregels (die precies binnen de wanden vallen) en monteer de scharnieren aan de achterkant.');
+  if (p.deksel) b.stap('Deksel: schroef de planken van onderaf door de dekselregels (die precies binnen de wanden vallen) en monteer de scharnieren aan de achterkant. Monteer aan beide korte wanden een dekselhouder (gasveer) tussen wand en dekselregel.');
 }
