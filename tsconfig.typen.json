@@ -13,6 +13,8 @@
     "configurator/js/bouwstenen/*.js",
     "configurator/js/uitvoer/svg.js",
     "configurator/js/uitvoer/aanzicht.js",
+    "configurator/js/uitvoer/tekening2d.js",
+    "configurator/js/uitvoer/handleiding.js",
     "configurator/js/app/params.js",
     "configurator/js/app/opmaak.js",
     "configurator/js/app/afgeleid.js",

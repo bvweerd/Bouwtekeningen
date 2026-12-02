@@ -306,6 +306,7 @@ export function maakHandleiding(res, opties) {
     let o = txt(14, 26, res.ontwerp.naam, { size: 9, weight: 'bold' }) + txt(14, 34, res.ontwerp.sv ?? '', { size: 4.5, fill: '#666' });
     o += iso(delen, delen, { x: 10, y: 45, w: 190, h: 150 }, { ballonnen: false });
     // gereedschap
+    /** @type {[string, (x: number, y: number) => string][]} */
     const gs = [['zaag', (x, y) => `<polygon points='${x},${y + 10} ${x + 22},${y + 3} ${x + 22},${y + 8} ${x},${y + 14}' fill='#ddd' stroke='#333' stroke-width='0.3'/><rect x='${x + 20}' y='${y}' width='7' height='11' rx='2' fill='#c0392b'/>`],
       ['boor/schroefmachine', (x, y) => `<rect x='${x}' y='${y}' width='18' height='8' rx='2' fill='#2c6fbb'/><rect x='${x + 5}' y='${y + 8}' width='6' height='9' rx='1' fill='#2c6fbb'/><rect x='${x + 18}' y='${y + 3}' width='8' height='2' fill='#888'/>`],
       ['winkelhaak', (x, y) => `<path d='M${x} ${y} h4 v14 h16 v4 h-20 z' fill='#bbb' stroke='#333' stroke-width='0.3'/>`],

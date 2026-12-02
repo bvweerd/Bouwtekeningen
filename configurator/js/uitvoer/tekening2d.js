@@ -170,6 +170,7 @@ function bladOverzicht(res, blad, totaal, opties) {
   const oxZ = cxZ - ((bz.a0 + bz.a1) / 2) * s, oyZ = oyV;
   const cyT = (ymid + y1) / 2;
   const oxT = oxV, oyT = cyT + ((bt.b0 + bt.b1) / 2) * s;
+  /** @type {Record<'voor'|'zij'|'boven', [number, number]>} */
   const pos = { voor: [oxV, oyV], zij: [oxZ, oyZ], boven: [oxT, oyT] };
   const bbP = (b, [ox, oy]) => ({ x0: ox + b.a0 * s, x1: ox + b.a1 * s, y0: oy - b.b1 * s, y1: oy - b.b0 * s });
   const bbs = { voor: bbP(bv, pos.voor), zij: bbP(bz, pos.zij), boven: bbP(bt, pos.boven) };
@@ -238,6 +239,7 @@ function bladSamenstelling(res, sam, blad, opties) {
   const oxV = x0 + voorW / 2 - ((bv.a0 + bv.a1) / 2) * s, oyV = (y0 + ymid) / 2 + ((bv.b0 + bv.b1) / 2) * s;
   const oxZ = x0 + voorW + gapX + zijW / 2 - ((bz.a0 + bz.a1) / 2) * s, oyZ = oyV;
   const oxT = oxV, oyT = (ymid + y1) / 2 + ((bt.b0 + bt.b1) / 2) * s;
+  /** @type {Record<'voor'|'zij'|'boven', [number, number]>} */
   const pos = { voor: [oxV, oyV], zij: [oxZ, oyZ], boven: [oxT, oyT] };
   const bbP = (b, [ox, oy]) => ({ x0: ox + b.a0 * s, x1: ox + b.a1 * s, y0: oy - b.b1 * s, y1: oy - b.b0 * s });
   const bbs = { voor: bbP(bv, pos.voor), zij: bbP(bz, pos.zij), boven: bbP(bt, pos.boven) };
