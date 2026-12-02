@@ -63,6 +63,7 @@
       <nav class="tabs" role="tablist">
         <button role="tab" data-tab="3d" aria-selected="true">3D</button>
         <button role="tab" data-tab="tekening">Werktekening</button>
+        <button role="tab" data-tab="handleiding">Handleiding</button>
         <button role="tab" data-tab="zaag">Zaaglijst</button>
         <button role="tab" data-tab="inkoop">Inkoop &amp; kosten</button>
         <button role="tab" data-tab="verkoop">Verkoop</button>
@@ -91,6 +92,15 @@
           <button class="knop stil" id="dlSvg">SVG's</button>
         </div>
         <div id="bladen" class="bladen"></div>
+      </div>
+
+      <div class="tab" data-tab="handleiding" hidden>
+        <div class="balk">
+          <span class="hint">Montagehandleiding · A4 staand · stappen uit de bouwvolgorde</span>
+          <span class="ruimte"></span>
+          <button class="knop" id="printHl">Afdrukken / PDF</button>
+        </div>
+        <div id="handleiding" class="bladen handleiding"></div>
       </div>
 
       <div class="tab" data-tab="zaag" hidden>

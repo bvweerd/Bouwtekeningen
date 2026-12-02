@@ -4,6 +4,7 @@ import { Catalogus } from './catalogus.js';
 import { ontwerpen, CATEGORIEEN } from './ontwerpen/index.js';
 import { bereken, standaardParams } from './bereken.js';
 import { maakTekeningen } from './tekening2d.js';
+import { maakHandleiding } from './handleiding.js';
 import { Viewer } from './viewer3d.js';
 import { STANDAARD_VERKOOP } from './verkoop.js';
 
@@ -121,7 +122,7 @@ function veld(p) {
 }
 
 // ---------- berekenen + tonen ----------
-let timer = null, tekeningVerouderd = true;
+let timer = null, tekeningVerouderd = true, handleidingVerouderd = true, hlSvgs = [];
 function plan() { zichtbaarheid(); clearTimeout(timer); timer = setTimeout(update, 60); }
 
 function update() {
@@ -130,8 +131,9 @@ function update() {
   toonInfo();
   viewer.toon(res);
   toonAfgekeurd();
-  tekeningVerouderd = true;
+  tekeningVerouderd = true; handleidingVerouderd = true;
   if (tab === 'tekening') toonTekeningen();
+  if (tab === 'handleiding') toonHandleiding();
   toonZaag();
   toonInkoop();
   toonMontage();
@@ -172,6 +174,13 @@ function toonTekeningen() {
   svgs = maakTekeningen(res);
   $('#bladen').innerHTML = svgs.map((s) => `<div class="blad">${s}</div>`).join('');
   tekeningVerouderd = false;
+}
+
+function toonHandleiding() {
+  if (!handleidingVerouderd) return;
+  hlSvgs = maakHandleiding(res);
+  $('#handleiding').innerHTML = hlSvgs.length ? hlSvgs.map((s) => `<div class="blad a4">${s}</div>`).join('') : '<p class="hint">Geen handleiding: deze configuratie kan niet gebouwd worden.</p>';
+  handleidingVerouderd = false;
 }
 
 function hoek(r) {
@@ -370,6 +379,7 @@ async function start() {
     document.querySelectorAll('.tabs button').forEach((x) => x.setAttribute('aria-selected', x === b));
     document.querySelectorAll('.tab').forEach((t) => (t.hidden = t.dataset.tab !== tab));
     if (tab === 'tekening') toonTekeningen();
+    if (tab === 'handleiding') toonHandleiding();
     if (tab === '3d') viewer.resize();
   }));
   $('#reset').addEventListener('click', () => kies(ontwerp));
@@ -393,9 +403,16 @@ async function start() {
   $('#dlZaag').addEventListener('click', () => download(zaagCsv(), bestandsnaam('zaaglijst.csv')));
   $('#dlInkoop').addEventListener('click', () => download(inkoopCsv(), bestandsnaam('inkoop.csv')));
   $('#dlSvg').addEventListener('click', () => { toonTekeningen(); svgs.forEach((s, i) => setTimeout(() => download(new Blob([s], { type: 'image/svg+xml' }), bestandsnaam(`blad${i + 1}.svg`)), i * 300)); });
-  const voorbereidPrint = () => { toonTekeningen(); $('#printbladen').innerHTML = svgs.join(''); };
+  // afdrukken: op de handleiding-tab de handleiding (A4 staand), anders de werktekeningen (A3 liggend)
+  const voorbereidPrint = () => {
+    const hl = tab === 'handleiding';
+    if (hl) toonHandleiding(); else toonTekeningen();
+    $('#printbladen').classList.toggle('a4', hl);
+    $('#printbladen').innerHTML = (hl ? hlSvgs : svgs).join('');
+  };
   window.addEventListener('beforeprint', voorbereidPrint);
   $('#print').addEventListener('click', () => { voorbereidPrint(); window.print(); });
+  $('#printHl').addEventListener('click', () => { voorbereidPrint(); window.print(); });
 }
 
 start();

@@ -59,10 +59,16 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - Maatvoering vanuit de muuropening; afdichting (kit, compriband) en aftimmering in de tekening.
 - Koppeling met berghok/tuinhuis: raam als optie in een wand.
 
-### Echte montage-instructies (à la IKEA-handleiding)
-- Per samenstelling (`b.begin`/`b.eind`) een genummerde stap met een isometrische tekening van
-  alleen de delen die erbij komen, de vorige stap lichtgrijs, en pijlen voor de montagerichting.
-- Onderdelenoverzicht per stap: plaatjes van de onderdelen met letter + aantal, bevestigingsmiddelen
-  op ware grootte (schroef 4×40 ×8), benodigd gereedschap als icoontjes.
-- Volgorde uit de bouwstenen afleiden (romp → panelen → deuren → afwerking); geen tekst nodig
-  behalve maten en aantallen. Als extra blad(en) in de werktekening en als printbare PDF.
+### Echte montage-instructies (à la IKEA-handleiding) – gebouwd (tab "Handleiding", `handleiding.js`, `node tools/handleiding.mjs <id>`)
+1. **Stappen afleiden** uit het model: de volgorde waarin delen worden gemaakt is de bouwvolgorde.
+   Elke `b.begin/b.eind`-samenstelling wordt één stap ("maak 2× zijframe"); losse delen daartussen
+   worden per soort gegroepeerd. Te veel stappen → aangrenzende kleine stappen samenvoegen (max ± 12).
+2. **Bevestiging per stap**: elke schroef/bout/deuvel hoort bij de stap van het laatst geplaatste
+   onderdeel waar hij doorheen gaat; per stap geteld per soort en maat (schroef 5 × 70 ×8).
+3. **Tekening per stap**: isometrie van alles tot nu toe, eerdere delen lichtgrijs, nieuwe delen in
+   houtkleur met positienummer (zelfde nummers als de stuklijst), bevestiging als icoon met aantal.
+4. **Bladen (A4 staand)**: voorblad (ontwerp, totaalbeeld, gereedschap-iconen, "2 personen"),
+   onderdelenblad (alle posities met een klein beeld, aantal en maat; bevestigingsmiddelen),
+   daarna 4 stappen per blad. Geen tekst behalve maten en aantallen.
+5. **UI**: tab "Handleiding" in de configurator, afdrukbaar (print → PDF).
+6. [ ] Later: pijlen voor de montagerichting, detail-cirkel van een verbinding, "omdraaien"-icoon, stappen bij grote kasten (dressoir 16) verder bundelen.

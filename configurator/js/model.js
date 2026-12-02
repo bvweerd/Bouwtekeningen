@@ -143,6 +143,7 @@ export class Bouwer {
   eind() {
     const s = this._sam?.pop();                    // stapel: geneste samenstellingen (bv. verlijmd blad binnen een frame) zijn toegestaan
     if (!s) return;
+    (this.bouwGroepen ??= []).push({ naam: s.naam, start: s.start, eind: this.delen.length, diepte: this._sam.length });   // alle exemplaren (handleiding)
     const bestaand = this.samenstellingen.find((x) => x.naam === s.naam);
     if (bestaand) { bestaand.aantal++; return; }
     const delen = this.delen.slice(s.start);

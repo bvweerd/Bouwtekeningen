@@ -165,11 +165,14 @@ ol.stappen li { margin: 0 0 10px; padding-left: 4px; }
 }
 
 @page { size: A3 landscape; margin: 0; }
+@page handleiding { size: A4 portrait; margin: 0; }
+.bladen.handleiding .blad.a4 { max-width: 640px; }
 @media print {
   body { background: #fff; }
   .kop, .indeling { display: none !important; }
   .printbladen { display: block; }
   .printbladen svg { display: block; width: 420mm; height: 297mm; page-break-after: always; break-after: page; }
+  .printbladen.a4 svg { page: handleiding; width: 210mm; height: 297mm; }
 }
 
 /* melding bovenop de 3D-weergave bij een afgekeurde configuratie */
