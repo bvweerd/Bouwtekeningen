@@ -23,8 +23,21 @@ export function kiesRamen(c) {
     const kies = (n, offset) => { const uit = []; if (!binnen.length) return uit; for (let k = 0; k < n; k++) uit.push(binnen[Math.min(binnen.length - 1, Math.floor(((k + 0.5 + offset) * binnen.length) / n))]); return [...new Set(uit)]; };
     let n = p.ramen;
     if (n > binnen.length) { b.aangepast(`${n} uitzetramen per dakvlak passen niet (${binnen.length} vakken zonder eindvak): ${binnen.length} gebruikt.`); n = binnen.length; }
-    for (const k of kies(n, 0)) ramen.false.add(k);
-    if (p.ramenDak === 'beide') for (const k of kies(n, n < binnen.length ? 0.5 : 0)) ramen.true.add(k);
+    if (p.ramenDak !== 'beide') for (const k of kies(n, 0)) ramen.false.add(k);
+    else if (2 * n <= binnen.length) {
+      // om en om over beide dakvlakken: 2n plekken gelijkmatig verdeeld, afwisselend links en rechts
+      kies(2 * n, 0).forEach((k, i) => ramen[i % 2 === 1].add(k));
+    } else {
+      // meer ramen dan vakken: eerst om en om (links de oneven, rechts de even vakken), de rest per dakvlak
+      // gelijkmatig over de vakken die daar nog vrij zijn
+      binnen.forEach((k, i) => ramen[i % 2 === 1].add(k));
+      for (const kant of [false, true]) {
+        const vrij = binnen.filter((k) => !ramen[kant].has(k)), extra = n - ramen[kant].size;
+        // één extra raam aan het eind (links achteraan, rechts vooraan): dan staan er per dakvlak maar twee naast elkaar
+        const plek = (j) => (extra === 1 ? 0 : Math.floor(((j + 0.5) * vrij.length) / extra));
+        for (let j = 0; j < extra; j++) ramen[kant].add(vrij[kant ? plek(j) : vrij.length - 1 - plek(j)]);
+      }
+    }
   }
   const raveelInDwars = Ztop - sB * sa - 95 * ca < H + SD + 1;
   const raamIn = (k) => ramen.false.has(k) || ramen.true.has(k);
