@@ -6,7 +6,7 @@
 //  - langsregels onder de zitting (voor/achter) en een lage regel tussen de voorpoten
 //  - optioneel armleuningen op verlengde voorpoten
 import { parseMaat } from '../kern/catalogus.js';
-import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
 import { rad, norm } from '../kern/geo.js';
 import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
@@ -183,7 +183,7 @@ export function bouwBank(b, p) {
       b.bekleding({ naam: 'Zitkussen', poly: [[x0, yV, zz], [x1, yV, zz], [x1, yKA, zz], [x0, yKA, zz]], n: [0, 0, 1], as: [1, 0, 0], t: KUSSEN.h, kleur: '#c9c1ad', kg: 1.5 });
       // rugkussen tegen de rugplanken, boven het zitkussen
       const sa = (KUSSEN.h + 20) / cb, se = sa + KUSSEN.rugH;
-      const R = (s2, x) => [x, voorvlak(z0) + s2 * d[1] + nVoor[1] * tz, z0 + s2 * d[2] + nVoor[2] * tz];
+      const Q = schuinVlak([0, voorvlak(z0), z0], d, nVoor), R = (s2, x) => Q(s2, x, tz);
       b.bekleding({ naam: 'Rugkussen', poly: [R(sa, x0), R(sa, x1), R(se, x1), R(se, x0)], n: nVoor, as: [1, 0, 0], t: KUSSEN.rugT, kleur: '#bfb7a2', kg: 1.0 });
     }
     b.artikel('ikea_zitkussen', nK, 'FRÖSÖN-hoes + DUVHOLMEN-binnenkussen');
