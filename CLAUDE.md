@@ -102,6 +102,8 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
 - [auto] **Scharnieren van één deur/deksel/raam liggen op één draaias**: zelfde vlak en op één lijn
   (`draaias`, `pen` bij `b.beslag`). Ligt er één op een ander niveau (bv. op de planken i.p.v. op de klamp),
   dan een opvulklos eronder van dezelfde dikte (berghokdeur-les).
+- [auto] **Wat open moet, kun je vastpakken**: elke deur, deksel, klep, la of draaiend raam heeft een greep,
+  kruk, knop, sluiting of een handgat (greepgat 2× Ø30, ertussen uitzagen) – controle regel 9 (handvat-les).
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames, hoge stellingen, hoogslapers en stapelbedden: korbelen/schoren in beide richtingen

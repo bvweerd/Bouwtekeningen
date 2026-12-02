@@ -171,6 +171,19 @@ export function controleer(res) {
       if (fout) melding('fout', `Controle: scharnieren (${l[0].label}, ${l.length}×, ${g}) liggen niet op één draaias – zelfde vlak en lijn nodig (opvulklos onder het afwijkende scharnier).`);
     }
   }
+  // 9. wat open moet (deur, deksel, klep, la, raam) heeft een greep, kruk, knop of handgat
+  {
+    const BEWEEG = /deur|deksel|klep|\bla\b|lade|vleugel|uitzetraam|openslaand raam|stolp/i, GREEP = /greep|kruk|knop|sluiting|slot|overval|handgat|uitzetter|schuif|grendel/i;
+    const gezienNaam = new Set();
+    for (const g of res.model.bouwGroepen ?? []) {
+      if (!BEWEEG.test(g.naam) || /karm|vast raam|vaste/i.test(g.naam) || gezienNaam.has(g.naam)) continue;
+      const delenG = res.model.delen.slice(g.start, g.eind).filter((d) => d.soort !== 'bekleding');
+      if (!delenG.length) continue;
+      const bij = (p) => delenG.some((d) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= 6));
+      const ok = (res.model.beslagen ?? []).some((e) => GREEP.test(e.label) && bij(e.pos)) || (res.model.gaten ?? []).some((q) => GREEP.test(q.label ?? '') && bij(q.pos));
+      if (!ok) { gezienNaam.add(g.naam); melding('fout', `Controle: ${g.naam} heeft geen greep, knop of handgat (wat open moet, moet je kunnen vastpakken).`); }
+    }
+  }
   // 7. elk onderdeel zit ergens aan vast: schroef/bout erdoor, verlijmd, lijmnaad of (muur)gat
   if (!res.model.afgebroken && delen.length > 1) {
     const vast = new Set(delen.filter((d) => d.verlijmd));

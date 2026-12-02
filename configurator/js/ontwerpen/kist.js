@@ -86,6 +86,8 @@ function bouwKist(p, b, preset) {
     b.begin('Deksel', 'planken op dekselregels (van onderaf geschroefd), scharnieren aan de achterkant');
     for (const x of latX) A.blok('Dekselregel', lat, [x - tla / 2, -latLen / 2, hb - hl], [x + tla / 2, latLen / 2, hb], buiten ? { groepen: groepPaal } : {});
     const dek = laag(A, { naam: 'Dekselplank', maat: p.plank, s: [-L / 2 - ov, L / 2 + ov], r: [-B / 2 - ov, B / 2 + ov], vlak: hb, verdeling: 'gelijk', spleet: gap, label: 'dekselplank–regel', filter: /Dekselregel/, buiten });
+    // greepgat in de voorste dekselplank (2 gaten Ø30, ertussen uitzagen): deksel optillen zonder beslag
+    { const q0 = dek.verdeling[0], yg = (q0.a0 + q0.a1) / 2; for (const dx of [-35, 35]) b.gat({ pos: [dx, yg, hb + t], dir: [0, 0, -1], d: 30, L: t, label: 'greepgat (2× Ø30, ertussen uitzagen)' }); }
     b.eind();
     const wEcht = dek.verdeling[0].a1 - dek.verdeling[0].a0;
     // scharnieren buiten op de achterwand, bovenaan (het andere blad onder het deksel)

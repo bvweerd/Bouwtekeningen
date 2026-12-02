@@ -221,6 +221,7 @@ export const containerberging = { // #26
           for (const [s0, s1] of plankjes(0, Ls, 95, 5)) { const lo = Math.max(s0 + 10, (68 - (ys0 - P0[1])) / ca), hi = Math.min(s1 - 10, (ya - 38 - P0[1]) / ca); if (hi - lo >= 0) for (const sm of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) b.schroef({ vanAchter: true, pos: Q(sm, xk + 11, 22), dir: [0, sa, -ca], door: 22, ontvang: 60, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' }); }
         }
       }
+      for (const dx of [-35, 35]) b.gat({ pos: Q(47.5, (dx0 + dx1) / 2 + dx, 22), dir: nn.map((v) => -v), d: 30, L: 22, label: 'greepgat (2× Ø30, ertussen uitzagen)' });
       for (const x of [dx0 + 80, dx1 - 80]) b.beslag({ id: 'tgangjarn', pos: Q(Ls - 60, x, 22), n: nn, as: d.map((v) => -v), draaias: [1, 0, 0], maat: [200, 40, 3], label: 'T-scharnier', toelichting: 'deksel achteraan op de achterlat/paal' });
       b.eind();
     }

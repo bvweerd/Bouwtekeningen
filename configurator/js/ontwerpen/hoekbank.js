@@ -379,6 +379,7 @@ export const hoekloungebank = {
         if (hi >= lo) for (const x of kl) for (const y of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) schroef(false, [x + 22.5, y, hK - 70], [0, 0, 1], { door: 70, ontvang: tc, inslag: Math.max(9, tc - 6), type: 'konstruktionsskruv5', label: 'klamp–dekselplank (van onderaf)' });
       }
       b.eind();
+      for (const du of [-35, 35]) b.gat({ pos: P(false, D / 2 + du, D + ovC - 45, Hr), dir: [0, 0, -1], d: 30, L: Hr - hK, label: 'greepgat (2× Ø30, ertussen uitzagen)' });
       for (const u of [D / 4, (3 * D) / 4]) b.beslag({ id: 'gangjarn75', pos: P(false, u, -ovC + 40, Hr), n: [0, 0, 1], as: P(false, 0, 1, 0).map((x, i) => x - P(false, 0, 0, 0)[i]), draaias: P(false, 1, 0, 0), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksel kubus, achter' });
       b.infoRegel('Opslagkubus', `${Math.round(D - 2 * tc)} × ${Math.round(D - 2 * tc)} × ${Math.round(hK - 85 - tl)} mm binnen`);
     } else {
