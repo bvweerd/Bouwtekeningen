@@ -124,7 +124,7 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   bouten, niet een lange schroef in de kopse kant van de poot (rugleuning-les).
 - **Kasten als romp**: zijkant begint even laag als de voorkant (onderregel); bodem en bovenblad lopen door; tussen
   de vakken een dichte tussenwand; deuren werken bij elk aantal kolommen (dressoir-les). **Open kast**: bovenin een
-  voorregel tussen de staanders, gelijk met de voorkant; draaglatten 8 mm terug en voor-onder afgeschuind
+  voorregel tussen de staanders, gelijk met de voorkant, per vak aansluitend op staander én tussenwand (tvmeubel-les); draaglatten 8 mm terug en voor-onder afgeschuind
   (nachtkastje-les). Het bovenblad steekt ook vóór opdekdeuren uit.
 - **Wanden zijn dicht tot onder het deksel of dak**: bij een schuine bovenkant loopt de bovenste wandplank schuin
   mee; ventilatie uit de spleten, niet uit een gat onder het deksel (containerberging-les).

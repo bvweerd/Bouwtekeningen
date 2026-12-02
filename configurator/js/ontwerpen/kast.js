@@ -258,7 +258,7 @@ function massiefTussenwanden(c) {
     }
     // bovenkant: hoekbalkjes onder het bovenblad (in de bovenhoek, zoals een kastbouwer dat doet)
     for (const [x1, d] of [[x0 - 45, 1], [x0 + tD, -1]]) for (const [z0, dz] of [[zb - 45, -1]]) {
-      A.blok('Hoekbalkje', '45x45', [x1, yv + 20, z0], [x1 + 45, yA - 20, z0 + 45]);
+      A.blok('Hoekbalkje', '45x45', [x1, yv + (p.deuren ? 20 : 21), z0], [x1 + 45, yA - 20, z0 + 45]);   // open kast: achter de voorregel
       const n = Math.max(2, Math.ceil((yA - yv - 40) / 250));
       for (let i = 0; i < n; i++) {
         const y = yv + 40 + (i * (yA - yv - 80)) / (n - 1);
@@ -284,14 +284,14 @@ function massiefLegplanken(c) {
     // open kast: voorregel boven tussen de staanders, gelijk met de voorkant (verstijft het bovenblad en dekt
     // de draaglatten af); de draaglatten beginnen erachter
     const open = !p.deuren;
-    if (open) A.blok('Voorregel boven', '21x69', [a + (j === 0 ? 0 : 45), yv, zTop - rH], [c2 - (j === k - 1 ? 0 : 45), yv + 21, zTop], { opmerking: 'gelijk met de voorkant van de staanders; van onderaf in het bovenblad geschroefd' });
+    if (open) A.blok('Voorregel boven', '21x69', [a, yv, zTop - rH], [c2, yv + 21, zTop], { opmerking: 'gelijk met de voorkant van de staanders; van onderaf in het bovenblad geschroefd' });
     for (const [x0, sx, aanStaander] of [[a, -1, j === 0], [c2 - 21, 1, j === k - 1]]) if (aanStaander) {
       A.blok('Draaglat', '21x43', [x0, open ? yv + 21 : yv + 5, zTop - 43], [x0 + 21, yA, zTop]);
       for (const y of [yv + pd / 2, ya - pd / 2].filter((y) => y > yv + 13 && y < yA - 8)) A.schroef([sx > 0 ? x0 : x0 + 21, y, zTop - 21.5], [sx, 0, 0], { door: 21, ontvang: ps, inslag: 25, type: 'traskruv', label: 'draaglat–staander (+ lijm)' });
       b.lijmen(1);
     }
     if (p.achterwand) {                                 // achterregel boven (onder het bovenblad) per vak
-      A.blok('Achterregel', '21x69', [a + (j === 0 ? 21 : 45), ya - 21, zTop - rH], [c2 - (j === k - 1 ? 21 : 45), ya, zTop], { opmerking: 'van onderaf in het bovenblad geschroefd' });
+      A.blok('Achterregel', '21x69', [a + (j === 0 ? 21 : 0), ya - 21, zTop - rH], [c2 - (j === k - 1 ? 21 : 0), ya, zTop], { opmerking: 'van onderaf in het bovenblad geschroefd' });
     }
     for (let i = 1; i < R; i++) {
       const z = zPlank(i);
