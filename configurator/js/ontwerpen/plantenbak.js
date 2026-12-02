@@ -22,6 +22,7 @@ export default {
     { id: 'verhoogd', label: 'Verhoogd op poten', groep: 'Afmetingen', type: 'vink', standaard: false },
     { id: 'werkhoogte', label: 'Hoogte bovenkant', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 600, max: 1000, stap: 10, standaard: 800, zichtbaar: (p) => p.verhoogd, hint: 'rugvriendelijk: 750–850' },
     { id: 'afdekrand', label: 'Afdekrand (verstek)', groep: 'Afmetingen', type: 'vink', standaard: true, hint: 'brede rand bovenop: netter, beschermt de kopse kanten, handig om op te zitten' },
+    { id: 'voering', label: 'Voering (EPDM)', groep: 'Afmetingen', type: 'keuze', standaard: 'auto', opties: [{ waarde: 'auto', label: 'automatisch (verhoogd: bak, op de grond: wanden)' }, { waarde: 'bak', label: 'bodem + wanden uit 1 stuk (gaatjes in de bodem)' }, { waarde: 'wanden', label: 'alleen de wanden (bodem open)' }, { waarde: 'geen', label: 'geen' }], hint: 'EPDM-folie uit één stuk, hoeken gevouwen, onder de rand vastgezet: het hout blijft droog' },
     { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
     { id: 'plank', label: 'Planken', groep: 'Materiaal', type: 'keuze', standaard: '28x145', opties: [
       ['28x145', 'trall'], ['28x120', 'trall'], ['34x145', 'trall'], ['22x95', 'trall'], ['45x145', 'regel (zwaar)'], ['22x145', 'baspanel (onbehandeld)'], ['22x120', 'baspanel (onbehandeld)']].map(([m, l]) => ({ waarde: m, label: `${m.replace('x', ' × ')} ${l}` })) },
@@ -151,6 +152,54 @@ export default {
       b.infoRegel('Bodem', `${nLat} latten met ${spleet} mm spleet (afwatering); leg worteldoek erop`);
     }
 
+    // ---- voering: EPDM uit één stuk, hoeken gevouwen (niet geknipt), overlengte over de bovenkant van de wand ----
+    const voering = p.voering === 'auto' || !p.voering ? (p.verhoogd ? 'bak' : 'wanden') : p.voering;
+    if (voering !== 'geen') {
+      const te = 1.2, zb = p.verhoogd ? z0 + 45 + 28 : z0, kl = '#2a2a2a';
+      const vel = (naam, pts, n, as) => b.bekleding({ naam, poly: pts, n, as, t: te, kleur: kl, kg: 0 });
+      // per wand: stukken tussen de palen tegen de wand, en om elke paal heen (binnenvlak + zijvlakken)
+      const wand = (asU, posU, s, palenU) => {
+        // asU: 'x' of 'y' (richting langs de wand); vlak op ± (as loodrecht) = s * binnen
+        const vlak = asU === 'x' ? yi : xi, P = (u, v, z) => (asU === 'x' ? [u, s * v, z] : [s * v, u, z]);
+        const nIn = asU === 'x' ? [0, -s, 0] : [-s, 0, 0], asV = asU === 'x' ? [1, 0, 0] : [0, 1, 0];
+        const pal = [...palenU].sort((a, c) => a[0] - c[0]);
+        for (let i = 0; i + 1 < pal.length; i++) {
+          const u0 = pal[i][1], u1 = pal[i + 1][0];
+          if (u1 - u0 > 2) vel('EPDM-voering', [P(u0, vlak, zb), P(u1, vlak, zb), P(u1, vlak, H), P(u0, vlak, H)], nIn, asV);
+        }
+        for (const [u0, u1] of pal) {
+          vel('EPDM-voering', [P(u0, vlak - pp, zb), P(u1, vlak - pp, zb), P(u1, vlak - pp, H), P(u0, vlak - pp, H)], nIn, asV);
+        }
+        // overlengte over de bovenkant van de wandplanken (onder de afdekrand)
+        vel('EPDM-voering (over de rand)', [P(posU[0], vlak, H), P(posU[1], vlak, H), P(posU[1], vlak + t - 3, H), P(posU[0], vlak + t - 3, H)], [0, 0, 1], asV);
+      };
+      const palenX = [[-xi, -xi + pp], [xi - pp, xi], ...xsMid.map((x) => [x, x + pp])];
+      const palenY = [[-yi, -yi + pp], [yi - pp, yi], ...ysMid.map((y) => [y, y + pp])];
+      for (const s2 of [1, -1]) { wand('x', [-xi, xi], s2, palenX); wand('y', [-yi, yi], s2, palenY); }
+      const over = t - 3 + 20;                                       // over de bovenkant + 20 mm reserve
+      let m2;
+      if (voering === 'bak') {
+        vel('EPDM-voering (bodem)', [[-xi, -yi, zb], [xi, -yi, zb], [xi, yi, zb], [-xi, yi, zb]], [0, 0, 1], [1, 0, 0]);
+        const vL = 2 * xi + 2 * (H - zb + over), vB = 2 * yi + 2 * (H - zb + over);
+        m2 = (vL * vB) / 1e6;
+        for (let x = -xi + 100; x < xi - 50; x += 200) for (let y = -yi + 100; y < yi - 50; y += 200) b.gat({ pos: [x, y, zb + te], dir: [0, 0, -1], d: 10, L: te + 28, label: 'afwateringsgat Ø10 in de EPDM-bodem (tussen de latten)' });
+        b.infoRegel('Voering', `EPDM 1,14 mm uit 1 stuk ${Math.round(vL)} × ${Math.round(vB)} mm: bodem + wanden, hoeken gevouwen (niet knippen), ${Math.round(over)} mm over de bovenkant van de wand; gaatjes Ø10 in de bodem`);
+      } else {
+        const omtrek = 4 * xi + 4 * yi + 150;                         // 150 mm overlap op één hoek
+        m2 = (omtrek * (H - zb + over + 100)) / 1e6;                  // + 100 mm onderaan naar binnen omgevouwen
+        b.infoRegel('Voering', `EPDM 1,14 mm uit 1 strook ${Math.round(omtrek)} × ${Math.round(H - zb + over + 100)} mm rondom de wanden (overlap 150 mm op een hoek), bodem open`);
+      }
+      b.artikel('epdm', Math.ceil(m2 * 10) / 10, 'voering plantenbak, 1 stuk op maat');
+      // pappspik (dakleerspijker, verzinkt, brede kop) om de 150 mm op de bovenkant van de wand, onder de afdekrand;
+      // zonder afdekrand aan de binnenkant 25 mm onder de bovenrand (folie daar strak afsnijden)
+      const omtrekB = 4 * xi + 4 * yi, nSp = Math.ceil(omtrekB / 150);
+      for (const s2 of [1, -1]) {
+        for (const x of [-xi + 75, 0, xi - 75]) b.gat(p.afdekrand ? { pos: [x, s2 * (yi + t / 2), H + te], dir: [0, 0, -1], d: 3, L: 20, label: 'pappspik 2,8 × 20 om de 150 mm (EPDM op de wand, onder de afdekrand)' } : { pos: [x, s2 * (yi - te), H - 25], dir: [0, s2, 0], d: 3, L: 20, label: 'pappspik 2,8 × 20 om de 150 mm (EPDM binnen, 25 onder de rand)' });
+        for (const y of [-yi + 75, yi - 75]) b.gat(p.afdekrand ? { pos: [s2 * (xi + t / 2), y, H + te], dir: [0, 0, -1], d: 3, L: 20, label: 'pappspik 2,8 × 20 om de 150 mm (EPDM op de wand, onder de afdekrand)' } : { pos: [s2 * (xi - te), y, H - 25], dir: [s2, 0, 0], d: 3, L: 20, label: 'pappspik 2,8 × 20 om de 150 mm (EPDM binnen, 25 onder de rand)' });
+      }
+      b.artikel('takpappspik', 1, `± ${nSp} dakleernagels om de 150 mm (EPDM vastzetten)`);
+    }
+
     // ---- gronddruk op de zijplanken ----
     const veld = Math.max(...[-xi + pp, ...xsMid.flatMap((x) => [x, x + pp]), xi - pp].sort((a, c) => a - c).map((x, i, a) => (i ? x - a[i - 1] : 0)));
     const pOnder = 0.5 * 1800 * 9.81 * (hb / 1000) / 1e6; // N/mm² (actieve gronddruk, natte aarde)
@@ -159,7 +208,7 @@ export default {
     const liter = Math.round(((2 * xi) * (2 * yi) * hb) / 1e6);
     b.infoRegel('Buitenmaat (L × B × H)', p.afdekrand ? `${L + 40} × ${B + 40} × ${H + 28} mm (incl. afdekrand)` : `${L} × ${B} × ${H} mm`);
     b.infoRegel('Inhoud', `± ${liter} liter aarde (${(liter / 50).toFixed(0)} zakken van 50 l)`);
-    if (p.materiaal === 'tryck') b.melding('info', 'Tip: bekleed de binnenkant van de zijwanden met plastic folie of worteldoek (niet de bodem): het hout blijft droger en gaat langer mee.');
+    if (voering === 'geen') b.melding('info', 'Tip: kies een EPDM-voering: het hout blijft droger en gaat veel langer mee.');
     if (p.verhoogd && pp < 70) b.melding('let op', 'Verhoogde bak met 45×45 poten: met natte aarde wordt het zwaar – 70×70 of 95×95 is steviger.');
 
     // ---- maten ----
@@ -173,6 +222,9 @@ export default {
     b.stap('Schroef per korte zijde de planken op twee hoekpalen (2 schroeven per plank per paal, voorboren bij de kopse kant).');
     b.stap('Zet de twee korte zijden rechtop en schroef de lange zijplanken eraan. Controleer haaksheid met de diagonalen.');
     if (nLang || nKort) b.stap('Schroef de tussenpalen vast aan de binnenkant van de lange (en brede) zijden.');
+    if (voering !== 'geen') b.stap(voering === 'bak'
+      ? 'Voering: leg de EPDM uit één stuk in de bak, duw hem in de hoeken en vouw de overtollige folie per hoek als een driehoek plat tegen de korte wand (niet knippen). Vouw de overlengte over de bovenkant van de wand en zet hem daar vast met pappspik om de 150 mm. Prik gaatjes Ø10 in de bodem tussen de latten.'
+      : 'Voering: leg de EPDM-strook rondom tegen de wanden (150 mm overlap op een hoek, onderaan 100 mm naar binnen omgevouwen), vouw de overlengte over de bovenkant van de wand en zet hem vast met pappspik om de 150 mm.');
     if (p.afdekrand) b.stap('Zaag de afdekrand met verstekhoeken van 45° (proefhoek eerst), en schroef hem op de palen met 20 mm overstek naar buiten. Rond de randen af.');
     if (p.verhoogd) b.stap('Schroef de bodemregels aan de binnenkant tegen de onderste plank, leg de bodemlatten erop met 10 mm spleet en schroef ze vast. Leg worteldoek op de bodem.');
     else b.stap('Zet de bak op een vlakke ondergrond; tegen woelmuizen eventueel gaas onder de bak.');

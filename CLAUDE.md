@@ -178,6 +178,10 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   ertussen (onder, [midden,] boven), schoren van hoek tot hoek (bouwsteen `schoor`); korbelen haaks op paal én
   balk afgezaagd (schuine-verbinding-les).
 
+- **Plantenbakken krijgen een voering**: EPDM uit één stuk, hoeken gevouwen (niet geknipt), overlengte over de
+  bovenkant van de wand en daar vastgezet met dakleernagels om de 150 mm (onder de afdekrand, boven de grondlijn);
+  verhoogde bak: bodem + wanden met afwateringsgaatjes, op de grond: alleen de wanden (plantenbak-les).
+
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.
 - Typische details van het meubel horen erbij: liggers in een wijnrek,
