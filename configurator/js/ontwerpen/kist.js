@@ -1,7 +1,8 @@
 // Generieke kist met deksel: liggende planken rond hoekpalen, bodem op regels
 // (latten buiten / multiplex binnen), deksel van planken op dwarslatten, scharnieren.
 import { parseMaat } from '../kern/catalogus.js';
-import { assen, laag, paneel } from '../bouwstenen/basis.js';
+import { assen, laag, paneel, verdeling } from '../bouwstenen/basis.js';
+import { deksel, greepgat, scharnier } from '../bouwstenen/deksel.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MATERIAAL_BUITEN = {
@@ -107,15 +108,18 @@ function bouwKist(p, b, preset) {
     const latX = L > (preset.zitten ? 600 : 1000) ? [-dx, 0, dx] : [-dx, dx];
     const latLen = 2 * (yi - 8);
     b.begin('Deksel', 'planken op dekselregels (van onderaf geschroefd), scharnieren aan de achterkant');
-    for (const x of latX) A.blok('Dekselregel', lat, [x - tla / 2, -latLen / 2, hb - hl], [x + tla / 2, latLen / 2, hb], buiten ? { groepen: groepPaal } : {});
-    const dek = laag(A, { naam: 'Dekselplank', maat: p.plank, s: [-L / 2 - ov, L / 2 + ov], r: [-B / 2 - ov, B / 2 + ov], vlak: hb, verdeling: 'gelijk', spleet: gap, label: 'dekselplank–regel', filter: /Dekselregel/, buiten });
+    const planken = verdeling(-B / 2 - ov, B / 2 + ov, w, gap, 'gelijk');
+    deksel(A, {
+      maat: p.plank, s: [-L / 2 - ov, L / 2 + ov], planken, vlak: hb, klampen: latX.map((x) => x - tla / 2), kv: [-latLen / 2, latLen / 2],
+      klampNaam: 'Dekselregel', klampMaat: lat, klampExtra: buiten ? { groepen: groepPaal } : {}, label: 'dekselplank–regel (van onderaf)', buiten, extra: {},
+    });
     // greepgat in de voorste dekselplank (2 gaten Ø30, ertussen uitzagen): deksel optillen zonder beslag
-    { const q0 = dek.verdeling[0], yg = (q0.a0 + q0.a1) / 2; for (const dx of [-35, 35]) b.gat({ pos: [dx, yg, hb + t], dir: [0, 0, -1], d: 30, L: t, label: 'greepgat (2× Ø30, ertussen uitzagen)' }); }
+    greepgat(A, { pos: [0, (planken[0].a0 + planken[0].a1) / 2, hb + t], L: t });
     b.eind();
-    const wEcht = dek.verdeling[0].a1 - dek.verdeling[0].a0;
+    const wEcht = planken[0].a1 - planken[0].a0;
     // scharnieren buiten op de achterwand, bovenaan (het andere blad onder het deksel)
     const xsch = L > 1000 ? [-(L / 2 - 120), 0, L / 2 - 120] : [-(L / 2 - 120), L / 2 - 120];
-    for (const x of xsch) b.beslag({ id: buiten ? 'tgangjarn' : 'gangjarn75', pos: [x, B / 2, hb - (buiten ? 60 : 40)], n: [0, 1, 0], as: [0, 0, 1], draaias: [1, 0, 0], groep: 'deksel', maat: buiten ? [110, 40, 3] : [75, 35, 2], label: buiten ? 'T-scharnier' : 'scharnier 75', toelichting: 'deksel aan de achterwand' });
+    for (const x of xsch) scharnier(b, { soort: buiten ? 'tgangjarn' : 'gangjarn75', pos: [x, B / 2, hb - (buiten ? 60 : 40)], n: [0, 1, 0], as: [0, 0, 1], draaias: [1, 0, 0], groep: 'deksel', toelichting: 'deksel aan de achterwand' });
     // dekselhouder (gasveer/lockstöd) aan beide korte wanden, vóór de achterste hoekpaal: deksel blijft open staan
     // en valt niet dicht (bij kinderkisten soft-close) – zoals bij gekochte kussenboxen
     for (const sx of [1, -1]) b.beslag({ id: 'lockstod', aantal: sx > 0 ? 1 : 0, pos: [sx * xi, yi - pp - 70, hb - 110], n: [-sx, 0, 0], as: [0, 0, 1], maat: [140, 25, 4], label: 'dekselhouder (gasveer)', toelichting: preset.veiligheid ? 'soft-close: deksel valt niet op vingers' : 'houdt het deksel open' });

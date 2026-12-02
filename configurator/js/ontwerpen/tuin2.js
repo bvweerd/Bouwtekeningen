@@ -4,7 +4,8 @@ import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
 import { binnen as binnenDeel } from '../kern/geo.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
-import { schuinVlak } from '../bouwstenen/basis.js';
+import { assen, schuinVlak } from '../bouwstenen/basis.js';
+import { deksel, greepgat } from '../bouwstenen/deksel.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
@@ -62,7 +63,8 @@ export const zandbak = { // #32
     b.lijmen(4);
     // deksel: twee helften, planken over de breedte op twee klampen
     if (p.deksel) {
-      const lp = '34x145', tl = 34, g = 5, zD = Hw + t;
+      const lp = '34x145', g = 5, zD = Hw + t;
+      const A = assen(b, { u: [0, 1, 0], v: [1, 0, 0] });   // u langs de planken (y), v over de breedte van het deksel (x)
       for (const s of [-1, 1]) {
         // deksel ligt op de zitrand maar laat aan de kopse kanten 60 mm rand vrij: zo ligt ook de buitenste
         // plank nog over de klampen (die binnen de rand vallen) en is elke plank vastgeschroefd
@@ -71,16 +73,16 @@ export const zandbak = { // #32
         const pls = s < 0 ? verdeelPlanken(xa, xb, 145, g, 70) : verdeelPlanken(xa, xb, 145, g, 70).map((q) => ({ a0: xa + xb - q.a1, a1: xa + xb - q.a0, rip: q.rip }));
         const cy = [-(Yi - 70), Yi - 70];
         const kx0 = s < 0 ? -Xi + 15 : 20, kx1 = s < 0 ? -20 : Xi - 15;
-        for (const c of cy) b.blok({ naam: 'Dekselklamp', doorsnede: '28x70', min: [kx0, c - 35, Hw], max: [kx1, c + 35, zD] });
-        for (const q of pls) {
-          const x0 = q.a0, bw = q.a1 - q.a0;
-          b.blok({ naam: 'Dekselplank', doorsnede: lp, rip: q.rip, ripSneden: 1, min: [x0, -Yo, zD], max: [x0 + bw, Yo, zD + tl] });
-          const xs = Math.min(Math.max(x0 + bw / 2, kx0 + 12), kx1 - 12);
-          for (const c of cy) if (xs > x0 + 12 && xs < x0 + bw - 12) for (const dy of [-17, 17]) b.schroef({ vanAchter: true, pos: [xs, c + dy, zD + tl], dir: [0, 0, -1], door: tl, ontvang: t, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' });
-        }
+        // klampen plat (28 × 70) onder de planken, binnen de zitrand; planken van onderaf door de klampen geschroefd
+        b.begin('Dekselhelft', 'planken op twee klampen (van onderaf geschroefd); de klampen vallen binnen de zitrand');
+        const { t: tl } = deksel(A, { maat: lp, s: [-Yo, Yo], planken: pls, vlak: zD, klampen: cy.map((c) => c - 35), kv: [kx0, kx1], klampMaat: '28x70', plat: true, buiten: true });
+        // greepgat midden in de binnenste plank (bij de naad tussen de helften): de helft in balans optillen
+        const qi = pls.reduce((a, q) => (Math.abs(q.a0 + q.a1) < Math.abs(a.a0 + a.a1) ? q : a));
+        greepgat(A, { pos: [0, (qi.a0 + qi.a1) / 2, zD + tl], L: tl });
+        b.eind();
         b.buiging({ naam: 'Dekselplank (kind van 25 kg zit erop)', L: 2 * Yi + w, t: tl, w: Math.min(...pls.map((q) => q.a1 - q.a0)), n: 1, P: 250 });
       }
-      b.infoRegel('Deksel', 'twee losse helften; de klampen vallen binnen de zitrand zodat het deksel niet verschuift');
+      b.infoRegel('Deksel', 'twee losse helften met elk een greepgat; de klampen vallen binnen de zitrand zodat het deksel niet verschuift');
       b.melding('info', 'Het deksel is een afdekking, geen speelvloer: niet op staan of springen.');
     }
     b.buiging({ naam: 'Zitrand (volwassene zit erop)', L: 2 * Xi, t: w, w: t, n: 1, P: 100 });
@@ -93,7 +95,7 @@ export const zandbak = { // #32
     b.stap('Schroef de lange wandplanken op de hoekpalen, daarna de korte wanden ertussen. Controleer de diagonalen.');
     b.stap('Graaf de bak 3–5 cm in, leg worteldoek en zet de bak waterpas.');
     b.stap('Schroef de zitrand op wanden en palen (verstekken eerst passen), rond alle randen af en schuur splintervrij.');
-    if (p.deksel) b.stap('Bouw de twee dekselhelften: planken op twee klampen (klampen binnen de zitrand), randen afronden.');
+    if (p.deksel) b.stap('Bouw de twee dekselhelften: planken op twee klampen (klampen binnen de zitrand), van onderaf door de klampen geschroefd: geen schroefkoppen bovenop. Randen afronden.');
   },
 };
 

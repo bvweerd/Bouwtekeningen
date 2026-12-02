@@ -14,7 +14,7 @@ import { schroefType } from './parameters.js';
  *   - de klampen lopen langs v over kv = [k0, k1], met hun bovenkant in z = vlak; `klampen` = u van de linkerkant
  *     van elke klamp. Staand (standaard): breedte = dikte van klampMaat, hoogte = breedte; `plat`: andersom.
  * Bevestiging: per plank per klamp 2 schroeven van onderaf door de klamp, 12 mm binnen de overlap (1 in het midden
- * als de overlap smaller is dan 40 mm); de punt blijft 6 mm onder het zitvlak, schroefsoort naar de lengte.
+ * als de overlap smaller is dan 40 mm: dan 2 naast elkaar op een klamp van ≥ 40 breed); de punt blijft 6 mm onder het zitvlak, schroefsoort naar de lengte.
  *   deksel(A, { maat: '28x145', s: [0, 900], planken, vlak: 430, klampen: [60, 795], kv: [20, 480] })
  * Geeft { planken: Deel[], klampen: Deel[], t } terug (t = plankdikte).
  */
@@ -31,8 +31,10 @@ export function deksel(A, {
     pl.push(A.blok(naam, maat, [s0, q.a0, vlak], [s1, q.a1, vlak + t], { rip: q.rip, ripSneden: 1, ...extra }));
     const lo = Math.max(q.a0, k0) + 12, hi = Math.min(q.a1, k1) - 12;
     const inslag = Math.max(9, t - 6);
-    if (hi >= lo) for (const u of klampen) for (const v of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) {
-      A.schroef([u + kb / 2, v, vlak - kh], [0, 0, 1], { door: kh, ontvang: t, inslag, type: schroefType(kh + inslag, buiten), label });
+    // twee rijen over de breedte van de plank; past er maar één, dan twee schroeven naast elkaar als de klamp breed genoeg is
+    const rijen = hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2], naast = rijen.length === 1 && kb >= 40 ? [-12, 12] : [0];
+    if (hi >= lo) for (const u of klampen) for (const v of rijen) for (const du of naast) {
+      A.schroef([u + kb / 2 + du, v, vlak - kh], [0, 0, 1], { door: kh, ontvang: t, inslag, type: schroefType(kh + inslag, buiten), label });
     }
   }
   return { planken: pl, klampen: kl, t };
