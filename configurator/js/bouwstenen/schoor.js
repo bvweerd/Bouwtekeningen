@@ -12,7 +12,7 @@ import { parseMaat } from '../kern/catalogus.js';
  *   vlak: v van de achterkant van de schoor (hij wordt in +v geëxtrudeerd); maat: doorsnede (bv. '22x95')
  * Geeft { deel, hart(u) → v } terug (hart: hartlijn, voor de schroefposities).
  */
-export function schoor(A, { naam = 'Schoor', maat, u0, v0, u1, v1, vlak = 0, opmerking, extra = {} }) {
+export function schoor(A, { naam = 'Schoor', maat, u0, v0, u1, v1, vlak = 0, opmerking = undefined, extra = {} }) {
   const { t, w } = parseMaat(maat);
   const L = Math.hypot(u1 - u0, v1 - v0), d = [(u1 - u0) / L, (v1 - v0) / L], m = [-d[1], d[0]], e = 2 * w;
   const P = (p, s, r) => [p[0] + d[0] * s + m[0] * r, p[1] + d[1] * s + m[1] * r];
