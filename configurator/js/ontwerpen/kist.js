@@ -1,6 +1,6 @@
 // Generieke kist met deksel: liggende planken rond hoekpalen, bodem op regels
 // (latten buiten / multiplex binnen), deksel van planken op dwarslatten, scharnieren.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { assen, laag, paneel } from '../bouwstenen/basis.js';
 
 const MATERIAAL_BUITEN = {

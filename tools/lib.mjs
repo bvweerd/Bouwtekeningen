@@ -8,7 +8,7 @@ import yaml from 'js-yaml';
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 
-const { Catalogus } = await imp('configurator/js/catalogus.js');
+const { Catalogus } = await imp('configurator/js/kern/catalogus.js');
 const { bereken, standaardParams } = await imp('configurator/js/bereken.js');
 export const { ontwerpen } = await imp('configurator/js/ontwerpen/index.js');
 export { standaardParams };

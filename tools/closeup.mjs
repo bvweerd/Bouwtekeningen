@@ -4,7 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { zoek, draai, ROOT } from './lib.mjs';
-const { alleVormen } = await import('../configurator/js/model.js');
+const { alleVormen } = await import('../configurator/js/kern/model.js');
 import { startBrowser, leesParams } from './server.mjs';
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 

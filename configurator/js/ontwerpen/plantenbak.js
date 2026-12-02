@@ -2,7 +2,7 @@
 // tussenpalen bij lange zijden, optioneel verhoogd op poten met latten-bodem.
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },

@@ -5,7 +5,7 @@
 //  - rugdeel: twee rugregels 45x70 met latten, scharnierend op een slotbout door zijbalk + vulklos
 //  - steunbeugel: twee armen 45x45 met een dwarsregel, scharnierend aan de zijbalk; de dwarsregel
 //    valt achter een nokklos onder de rugregels (standen 20°, 40°, 60°); plat: beugel ligt op de grond
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { verdeling } from '../bouwstenen/basis.js';
 import { rad } from '../kern/geo.js';
 

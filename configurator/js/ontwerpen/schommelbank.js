@@ -2,7 +2,7 @@
 // rugleuning aan kettingen (oogbouten + karabijnhaken).
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 
 const MATERIAAL = {

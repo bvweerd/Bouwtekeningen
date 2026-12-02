@@ -5,7 +5,7 @@
 //  - zitplanken op de zitregels, rugplanken in het schuine vlak van de achterpoten
 //  - langsregels onder de zitting (voor/achter) en een lage regel tussen de voorpoten
 //  - optioneel armleuningen op verlengde voorpoten
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { rad, norm } from '../kern/geo.js';
 

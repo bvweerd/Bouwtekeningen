@@ -1,5 +1,5 @@
 // Koppelt een ontwerp + parameters aan model, lijsten, controle en kosten.
-import { Bouwer, alleVormen } from './model.js';
+import { Bouwer, alleVormen } from './kern/model.js';
 import { grenzen } from './kern/geo.js';
 import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten, parseVoorraad } from './lijsten.js';
 import { controleer, lijmnaden } from './analyse/controle.js';
@@ -14,7 +14,7 @@ export function standaardParams(ontwerp) {
 /**
  * @param {import('./typen').Ontwerp} ontwerp
  * @param {Record<string, any>} params   instellingen (ontbrekende krijgen de standaardwaarde)
- * @param {import('./catalogus.js').Catalogus} cat
+ * @param {import('./kern/catalogus.js').Catalogus} cat
  * @param {object} [opties]
  * @param {string} [opties.voorraad]  tekst met eigen reststukken, bv. "45x95 1200, 800"
  * @param {any} [opties.verkoop]   {uurtarief, opslag, slijtage, efficientie} (zie verkoop.js)

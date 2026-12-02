@@ -9,7 +9,7 @@
 // Assen: de hoek van de rugwanden ligt in de oorsprong; kant A loopt naar −x en zit naar voren (−y),
 // kant B loopt naar −y en zit naar links (−x). Per kant wordt gebouwd in (u, v): u langs de kant,
 // v = diepte vanaf de achterkant; voor B zijn u en v verwisseld.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { binnen } from '../kern/geo.js';
 import { norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';

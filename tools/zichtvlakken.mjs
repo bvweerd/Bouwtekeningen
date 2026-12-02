@@ -4,7 +4,7 @@
 //   node tools/zichtvlakken.mjs [id …]          afwijkingen + per ontwerp de namen met een zichtvlak
 //   node tools/zichtvlakken.mjs --afwijkingen   alleen de afwijkingen (exitcode 0; informatief)
 import { ontwerpen, zoek, draai } from './lib.mjs';
-const { zichtUitNaam, houtDelen } = await import('../configurator/js/model.js');
+const { zichtUitNaam, houtDelen } = await import('../configurator/js/kern/model.js');
 
 const args = process.argv.slice(2);
 const alleenAfw = args.includes('--afwijkingen');

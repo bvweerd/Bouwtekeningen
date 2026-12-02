@@ -3,7 +3,7 @@
 //  - verbergSchroeven: geen schroefkoppen in zichtvlakken (omdraaien, klos of pocket hole).
 
 import { dot, sub, add, mul, cross, norm, len, binnen, doordringing } from '../kern/geo.js';
-import { houtDelen } from '../model.js';
+import { houtDelen } from '../kern/model.js';
 
 /**
  * Regel 6 automatisch toepassen: elke kruising waar een plank ≥ 70 mm breed met maar

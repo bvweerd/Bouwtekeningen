@@ -1,7 +1,7 @@
 // Wijnrek: twee ladderframes (staanders + regels voor en achter). Per rij liggen
 // liggers in de diepte op de regels; elke fles ligt tussen twee liggers (geen
 // inkepingen nodig) en de liggers houden de flessen ook uit elkaar. Bovenblad van planken.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 
 const FLES = { d: 82, lengte: 300, kg: 1.5 };
 

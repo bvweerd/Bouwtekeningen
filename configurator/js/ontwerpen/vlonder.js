@@ -1,5 +1,5 @@
 // Vlonder / douchemat / plantenvlonder: latten op 2–4 onderregels.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 
 function maakVlonder(preset) {
   const s = preset.std, buiten = !!preset.buiten;

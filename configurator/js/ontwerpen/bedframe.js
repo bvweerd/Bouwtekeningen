@@ -2,7 +2,7 @@
 // middenbalk met middenpoten, latregels aan de binnenkant, latten 34×70,
 // optioneel hoofdeinde van verticale planken op verlengde hoofdpoten.
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 
 export default {

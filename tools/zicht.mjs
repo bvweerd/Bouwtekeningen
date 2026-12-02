@@ -2,7 +2,7 @@
 // bovenkant van de omhullende doos) – kandidaten voor hoekklossen / van binnenuit schroeven.
 //   node tools/zicht.mjs [id …]
 import { ontwerpen, zoek, draai } from './lib.mjs';
-const { alleVormen } = await import('../configurator/js/model.js');
+const { alleVormen } = await import('../configurator/js/kern/model.js');
 // bewust toegestaan (met reden): muurkant, bovenkant boven ooghoogte, werkplaatsgereedschap
 const TOEGESTAAN = [
   [/van achteren|achteren\)|ophanglat–achterkant|muurdeel/, 'muurkant: na ophangen onzichtbaar'],

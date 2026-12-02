@@ -224,5 +224,5 @@ export interface Ontwerp {
   parameters: ParameterDef[];
   groepen(p: Record<string, any>): string[];
   bevMat?(p: Record<string, any>): string;
-  bouw(p: Record<string, any>, b: import('./model.js').Bouwer): void;
+  bouw(p: Record<string, any>, b: import('./kern/model.js').Bouwer): void;
 }

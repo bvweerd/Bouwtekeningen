@@ -1,11 +1,11 @@
 // Stabiliteit na de opbouw: gewicht van het meubel en de kantelgevallen die het ontwerp met b.kantel() opgaf.
 import { volume } from '../kern/geo.js';
-import { isHout, alleVormen } from '../model.js';
+import { isHout, alleVormen } from '../kern/model.js';
 
 /**
  * Gewicht in kg: hout en plaat als volume × dichtheid uit de catalogus; bekleding met haar eigen gewicht (shingles,
  * glas, kussens), ijzerwaren verwaarloosbaar.
- * @param {import('../model.js').Bouwer} model
+ * @param {import('../kern/model.js').Bouwer} model
  */
 export function gewicht(model) {
   return alleVormen(model).reduce((t, d) => (isHout(d) ? t + volume(d) * 1e-9 * model.cat.dichtheid(d.groep) : t + (d.kg ?? 0)), 0);
@@ -13,7 +13,7 @@ export function gewicht(model) {
 
 /**
  * Kantelgevallen toetsen: G · armGewicht ≥ 1,5 · P · armLast. Meldt een fout onder 1 en een waarschuwing onder 1,5.
- * @param {import('../model.js').Bouwer} model
+ * @param {import('../kern/model.js').Bouwer} model
  * @param {number} kg  gewicht van het meubel
  */
 export function toetsKantelen(model, kg) {

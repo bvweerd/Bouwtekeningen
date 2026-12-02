@@ -1,5 +1,5 @@
 // Werkplaats: zaagbok (schragen-paar).
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 
 export const zaagbok = { // #29 / #83

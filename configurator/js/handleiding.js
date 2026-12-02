@@ -6,7 +6,7 @@
 //    positienummer) en de bevestigingsmiddelen van die stap met aantallen.
 import { dot, sub, add, mul, binnen as binnenGeo } from './kern/geo.js';
 import { VIEWS, tekenVolgorde } from './tekening2d.js';
-import { isHout, houtDelen, beslagDelen, alleVormen } from './model.js';
+import { isHout, houtDelen, beslagDelen, alleVormen } from './kern/model.js';
 
 const W = 210, H = 297, MAX_STAPPEN = 14;
 const FONT = "font-family='Helvetica, Arial, sans-serif'";

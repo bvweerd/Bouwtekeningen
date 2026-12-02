@@ -3,7 +3,7 @@
 //    planken (los of verlijmd), achterwand en evt. zijkanten van verticale planken.
 //  - plaat: limfog/multiplex met doorlopende legplanken, tussenwanden, achterwand
 //    (multiplex 12), plint of poten. Pocket holes, onzichtbaar.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { assen, laag, paneel, hoekklos, verdeling } from '../bouwstenen/basis.js';
 
 const PLAAT = {

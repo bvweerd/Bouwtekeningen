@@ -3,7 +3,7 @@
 //    poten 45x95 ertegen (2 slotbouten per poot)
 //  - zitplanken evenwijdig aan de zijden, beide uiteinden 30° verstek; de verstekken van twee
 //    segmenten vallen samen op de regel; van onderaf door de regel geschroefd
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { verdeling } from '../bouwstenen/basis.js';
 import { rad } from '../kern/geo.js';
 

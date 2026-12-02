@@ -14,11 +14,12 @@ const JS = path.join(ROOT, 'configurator', 'js');
 
 /** Laag per map of bestand (relatief aan configurator/js). Lager getal = dieper. */
 const LAGEN = [
-  ['kern/', 0, 'kern'],
-  ['catalogus.js', 1, 'catalogus'],
+  // eerst de losse bestanden in kern/, dan de rest van de map (de eerste treffer telt)
+  ['kern/catalogus.js', 1, 'catalogus'],
   ['valuta.js', 1, 'catalogus'],
-  ['model.js', 2, 'model'],
-  ['beslagvorm.js', 2, 'model'],
+  ['kern/model.js', 2, 'model'],
+  ['kern/beslagvorm.js', 2, 'model'],
+  ['kern/', 0, 'kern'],
   ['bouwstenen/', 3, 'bouwstenen'],
   ['ontwerpen/', 4, 'ontwerpen'],
   ['controle.js', 5, 'analyse'],

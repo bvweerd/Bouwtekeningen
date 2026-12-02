@@ -1,7 +1,7 @@
 // Tuinconstructies: fietsenrek, houtopslag (vedförråd), pergola, vogelhuisje.
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { druiprand } from '../bouwstenen/dak.js';
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 

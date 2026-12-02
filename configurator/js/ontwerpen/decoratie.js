@@ -1,5 +1,5 @@
 // Decoratie: fotolijst (verstek 45°) en houten kerstboom.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 
 export const fotolijst = { // #57
   id: 'fotolijst', naam: 'Fotolijst / spiegellijst', sv: 'Tavelram', categorie: 'Seizoen & decoratie', buiten: false,

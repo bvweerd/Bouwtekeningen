@@ -1,6 +1,6 @@
 // Generieke stelling: zijframes (2 staanders + dwarsregels per legbord), legborden
 // van planken, langsregels achter tegen scheeftrekken, middenframe bij lange stellingen.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 
 const MAT_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

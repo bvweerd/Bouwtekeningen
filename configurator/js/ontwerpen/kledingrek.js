@@ -1,6 +1,6 @@
 // Kledingrek (open garderobe): twee T-vormige zijframes (staander + voetbalk),
 // rondhouten roede bovenaan, onderplank voor schoenen/manden op twee langsregels.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { norm } from '../kern/geo.js';
 
 export default {

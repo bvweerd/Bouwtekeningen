@@ -1,7 +1,7 @@
 // Generieke tafel / kruk / bank zonder rug: vier poten, zarge met hoekklossen,
 // blad (plaat, losse planken of verlijmd), optioneel onderplank.
 // maakTafel(preset) levert een volledig ontwerp-object op.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { binnen } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { bladParameters, bladDikte, bouwBlad } from '../bouwstenen/blad.js';

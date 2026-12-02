@@ -1,6 +1,6 @@
 // Wandmeubels: wandplank met houten consoles, kruidenrek / wandrek.
 // Muur ligt op y = 0, het meubel steekt uit naar -y.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { norm } from '../kern/geo.js';
 
 export const wandplank = { // #47

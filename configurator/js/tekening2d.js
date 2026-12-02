@@ -21,7 +21,7 @@ const f = (x) => (Math.round(x * 100) / 100).toString();
 const nl = (x) => String(x).replace('.', ',');
 const rnd = (x) => Math.round(x);
 import { geld as kr } from './valuta.js';
-import { isHout, alleVormen, inVolgorde } from './model.js';
+import { isHout, alleVormen, inVolgorde } from './kern/model.js';
 
 function txt(x, y, s, { size = 2.8, anchor = 'start', weight = 'normal', rot = 0, fill = '#111' } = {}) {
   const tr = rot ? ` transform='rotate(${rot} ${f(x)} ${f(y)})'` : '';

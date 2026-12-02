@@ -13,7 +13,7 @@
 //  9. wat open moet heeft een greep; 10. ijzerwaren steken niet buiten het meubel uit
 
 import { dot, sub, add, mul, len, binnen, omhullende, doordringing } from '../kern/geo.js';
-import { delenVan, houtDelen, overigeVormen } from '../model.js';
+import { delenVan, houtDelen, overigeVormen } from '../kern/model.js';
 
 function bboxOverlap(a, b, marge = 1) {
   const bb = omhullende;

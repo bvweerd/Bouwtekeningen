@@ -2,7 +2,7 @@
 // De onderdelen: staat.js (toestand, opslag, adresbalk), formulier.js, tabs/*.js (res → html),
 // downloads.js, afgeleid.js (zuivere afleidingen: restwaarde, CSV).
 import yaml from 'js-yaml';
-import { Catalogus } from '../catalogus.js';
+import { Catalogus } from '../kern/catalogus.js';
 import { ontwerpen, CATEGORIEEN } from '../ontwerpen/index.js';
 import { bereken, standaardParams } from '../bereken.js';
 import { maakTekeningen } from '../tekening2d.js';

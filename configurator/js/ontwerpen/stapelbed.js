@@ -5,7 +5,7 @@
 //    bovenkant ≥ 160 mm boven de matras, openingen ≤ 75 mm, kopschotten dicht
 //  - ladder met sporten op klosjes, aan de buitenkant van de zijbalk(en)
 //  - korbelen onder het bovenbed in de lengte; hoogslaper ook in de breedte
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos, verdeling } from '../bouwstenen/basis.js';
 
 export default {

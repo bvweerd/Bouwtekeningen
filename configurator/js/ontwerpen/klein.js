@@ -2,7 +2,7 @@
 // laarzen-/handschoendroogrek, gereedschapswand, adventskandelaar, kerststal,
 // midzomerstang. Wandmodellen: muur op y = 0, het meubel steekt uit naar −y.
 import { binnen } from '../kern/geo.js';
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 
 const plankjes = (a0, a1, w, g) => {                    // verdeel a0..a1 over planken van max. w breed

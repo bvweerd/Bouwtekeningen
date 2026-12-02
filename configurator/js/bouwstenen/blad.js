@@ -1,6 +1,6 @@
 // Gedeeld onderdeel: tafelblad / zitting als plaat, losse planken of zelf
 // verlijmde planken. Bruikbaar in elk ontwerp.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 
 const r0 = (x) => Math.round(x);
 

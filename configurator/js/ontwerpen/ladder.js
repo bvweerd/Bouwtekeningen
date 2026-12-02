@@ -1,7 +1,7 @@
 // Leunende ladder tegen de muur: twee schuine stijlen (parallellogram), met
 // horizontale legplanken op klosjes (ladderrek, plantentrap) of sporten van rondhout
 // (handdoekenladder). Bovenregel achter voor stijfheid, bovenkant aan de muur zetten.
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 
 const MAT_BUITEN = {

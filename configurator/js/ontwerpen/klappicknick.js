@@ -5,7 +5,7 @@
 //    draait. Het draaipunt is zo gekozen dat één rotatie (105°) het blad van de tafelstand (horizontaal,
 //    tot het midden) naar de bankstand brengt (rug 15° naar achter, achter de zitting)
 //  - aanslagklossen op voor- en achterpoot: de arm rust er in beide standen op
-import { parseMaat } from '../catalogus.js';
+import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { rad } from '../kern/geo.js';
 
