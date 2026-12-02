@@ -50,7 +50,7 @@ export function ringbalken(c) {
   let xKop = null;
   if (schuur) {
     xKop = schuur.kant === 'links' ? schuur.xp + P - RBT : schuur.xp;   // gelijk met de kant van het open deel
-    if (!(wing && Math.abs(wing.xj - schuur.xp) < 1 && false)) ringY('Kopbalk tussenwand', xKop, RBT, D - RBT, [110, D - 110]);
+    ringY('Kopbalk tussenwand', xKop, RBT, D - RBT, [110, D - 110]);
   }
   c.xKop = xKop;
   // hoekijzers aan de binnenkant van de ringbalk op de tussenpalen
@@ -63,7 +63,7 @@ export function ringbalken(c) {
   if (wing) {
     const { xa, xb, L2 } = wing;
     ringX('Ringbalk vleugel', -L2, xa - ov, xb + ov, wingX);
-    const ysW = naarCentrum(wingY.filter((y) => y < -1)).map((y) => y);
+    const ysW = naarCentrum(wingY.filter((y) => y < -1));
     for (const [naam, x0] of [['Zijbalk vleugel links', xa], ['Zijbalk vleugel rechts', xb - RBT]]) {
       ringY(naam, x0, -L2 + RBT, 0, ysW.map((y) => (y < -L2 + P ? -L2 + 110 : y)));
       const opPaal = jSchuif < 0 && Math.abs((x0 === xa ? xa : xb - P) - wing.xj) < 1;

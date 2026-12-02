@@ -145,7 +145,7 @@ export function bouwBank(b, p) {
   // ---- rugplanken in het schuine vlak (voorvlak achterpoten) ----
   const d = [0, sb, cb];                                // omhoog langs de rug
   const nVoor = [0, -cb, sb];                           // normaal naar voren
-  const sStart = (40 + 0) / cb;                         // 40 mm boven de zitting beginnen
+  const sStart = 40 / cb;                         // 40 mm boven de zitting beginnen
   const z0 = Hs;
   // hoekbalkje langs de binnenkant van elke rugstijl, voorkant gelijk met de rugstijl (in het vlak achter de planken)
   const AR = assen(b, { o: [0, voorvlak(z0), z0], u: d, v: [1, 0, 0], w: nVoor });   // u langs de rug, w naar voren

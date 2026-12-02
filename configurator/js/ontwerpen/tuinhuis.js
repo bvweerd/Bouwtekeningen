@@ -7,15 +7,15 @@
 //    spikplåt op de nok; råspont, onderlaag + shingles, druiprand, windveren en boeiboord
 //  - gevel: liggende ytterpanel 22 × 95 (messing en groef: één schroef per regel), hoekplanken op de hoeken;
 //    de zijgevels lopen door tot onder het dak (gevelregels onder de eindspanten)
-import { assen, verdeling, knip, onderdeelOp } from '../bouwstenen/basis.js';
+import { assen, verdeling, knip, onderdeelOp, schuinVlak } from '../bouwstenen/basis.js';
 import { verplaatst } from '../bouwstenen/verplaats.js';
 import { bouwDeur } from '../bouwstenen/deur.js';
 import { bouwRaam, glasParameter } from '../bouwstenen/raam.js';
 import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
+import { kskr } from '../bouwstenen/balk.js';
 
-const kskr = (L) => (L <= 120 ? 'konstruktionsskruv5' : L <= 200 ? 'konstruktionsskruv6' : 'konstruktionsskruv8');
 // posities (ondergrens) van regels/balken van breedte w tussen a0 en a1, h.o.h. hoogstens c, eerste en laatste aan de rand
 const hoh = (a0, a1, w, c = 600) => { const n = Math.max(1, Math.ceil((a1 - a0 - w) / c - 1e-9)), s = (a1 - a0 - w) / n; return Array.from({ length: n + 1 }, (_, i) => a0 + i * s); };
 const modul = (a, c) => Array.from({ length: c - a + 1 }, (_, i) => a + i).map((m) => ({ waarde: String(m), label: `M${m} (${m * 100} mm)` }));
@@ -221,11 +221,11 @@ function spanten(c) {
     b.begin('Spant', 'twee sparren met een bindbalk ernaast (slotbouten), spikplåt op de nok');
     for (const s of [-1, 1]) {
       const P = (y, z) => [xs, y, z];
-      b.deel({ naam: 'Spar', doorsnede: `45x${hS}`, ...KV, poly: [P(s * yE, zU(yE)), P(0, zU(0)), P(0, zR(0)), P(s * yE, zR(yE))].map((q) => q), n: [1, 0, 0], as: norm([0, -s * ca, sa]), lengte: yE / ca + hS * ta, hoekA: p.dakhelling, hoekB: 90 - p.dakhelling, opmerking: 'beide uiteinden loodrecht (verticaal in het werk); sparvoet op de bovenregel' });
+      b.deel({ naam: 'Spar', doorsnede: `45x${hS}`, ...KV, poly: [P(s * yE, zU(yE)), P(0, zU(0)), P(0, zR(0)), P(s * yE, zR(yE))], n: [1, 0, 0], as: norm([0, -s * ca, sa]), lengte: yE / ca + hS * ta, hoekA: p.dakhelling, hoekB: 90 - p.dakhelling, opmerking: 'beide uiteinden loodrecht (verticaal in het werk); sparvoet op de bovenregel' });
     }
     b.blok({ naam: 'Bindbalk', doorsnede: '45x145', ...KV, min: [xb, -yw, zTop], max: [xb + ts, yw, zTop + 145] });
     for (const s of [-1, 1]) {
-      for (const dy of [60, 160]) { const y = s * (yw - dy), zc = Math.min(zTop + 110, (zU(y) + zTop + 145) / 2 + 15); b.bout({ pos: [eind === 1 ? xs - ts : xs, y, Math.max(zc, zU(y) + 30)], dir: [eind === 1 ? 1 : 1, 0, 0], klem: 90, d: 10, label: 'spar–bindbalk (slotbout)' }); }
+      for (const dy of [60, 160]) { const y = s * (yw - dy), zc = Math.min(zTop + 110, (zU(y) + zTop + 145) / 2 + 15); b.bout({ pos: [eind === 1 ? xs - ts : xs, y, Math.max(zc, zU(y) + 30)], dir: [1, 0, 0], klem: 90, d: 10, label: 'spar–bindbalk (slotbout)' }); }
       for (const dx of [12, 33]) b.schroef({ pos: [xb + dx, s * (yw - 47.5), zTop + 145], dir: [0, 0, -1], door: 145, ontvang: 45, inslag: 40, type: 'konstruktionsskruv8', label: 'bindbalk–bovenregel' });
     }
     for (const sxp of [-1, 1]) b.beslag({ id: 'spikplat', pos: [sxp < 0 ? xs : xs + ts, 0, (zU(0) + zR(0)) / 2], n: [sxp, 0, 0], as: [0, 1, 0], maat: [160, 100, 1.5], label: 'spikplåt (nok)', toelichting: 'sparren op de nok, aan beide kanten' });
@@ -256,7 +256,7 @@ function dak(c) {
   const xD0 = -X - 30, xD1 = X + 30, Lsl = yE / ca;           // råspont langs x; helling-lengte nok → eind
   for (const s of [-1, 1]) {
     const d = [0, s * ca, -sa], nD = [0, s * sa, ca];
-    const Q = (u, x, h = 0) => [x, s * u * ca + nD[1] * h, zR(0) - u * sa + nD[2] * h];
+    const Q = schuinVlak([0, 0, zR(0)], d, nD);
     dakbeschot(b, Q, { rijen: verdeling(0, Lsl, 95, 0, 'vol'), x0: xD0, x1: xD1, n: nD, deel: { naam: 'Dakbeschot (råspont)', doorsnede: '20x95', ...PANEL, werkt: true, opmerking: 'messing en groef' },
       bevestig: (um) => { for (const xs of xSp) b.schroef({ pos: Q(um, xs + 22.5, 20), dir: nD.map((v) => -v), door: 20, ontvang: hS, inslag: 40, type: 'trallskruv', label: 'råspont–spar' }); } });
     dakbedekking(b, Q, { soort: 'shingles', s0: -30, s1: Lsl + 10, x0: xD0 - 10, x1: xD1 + 10, h: 20, n: nD, kg: ((xD1 - xD0) * Lsl * 12) / 1e6 });
@@ -376,7 +376,7 @@ function sterkteEnInfo(c) {
   b.buiging({ naam: 'Overligger deur (dak + sneeuw)', L: dB + 2 * ts, t: 145, w: 2 * ts, n: 1, P: 0.625 * 2.5e-3 * (Y + ov) * (dB + 2 * ts) });
   const m2 = (L * D) / 1e6;
   if (m2 > 15) b.melding('let op', `Bebouwde oppervlakte ${m2.toFixed(1).replace('.', ',')} m²: groter dan 15 m² is geen friggebod meer – bouwvergunning (bygglov) nodig.`);
-  if (zNok > 3000 + 0) b.melding('let op', `Nokhoogte ${Math.round(zNok)} mm boven de grond: een friggebod mag maximaal 3,0 m hoog zijn.`);
+  if (zNok > 3000) b.melding('let op', `Nokhoogte ${Math.round(zNok)} mm boven de grond: een friggebod mag maximaal 3,0 m hoog zijn.`);
   b.melding('info', 'Friggebod: tot 15 m² en 3,0 m nokhoogte zonder bouwvergunning; minstens 4,5 m van de perceelgrens (dichterbij alleen met toestemming van de buren). Meld het bouwwerk bij de gemeente als dat in jouw gemeente vereist is.');
   b.infoRegel('Buitenmaat', `${L} × ${D} mm (${m2.toFixed(1).replace('.', ',')} m²), nok op ${Math.round(zNok)} mm`);
   b.infoRegel('Wanden', `regelwerk 45 × 95 h.o.h. 600, wandhoogte ${p.wandhoogte} mm, liggende ytterpanel 22 × 95`);

@@ -211,7 +211,7 @@ function zijRaam(c, s, { y0, y1, z0, z1 }) {
     L([xl, gy0 + 44, gz1 - 44], [xl + 12, gy1 - 44, gz1], { pos: [xl + 6, (gy0 + gy1) / 2, gz1 - 44], dir: [0, 0, 1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
   }
   const xw = s > 0 ? X + 25 : -X - 25;
-  b.bekleding({ naam: 'Waterslag', poly: [[xw, y0 - 20, kz0 + 5], [xw, y1 + 20, kz0 + 5], [xw + s * 40, y1 + 20, kz0 - 10], [xw + s * 40, y0 - 20, kz0 - 10]].map((q) => q), n: [0, 0, 1], as: [0, 1, 0], t: 1, kleur: '#4d4d4d', kg: 0.5 });
+  b.bekleding({ naam: 'Waterslag', poly: [[xw, y0 - 20, kz0 + 5], [xw, y1 + 20, kz0 + 5], [xw + s * 40, y1 + 20, kz0 - 10], [xw + s * 40, y0 - 20, kz0 - 10]], n: [0, 0, 1], as: [0, 1, 0], t: 1, kleur: '#4d4d4d', kg: 0.5 });
   b.artikel('fonsterbleck', Math.ceil((y1 - y0 + 40) / 100) / 10, 'waterslag onder het raam');
   b.eind();
 }
@@ -364,7 +364,7 @@ function sterkteEnInfo(c) {
   const q = 2.5e-3 * ((yAch - yf) / 2) * 1.5;          // N/mm
   b.buiging({ naam: 'Deurbalk (sneeuw 2,5 kN/m²)', L: oMax + 45, t: hDb, w: 45, n: 1, P: 0.625 * q * (oMax + 45) });
   const veld = (B - 45) / nV;
-  b.buiging({ naam: 'Dakbeschot råspont (sneeuw + persoon bij onderhoud)', L: veld, t: 20, w: 95, n: 1, P: 0.625 * 2.5e-3 * 95 * veld * 1.5 + 0 });
+  b.buiging({ naam: 'Dakbeschot råspont (sneeuw + persoon bij onderhoud)', L: veld, t: 20, w: 95, n: 1, P: 0.625 * 2.5e-3 * 95 * veld * 1.5 });
   // aan de gevel: hoekijzers aan de achterkant van beide zijwanden, hoog en laag (met pluggen in de gevel)
   for (const s of [1, -1]) for (const z of [zV + 250, zB - 250]) b.hoekijzer({ c: [s * (X + 22), yAch, z], nA: [s, 0, 0], nB: [0, -1, 0], toelichting: 'berghok aan de gevel zetten, met pluggen' });
   b.melding('let op', 'Zet het berghok vast aan de gevel (hoekijzers met pluggen) – het is hoog en ondiep, wind kan het omduwen.');

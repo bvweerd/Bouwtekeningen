@@ -139,7 +139,7 @@ export function uitzetramen(c) {
 /** Kanaalplaat op dak en langswanden, nokprofiel en de plaatartikelen. */
 export function beplating(c) {
   const { b, L, B, H, ca, yr, Ztop, zt, nV, cs, ramen, P, nD, sEave, sT, sB } = c;
-  let m2 = 0, profiel = 0;
+  let m2 = 0;
   const plaat = (naam, poly, n, as) => {
     b.bekleding({ naam, poly, n, as, t: PLAAT, kleur: '#d9ecf2', doorzicht: 0.35, kg: 0 });
     // oppervlak van een vlakke veelhoek
@@ -152,20 +152,18 @@ export function beplating(c) {
       const xa = k === 0 ? -PLAAT : cs[k] + 10, xb = k === nV - 1 ? L + PLAAT : cs[k + 1] - 10;
       const stukken = ramen[rechts].has(k) && sB + 200 <= yr / ca ? [[0, sT - 48], [sB + 2, sEave]] : [[0, sEave]];
       for (const [s0, s1] of stukken) plaat('Kanaalplaat dak', [P(rechts, xa, s0, 0), P(rechts, xb, s0, 0), P(rechts, xb, s1, 0), P(rechts, xa, s1, 0)], nD(rechts), [1, 0, 0]);
-      profiel += sEave / 1000;
     }
     // langswand
     const yW = rechts ? B : 0;
     for (let k = 0; k < nV; k++) {
       const xa = k === 0 ? -PLAAT : cs[k] + 10, xb = k === nV - 1 ? L + PLAAT : cs[k + 1] - 10;
       plaat('Kanaalplaat wand', [[xa, yW, 0], [xb, yW, 0], [xb, yW, zt(0)], [xa, yW, zt(0)]], [0, rechts ? 1 : -1, 0], [1, 0, 0]);
-      profiel += zt(0) / 1000;
     }
   }
   // kopgevels (oppervlak, de vlakken zelf staan hierboven)
   const gevelM2 = 2 * (B * H + (B / 2) * (Ztop - H)) / 1e6;
   m2 += gevelM2;
-  profiel = (2 * 2 * L + 4 * sEave + 2 * 2 * H) / 1000 + (2 * Math.max(0, Math.ceil(B / 1050) - 1) * H) / 1000;   // U-profielen randen + H-profielen gevels
+  const profiel = (2 * 2 * L + 4 * sEave + 2 * 2 * H) / 1000 + (2 * Math.max(0, Math.ceil(B / 1050) - 1) * H) / 1000;   // U-profielen randen + H-profielen gevels
   b.bekleding({ naam: 'Nokprofiel', poly: [[-PLAAT, yr - 60, Ztop + PLAAT], [L + PLAAT, yr - 60, Ztop + PLAAT], [L + PLAAT, B - yr + 60, Ztop + PLAAT], [-PLAAT, B - yr + 60, Ztop + PLAAT]], n: [0, 0, 1], as: [1, 0, 0], t: 6, kleur: '#b9bdc1', kg: 0 });
   b.artikel('kanaalplaat16', Math.ceil(m2 * 1.1), `${m2.toFixed(1).replace('.', ',')} m² dak, wanden en gevels + 10 % snijverlies (platen 1000/1050 breed)`);
   b.artikel('kanaalprofiel', Math.ceil(profiel), 'U-profielen + anti-stoftape aan de randen, H-profielen op de naden in de gevels (dak en langswanden: klemlatten)');
