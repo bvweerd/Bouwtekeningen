@@ -569,17 +569,19 @@ export const overkapping = {
       const sch = A.d(0, -kant * wig, 0);
       const d = b.deel({
         naam, doorsnede: RABAT, poly: [A.p(u0, tB, z0), A.p(u1, tB, z0), A.p(u1, tB, z1), A.p(u0, tB, z1)], n: A.d(0, kant, 0), as: norm(A.d(u1 > u0 ? 1 : -1, 0, 0)), lengte: Math.abs(u1 - u0),
-        rip: h < RAB_W - 1 ? Math.ceil(h + 20) : undefined, ripSneden: h < RAB_W - 1 ? 1 : 0, verschuif: [[0, 0, 0], [0, 0, 0], sch, sch],
+        rip: h < RAB_W - 1 ? Math.ceil(h + 20) : undefined, ripSneden: h < RAB_W - 1 ? 1 : 0, verschuif: [[0, 0, 0], [0, 0, 0], sch, sch], werkt: true,
         opmerking: 'Zweeds rabat 25/11 × 195, werkende breedte 175; sponning over de plank eronder',
       });
       return d;
     };
     const rabatSchroeven = (A, u0, u1, z0, binnen, stijlen) => {
-      const zc = z0 + 40, tS = binnen ? 112 + RAB_DIK - (RAB_WIG * 40) / RAB_W : 37 - RAB_DIK + (RAB_WIG * 40) / RAB_W;
+      // Zweeds rabat: één schroef per stijl in de dikke onderkant, ± 25 mm boven de zichtbare onderrand (boven de
+      // sponning, dus alleen door deze plank) – de plank moet kunnen werken; twee schroeven naast elkaar scheuren hem
+      const dz = 25, zc = z0 + dz, dik = RAB_DIK - (RAB_WIG * dz) / RAB_W, tS = binnen ? 112 + dik : 37 - dik;
       for (const s of stijlen) {
         const lo = Math.max(u0, s), hi = Math.min(u1, s + 45);
         if (hi - lo < 30) continue;
-        b.schroef({ paar: true, pos: A.p((lo + hi) / 2, tS, zc), dir: A.d(0, binnen ? -1 : 1, 0), door: RAB_DIK - (RAB_WIG * 40) / RAB_W, ontvang: 75, inslag: 30, type: 'trallskruv', label: 'rabat–stijl' });
+        b.schroef({ pos: A.p((lo + hi) / 2, tS, zc), dir: A.d(0, binnen ? -1 : 1, 0), door: dik, ontvang: 75, inslag: 30, type: 'trallskruv', label: 'rabat–stijl (1 per stijl, dikke kant)' });
       }
     };
     const hoekSchoor = (A, naam, uc, zc, du, dz, r) => {

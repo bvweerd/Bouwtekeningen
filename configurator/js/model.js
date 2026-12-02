@@ -186,6 +186,7 @@ export class Bouwer {
     const d = maakDeel({ ...o, t, w: o.rip ?? w, groep });
     if (o.rip) { d.rip = o.rip; d.ripSneden = o.ripSneden ?? 1; }
     if (o.verlijmd) d.verlijmd = true;             // deel van een verlijmd paneel (lijmnaden op de tekening)
+    if (o.werkt) d.werkt = true;                   // werkend hout (rabat, potdekselwerk): bewust 1 bevestiging per kruising
     this._checkLengte(d);
     this.delen.push(d);
     return d;

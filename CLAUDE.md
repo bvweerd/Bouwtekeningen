@@ -194,6 +194,10 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   zitregel/zarge (niet 50 mm eronder door); latwerk krijgt een afdeklijst rondom over de latuiteinden; draaiende
   armen ronde koppen om de bout; het bovenblad van een kast steekt ook vóór de opdekdeuren uit. Controleer met
   `node tools/closeup.mjs <id …>` (orthogonale aanzichten, schuine delen donker) – afwerkings-les.
+- [auto] **Rabat en potdekselwerk werken**: één schroef per stijl in de dikke onderkant, ± 25 mm boven de zichtbare
+  onderrand (boven de sponning, dus maar door één plank) – nooit twee naast elkaar of door de overlap; zulke planken
+  krijgen `werkt: true` (controle regel 6 slaat ze over). Scharnieren nooit op de schuine kant van rabat: paumelles op
+  de kant van de deur of een vlakke klamp (rabat-les).
 
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.
