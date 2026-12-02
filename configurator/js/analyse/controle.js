@@ -194,7 +194,7 @@ export function controleer(res) {
   const lang = langeSchroeven(res.model);
   if (lang.length) {
     const soorten = [...new Set(lang.map((x) => `${x.kop.naam} → ${x.punt.naam} (${x.schroef.L} mm)`))];
-    melding('let op', `Controle: ${lang.length} schroef/schroeven gaan ${Math.round(Math.min(...lang.map((x) => x.door)))} mm of meer door een regel om een plank vast te zetten: ${soorten.slice(0, 3).join(', ')}${soorten.length > 3 ? ' …' : ''}. Gebruik een hoekbalkje 45 × 45 tegen de regel en korte schroeven.`, 'controle.langeSchroef');
+    melding('fout', `Controle: ${lang.length} schroef/schroeven gaan ${Math.round(Math.min(...lang.map((x) => x.door)))} mm of meer door een regel om een plank vast te zetten: ${soorten.slice(0, 3).join(', ')}${soorten.length > 3 ? ' …' : ''}. Gebruik een hoekbalkje (buiten 28 × 45, binnen 21 × 33) tegen de regel en korte schroeven.`, 'controle.langeSchroef');
   }
   return { meldingen: fouten, telling: { delen: delen.length, bouten: nB, schroeven: nS } };
 }

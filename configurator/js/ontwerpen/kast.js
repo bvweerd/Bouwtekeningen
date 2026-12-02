@@ -318,9 +318,11 @@ function massiefAchterEnZijkanten(c) {
   const { p, b, preset, A, X, k, tb, rd, tp, cw, hr, zr0, zbot, zTop, xL, yv, ya, filterRomp } = c;
   // ---- achterwand: staande planken op de achterkant, van binnenuit door de regels ----
   if (p.achterwand) {
-    b.begin('Achterwand', 'staande planken 15 × 95, van binnenuit door de achterregels en staanders');
+    // van achteren op de romp geschroefd (staanders, achterregels en de achterkant van de tussenwanden): de achterkant
+    // staat tegen de muur; van binnenuit zou de schroef 80–100 mm door de diepte van een tussenwand moeten
+    b.begin('Achterwand', 'staande planken 15 × 95, van achteren op staanders, achterregels en tussenwanden geschroefd');
     const Ab = A.sub({ o: [0, ya, 0], u: [1, 0, 0], v: [0, 1, 0] });
-    paneel(Ab, { naam: 'Achterwandplank', maat: rd, s: [zr0, zTop], r: [-X, X], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', label: 'achterwand–regel', filter: filterRomp });
+    paneel(Ab, { naam: 'Achterwandplank', maat: rd, s: [zr0, zTop], r: [-X, X], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', bevestiging: 'achter', label: 'achterwand–romp', filter: filterRomp });
     if (preset.kabelgat) for (let j = 0; j < k; j++) b.gat({ pos: [xL(j) + cw / 2, ya + tb, zbot + tp + hr / 2], dir: [0, -1, 0], d: 60, L: tb, label: 'kabelgat' });
     b.eind();
   }

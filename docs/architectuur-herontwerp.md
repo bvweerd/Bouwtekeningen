@@ -319,14 +319,11 @@ hieronder. Komt er op `architectuur-fase3` nog iets bij, voeg het dan samen. Bij
 neem de eigen versie, controleer met `npm run snapshot` dat alleen de ontwerpen uit de andere branch verschillen, en
 werk hem dan bij (`--bijwerken`).
 
-**Eerst doen – hoekbalkje-les als controle.** `analyse/controle.js` regel 11 (`langeSchroeven`, code
+**Hoekbalkje-les als controle (klaar).** `analyse/controle.js` regel 11 (`langeSchroeven`, code
 `controle.langeSchroef`) meldt een schroef die ≥ 80 mm door een regel gaat en met zijn punt in een plank (≤ 28 mm)
-zit. Dat is nu nog `let op`; `node tools/langeschroeven.mjs` geeft per ontwerp de lijst bij de standaardinstelling
-(217 schroeven in 10 ontwerpen na de hoekbank-ombouw: werkbank, tuinbank/loungebank/loungestoel (`bouwBank` in `bank.js`), tvmeubel, dressoir,
-platenkast, kapstok, tuinhuis, kinderpicknicktafel). Over alle snapshotgevallen: 20 ontwerpen.
-Zet ze per ontwerp om naar een doorlopend hoekbalkje 45 × 45 tegen de regel (zie CLAUDE.md, "Geen schroeven dwars door
-een hoge regel"), elk als bewuste commit met review. Bij 0 meldingen: het type naar `fout` zodat `npm run check` het
-bewaakt.
+zit. De lijst (`node tools/langeschroeven.mjs`) is leeg en de melding is een `fout`, dus `npm run check` bewaakt het
+over de hele sweep. Ontwerpen gebruiken de bouwsteen `hoekbalkje` (`basis.js`: buiten läkt 28 × 45, binnen grenen
+21 × 33) of `paneel` met `bevestiging: 'achter'`.
 
 | Stap | Stand |
 |---|---|
@@ -367,7 +364,7 @@ review). Gebruik dezelfde rekenvolgorde als het origineel als de snapshot gelijk
 - Fase 3 afmaken volgens de tabel hierboven (eerst de lange schroeven, zie open_work.md hiernaast).
 - Fase 5: CLAUDE.md, plan.md §4/§5 en tools/README zijn bijgewerkt (december 2026). Open: de guards die nog geen
   controle hebben waar het kan als controle met een `code` (bv. een schoor met de hand: `rol: 'schoor'` zonder `knip`),
-  en `controle.langeSchroef` naar `fout` zodra de lijst leeg is.
+  (`controle.langeSchroef` staat op `fout`).
 - `architectuur-fase3-dak` bevat `architectuur-fase3`, die weer `architectuur-fase2` (met spoor B) en `main` bevat:
   samenvoegen naar `main` kan in één keer.
 - Werk `open_work.md` (afvinken) en dit document (tabel "Stand van uitvoering") bij aan het eind van elke stap.

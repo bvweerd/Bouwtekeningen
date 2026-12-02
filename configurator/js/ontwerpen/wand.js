@@ -4,6 +4,7 @@ import { korbeel } from '../bouwstenen/schoor.js';
 import { afwerkingParameter, getal } from '../bouwstenen/parameters.js';
 import { rad, norm } from '../kern/geo.js';
 import { gelijkePlanken, ripMaat } from '../bouwstenen/verdeel.js';
+import { assen, hoekbalkje } from '../bouwstenen/basis.js';
 
 export const wandplank = { // #47
   id: 'wandplank', naam: 'Wandplank met consoles', sv: 'Vägghylla med konsoler', categorie: 'Woonkamer', buiten: false,
@@ -152,13 +153,21 @@ export const kapstok = { // #55
       const kh = D - t - 10, hyp = Math.hypot(kh, k), a1 = Math.atan2(k, kh) * 180 / Math.PI;
       b.deel({ naam: 'Console', doorsnede: '21x118', poly: [[x0, -t, zt], [x0, -t - kh, zt], [x0, -t, zt - k]], n: [1, 0, 0], as: norm([0, -kh, -k]), lengte: hyp, hoekA: +a1.toFixed(1), hoekB: +(90 - a1).toFixed(1), opmerking: 'driehoek uit 21×118, schuine kant afronden', rip: Math.round(kh * k / hyp) });
       b.schroef({ paar: true, pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren, + lijm)' });
-      for (const y of [-t - 25, -t - 60]) b.schroef({ vanAchter: true, pos: [x, y, zt + t], dir: [0, 0, -1], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'hoedenplank–console' });
       // voorste hoedenplank: van onderaf schuin door de console (dik genoeg: ≥ 25 mm hout)
       const diep = (y) => k * (1 - (-t - y) / kh);
       for (const y of [-t - kh * (1 - 28 / k), -D + 118 - 25]) b.schroef({ pos: [x, y, zt - diep(y)], dir: [0, 0, 1], door: diep(y), ontvang: t, inslag: 15, type: 'traskruv', label: 'console–voorste hoedenplank (van onderaf)' });
       b.lijmen(2);
     }
-    for (const x of [-L / 2 + 60, 0, L / 2 - 60]) b.schroef({ vanAchter: true, pos: [x, -t / 2, zt + t], dir: [0, 0, -1], door: t, ontvang: hp, inslag: 30, type: 'traskruv', label: 'hoedenplank–hangplank' });
+    // hoekbalkje (grenen 21 × 33) vóór tegen de bovenkant van de hangplank, tussen de consoles: de achterste
+    // hoedenplank van onderaf door het balkje – geen 100–120 mm door de console of de hangplank
+    const randen = [-L / 2, ...xs.flatMap((x) => [x - t / 2 - 3, x + t / 2 + 3]), L / 2];
+    for (let i = 0; i + 1 < randen.length; i += 2) {
+      const [u0, u1] = [randen[i], randen[i + 1]];
+      if (u1 - u0 < 60) continue;
+      const hb = hoekbalkje(assen(b), { naam: 'Hoekbalkje hangplank', u0, u1, v: -t, kant: -1, z: zt, buiten: false, ontvang: t, label: 'hoekbalkje–hangplank (+ lijm)' });
+      const n = Math.max(2, Math.ceil((u1 - u0 - 40) / 250) + 1);
+      for (let j = 0; j < n; j++) hb.onder(u0 + 20 + (j * (u1 - u0 - 40)) / (n - 1), { ontvang: t, label: 'hoedenplank–hoekbalkje (van onderaf)' });
+    }
     for (let i = 0; i < p.haken; i++) {           // haken zichtbaar in 3D (niet in de stuklijst), niet op een console
       let x = -L / 2 + (L / p.haken) * (i + 0.5);
       const c = xs.find((q) => Math.abs(q - x) < 30);

@@ -7,18 +7,19 @@ ontwerpen staan onder "Nieuwe ontwerpen".
 ## Lopend
 
 - [ ] **Geen lange schroeven dwars door een hoge regel** (hoekbalkje-les, CLAUDE.md). Controle 11 in
-      `analyse/controle.js` (`controle.langeSchroef`, nu nog `let op`); lijst: `node tools/langeschroeven.mjs`.
+      `analyse/controle.js` (`controle.langeSchroef`, nu `fout`); lijst: `node tools/langeschroeven.mjs` (leeg).
   - [x] boomrondbank (zitting op hoekbalkjes; rugleuning: planken vóór de stijlen, van achteren door een rugklamp),
         zandbak, bedframe, skistandaard, hoekloungebank (ook de tussenpoot naast de regel), fietsenrek (paal naast de
         eindregel met slotbouten), containerberging (wanden dicht tot onder het deksel).
-  - [ ] Plank op regel (217 schroeven bij de standaardinstelling): werkbank, tuinbank/loungebank/loungestoel
-        (`bouwBank` in `bank.js`), tvmeubel, dressoir, platenkast, kapstok, tuinhuis, kinderpicknicktafel; over alle
-        snapshotgevallen ook o.a. picknicktafel, bijzettafel, eettafel, schoenenkast, loungetafel, vuurplaatsbank.
+  - [x] Plank op regel: werkbank (ook dun blad op de bovenregels), tafelfamilie (balkjes van poot tot poot over
+        de hoekklossen, buitenste plank op het balkje), tuinbank/loungebank/loungestoel, kasten (achterwand van achteren
+        op de romp), kapstok (hoekbalkje onder de hoedenplank), tuinhuis (hoekschroeven vanuit de zijwandstijl),
+        picknicktafels.
   - [ ] Balk op balk (lange constructieschroeven; beoordelen of er een hoekijzer, bout of hoekbalkje hoort):
         overkapping (dakbeschot en afschotlat tot ± 190 mm), kas (spanten tot ± 235 mm, dakvoetregels 140 mm),
         kast massief (tussenwanden 130–155 mm), tuinhuis (spar–gevelregel 210–270 mm, bindbalk–bovenregel 185 mm),
         berghok (deurbalk–stijl 225–300 mm, achterregel–stijl 175 mm), hoekbank (frame–stijl 140–160 mm).
-  - [ ] Bij 0 meldingen: controle 11 naar `fout`, zodat `npm run check` het bewaakt.
+  - [x] Controle 11 staat op `fout`, zodat `npm run check` het bewaakt.
 - [ ] **Architectuur** ([architectuur-herontwerp.md](architectuur-herontwerp.md), §9; branch `architectuur-fase3-dak`).
       Fase 0–2 en 4 klaar. Fase 3 open: korbeel-bevestiging, berghok-/kasramen op `raam.js`, windveer/boeiboord in
       `dak.js`, `tuin.js` + `tuin2.js` + `meubels2.js` per familie, `zicht` in de overige ontwerpen (dan kan de

@@ -2,6 +2,7 @@
 // worden (sterk, eenvoudig), tussenregels onder het blad, optionele onderplank.
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
+import { binnen } from '../kern/geo.js';
 import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from '../bouwstenen/blad.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
 import { assen, hoekbalkje, HOEKBALKJE } from '../bouwstenen/basis.js';
@@ -36,14 +37,22 @@ export default {
     const hp = H - tt;
 
     // ---- blad ----
-    const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.diepte / 2, y1: p.diepte / 2, z: hp, overstek: p.overstek });
+    // dunne losse planken: de buitenste plank moet tot op het hoekbalkje reiken (aan de korte kant over de poot
+    // heen, aan de lange kant over de regel) – dan blijven de buitenste planken vol en komt de gerepte in het midden
+    const reik = tt <= 28 ? (p.bladRichting === 'breedte' ? wl - HOEKBALKJE.binnen.b : tr) + 22 : 0;
+    const nBlad0 = b.delen.length;
+    const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.diepte / 2, y1: p.diepte / 2, z: hp, overstek: p.overstek + Math.max(0, reik - 30) });
+    const nBlad1 = b.delen.length;
     const L = blad.x1 - blad.x0, B = blad.y1 - blad.y0;
     let ovX = ov, ovY = ov;
     if (blad.type === 'planken') { // buitenste plank moet op een regel rusten
       const pl = blad.planken, wpl = Math.min(pl[0].a1 - pl[0].a0, pl[pl.length - 1].a1 - pl[pl.length - 1].a0);   // buitenste planken
-      const max = Math.max(0, Math.floor(wpl - 35));   // ≥ 35 mm van de buitenste plank op de regel
-      if (blad.richting === 'lengte' && ov > max) { ovY = max; b.aangepast(`Overstek aan de lange kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
-      if (blad.richting === 'breedte' && ov > max) { ovX = max; b.aangepast(`Overstek aan de korte kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
+      // ≥ 35 mm van de buitenste plank op de regel; dunne planken ook ≥ 22 mm op het hoekbalkje (zie onder)
+      const dunP = tt <= 28, hbB = HOEKBALKJE.binnen.b;
+      const maxY = Math.max(0, Math.floor(Math.min(wpl - 35, dunP ? wpl - tr - 22 : Infinity)));
+      const maxX = Math.max(0, Math.floor(Math.min(wpl - 35, dunP ? wpl - wl + hbB - 22 : Infinity)));
+      if (blad.richting === 'lengte' && ov > maxY) { ovY = maxY; b.aangepast(`Overstek aan de lange kanten begrensd op ${maxY} mm (buitenste plank moet op de regel${dunP ? ' en het hoekbalkje' : ''} rusten).`); }
+      if (blad.richting === 'breedte' && ov > maxX) { ovX = maxX; b.aangepast(`Overstek aan de korte kanten begrensd op ${maxX} mm (buitenste plank moet op de regel${dunP ? ' en het hoekbalkje' : ''} rusten).`); }
     }
     const X = L / 2 - ovX, Y = B / 2 - ovY;                // buitenkant regels
     if (X - wl - tr < 150 || Y - tr - tl < 40) { b.melding('fout', 'Werkbank te klein voor deze poten en regels.'); b.afbreken(); return; }
@@ -89,7 +98,31 @@ export default {
     if (p.onderplank) niveau(zb, 'Lange regel onder', 'Korte regel onder', false);
 
     // ---- blad vastschroeven op de regels ----
-    const opRegel = (x, y) => bovenRegels.some(([a0, a1, c0, c1]) => x >= a0 + 8 && x <= a1 - 8 && y >= c0 + 8 && y <= c1 - 8);
+    // dun blad (plaat, planken ≤ 28 mm): niet 95 mm door de regel, maar van onderaf door een hoekbalkje (grenen
+    // 21 × 33) tegen de binnenkant van de bovenregels; een dik blad (45 mm) gaat met een lange schroef door de regel
+    const dun = tt <= 28, hb = HOEKBALKJE.binnen;
+    const dragers = dun ? [] : bovenRegels;
+    if (dun) {
+      const yB = Y - tr - hb.b - 2;
+      // korte regels: balkje aan de buitenkant, tussen de poten – daar ligt de buitenste plank (boven poot en regel)
+      const yP = Y - tr - tl - 2;
+      const dw = [[xInner + tr, 1, yP], [-xInner - tr, -1, yP], ...midX.map((x0) => [x0 + tr, 1, yB])];
+      for (const [v, kant, half] of dw) {
+        hoekbalkje(assen(b, { u: [0, 1, 0], v: [1, 0, 0] }), { naam: 'Hoekbalkje bovenregel kort', u0: -half, u1: half, v, kant, z: hp, buiten: false, ontvang: tr, label: 'hoekbalkje–bovenregel (+ lijm)' });
+        dragers.push([Math.min(v, v + kant * hb.b), Math.max(v, v + kant * hb.b), -half, half]);
+      }
+      // lange balkjes in stukken tussen de tussenregels (+ hun balkje)
+      const cuts = midX.map((x0) => [x0, x0 + tr + hb.b]).sort((a, c) => a[0] - c[0]);
+      let x = -xInner;
+      for (const [c0, c1] of [...cuts, [xInner, xInner]]) {
+        if (c0 - x >= 60) for (const sy of [1, -1]) {
+          hoekbalkje(assen(b), { naam: 'Hoekbalkje bovenregel', u0: x, u1: c0, v: sy * (Y - tr), kant: -sy, z: hp, buiten: false, ontvang: tr, label: 'hoekbalkje–bovenregel (+ lijm)' });
+          dragers.push([x, c0, ...(sy > 0 ? [Y - tr - hb.b, Y - tr] : [-(Y - tr), -(Y - tr) + hb.b])]);
+        }
+        x = c1;
+      }
+    }
+    const opRegel = (x, y) => dragers.some(([a0, a1, c0, c1]) => x >= a0 + 8 && x <= a1 - 8 && y >= c0 + 8 && y <= c1 - 8);
     const schroefBlad = (x, y) => {
       let [x2, y2] = opBlad(blad, x, y);
       // verlijmd blad: niet precies op een lijmnaad schroeven
@@ -98,15 +131,31 @@ export default {
         for (const naad of [q.a0, q.a1]) if (Math.abs(v - naad) < 12) { const v2 = naad + (v >= naad ? 12 : -12); if (langs) y2 = v2; else x2 = v2; }
       }
       if (!opRegel(x2, y2)) return;
-      b.schroef({ vanAchter: true, pos: [x2, y2, H], dir: [0, 0, -1], door: tt, ontvang: wr, type: 'konstruktionsskruv5', label: 'blad–regel' });
+      b.schroef({ vanAchter: true, pos: [x2, y2, H], dir: [0, 0, -1], door: tt, ontvang: dun ? hb.h : wr, type: dun ? 'traskruv' : 'konstruktionsskruv5', label: dun ? 'blad–hoekbalkje' : 'blad–regel' });
     };
     const perPlankX = blad.type === 'planken' && blad.richting === 'breedte';
     const perPlankY = blad.type === 'planken' && blad.richting === 'lengte';
     const xs = perPlankX ? plankMiddens(blad).map((x) => Math.min(Math.max(x, -X + 12), X - 12)) : Array.from({ length: Math.max(2, Math.round((2 * X) / 300)) }, (_, i) => -X + 60 + (i * (2 * X - 120)) / Math.max(1, Math.round((2 * X) / 300) - 1));
-    for (const x of xs) for (const s of [1, -1]) schroefBlad(x, s * (Y - tr / 2));
-    const dwars = [-xInner - tr / 2, xInner + tr / 2, ...midX.map((x) => x + tr / 2)];
+    for (const x of xs) for (const s of [1, -1]) schroefBlad(x, s * (dun ? Y - tr - hb.b / 2 : Y - tr / 2));
+    const dwars = dun ? [-xInner - tr - hb.b / 2, xInner + tr + hb.b / 2, ...midX.map((x) => x + tr + hb.b / 2)] : [-xInner - tr / 2, xInner + tr / 2, ...midX.map((x) => x + tr / 2)];
     const ys = perPlankY ? plankMiddens(blad).map((y) => Math.min(Math.max(y, -Y + 12), Y - 12)) : [-(Y - tr) / 2, (Y - tr) / 2];
     for (const x of dwars) for (const y of ys) schroefBlad(x, y);
+    // planken die tussen deze posities vallen: 2 schroeven door de drager (balkje of regel) eronder
+    for (const d of b.delen.slice(nBlad0, nBlad1)) {
+      if (b.bevestiging.some((f) => f.pos && binnen(d, f.pos.map((v, i) => v + f.dir[i] * (f.L - 2))))) continue;
+      const pts = [...d.onder, ...d.boven], lo = [0, 1].map((i) => Math.min(...pts.map((q) => q[i]))), hi = [0, 1].map((i) => Math.max(...pts.map((q) => q[i])));
+      const vl = dragers.map(([a0, a1, c0, c1]) => [[Math.max(lo[0], a0) + 9, Math.max(lo[1], c0) + 9], [Math.min(hi[0], a1) - 9, Math.min(hi[1], c1) - 9]]).filter(([q0, q1]) => q0[0] <= q1[0] && q0[1] <= q1[1]);
+      let n = 0;
+      for (const [q0, q1] of vl) {
+        const lang = q1[0] - q0[0] >= q1[1] - q0[1] ? 0 : 1, stuk = q1[lang] - q0[lang];
+        for (const t of vl.length === 1 && stuk >= 40 ? [0.25, 0.75] : [0.5]) {
+          const c = [0, 1].map((i) => (i === lang ? q0[i] + t * stuk : (q0[i] + q1[i]) / 2));
+          b.schroef({ vanAchter: true, pos: [c[0], c[1], H], dir: [0, 0, -1], door: tt, ontvang: dun ? hb.h : wr, type: dun ? 'traskruv' : 'konstruktionsskruv5', label: dun ? 'blad–hoekbalkje' : 'blad–regel' });
+          n++;
+        }
+        if (n >= 2) break;
+      }
+    }
 
     // ---- onderplank ----
     if (p.onderplank) {
@@ -154,7 +203,8 @@ export default {
     b.stap('Maak twee zijframes: twee poten + korte regel boven (en onder). Zet de korte regel tegen de binnenkant van de poten en schroef door de poot heen (constructieschroef 6 mm, voorboren Ø4).');
     b.stap('Zet de zijframes rechtop en schroef de lange regels aan de buitenkant op de poten, 2 schroeven per kruising. Meet de diagonalen: gelijk = haaks.');
     if (nMid) b.stap(`Plaats ${nMid} tussenregel(s) tussen de lange regels en schroef ze vast door de lange regels heen.`);
-    b.stap('Leg het blad erop, laat het aan alle kanten gelijk overstaan en schroef het van bovenaf vast op de regels (schroefkoppen 2 mm verzinken).');
-    if (p.onderplank) b.stap('Schroef de planken van de onderplank op de onderste lange regels.');
+    if (dun) b.stap('Lijm en schroef de hoekbalkjes (grenen 21 × 33) tegen de binnenkant van de bovenregels, bovenkant gelijk.');
+    b.stap(`Leg het blad met de goede kant naar beneden, zet het onderstel ondersteboven erop met gelijke overstek rondom en schroef het van onderaf vast ${dun ? 'door de hoekbalkjes' : 'door de bovenregels (gat verzinken)'}.`);
+    if (p.onderplank) b.stap('Lijm en schroef de hoekbalkjes tegen de binnenkant van de onderregels en schroef de onderplanken er van onderaf op.');
   },
 };

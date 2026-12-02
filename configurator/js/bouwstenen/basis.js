@@ -178,6 +178,10 @@ export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1
         const [a, c] = A.omvang(d, 'v'), ver = kant > 0 ? a : c, door = Math.abs(vlak - ver), ins = Math.max(9, t - 6);
         if (door + ins > 160) return;
         A.schroef(loc(ver), [0, kant, 0], { door, ontvang: t, inslag: ins, type: schroefType(door + ins, buiten), label: `${label ?? naam.toLowerCase()} (van binnenuit)` });
+      } else if (bevestiging === 'achter') {
+        // van de buitenkant door de plank in de steun (achterwand tegen de muur): korte schroef, punt binnen de steun
+        const [a, c] = A.omvang(d, 'v'), diep = Math.abs((kant > 0 ? a : c) - vlak), ins = Math.max(9, Math.min(30, diep - 5));
+        A.schroef(loc(vlak + kant * t), [0, -kant, 0], { door: t, ontvang: diep, inslag: ins, type: schroefType(t + ins, buiten), label: `${label ?? naam.toLowerCase()} (van achteren)` });
       } else {
         A.schroef(loc(vlak + kant * t), [0, -kant, 0], { door: t, ontvang: 45, inslag: 30, type: schroefType(t + 30, buiten), label: label ?? naam.toLowerCase() });
       }

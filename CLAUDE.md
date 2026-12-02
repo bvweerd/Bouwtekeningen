@@ -82,7 +82,7 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   Bouwsteen `hoekbalkje` (`basis.js`), gangbare maten rond 30 mm: buiten geïmpregneerde läkt 28 × 45 liggend (28 hoog),
   binnen geschaafd grenen 21 × 33 rechtop. Eén doorlopend balkje per regel/zarge, geen losse klosjes per plank
   (stoel-les). Nooit 160 mm door een balk om een plank vast te zetten (boomrondbank-hoekbalkje-les). Lijst:
-  `node tools/langeschroeven.mjs`; nog open werk in `docs/open_work.md` (de controle is een `let op` tot de lijst leeg is).
+  `node tools/langeschroeven.mjs` (leeg; de controle is een `fout`, ook in de sweep).
 - [auto] **Geen schroefkoppen in zichtvlakken** (bovenkant blad/zitting/armleuning/legplank, voorkant rugleuning):
   schroef vanaf de niet-zichtzijde, punt ≥ 5 mm onder het zichtvlak. Zichtdelen krijgen `zicht: 'boven' | 'voor'`
   op `b.blok`/`b.deel`/`b.plaat` (`bouwBlad` en `deksel` doen dat zelf, `laag`/`paneel` geven het door); zonder `zicht`

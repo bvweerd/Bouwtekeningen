@@ -206,7 +206,7 @@ function wanden(c) {
   wand(c, 'links', Alinks, -yz, yz, zij(-1));
   wand(c, 'rechts', Arechts, -yz, yz, zij(1));
   // hoeken: zijwand aan voor-/achterwand (2 constructieschroeven op 3 hoogtes)
-  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const z of [zV + 300, (zV + zTop) / 2, zTop - 300]) b.schroef({ paar: true, pos: [sx * (X - tP - 22.5), sy * yz, z], dir: [0, sy, 0], door: ts, ontvang: ws, inslag: 80, type: 'konstruktionsskruv6', label: 'hoek: zijwand–voor/achterwand' });
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const z of [zV + 300, (zV + zTop) / 2, zTop - 300]) b.schroef({ paar: true, pos: [sx * (X - tP - 22.5), sy * (yz - ts), z], dir: [0, sy, 0], door: ts, ontvang: ws, inslag: 80, type: 'konstruktionsskruv6', label: 'hoek: zijwand–voor/achterwand' });
   Object.assign(c, { Avoor, Aachter, Alinks, Arechts });
 }
 
