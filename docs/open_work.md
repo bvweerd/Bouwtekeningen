@@ -20,10 +20,12 @@ ontwerpen staan onder "Nieuwe ontwerpen".
         kast massief (tussenwanden 130–155 mm), tuinhuis (spar–gevelregel 210–270 mm, bindbalk–bovenregel 185 mm),
         berghok (deurbalk–stijl 225–300 mm, achterregel–stijl 175 mm), hoekbank (frame–stijl 140–160 mm).
   - [x] Controle 11 staat op `fout`, zodat `npm run check` het bewaakt.
-- [ ] **Architectuur** ([architectuur-herontwerp.md](architectuur-herontwerp.md), §9; branch `architectuur-fase3-dak`).
-      Fase 0–2 en 4 klaar. Fase 3 open: korbeel-bevestiging, berghok-/kasramen op `raam.js`, windveer/boeiboord in
-      `dak.js`, `tuin.js` + `tuin2.js` + `meubels2.js` per familie, `zicht` in de overige ontwerpen (dan kan de
-      naamregex weg), houttabellen van de rest. Fase 5 open: guards als controles met een `code` waar het kan.
+- [x] **Architectuur** ([architectuur-herontwerp.md](architectuur-herontwerp.md), §9): fase 0–5 klaar en in `main`.
+- [ ] **Zijframes als samenstelling** in tafel, werkbank, wijnrek, plantenbak, bedframe: eerst de twee zijframes (poten +
+      korte regel) in elkaar zetten, dan de lange regels (verandert de volgorde van maken en de stuklijst; per ontwerp
+      een bewuste commit met review).
+- [ ] **Dakbedekking gelijktrekken**: tuinhuis en houtopslag geven `dakbedekking` nog een eigen `kg` en eigen
+      artikelteksten.
 
 ## Afwerkingskwaliteit en luxe uitstraling
 

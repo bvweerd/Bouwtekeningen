@@ -227,9 +227,9 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
 | 0 | klaar, CI groen | `architectuur-fase0` | De snapshot slaat hashes per groep en per geval op (35 kB), niet per sectie. TypeScript 7 (`tsc`) ondersteunt `/** @type */ this.x;` niet, dus de optionele Bouwer-velden zijn class fields zonder waarde (blijven `undefined`, zoals voorheen). |
 | 1 | klaar | `architectuur-fase1` | `model.js`, `catalogus.js` en `beslagvorm.js` staan nog níet in `kern/`: verplaatsen zou botsen met spoor B (die `app.js` opsplitst en dezelfde importpaden raakt). Dat gebeurt na het samenvoegen van spoor B. `bank.js` blijft in `ontwerpen/`: het is een familie zoals `tafel.js`, geen constructie. Bestanden met één ontwerp houden hun default export; alleen bundels exporteren `ontwerpen`. |
 | 2 | klaar, op één rest na: `zicht` in de bouwstenen zetten (fase 3) | `architectuur-fase2` (met spoor B en `main` samengevoegd) | De samenstelling op een deel is een **pad** van id's (`samenstelling: number[]`, buiten → binnen), niet één id: dan werken geneste samenstellingen zonder ouderkaart. `bouwGroepen` = `{id, naam, toelichting, diepte}`; `samenstellingen` wordt na de correcties afgeleid (`b.leidSamenstellingenAf()`). De snapshot hasht `samenstelling` niet (boekhouding; wat ervan afhangt wel). Het kantelveld heet `kantelgevallen` (snapshot hasht het onder de oude naam). `controle.js` is een doorverwijzing naar `analyse/controle.js` + `analyse/correcties.js`; `doordringing` staat in `kern/geo.js`. Dichtheid uit de catalogus (`dichtheid_kg_m3`, `Catalogus.dichtheid`). `zicht` op het deel valt zonder expliciete waarde terug op de naam (`zichtUitNaam`); de regex is dus nog niet weg (zie hieronder). Beslag en bekleding staan in `beslagVormen`/`overigeVormen`; de volgorde van maken houdt een privé `_volgorde` bij (`alleVormen`), zonder volgnummer op het deel. |
-| 3 | grotendeels: stap 1–4, 6–9 klaar, 5 en 10 half; zie §9 | `architectuur-fase3-dak` | Uitgesteld uit fase 1: `model.js`, `catalogus.js` en `beslagvorm.js` staan nu in `kern/` (eigen laag per bestand in `LAGEN`). `assen.schuin` werd `schuinVlak(o, d, n)` in `basis.js` (alleen dakvlakken met de nok langs x). De korbeel-bevestiging is nog niet geüniformeerd (zie §9). Gevonden en hersteld: kas-dakraam zakte in de dwarsverbinding. |
-| 4 | 4.1–4.3 klaar (§9, "Stand fase 4"); 4.4–4.5 eerder via spoor B | `architectuur-fase3-dak` | |
-| 5 | half: CLAUDE.md, plan.md en tools/README bijgewerkt; guards als controles deels (controle 11) | `architectuur-fase3-dak` | |
+| 3 | klaar (zie §9; wat bewust eigen code blijft staat per stap) | `architectuur-fase3-dak` | Uitgesteld uit fase 1: `model.js`, `catalogus.js` en `beslagvorm.js` staan nu in `kern/`. `assen.schuin` werd `schuinVlak(o, d, n)`. Nieuw: `hoekbalkje` (lange schroeven door regels zijn een `fout`), `balk.js`, `windveer`, korbeel-`bevestiging`. |
+| 4 | klaar | `architectuur-fase3-dak` | `tekening2d.js` en `handleiding.js` staan in de typecontrole; de kostenkolom volgt de valuta. |
+| 5 | klaar: CLAUDE.md, plan.md, tools/README bijgewerkt; controle 11 (`controle.langeSchroef`) is een `fout` | `architectuur-fase3-dak` | Guards zonder automatische controle staan in CLAUDE.md zonder `[auto]`. |
 
 ## 5a. Verdeling over agents (parallel werk)
 
@@ -286,12 +286,11 @@ Volgorde van samenvoegen: wat het eerst klaar is, eerst naar `main`; de andere b
 ## 9. Overdracht: verder met fase 3 en 5
 
 Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, guards), dan §3–§5 hierboven.
-Fase 0–2 en 4.1–4.5 zijn klaar (afwijkingen van het plan: tabel "Stand van uitvoering" in §5); fase 3 loopt.
+Fase 0–5 zijn klaar (afwijkingen van het plan: tabel "Stand van uitvoering" in §5).
 
 ### Uitgangspunt
 
-- Werk verder op **`architectuur-fase3-dak`** (of tak daarvan af). Merge niet naar `main` of `architectuur-fase3`; dat
-  doet de gebruiker. Komt er op `main` of `architectuur-fase3` iets bij, voeg het dan eerst samen.
+- Alles staat in `main`; de refactorbranches zijn opgeruimd. Nieuw werk op een eigen branch vanaf `main`.
 - Na elke stap schoon (ook in CI; los draaien, niet door een pijp – die verbergt de foutcode): `npm run check`,
   `npm run snapshot`, `npm run typen`, `npm run lagen`.
 - Kleine commits: een ombouwcommit laat de snapshot gelijk; een bewuste verandering krijgt een eigen commit, dan een
@@ -311,13 +310,7 @@ Bouwer-API (`b.kantel`, `b.afbreken`, `b.lijmen`), samenstelling als pad van id'
 `overigeVormen`, `alleVormen`), `analyse/` (correcties ≠ controle, stabiliteit met dichtheid uit de catalogus),
 meldingen met `code`, `zicht` op het deel. Rest: `zicht` overal expliciet zetten (zie de tabel hieronder).
 
-### Stand fase 3 (2 december 2026, branch `architectuur-fase3-dak`)
-
-Werk verder op **`architectuur-fase3-dak`**: die bevat `architectuur-fase3` (samengevoegd tot en met de
-boomrondbank-hoekbalkjes en de korte schroeven van zandbak/bedframe/skistandaard), plus de branches van de agents
-hieronder. Komt er op `architectuur-fase3` nog iets bij, voeg het dan samen. Bij een conflict in `tools/snapshot.json`:
-neem de eigen versie, controleer met `npm run snapshot` dat alleen de ontwerpen uit de andere branch verschillen, en
-werk hem dan bij (`--bijwerken`).
+### Stand fase 3 (december 2026: klaar, in `main`)
 
 **Hoekbalkje-les als controle (klaar).** `analyse/controle.js` regel 11 (`langeSchroeven`, code
 `controle.langeSchroef`) meldt een schroef die ≥ 80 mm door een regel gaat en met zijn punt in een plank (≤ 28 mm)
@@ -328,17 +321,17 @@ over de hele sweep. Ontwerpen gebruiken de bouwsteen `hoekbalkje` (`basis.js`: b
 | Stap | Stand |
 |---|---|
 | (fase 1-rest) | klaar: `model.js`, `catalogus.js`, `beslagvorm.js` in `kern/`. |
-| 1. `parameters.js` | klaar: `getal`, `maatKeuze`, `houtsoortParameter` + `HOUT_BUITEN`, `bevMatParameter`, `afwerkingParameter`, `schroefType`. Stelling, ladder en tuin staan op `HOUT_BUITEN`; picknicktafel (vuren) op `HOUT_BUITEN.gran.groepen` (alleen de groepenlijst veranderde, niet de leverende groep). **Open:** plantenbak, tafel, kist, tuin2, meubels2, hoekbank, kas – controleer per ontwerp met `--toon` of alleen de groepenlijst verandert of ook de leverende groep (prijs, kleur). |
-| 2. Schuin vlak | klaar: `schuinVlak(o, d, n)` in `basis.js`, 9 kopieën omgezet (ook het rugkussen in `bank.js`). **Open:** `tuinhuis.js` (± regel 220, vanuit de nok per kant). |
-| 3. `schoor.js` | klaar: `schoor` (Z-deur) en `korbeel(b, {hoek, paal, balk, r, n, maat})`, 13 kopieën omgezet. **Open:** (a) één bevestigingsregel voor de korbeel (nu per ontwerp: schroeven door de korbeel, hoekijzer, of schroeven door paal/balk); het voorbeeld met twee schroeven per eind, haaks op de snede, staat in `overkapping.js` bij `korbeel(` – maak er een optie `bevestiging` van en zet de ontwerpen één voor één om, met review. (b) De tafelschoor in `picknicktafel.js` (met `knip`, iteratief bepaalde hoek, twee sneden per eind) komt maar op één plek voor: blijft eigen code. |
-| 4. `deur.js`, `raam.js` | klaar: `kaderdeur` (berghok = referentie, containerberging), `raamwerkdeur` (overkapping = referentie, kas); `raam.js` met `karm`, `droppbleck`, `muur`, glas en `bouwRaam`; de kozijndeuren (`deurblad`, `deurVlak`, `deurGeisoleerd`, `bouwDeur`) in `deur.js`. **Open:** het zijraam van het berghok (`berging.js:153`, eigen karm + glas) en de uitzetramen van de kas op `raam.js`/`glazing` zetten; de deur van `kast.js:316` (planken op klampen) is een vierde soort – eventueel `klampdeur`. |
-| 5. `dak.js` | half (branch `architectuur-fase3-dak`): `dakbeschot(b, Q, {rijen, x0, x1, n, deel, bevestig})` en `dakbedekking(b, Q, {soort: 'shingles'\|'ytpapp'\|'dakleer', …, kg, m2, artikelen})` naast `druiprand`. Berghok = referentie (met de shingle-artikelen); tuinhuis, houtopslag, vogelhuisje (alleen dakleer) en insectenhotel staan erop, snapshot gelijk. **Open:** (a) tuinhuis en houtopslag geven nog een eigen `kg` en eigen artikelen (tuinhuis 12 kg/m² over een kleiner vlak, eigen teksten; houtopslag zet ytpapp na de druiprand): gelijktrekken is een bewuste commit met review. (b) `Windveer` (berging lessenaarsdak, tuinhuis zadeldak in verstek) en `Boeiboord` per ontwerp. (c) Overkapping (beschot in stukken met naden op de balken, PIR/EPDM over een gebogen afschot) en kerststal in `klein.js` (planken langs de diepte) passen niet op `dakbeschot`: laten bij stap 7. |
-| 6. `deksel.js`, `frame.js` | klaar: `deksel(A, {maat, s, planken, vlak, klampen, kv, …})` (planken op dwarse klampen, 2 schroeven per kruising van onderaf), `greepgat(A, {pos, L, dubbel})`, `scharnier(b, {soort, …})` + `SCHARNIEREN`; `frame.js`: `regel(A, {…, eindes, door, …})` (regel tussen poten, schroeven door de poot in de kops) en `lattenbodem(A, {…})`. Hoekbank = referentie; kisten (kussenkist, speelgoedkist, opbergkist, opbergbank) en zandbak (van onderaf geschroefd, `Dekselhelft` als samenstelling, greepgat) bewust erop. **Open:** deksel van de containerberging (`meubels2.js`); `frame.js` alleen in de hoekbank gebruikt (kandidaten: klappicknick, schommelbank, bank); opslagkubus legt 1 schroef per regel in de lattenbodem, de rest 2. |
-| 7. Monolieten | klaar voor overkapping (map `ontwerpen/overkapping/`: `maten`, `indeling`, `frame`, `dak`, `wanden`, `afwerking`), kas (map `ontwerpen/kas/`), kast (`bouwMassief` in 10 deelfuncties; `bouwKast` 102 regels bleef), tuinhuis en berghok (deelfuncties in hetzelfde bestand). Gedeelde tussenwaarden via één object `c`; geen functie boven 150 regels; ombouw, ook over 1400 willekeurige instellingen gelijk. **Open (gezien, niet gedaan):** `past`/`MAXL`/`kskr` staan in overkapping, kas en tuinhuis: gedeelde helper; `segmenten` en de stukkenverdeling van het dakbeschot lijken op `splitsLangs`; dode code (`&& false` in `ringbalken`, `.map((q) => q)`, `+ 0`, `eind === 1 ? 1 : 1`, de `profiel`-lus in kas). **Lange schroeven** (CLAUDE.md-regel; deels balk-op-balk, beoordelen): overkapping `dakvlakken` (dakbeschot door de afschotlat, tot ± 190 mm) en `balklaag` (afschotlat, tot ± 190 mm); kas `dakvoetregels` (tot 140 mm) en `spanten` (tot ± 235 mm); kast `massiefTussenwanden` (130–155 mm); tuinhuis `spanten` (spar–gevelregel 210–270 mm, bindbalk–bovenregel 185 mm); berghok `regelwerk` (deurbalk–stijl 225–300 mm, achterregel–stijl 175 mm). |
+| 1. `parameters.js` | klaar: `getal`, `maatKeuze`, `houtsoortParameter` + `HOUT_BUITEN` (+ `_PANEL`, `_TRALL`), `bevMatParameter`, `afwerkingParameter`, `schroefType`. Stelling, ladder, tuin, picknicktafel, hoekbank, schommelbank, tafel-, kist- en plantenbakfamilie staan op `HOUT_BUITEN` (bij tafel/kist/plantenbak veranderde alleen de volgorde van de groepenlijst, niet de leverende groep). Bewust eigen: kas (douglas of geïmpregneerd). |
+| 2. Schuin vlak | klaar: `schuinVlak(o, d, n)` in `basis.js`, ook in tuinhuis (råspont per dakhelft). |
+| 3. `schoor.js` | klaar: `schoor` (Z-deur) en `korbeel(b, {hoek, paal, balk, r, n, maat, bevestiging})`. `bevestiging` = de gangbare regel (schroeven dóór de korbeel, haaks op de snede, `a`/`k`/`spreid`); overkapping = referentie, stapelbed en skistandaard erop (snapshot gelijk). Bewust per ontwerp: pergola en schommelbank (door de paal in de korbeel + hoekijzer aan de balk), windschoren van kas en overkapping (door de stijl/regel in de schoor), kledingrek/fietsenrek/wandplank (eigen vorm). De tafelschoor van de picknicktafel (`knip`) blijft eigen code. |
+| 4. `deur.js`, `raam.js` | klaar: `kaderdeur`, `raamwerkdeur`, `raam.js` (`karm`, `droppbleck`, `muur`, `glazing`, `bouwRaam`), kozijndeuren in `deur.js`. Het zijraam van het berghok gebruikt `glazing` (via `verplaatst`); karm en waterslag blijven eigen (vast schuurraam, geen kozijn). Bewust eigen: de uitzetramen van de kas (kader met kanaalplaat in het dakvlak) en de klampdeur van `kast.js`. |
+| 5. `dak.js` | klaar: `druiprand`, `dakbeschot`, `dakbedekking`, `windveer` (berghok, tuinhuis). Het boeiboord is in beide één blok met schroeven per spar en blijft in het ontwerp. Bewust eigen: overkapping (beschot in stukken, PIR/EPDM over een afschot) en kerststal; de eigen `kg`/artikelteksten van tuinhuis en houtopslag (gelijktrekken = bewuste verandering met review, geen architectuur). |
+| 6. `deksel.js`, `frame.js` | klaar: `deksel`, `greepgat`, `scharnier` + `SCHARNIEREN`; `frame.js`: `regel` en `lattenbodem` (nu overal 2 schroeven per regel, ook de opslagkubus). Containerberging: greepgat via de bouwsteen; het schuine deksel (klampen met verticale zaagsneden in een hellend vlak) past niet op `deksel` en blijft eigen. `frame.js` alleen in de hoekbank: klappicknick, schommelbank en bank hebben eigen geometrie (draaipunten, schuine poten). |
+| 7. Monolieten | klaar: overkapping en kas als map, kast, tuinhuis en berghok in deelfuncties (geen functie boven 150 regels). `past`/`maxVeld`/`MAXL`/`kskr` staan in `bouwstenen/balk.js`; dode code is weg. Niet gedaan (geen winst): `segmenten`/stukkenverdeling van het dakbeschot op `splitsLangs`. De lange constructieschroeven balk-op-balk staan als ontwerpwerk in open_work.md. |
 | 8. `hoekbank.js` | klaar: eigen kopieën vervangen door `vastzetten`, `paneel`, `verdeling`, `onderdeelOp`, `A.omvang`, `assen` per kant, en `regel`/`lattenbodem`/`deksel`. Bewust: kop- en dwarsregels 45 × 70, zitplanken alleen door regels ≤ ± 70 mm (onder deksels hoekbalkje 45 × 45 achter de steunregel), en een bestaande fout hersteld (deksel viel weg bij hoekzitting + kussenopslag). **Open:** frame–frame en frame–stijl nog met constructieschroeven van 120–160 mm (bv. `langsregel–tussenpoot` 160 mm, `zitframe–rugstijl` 140 mm). |
-| 9. `begin`/`eind`, `aangepast` | klaar: echte aanpassingen zijn `b.aangepast` (tafel, werkbank, plantenbak, stelling – daar was de begrenzing stil bij ≥ 3 legborden); voorlichtende teksten blijven info. Samenstellingen erbij in kledingrek (zijframes), zaagbok (A-frames), wandplank (consoles), kerstboom (kruisvoet). **Open:** tafel, werkbank, wijnrek, plantenbak, bedframe maken eerst alle poten en dan de regels per kant door elkaar; zijframes daar vragen een andere volgorde van maken (stuklijst verandert): per ontwerp een bewuste commit. |
-| 10. Bundels opsplitsen | half: `klein.js` is weg (→ `wand.js`, `decoratie.js`, `keuken.js`, `bedframe.js` = familie bedden); de hulpfuncties gingen naar `gelijkePlanken`/`ripMaat` (`verdeel.js`) en `maatKeuze` (`parameters.js`). **Open:** `tuin.js` + `tuin2.js` samen per familie (voorstel: `pergola.js` = pergola + spaljé, `tuinopslag.js` = houtopslag + fietsenrek + kanorek, `dieren.js` = vogelhuisje + insectenhotel, zandbak los), en `meubels2.js`. Gebruik het script-patroon: blokken tussen de `// =====`-markers verhuizen, imports per gebruikte naam opnieuw opbouwen. |
-| (fase 2-rest) | begonnen: `bouwBlad` zet `zicht: 'boven'` zelf (zittingplaten van kruk/stoel/bankjes kregen daardoor een zichtvlak). **Open:** de andere ± 1200 delen (`node tools/zichtvlakken.mjs`). Voorstel: één gescripte ronde die bij `b.blok`/`b.deel`/`A.blok`-aanroepen met een letterlijke naam uit `ZICHT_NAAM` de waarde van `zichtUitNaam` als `zicht` toevoegt (snapshot gelijk), daarna `zichtUitNaam` en de regex weg. |
+| 9. `begin`/`eind`, `aangepast` | klaar: echte aanpassingen zijn `b.aangepast`; samenstellingen in kledingrek, zaagbok, wandplank, kerstboom. Zijframes als samenstelling in tafel, werkbank, wijnrek, plantenbak en bedframe veranderen de volgorde van maken en de stuklijst: dat is ontwerpwerk (open_work.md), geen architectuur. |
+| 10. Bundels opsplitsen | klaar: `klein.js`, `tuin.js`, `tuin2.js` en `meubels2.js` zijn per familie opgesplitst (`pergola.js`, `tuinopslag.js`, `dieren.js`, `zandbak.js`, `kleinetafels.js`, `palletbank.js`, `containerberging.js`, `werkplaats.js`, …). |
+| (fase 2-rest) | klaar: `zicht` staat expliciet op de delen (`b.blok`/`b.deel`/`b.plaat`, `bouwBlad`, `deksel`, `laag`, `paneel`); `zichtUitNaam` en de naamregex zijn weg. |
 
 ### Stand fase 4 (2 december 2026)
 
@@ -351,9 +344,8 @@ over de hele sweep. Ontwerpen gebruiken de bouwsteen `hoekbalkje` (`basis.js`: b
   tekeningen en handleiding nu met vaste opties zonder regex-normalisatie (alleen bij de standaardinstelling, in SEK).
 - **4.3** klaar: projectie, omhulling, diepte en zichtbaarheid één keer per deel en aanzicht (WeakMaps), gedeeld door
   tekening en handleiding. Bit-voor-bit gelijk; tekeningen + handleiding van alle ontwerpen 20,4 s → 4,5 s.
-- **Open:** `tekening2d.js` en `handleiding.js` nog niet in `tsconfig.typen.json` (tuple-typen bij `maatlijn`, `kop`
-  als string of functie); de kop "SEK" in de kostentabel van het zaagplan blijft "SEK" bij EUR; 4.4/4.5 (spoor B) zijn
-  eerder gedaan.
+- **4.4/4.5** eerder via spoor B. `tekening2d.js` en `handleiding.js` staan in `tsconfig.typen.json`; de kop van de
+  kostenkolom in het zaagplan volgt de valuta.
 
 Aanpak die werkte: eerst de bouwsteen zó schrijven dat het referentieontwerp bit-voor-bit gelijk blijft (snapshot
 gelijk, ombouwcommit), dan de andere ontwerpen erop zetten als bewuste verandering (eigen commit + snapshotcommit +
@@ -361,10 +353,9 @@ review). Gebruik dezelfde rekenvolgorde als het origineel als de snapshot gelijk
 
 ### Daarna
 
-- Fase 3 afmaken volgens de tabel hierboven (eerst de lange schroeven, zie open_work.md hiernaast).
-- Fase 5: CLAUDE.md, plan.md §4/§5 en tools/README zijn bijgewerkt (december 2026). Open: de guards die nog geen
-  controle hebben waar het kan als controle met een `code` (bv. een schoor met de hand: `rol: 'schoor'` zonder `knip`),
-  (`controle.langeSchroef` staat op `fout`).
-- `architectuur-fase3-dak` bevat `architectuur-fase3`, die weer `architectuur-fase2` (met spoor B) en `main` bevat:
-  samenvoegen naar `main` kan in één keer.
+- De herstructurering (fase 0–5) is klaar en samengevoegd in `main` (december 2026). Wat nog openstaat is ontwerpwerk,
+  geen architectuur: zie open_work.md (balk-op-balk constructieschroeven, zijframes als samenstelling, tuinhuis/houtopslag
+  dakbedekking gelijktrekken).
+- Typecontrole van de ontwerpen zelf (`ontwerpen/*.js`): ± 100 meldingen, vooral `string | number` uit parameters en
+  optionele velden van bouwsteen-opties. Kan per bestand, met `/** @type */` of JSDoc-typen op de bouwstenen.
 - Werk `open_work.md` (afvinken) en dit document (tabel "Stand van uitvoering") bij aan het eind van elke stap.
