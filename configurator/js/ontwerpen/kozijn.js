@@ -189,61 +189,103 @@ function deurOntwerp({ id, naam, sv, buiten }) {
 export const binnendeur = deurOntwerp({ id: 'binnendeur', naam: 'Binnendeur met kozijn', sv: 'Innerdörr med karm', buiten: false });
 export const buitendeur = deurOntwerp({ id: 'buitendeur', naam: 'Buitendeur met kozijn (schuur/berging)', sv: 'Ytterdörr med karm', buiten: true });
 
+// glas: dikte, gewicht en raamhout (diepte van het raam volgt het glas: glaslat 12 + glas + glaslat 12)
+export const GLAS = {
+  enkel: { naam: 'enkel glas 4 mm', t: 4, kg: 10, artikel: 'enkelglas', ram: '45x70', diep: 45 },
+  dubbel: { naam: '2-glas 4-16-4 (24 mm)', t: 24, kg: 20, artikel: 'isolerglas', ram: '56x70', diep: 56 },
+  triple: { naam: '3-glas 4-12-4-12-4 (36 mm)', t: 36, kg: 30, artikel: 'isolerglas3', ram: '70x70', diep: 70 },
+};
+export const glasParameter = (standaard = 'dubbel', opties = ['enkel', 'dubbel', 'triple']) => ({
+  id: 'glas', label: 'Glas', groep: 'Uitvoering', type: 'keuze', standaard, opties: opties.map((k) => ({ waarde: k, label: GLAS[k].naam })),
+});
+
+/** Glas tussen glaslatten 12 × 44 aan beide kanten, in een opening gx0..gx1 × gz0..gz1 (vlak y0..y0+diep). */
+export function glazing(b, { gx0, gx1, gz0, gz1, y0, diep, glas }) {
+  const g = GLAS[glas], yg = y0 + 12 + (diep - 24 - g.t) / 2;
+  b.bekleding({ naam: `Glas (${g.naam})`, poly: [[gx0, yg, gz0], [gx1, yg, gz0], [gx1, yg, gz1], [gx0, yg, gz1]], n: [0, 1, 0], as: [1, 0, 0], t: g.t, kleur: '#a9cfe0', kg: ((gx1 - gx0) * (gz1 - gz0) * g.kg) / 1e6 });
+  for (const yl of [y0, y0 + diep - 12]) {
+    const L = (min, max, gat) => { b.blok({ naam: 'Glaslat', doorsnede: '12x44', groepen: ['snickeri'], min, max }); b.gat(gat); };
+    L([gx0, yl, gz0], [gx0 + 44, yl + 12, gz1], { pos: [gx0 + 44, yl + 6, (gz0 + gz1) / 2], dir: [-1, 0, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+    L([gx1 - 44, yl, gz0], [gx1, yl + 12, gz1], { pos: [gx1 - 44, yl + 6, (gz0 + gz1) / 2], dir: [1, 0, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+    L([gx0 + 44, yl, gz0], [gx1 - 44, yl + 12, gz0 + 44], { pos: [(gx0 + gx1) / 2, yl + 6, gz0 + 44], dir: [0, 0, -1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+    L([gx0 + 44, yl, gz1 - 44], [gx1 - 44, yl + 12, gz1], { pos: [(gx0 + gx1) / 2, yl + 6, gz1 - 44], dir: [0, 0, 1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+  }
+  return ((gx1 - gx0) * (gz1 - gz0)) / 1e6;
+}
+
+const RAAMTYPES = {
+  openslaand: 'openslaand (scharnieren opzij, draait naar buiten)',
+  uitzet: 'uitzetraam (scharnieren boven, onderkant naar buiten)',
+  stolp: 'stolpraam (2 vleugels zonder middenpost)',
+  vast: 'vast raam',
+};
+
 export const raam = {
   id: 'raam', naam: 'Raam met kozijn', sv: 'Fönster med karm', categorie: 'Deuren & ramen', buiten: true,
-  beschrijving: 'Raamkozijn in Zweedse modulmaten met één of twee draairamen (naar buiten draaiend), 2-glas tussen glaslatten, schuine onderdorpel met waterslag. Voor tuinhuis, berging of schuur.',
+  beschrijving: 'Raamkozijn in Zweedse modulmaten: openslaand, uitzetraam, stolpraam of vast; enkel glas, 2-glas of 3-glas tussen glaslatten; schuine onderdorpel met waterslag. Voor tuinhuis, berging of schuur.',
   parameters: [
     { id: 'modulB', label: 'Breedte (modul)', groep: 'Afmetingen', type: 'keuze', standaard: '10', opties: modulOpties(5, 15) },
     { id: 'modulH', label: 'Hoogte (modul)', groep: 'Afmetingen', type: 'keuze', standaard: '10', opties: modulOpties(5, 15) },
     { id: 'borstwering', label: 'Onderkant opening', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 1500, stap: 10, standaard: 900, hint: 'hoogte vanaf de vloer' },
     { id: 'muur', label: 'Muurdikte', groep: 'Afmetingen', type: 'keuze', standaard: '145', opties: muurOpties([[120, 'regelwand 95 + panel'], [145, 'houtskeletwand 120 + panel'], [170, 'houtskeletwand 145 + panel']]) },
-    { id: 'vakken', label: 'Vakken', groep: 'Uitvoering', type: 'keuze', standaard: 'auto', opties: [{ waarde: 'auto', label: 'automatisch (2 vanaf 1200 breed)' }, { waarde: '1', label: '1 draairaam' }, { waarde: '2', label: '2 draairamen met middenpost' }] },
+    { id: 'type', label: 'Soort raam', groep: 'Uitvoering', type: 'keuze', standaard: 'openslaand', opties: Object.entries(RAAMTYPES).map(([waarde, label]) => ({ waarde, label })) },
+    { id: 'vakken', label: 'Vakken', groep: 'Uitvoering', type: 'keuze', standaard: 'auto', zichtbaar: (p) => p.type !== 'stolp', opties: [{ waarde: 'auto', label: 'automatisch (2 vanaf 1200 breed)' }, { waarde: '1', label: '1 vak' }, { waarde: '2', label: '2 vakken met middenpost' }] },
+    glasParameter('dubbel'),
     { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'lack' },
   ],
   groepen: GROEPEN,
   bevMat: () => 'forzinkad',
   bouw(p, b) {
-    const B = +p.modulB * 100 - 10, Hk = +p.modulH * 100 - 10, D = +p.muur, z0 = p.borstwering;
-    let n = p.vakken === 'auto' ? (B >= 1190 ? 2 : 1) : +p.vakken;
-    if (n === 2 && B < 990) { b.aangepast(`Bij M${p.modulB} is een raam met twee vakken te smal (ramen < 400 mm): 1 vak gebruikt.`); n = 1; }
-    const stopY = -D / 2 + 45;
+    const B = +p.modulB * 100 - 10, Hk = +p.modulH * 100 - 10, D = +p.muur, z0 = p.borstwering, type = p.type ?? 'openslaand';
+    const G = GLAS[p.glas ?? 'dubbel'], diep = G.diep;
+    let n = type === 'stolp' ? 2 : p.vakken === 'auto' ? (B >= 1190 ? 2 : 1) : +p.vakken;
+    if (n === 2 && B < 990) { b.aangepast(`Bij M${p.modulB} is een raam met twee ${type === 'stolp' ? 'vleugels' : 'vakken'} te smal (vleugels < 400 mm): 1 ${type === 'stolp' ? 'openslaand raam' : 'vak'} gebruikt.`); n = 1; }
+    const stolp = type === 'stolp' && n === 2, post = n === 2 && !stolp;
+    const stopY = -D / 2 + diep;
     muur(b, { D, opening: [B + 10, z0 - 5, z0 + Hk + 5] });
-    const { xi, zBin, zTop } = karm(b, { B, Hk, D, z0, onderdorpel: { naam: 'Onderdorpel', h: 45, afschot: 20 }, stopY, post: n === 2 });
-    // waterslag onder de onderdorpel naar buiten, 30 mm overstek met druipkant
+    const { xi, zBin, zTop } = karm(b, { B, Hk, D, z0, onderdorpel: { naam: 'Onderdorpel', h: 45, afschot: 20 }, stopY, post });
     b.bekleding({ naam: 'Waterslag (fönsterbleck)', poly: [[-B / 2 - 20, -D / 2 - 40, z0 - 2], [B / 2 + 20, -D / 2 - 40, z0 - 2], [B / 2 + 20, -D / 2 + 30, z0 + 23], [-B / 2 - 20, -D / 2 + 30, z0 + 23]], n: [0, -0.34, 0.94], as: [1, 0, 0], t: 1, kleur: '#4d4d4d', kg: 1 });
     b.artikel('fonsterbleck', Math.ceil((B + 40) / 100) / 10, 'waterslag op maat gezet, met druipkant');
-    const vakken = n === 2 ? [[-xi, -22.5], [22.5, xi]] : [[-xi, xi]];
+    const vakken = post ? [[-xi, -22.5], [22.5, xi]] : stolp ? [[-xi, -1.5], [1.5, xi]] : [[-xi, xi]];
     let glasM2 = 0;
-    for (const [xa, xc] of vakken) {
-      b.begin('Draairaam', 'stijlen en regels 45 × 70 met deuvels + lijm, 2-glas tussen glaslatten 12 × 44');
-      const x0 = xa + 3, x1 = xc - 3, za = zBin + 3, zc = zTop - 3, y0 = -D / 2;
+    for (const [k, [xa, xc]] of vakken.entries()) {
+      const naamR = type === 'vast' ? 'Vast raam' : type === 'uitzet' ? 'Uitzetraam' : stolp ? `Stolpvleugel ${k === 0 ? 'links (vast)' : 'rechts (loopt)'}` : 'Openslaand raam';
+      b.begin(naamR, `stijlen en regels ${G.ram.replace('x', ' × ')} met deuvels + lijm, ${G.naam} tussen glaslatten 12 × 44`);
+      const x0 = xa + (stolp && k === 1 ? 0 : 3), x1 = xc - (stolp && k === 0 ? 0 : 3), za = zBin + 3, zc = zTop - 3, y0 = -D / 2;
       if (x1 - x0 < 300 || zc - za < 300) { b.melding('fout', 'Raamvak te klein.'); b.afgebroken = true; b.eind(); return; }
-      for (const [a, c] of [[x0, x0 + 70], [x1 - 70, x1]]) b.blok({ naam: 'Raamstijl', doorsnede: '45x70', groepen: ['snickeri'], min: [a, y0, za], max: [c, y0 + 45, zc] });
+      for (const [a, c] of [[x0, x0 + 70], [x1 - 70, x1]]) b.blok({ naam: 'Raamstijl', doorsnede: G.ram, groepen: ['snickeri'], min: [a, y0, za], max: [c, y0 + diep, zc] });
       for (const [naam, zr0] of [['Raamregel onder', za], ['Raamregel boven', zc - 70]]) {
-        b.blok({ naam, doorsnede: '45x70', groepen: ['snickeri'], min: [x0 + 70, y0, zr0], max: [x1 - 70, y0 + 45, zr0 + 70] });
-        for (const [xe, dir] of [[x0 + 70 + 40, -1], [x1 - 70 - 40, 1]]) b.gat({ pos: [xe, y0 + 22.5, zr0 + 35], dir: [dir, 0, 0], d: 10, L: 80, label: 'deuvel Ø10 × 80 + lijm' });
+        b.blok({ naam, doorsnede: G.ram, groepen: ['snickeri'], min: [x0 + 70, y0, zr0], max: [x1 - 70, y0 + diep, zr0 + 70] });
+        for (const [xe, dir] of [[x0 + 70 + 40, -1], [x1 - 70 - 40, 1]]) b.gat({ pos: [xe, y0 + diep / 2, zr0 + 35], dir: [dir, 0, 0], d: 10, L: 80, label: 'deuvel Ø10 × 80 + lijm' });
         b.lijm += 2;
       }
-      const gx0 = x0 + 70, gx1 = x1 - 70, gz0 = za + 70, gz1 = zc - 70;
-      b.bekleding({ naam: 'Isolatieglas 4-12-4', poly: [[gx0, y0 + 12.5, gz0], [gx1, y0 + 12.5, gz0], [gx1, y0 + 12.5, gz1], [gx0, y0 + 12.5, gz1]], n: [0, 1, 0], as: [1, 0, 0], t: 20, kleur: '#a9cfe0', kg: ((gx1 - gx0) * (gz1 - gz0) * 8 * 2.5) / 1e6 });
-      glasM2 += ((gx1 - gx0) * (gz1 - gz0)) / 1e6;
-      for (const yl of [y0, y0 + 33]) {
-        const L = (min, max, gat) => { b.blok({ naam: 'Glaslat', doorsnede: '12x44', groepen: ['snickeri'], min, max }); b.gat(gat); };
-        L([gx0, yl, gz0], [gx0 + 44, yl + 12, gz1], { pos: [gx0 + 44, yl + 6, (gz0 + gz1) / 2], dir: [-1, 0, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-        L([gx1 - 44, yl, gz0], [gx1, yl + 12, gz1], { pos: [gx1 - 44, yl + 6, (gz0 + gz1) / 2], dir: [1, 0, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-        L([gx0 + 44, yl, gz0], [gx1 - 44, yl + 12, gz0 + 44], { pos: [(gx0 + gx1) / 2, yl + 6, gz0 + 44], dir: [0, 0, -1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-        L([gx0 + 44, yl, gz1 - 44], [gx1 - 44, yl + 12, gz1], { pos: [(gx0 + gx1) / 2, yl + 6, gz1 - 44], dir: [0, 0, 1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+      glasM2 += glazing(b, { gx0: x0 + 70, gx1: x1 - 70, gz0: za + 70, gz1: zc - 70, y0, diep, glas: p.glas ?? 'dubbel' });
+      const xm = (x0 + x1) / 2, grp = `raam ${k + 1}`;
+      if (type === 'vast') {
+        for (const [x, z, d] of [[x0, (za + zc) / 2, [-1, 0, 0]], [x1, (za + zc) / 2, [1, 0, 0]], [xm, za, [0, 0, -1]], [xm, zc, [0, 0, 1]]]) b.gat({ pos: [x - d[0] * 20, y0 + diep / 2, z - d[2] * 20], dir: d, d: 4, L: 20 + 45 + 30, label: 'schroef raam–karm (vast raam), verzonken' });
+      } else if (type === 'uitzet') {
+        // scharnieren boven (draaias langs x), uitzetter en sluiting onderaan in het midden
+        for (const x of [x0 + 150, x1 - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [x, y0 + diep / 2, zc], n: [0, 0, 1], as: [1, 0, 0], draaias: [1, 0, 0], pen: [x, y0, zc], groep: grp, maat: [80, 25, 3], label: 'raamscharnier (boven)', toelichting: '1 paar per raam' });
+        b.beslag({ id: 'stormhake', pos: [x0 + 150, y0 + diep, za + 35], n: [0, 1, 0], as: [0, 1, 0], maat: [250, 15, 12], label: 'uitzetter', toelichting: 'uitzetter (stormhaak) per raam' });
+        b.beslag({ id: 'spanjolett', pos: [xm, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [140, 30, 25], label: 'raamsluiting', toelichting: 'per raam' });
+      } else {
+        // openslaand: scharnieren aan de buitenkant van het vak; stolp: links vast vleugel met kantschuiven, rechts loopt met sluiting
+        const sh = xa < -1 ? -1 : 1, xe = sh < 0 ? x0 : x1, xo = sh < 0 ? x1 - 35 : x0 + 35;
+        for (const z of [za + 150, zc - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [xe, y0 + diep / 2, z], n: [sh, 0, 0], as: [0, 0, 1], draaias: [0, 0, 1], groep: grp, maat: [80, 25, 3], label: 'raamscharnier', toelichting: '1 paar per raam' });
+        if (stolp && k === 0) for (const z of [za + 40, zc - 40]) b.beslag({ id: 'kantregel', pos: [x1 - 10, y0 + diep, z], n: [0, 1, 0], as: [0, 0, 1], maat: [120, 20, 12], label: 'kantschuif', toelichting: 'vaste stolpvleugel boven en onder' });
+        else b.beslag({ id: 'spanjolett', pos: [xo, y0 + diep, (za + zc) / 2], n: [0, 1, 0], as: [0, 0, 1], maat: [140, 30, 25], label: 'raamsluiting', toelichting: 'per raam' });
+        b.beslag({ id: 'stormhake', pos: [xm, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [200, 15, 12], label: 'stormhaak', toelichting: 'per raam' });
+        if (stolp && k === 1) {
+          // stolplat: buiten op de lopende vleugel, dekt de naad af
+          b.blok({ naam: 'Stolplat', doorsnede: '12x44', groepen: ['snickeri'], min: [-22, y0 - 12, za], max: [22, y0, zc], opmerking: 'alleen aan de rechter vleugel vastzetten' });
+          b.gat({ pos: [10, y0 - 12, (za + zc) / 2], dir: [0, 1, 0], d: 1.6, L: 40, label: 'stolplat: RVS-schroef + lijm (rechter vleugel)' });
+        }
       }
-      // beslag: scharnieren aan de buitenzijde van het vak, sluiting aan de andere kant, stormhaak onder
-      const sh = xa < -1 ? -1 : 1, xe = sh < 0 ? x0 : x1, xo = sh < 0 ? x1 - 35 : x0 + 35;
-      for (const z of [za + 150, zc - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [xe, y0 + 22.5, z], n: [sh, 0, 0], as: [0, 0, 1], maat: [80, 25, 3], label: 'raamscharnier', toelichting: '1 paar per raam' });
-      b.beslag({ id: 'spanjolett', pos: [xo, y0 + 45, (za + zc) / 2], n: [0, 1, 0], as: [0, 0, 1], maat: [140, 30, 25], label: 'raamsluiting', toelichting: 'per raam' });
-      b.beslag({ id: 'stormhake', pos: [(x0 + x1) / 2, y0 + 45, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [200, 15, 12], label: 'stormhaak', toelichting: 'per raam' });
       b.eind();
-      b.buiging({ naam: 'Raamregel', L: x1 - x0 - 140, t: 70, w: 45, n: 1, P: 200 });
+      b.buiging({ naam: 'Raamregel', L: x1 - x0 - 140, t: 70, w: diep, n: 1, P: 200 });
     }
-    b.artikel('isolerglas', Math.ceil(glasM2 * 10) / 10, `${n} ruit(en) op maat`);
-    b.artikel('houtdeuvel', 4 * n + (n === 2 ? 4 : 0), 'ramen en middenpost');
+    b.artikel(G.artikel, Math.ceil(glasM2 * 10) / 10, `${n} ruit(en) op maat`);
+    b.artikel('houtdeuvel', 4 * n + (post ? 4 : 0), 'ramen en middenpost');
     b.melding('info', 'Ramen draaien in Zweden naar buiten. Dicht de kier tussen kozijn en muur af met compriband/fogskum en kit, buiten dampopen, binnen dampdicht.');
     b.maat('voor', [-B / 2, 0, z0], [B / 2, 0, z0], 'h', 'onder', 0);
     b.maat('voor', [-B / 2, 0, z0], [-B / 2, 0, z0 + Hk], 'v', 'links', 0);
@@ -251,11 +293,12 @@ export const raam = {
     b.maat('zij', [0, -D / 2, z0 + Hk], [0, D / 2, z0 + Hk], 'h', 'boven', 0);
     b.infoRegel('Muuropening (modul)', `M${p.modulB} × ${p.modulH}: ${+p.modulB * 100} × ${+p.modulH * 100} mm, onderkant op ${z0} mm`);
     b.infoRegel('Kozijn buitenmaat', `${B} × ${Hk} mm, ${D} mm diep`);
-    b.infoRegel('Glas', `${n}× 2-glas 4-12-4, samen ${glasM2.toFixed(2).replace('.', ',')} m²`);
+    b.infoRegel('Raam', `${RAAMTYPES[type]}, ${n} ${stolp ? 'vleugels' : n > 1 ? 'vakken' : 'vak'}; raamhout ${G.ram.replace('x', ' × ')}`);
+    b.infoRegel('Glas', `${G.naam}, samen ${glasM2.toFixed(2).replace('.', ',')} m² (± ${Math.round(glasM2 * G.kg)} kg)`);
     b.stap('Zaag karm en raamhout (zaaglijst). Onderdorpel: bovenkant voor afschuinen (afschot naar buiten) en een waterhol in de onderkant frezen.');
     b.stap('Lijm en deuvel de ramen; laat de lijm drogen en controleer haaksheid. Schilder alles vóór het glas (ook de sponningen).');
     b.stap('Zet het kozijn in de opening, stel met wiggen (5 mm rondom), schroef vast achter de stoplatten en dicht de kier af (compriband).');
     b.stap('Waterslag onder de onderdorpel schuiven en vastzetten; foderlijsten binnen en buiten.');
-    b.stap('Glas plaatsen op glasblokjes, met kit tussen glas en glaslatten; latten nagelen. Ramen hangen, sluiting en stormhaak monteren.');
+    b.stap(type === 'vast' ? 'Glas plaatsen op glasblokjes, met kit; glaslatten nagelen. Raam met 4 verzonken schroeven in de karm vastzetten.' : 'Glas plaatsen op glasblokjes, met kit tussen glas en glaslatten; latten nagelen. Ramen hangen, sluiting en ' + (type === 'uitzet' ? 'uitzetter' : 'stormhaak') + ' monteren' + (stolp ? '; stolplat op de rechter vleugel, kantschuiven op de linker.' : '.'));
   },
 };
