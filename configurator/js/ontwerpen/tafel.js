@@ -90,11 +90,10 @@ function bouwTafel(p, b, preset) {
     b.blok({ naam: 'Poot', doorsnede: p.poot, min: [x0, y0, zW], max: [x0 + px, y0 + py, hp] });
     if (zW) {
       const xc = x0 + px / 2, yc = y0 + py / 2, r = Math.min(px, py) / 2 - 2;
-      b.bekleding({ naam: 'Zwenkwiel', poly: [[xc - r, yc - r, 0], [xc + r, yc - r, 0], [xc + r, yc + r, 0], [xc - r, yc + r, 0]], n: [0, 0, 1], as: [1, 0, 0], t: zW, kleur: '#2b2b2b' });
+      b.beslag({ id: 'hjul', pos: [xc, yc, zW], n: [0, 0, -1], as: [1, 0, 0], maat: [2 * r, 2 * r, zW], kleur: '#2b2b2b', label: 'zwenkwiel Ø50', toelichting: '2 met rem; plaat met 4 schroeven onder de poot' });
     }
   }
   if (zW) {
-    b.artikel('hjul', 4, '2 met rem; plaat met 4 schroeven onder de poot');
     b.infoRegel('Wielen', '4 zwenkwielen Ø50 (2 met rem)');
   }
 

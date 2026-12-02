@@ -83,7 +83,7 @@ export default {
     const breedte = 2 * X + 2 * lt;
     if (Htot > 3 * D) {
       b.melding('let op', `Hoog en ondiep (${Htot} mm hoog, ${D} mm diep): zet het rek met 2 hoekijzers vast aan de muur.`);
-      b.artikel('vinkel70', 2, 'rek aan de muur zetten');
+      b.muuranker({ kant: 1, toelichting: 'rek aan de muur zetten' });
     }
 
     b.maat('voor', [-Lt / 2, 0, Htot + 21], [Lt / 2, 0, Htot + 21], 'h', 'boven', 0);

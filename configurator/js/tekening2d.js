@@ -124,6 +124,7 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
   for (const d of tekenVolgorde(delen, V)) for (const v of d.vlakken) {
     if (dot(v.n, V.d) > -1e-6) continue; // achterkant
     const pts = v.pts.map(map).map(([x, y]) => `${f(x)},${f(y)}`).join(' ');
+    if (d.beslag) { out += `<polygon points='${pts}' fill='#4a4a4a' stroke='#111' stroke-width='0.2' stroke-linejoin='round'/>`; continue; }
     const shade = vulling ? Math.round(255 - 18 * (1 - Math.abs(dot(v.n, V.d)))) : 255;
     out += `<polygon points='${pts}' fill='rgb(${shade},${shade},${Math.max(shade - 4, 0)})' stroke='#111' stroke-width='0.3' stroke-linejoin='round'/>`;
   }
@@ -380,6 +381,10 @@ function bladSamenstelling(res, sam, blad) {
   const tx = isoX1 - 40;
   out += txt(tx, isoY0 + 4, 'ONDERDELEN', { size: 2.4, weight: 'bold' });
   out += tabel(tx, isoY0 + 6, [{ t: 'Pos', w: 7 }, { t: 'St', w: 6, r: true }, { t: 'Onderdeel', w: 27 }], rijen.map(({ r, ds }) => [r.pos, ds.length, r.naam]), { size: 2, rijH: 3.6 }).svg;
+  // ijzerwaren in deze samenstelling, met positie op het onderdeel
+  const bsl = [];
+  for (const { r, ds } of rijen) { const l = beslagOpDeel(res, ds[0]); if (l.length) { const per = new Map(); for (const e of l) (per.get(e.label) ?? per.set(e.label, []).get(e.label)).push(rnd(e.u)); for (const [lab, us] of per) bsl.push(`${us.length}× ${lab} op pos ${r.pos}: hart op ${us.sort((a, c) => a - c).join(' / ')} mm`); } }
+  bsl.slice(0, 4).forEach((t, i) => (out += txt(16, 262 - i * 3.6, t, { size: 2.2, weight: 'bold', fill: '#333' })));
   const nS = sam.bev.filter((b) => b.soort === 'schroef').length, nB = sam.bev.filter((b) => b.soort === 'bout').length;
   const nL = (res.model.lijmnaden ?? []).filter((n) => set.has(n.a) && set.has(n.b)).length;
   if (nL) out += line(16, 276.5, 22, 276.5, 0.7, "stroke='#2e8b57'") + txt(24, 277.4, `lijmnaad (${nL}×): lijm op beide vlakken, klemmen, overtollige lijm na 30 min afsteken`, { size: 2.3 });
@@ -407,6 +412,21 @@ function gatenInDeel(res, d) {
     gaten.push({ u, v, b });
   }
   return gaten;
+}
+
+/** IJzerwaren waarvan het contactvlak op dit onderdeel ligt (u/v in het profiel van het deel). */
+function beslagOpDeel(res, d) {
+  const uit = [];
+  for (const e of res.model.beslagen ?? []) {
+    const p = sub(e.pos, mul(e.n, 1));
+    if (!d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= 0.8)) continue;
+    const B = [e.n[1] * e.as[2] - e.n[2] * e.as[1], e.n[2] * e.as[0] - e.n[0] * e.as[2], e.n[0] * e.as[1] - e.n[1] * e.as[0]];
+    const [l, w] = e.maat;
+    const hoeken = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, c]) => { const q = sub(add(e.pos, add(mul(e.as, (a * l) / 2), mul(B, (c * w) / 2))), d.oorsprong); return [dot(q, d.U), dot(q, d.V)]; });
+    const q = sub(e.pos, d.oorsprong);
+    uit.push({ u: dot(q, d.U), v: dot(q, d.V), hoeken, label: e.label });
+  }
+  return uit;
 }
 
 function inPoly([x, y], poly) {
@@ -495,6 +515,28 @@ function detail(res, r, x, y, s, breedte) {
   if (schroeven.length) {
     const sp = schroeven[0].b;
     out += txt(ox + Lu * s + 12, oy - (bouten.length ? 4 : 1), `${schroeven.length}× schroef ${nl(sp.d)}×${sp.L}`, { size: 2.2, fill: '#1f5fa8' });
+  }
+  // ijzerwaren op dit onderdeel: positie tekenen en maten vanaf het uiteinde (u = 0)
+  // (van alle gelijke exemplaren: bv. scharnieren op de ene deurstijl, het slot op de andere)
+  const beslag = [];
+  r.delen.forEach((dd) => { for (const e of beslagOpDeel(res, dd)) beslag.push({ ...e, exemplaar: dd }); });
+  for (const [k, e] of beslag.entries()) {
+    const pts = e.hoeken.map(map);
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    out += rect(x0, y0, Math.max(0.8, x1 - x0), Math.max(0.8, y1 - y0), "fill='#4a4a4a' stroke='#111' stroke-width='0.15'");
+    if (!beslag.slice(0, k).some((q) => Math.abs(q.u - e.u) < 1)) out += maatlijn(map([0, 0]), map([e.u, e.v]), 'h', 'onder', niveau++, bb, e.u);
+  }
+  if (beslag.length) {
+    const per = new Map();
+    for (const e of beslag) (per.get(e.label) ?? per.set(e.label, []).get(e.label)).push(e);
+    let yy = oy - 1 - (bouten.length ? 6 : 0) - (schroeven.length ? 3 : 0) - (boorgaten.length ? 6 : 0) - 3;
+    for (const [label, l] of per) {
+      const nEx = new Set(l.map((e) => e.exemplaar)).size, deel = r.delen.length > 1 && nEx < r.delen.length ? ` (op ${nEx} van de ${r.delen.length})` : r.delen.length > 1 ? ' (per stuk)' : '';
+      const us = [...new Set(l.map((e) => rnd(e.u)))].sort((a, c) => a - c);
+      out += txt(ox + Lu * s + 12, yy, `${l.length / Math.max(1, nEx)}× ${label}${deel}: hart op ${us.join(' / ')} mm`, { size: 2.2, fill: '#333', weight: 'bold' });
+      yy -= 3;
+    }
   }
   const totH = top + hoogte + 6 + niveau * 7 + (niveau ? 3 : 0);
   return { svg: out, hoogte: totH };

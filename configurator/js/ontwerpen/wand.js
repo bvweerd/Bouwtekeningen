@@ -98,9 +98,8 @@ function maakWandrek(preset) {
         const nh = Math.max(3, Math.round(B / 120));
         for (let i = 0; i < nh; i++) {
           const x = -B / 2 + t + ((B - 2 * t) * (i + 0.5)) / nh;
-          b.bekleding({ naam: 'Haak', poly: [[x - 4, -D / 2 - 4, -60], [x + 4, -D / 2 - 4, -60], [x + 4, -D / 2 + 4, -60], [x - 4, -D / 2 + 4, -60]], n: [0, 0, 1], as: [1, 0, 0], t: 60, kleur: '#2a2a2a' });
+          b.beslag({ id: 'verktygskrok', pos: [x, -D / 2, 0], n: [0, 0, -1], as: [1, 0, 0], maat: [8, 8, 60], kleur: '#2a2a2a', label: 'haak', toelichting: 'haken onder de onderste plank (kopjes, pannenlappen)' });
         }
-        b.artikel('verktygskrok', nh, 'haken onder de onderste plank (kopjes, pannenlappen)');
       }
       b.melding('info', 'Ophangen: door de ophanglat met 2 pluggen en schroeven in de muur.' + (preset.haken ? ' Schroef haken (S-haken / kroken) onder de onderste plank.' : ''));
       b.maat('voor', [-B / 2, 0, H], [B / 2, 0, H], 'h', 'boven', 0);

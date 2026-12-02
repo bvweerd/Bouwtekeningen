@@ -6,6 +6,9 @@
 
 import { parseMaat } from './catalogus.js';
 
+/** IJzerwaren die altijd een plaats op de tekening moeten hebben (via b.beslag). */
+const PLAATSGEBONDEN = new Set(['vinkel70', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta']);
+
 // ---------- vectoren ----------
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -367,13 +370,58 @@ export class Bouwer {
   /** Ketting (alleen weergave): polylijn van punten. */
   ketting(punten) { (this.kettingen ??= []).push(punten); }
 
-  /** Los artikel uit catalogus bevestiging.beslag (oogbout, ketting, ...). */
-  artikel(id, aantal, toelichting = '') {
+  /** Los artikel uit catalogus bevestiging.beslag (ketting, dakleer, lijm …). IJzerwaren met een vaste plek
+   *  (scharnier, slot, hoekijzer, wiel, haak …) horen via b.beslag/b.hoekijzer/b.muuranker, zodat de positie
+   *  op de tekening staat – anders een controlefout. */
+  artikel(id, aantal, toelichting = '', { metPlaats = false } = {}) {
+    if (!metPlaats && PLAATSGEBONDEN.has(id)) this.melding('fout', `Controle: ${id} is ijzerwaren met een vaste plek – gebruik b.beslag/b.hoekijzer/b.muuranker (positie op de tekening).`);
     const a = this.cat.bev.beslag?.[id];
     if (!a) { this.melding('fout', `Artikel ${id} niet in catalogus.`); return; }
     const bestaand = this.overig.find((o) => o.id === id);
     if (bestaand) { bestaand.aantal += aantal; return; }
     this.overig.push({ id, naam: a.naam_nl, sv: a.naam_sv, aantal, prijsSt: a.prijs_st, toelichting: toelichting || a.opmerking || '' });
+  }
+
+  /**
+   * IJzerwaren mét plaats (scharnier, slot, hoekijzer, wiel, haak …): komt in de bestellijst (artikel),
+   * in 3D en op de tekeningen (positie gemaat op het onderdeel waar het op zit).
+   *   pos: midden van het contactvlak · n: normaal van dat vlak, naar buiten (het beslag ligt aan die kant)
+   *   as: lengterichting van het beslag · maat: [lengte, breedte, dikte] in mm
+   */
+  beslag({ id, pos, n, as, maat = [60, 30, 3], label = '', kleur = '#3b3b3b', aantal = 1, toelichting }) {
+    this.artikel(id, aantal, toelichting ?? label, { metPlaats: true });
+    const N = norm(n), A = norm(as), B = cross(N, A), [l, w, t] = maat;
+    const hoek = (a, c) => add(pos, add(mul(A, a * l / 2), mul(B, c * w / 2)));
+    const d = this.bekleding({ naam: label || this.cat.bev.beslag?.[id]?.naam_nl || id, poly: [hoek(-1, -1), hoek(1, -1), hoek(1, 1), hoek(-1, 1)], n: N, as: A, t, kleur, kg: 0 });
+    d.beslag = { id, label: label || this.cat.bev.beslag?.[id]?.naam_nl || id };
+    (this.beslagen ??= []).push({ id, pos, n: N, as: A, maat, label: d.beslag.label, deel: d });
+    return d;
+  }
+
+  /**
+   * Hoekijzer (vinkel 70 × 70) in een binnenhoek: c = punt op de hoeklijn, nA/nB = buitennormalen van de
+   * twee vlakken waar de benen op liggen (bv. bovenkant voetbalk [0,0,1] en zijkant staander [1,0,0]).
+   * nB = null: tegen de muur (alleen het been op het meubel telt als onderdeel-positie).
+   */
+  hoekijzer({ c, nA, nB, toelichting = '', id = 'vinkel70', been = 70, breed = 40 }) {
+    const A = norm(nA), B = norm(nB), [bA, bB] = Array.isArray(been) ? been : [been, been];
+    this.beslag({ id, pos: add(c, mul(B, bA / 2)), n: A, as: B, maat: [bA, breed, 3], label: 'hoekijzer 70', toelichting });
+    this.beslag({ id, aantal: 0, pos: add(c, mul(A, bB / 2)), n: B, as: A, maat: [bB, breed, 3], label: 'hoekijzer 70', toelichting });
+  }
+
+  /** Hoekijzers om het meubel aan de muur te zetten (muur aan kant +y of −y): op de bovenkant bij de muur. */
+  muuranker({ kant = 1, xs = null, aantal = 2, toelichting = 'aan de muur verankeren' }) {
+    const delen = this.delen.filter((d) => d.soort !== 'bekleding'), bb = (d) => { const p = [...d.onder, ...d.boven]; return [0, 1, 2].map((i) => [Math.min(...p.map((q) => q[i])), Math.max(...p.map((q) => q[i]))]); };
+    const B = delen.map(bb), yW = kant > 0 ? Math.max(...B.map((b) => b[1][1])) : Math.min(...B.map((b) => b[1][0]));
+    const x0 = Math.min(...B.map((b) => b[0][0])), x1 = Math.max(...B.map((b) => b[0][1]));
+    const lijst = xs ?? Array.from({ length: aantal }, (_, i) => x0 + 80 + (i * (x1 - x0 - 160)) / Math.max(1, aantal - 1));
+    for (const x of lijst) {
+      const aanMuur = B.filter((b) => b[0][0] <= x && b[0][1] >= x && Math.abs((kant > 0 ? b[1][1] : b[1][0]) - yW) < 25);
+      if (!aanMuur.length) continue;
+      const z = Math.max(...aanMuur.map((b) => b[2][1]));
+      const y = kant > 0 ? Math.max(...aanMuur.filter((b) => Math.abs(b[2][1] - z) < 1).map((b) => b[1][1])) : Math.min(...aanMuur.filter((b) => Math.abs(b[2][1] - z) < 1).map((b) => b[1][0]));
+      this.hoekijzer({ c: [x, y, z], nA: [0, 0, 1], nB: [0, -kant, 0], toelichting });
+    }
   }
 
   buiging({ naam, L, t, w, n = 1, P = 1000, soort = 'midden', E = 9000, fmd = 12 }) {

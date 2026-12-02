@@ -155,13 +155,11 @@ function deurOntwerp({ id, naam, sv, buiten }) {
       const { zMid } = deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glas, buiten });
       // beslag: 3 scharnieren aan de scharnierkant, slot + kruk op ± 1000 mm aan de andere kant
       const sk = p.draairichting === 'rechts' ? 1 : -1;
-      for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.bekleding({ naam: 'Scharnier', poly: [[sk * (xi - 3) - 6, -D / 2 - 6, z - 50], [sk * (xi - 3) + 6, -D / 2 - 6, z - 50], [sk * (xi - 3) + 6, -D / 2 - 6, z + 50], [sk * (xi - 3) - 6, -D / 2 - 6, z + 50]], n: [0, 1, 0], as: [0, 0, 1], t: 12, kleur: '#3a3a3a', kg: 0.3 });
-      b.artikel('dorrgangjarn', 3, 'scharnieren 200 mm van boven en onder + midden');
+      // scharnieren op de scharnierkant van het blad (in de kier met de karm): 200 mm van boven en onder + midden
+      for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + 22.5, z], n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
       const zk = (zMid[0] + zMid[1]) / 2, xk = -sk * (x1 - 60);
       b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: 45, label: 'gat Ø20 voor de krukstift (låshus inkrozen)' });
-      const ka = Math.min(xk, xk - sk * 120), kb = Math.max(xk, xk - sk * 120);
-      b.bekleding({ naam: 'Deurkruk', poly: [[ka, -D / 2 - 55, zk - 8], [kb, -D / 2 - 55, zk - 8], [kb, -D / 2 - 55, zk + 8], [ka, -D / 2 - 55, zk + 8]], n: [0, 1, 0], as: [1, 0, 0], t: 16, kleur: '#2b2b2b', kg: 0.5 });
-      b.artikel(buiten ? 'ytterlas' : 'innerlas', 1, 'slot en kruk op ± 1000 mm');
+      b.beslag({ id: buiten ? 'ytterlas' : 'innerlas', pos: [xk + sk * 12, -D / 2, zk], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 55], label: 'slot + kruk (langschild)', toelichting: 'slot en kruk op ± 1000 mm' });
       if (buiten) {
         // regenlat onderaan de buitenkant van het blad, tochtstrip rondom in de stoplat
         b.blok({ naam: 'Regenlat', doorsnede: '21x43', groepen: ['planhyvlat'], min: [x0 + 20, -D / 2 - 21, z0 + 8], max: [x1 - 20, -D / 2, z0 + 51], afschuin: { richting: [0, -1, 1], maat: 12 }, opmerking: 'bovenkant schuin afgeschaafd, onderkant waterhol' });
@@ -236,13 +234,15 @@ export const raam = {
         L([gx0 + 44, yl, gz0], [gx1 - 44, yl + 12, gz0 + 44], { pos: [(gx0 + gx1) / 2, yl + 6, gz0 + 44], dir: [0, 0, -1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
         L([gx0 + 44, yl, gz1 - 44], [gx1 - 44, yl + 12, gz1], { pos: [(gx0 + gx1) / 2, yl + 6, gz1 - 44], dir: [0, 0, 1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
       }
+      // beslag: scharnieren aan de buitenzijde van het vak, sluiting aan de andere kant, stormhaak onder
+      const sh = xa < -1 ? -1 : 1, xe = sh < 0 ? x0 : x1, xo = sh < 0 ? x1 - 35 : x0 + 35;
+      for (const z of [za + 150, zc - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [xe, y0 + 22.5, z], n: [sh, 0, 0], as: [0, 0, 1], maat: [80, 25, 3], label: 'raamscharnier', toelichting: '1 paar per raam' });
+      b.beslag({ id: 'spanjolett', pos: [xo, y0 + 45, (za + zc) / 2], n: [0, 1, 0], as: [0, 0, 1], maat: [140, 30, 25], label: 'raamsluiting', toelichting: 'per raam' });
+      b.beslag({ id: 'stormhake', pos: [(x0 + x1) / 2, y0 + 45, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [200, 15, 12], label: 'stormhaak', toelichting: 'per raam' });
       b.eind();
       b.buiging({ naam: 'Raamregel', L: x1 - x0 - 140, t: 70, w: 45, n: 1, P: 200 });
     }
     b.artikel('isolerglas', Math.ceil(glasM2 * 10) / 10, `${n} ruit(en) op maat`);
-    b.artikel('fonstergangjarn', n, '1 paar per raam');
-    b.artikel('spanjolett', n, 'per raam');
-    b.artikel('stormhake', n, 'per raam');
     b.artikel('houtdeuvel', 4 * n + (n === 2 ? 4 : 0), 'ramen en middenpost');
     b.melding('info', 'Ramen draaien in Zweden naar buiten. Dicht de kier tussen kozijn en muur af met compriband/fogskum en kit, buiten dampopen, binnen dampdicht.');
     b.maat('voor', [-B / 2, 0, z0], [B / 2, 0, z0], 'h', 'onder', 0);

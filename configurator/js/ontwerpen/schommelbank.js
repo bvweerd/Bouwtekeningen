@@ -73,7 +73,8 @@ export default {
       const P = (dx, z) => [xFace + kant * dx, -22.5, z];
       b.deel({ naam: 'Korbeel', doorsnede: fr, poly: [P(0, Hb - R), P(0, Hb - R + h45), P(R - h45, Hb), P(R, Hb)], n: [0, 1, 0], as: norm([kant, 0, 1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
       b.schroef({ paar: true, pos: [s > 0 ? xk + 45 : xk, 0, Hb - R + h45 / 2], dir: [kant, 0, 0], door: 45, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'middenstijl–korbeel' });
-      b.artikel('vinkel70', 4, 'bovenbalk aan de kopregel (2) en korbeel aan de balk (2)');
+      for (const sy of [1, -1]) b.hoekijzer({ c: [xr + 22.5, sy * 45, Hb], nA: [0, 0, 1], nB: [0, sy, 0], toelichting: 'bovenbalk aan de kopregel' });
+      for (const sy of [1, -1]) b.hoekijzer({ c: [xFace + kant * (R - 30), sy * 22.5, Hb], nA: [0, sy, 0], nB: [0, 0, -1], been: [60, 20], toelichting: 'korbeel aan de balk' });
       b.eind();
     }
     // ================= bovenbalk (dubbel, onderhoeken schuin afgezaagd) =================
@@ -173,12 +174,15 @@ export default {
       const x = s * xKett;
       const voor = [x, yVoorOog, zRt], achter = [x, yAchterOog, zAchterOog], knoop = [x, yKnoop, zKnoop], haak = [x, 0, Hb];
       b.ketting([voor, knoop, achter]);
+      if (p.metFrame) b.beslag({ id: 'lyftogla', pos: haak, n: [0, 0, -1], as: [1, 0, 0], maat: [40, 40, 10], label: 'oogbout M12 (bovenbalk)', toelichting: 'dóór de bovenbalk, ring + moer' });
       // zonder frame: alleen een stukje ketting naar boven (naar de balk van de veranda)
       b.ketting([knoop, p.metFrame ? haak : [x, knoop[1] + (haak[1] - knoop[1]) * 0.3, knoop[2] + 300]]);
       // boorgaten: oogbout voor (verticaal door de zitregel), oogbout achter (door de rugsteun),
       // doorvoer in de armleuning precies waar de ketting erdoor gaat
       b.gat({ pos: [x, yVoorOog, zRt], dir: [0, 0, -1], d: 13, L: 95, label: 'oogbout M12' });
       b.gat({ pos: [s * (X - 45), yAchterOog, zAchterOog], dir: [-s, 0, 0], d: 13, L: 45, label: 'oogbout M12' });
+      b.beslag({ id: 'lyftogla', pos: [x, yVoorOog, zRt], n: [0, 0, 1], as: [0, 1, 0], maat: [40, 40, 10], label: 'oogbout M12', toelichting: 'verticaal door de zitregel vóór de zitting, ring + moer' });
+      b.beslag({ id: 'lyftogla', pos: [s * (X - 45), yAchterOog, zAchterOog], n: [s, 0, 0], as: [0, 0, 1], maat: [40, 40, 10], label: 'oogbout M12', toelichting: 'horizontaal door de rugsteun, ring + moer' });
       for (const o of [voor, achter]) {
         const t = (zArm + 45 - o[2]) / (zKnoop - o[2]);
         const yA = o[1] + (yKnoop - o[1]) * t;
@@ -192,7 +196,6 @@ export default {
       }
     }
     const nKetting = Math.ceil((totaal * 1.1) / 2000);
-    b.artikel('lyftogla', p.metFrame ? 6 : 4, '2 verticaal door de zitregels vóór de zitting, 2 horizontaal door de rugsteunen (hoger, tegen voorover kiepen); ring + moer, '  + (p.metFrame ? '2 door de bovenbalk' : 'plus 2 voor de bestaande balk'));
     b.artikel('karbinhake', 4, 'bij de bovenbalk en bij de knoop (V-splitsing)');
     b.artikel('katting8', nKetting, `± ${(totaal / 1000).toFixed(1).replace('.', ',')} m nodig, 8 mm, max 320 kg per ketting`);
     b.infoRegel('Ophanging', `kettingen aan oogbouten in zitregel (voor) en rugsteun (achter), ${gaten} doorvoeren (gat Ø16) in de armleuningen`);

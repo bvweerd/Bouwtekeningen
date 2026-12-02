@@ -41,7 +41,7 @@ export const fietsenrek = { // #37
       // paal op de eindregel
       b.blok({ naam: 'Paal', doorsnede: rail, min: [x0, yP0, 95], max: [x0 + 45, yP1, H] });
       for (const dy of [-25, 25]) b.schroef({ pos: [x0 + 22.5, yB + dy, 0], dir: [0, 0, 1], door: 95, ontvang: H - 95, inslag: 70, type: 'konstruktionsskruv6', label: 'eindregel–paal (van onderaf)' });
-      b.artikel('vinkel70', 1, 'paal op de eindregel (binnenkant)');
+      b.hoekijzer({ c: [x0 + 22.5, yP0, 95], nA: [0, 0, 1], nB: [0, -1, 0], toelichting: 'paal op de eindregel' });
       // schoor 45° achter de paal
       const P = (dy, z) => [x0, yP1 + dy, z];
       b.deel({ naam: 'Schoor', doorsnede: rail, poly: [P(0, 95 + R), P(0, 95 + R - h45), P(R - h45, 95), P(R, 95)], n: [1, 0, 0], as: norm([0, 1, -1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
@@ -112,7 +112,8 @@ export const houtopslag = { // #27
     for (const [ya, zTop, naam] of [[y0, zBV, 'Bovenbalk voor'], [y1 - 45, zBA, 'Bovenbalk achter']]) {
       b.blok({ naam, doorsnede: bovenbalk, min: [-L / 2, ya, zTop - 145], max: [L / 2, ya + 45, zTop] });
       for (const x0 of xs) b.schroef({ pos: [x0 + pw / 2, ya + 22.5, zTop], dir: [0, 0, -1], door: 145, ontvang: 300, inslag: 50, type: 'konstruktionsskruv6', label: 'bovenbalk–paal' });
-      b.artikel('vinkel70', xs.length, 'bovenbalk–paal (binnenzijde)');
+      const voorRij = ya === y0;
+      for (const x0 of xs) b.hoekijzer({ c: [x0 + pw / 2, voorRij ? ya + 45 : ya, zTop - 145], nA: [0, 0, 1], nB: [0, voorRij ? 1 : -1, 0], toelichting: 'bovenbalk–paal (binnenzijde)' });
     }
     // vloer: vloerbalken tussen de palen (per veld) + latten met ventilatiespleet
     for (let v = 0; v < nVeld; v++) {
@@ -224,7 +225,7 @@ export const pergola = { // #35
       const yb = y0 + (pw - 45) / 2;
       b.blok({ naam: 'Bovenbalk', doorsnede: balk, afschuin: { richting: [0, 0, -1], maat: 60 },  min: [-L / 2, yb, zP], max: [L / 2, yb + 45, zP + 195], opmerking: 'uiteinden schuin of rond afwerken' });
       for (const x0 of xs) b.schroef({ pos: [x0 + pw / 2, yb + 22.5, zP + 195], dir: [0, 0, -1], door: 195, ontvang: 300, inslag: 5, type: 'konstruktionsskruv6', label: 'balk–paal' });
-      b.artikel('vinkel70', 2 * xs.length, 'balk–paal (2 per paal)');
+      for (const x0 of xs) for (const [yy, e] of [[yb, -1], [yb + 45, 1]]) b.hoekijzer({ c: [x0 + pw / 2, yy, zP], nA: [0, 0, 1], nB: [0, e, 0], toelichting: 'balk–paal (2 per paal)' });
       // korbelen in het XZ-vlak naar beide kanten van elke paal (waar de balk doorloopt)
       for (const x0 of xs) for (const kant of [-1, 1]) {
         const xFace = kant > 0 ? x0 + pw : x0;
@@ -235,7 +236,7 @@ export const pergola = { // #35
         const poly = [P(0, zt - reach), P(0, zt - reach + h45), P(reach - h45, zt), P(reach, zt)];
         b.deel({ naam: 'Korbeel (schoor)', doorsnede: schoor, poly, n: [0, 1, 0], as: norm([kant, 0, 1]), lengte: reach * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
         b.schroef({ pos: [kant > 0 ? x0 : x0 + pw, yb + 22.5, zt - reach + h45 / 2], dir: [kant, 0, 0], door: pw, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'paal–korbeel' });
-        b.artikel('vinkel70', 1, 'korbeel bovenaan aan de balk');
+        b.beslag({ id: 'vinkel70', pos: [xFace + kant * (reach - h45 / 2), yb + 45, zt - 10], n: [0, 1, 0], as: [kant, 0, 0], maat: [70, 40, 3], label: 'hoekijzer 70 (plat)', toelichting: 'korbeel bovenaan aan de balk' });
       }
     }
     // dwarsregel per palenrij (portaal) + korbelen in het dwarsvlak: stijfheid in de diepte
@@ -251,7 +252,7 @@ export const pergola = { // #35
         const poly = [Q(0, zd - reach), Q(0, zd - reach + h45), Q(reach - h45, zd), Q(reach, zd)];
         b.deel({ naam: 'Korbeel dwars', doorsnede: schoor, poly, n: [1, 0, 0], as: norm([0, kant, 1]), lengte: reach * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
         b.schroef({ pos: [xr + 22.5, kant > 0 ? ys[0] : ys[1] + pw, zd - reach + h45 / 2], dir: [0, kant, 0], door: pw, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'paal–korbeel' });
-        b.artikel('vinkel70', 1, 'korbeel bovenaan aan de dwarsregel');
+        b.beslag({ id: 'vinkel70', pos: [xr + 45, yFace + kant * (reach - h45 / 2), zd - 10], n: [1, 0, 0], as: [0, kant, 0], maat: [70, 40, 3], label: 'hoekijzer 70 (plat)', toelichting: 'korbeel bovenaan aan de dwarsregel' });
       }
     }
     // liggers dwars op de balken

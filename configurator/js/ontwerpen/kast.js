@@ -124,7 +124,7 @@ function bouwKast(p, b, preset) {
   b.buiging({ naam: `Legplank vol ${preset.lastNaam ?? 'boeken'}`, L: wc + t, t, w: Dk, n: 1, P: 0.625 * q * (wc + t) * (Dk / 300) });
   if (H > 1000 || H > 3 * D) {
     b.melding('let op', 'Hoge kast: zet hem met 2 hoekijzers aan de muur vast (kantelgevaar, zeker met kinderen).');
-    b.artikel('vinkel70', 2, 'kast aan de muur verankeren');
+    b.muuranker({ kant: 1, toelichting: 'kast aan de muur verankeren' });
   }
 
   b.maat('voor', [-B / 2, 0, H], [B / 2, 0, H], 'h', 'boven', 0);
@@ -326,8 +326,10 @@ function bouwMassief(p, b, preset) {
         b.lijm += 1;
       }
       b.eind();
-      b.artikel('gangjarn75', 2, `deur ${j + 1}: scharnier ${links ? 'links' : 'rechts'} op ${j === 0 && links || j === k - 1 && !links ? 'de staander' : 'de tussenwand'}`);
-      b.artikel('dorrgrepp', 1, 'knop/greep');
+      // scharnieren op de binnenkant van de deur, 100 mm van boven en onder; greep aan de andere kant
+      const xh = links ? xa + 20 : xb - 20, xg = links ? xb - 40 : xa + 40;
+      for (const z of [zd0 + 100, zd1 - 100]) b.beslag({ id: 'gangjarn75', pos: [xh, yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [75, 35, 2], label: 'scharnier 75', toelichting: `deur ${j + 1}: scharnier ${links ? 'links' : 'rechts'}` });
+      b.beslag({ id: 'dorrgrepp', pos: [xg, yd, Math.min(zd1 - 150, zbot + 900)], n: [0, -1, 0], as: [0, 0, 1], maat: [120, 20, 25], label: 'deurgreep', toelichting: 'knop/greep' });
     }
     b.melding('info', 'Klampdeuren: de klampen houden de planken recht en zitten binnen het vak. Een magneetsnapper bovenin houdt de deur dicht.');
   }
@@ -353,7 +355,7 @@ function bouwMassief(p, b, preset) {
   b.buiging({ naam: `Legplank vol ${preset.lastNaam ?? 'boeken'}`, L: cw, t: tp, w: p.verlijmd ? D : bw, n: 1, P: 0.625 * q * cw * ((p.verlijmd ? D : bw) / 300) });
   if (H > 1000 || H > 3 * D) {
     b.melding('let op', 'Hoge kast: zet hem met 2 hoekijzers aan de muur vast (kantelgevaar, zeker met kinderen).');
-    b.artikel('vinkel70', 2, 'kast aan de muur verankeren');
+    b.muuranker({ kant: 1, toelichting: 'kast aan de muur verankeren' });
   }
   if (p.zijkant === 'open' && !p.achterwand && H > 600) b.melding('let op', 'Zonder achterwand en zijkanten is de kast niet stijf (schranken): zet hem aan de muur vast of kies een achterwand.');
 

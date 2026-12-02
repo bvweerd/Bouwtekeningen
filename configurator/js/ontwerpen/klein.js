@@ -52,9 +52,8 @@ export const kapstok = { // #55
         x = c + (x >= c ? opz : -opz);
       }
       x = Math.max(-L / 2 + 12, Math.min(L / 2 - 12, x));
-      b.bekleding({ naam: 'Haak', poly: [[x - 7, -21, zh + 40], [x + 7, -21, zh + 40], [x + 7, -21, zh + 90], [x - 7, -21, zh + 90]], n: [0, -1, 0], as: [0, 0, 1], t: 55, kleur: '#2a2a2a' });
+      b.beslag({ id: 'krok', pos: [x, -21, zh + 65], n: [0, -1, 0], as: [0, 0, 1], maat: [50, 14, 55], kleur: '#2a2a2a', label: 'kapstokhaak', toelichting: `om de ${Math.round(L / p.haken)} mm op de hangplank` });
     }
-    b.artikel('krok', p.haken, `om de ${Math.round(L / p.haken)} mm op de hangplank`);
     b.buiging({ naam: 'Hoedenplank (tassen, mutsen 10 kg)', L: (L - 160) / (nc - 1), t, w: 118, n: 2, P: 100 });
     b.melding('info', 'Ophangen: hangplank met 3–4 pluggen en schroeven (6 × 60) in de muur, bovenkant hoedenplank op ± 1,75 m.');
     b.maat('voor', [-L / 2 - 20, 0, zt + t], [L / 2 + 20, 0, zt + t], 'h', 'boven', 0);
@@ -149,7 +148,7 @@ export const hoofdeinde = { // #72
     }
     b.blok({ naam: 'Afdekplank', doorsnede: '21x118', min: [-X - 15, -100, H - 21], max: [X + 15, 18, H], opmerking: 'voorkant en hoeken afronden' });
     { const n = Math.max(2, Math.ceil((2 * X - 90) / 400) + 1); for (let i = 0; i < n; i++) b.schroef({ paar: true, vanAchter: true, pos: [-X + 45 + 25 + (i * (2 * X - 140)) / (n - 1), -22.5, H], dir: [0, 0, -1], door: 21, ontvang: 70, inslag: 15, type: 'traskruv', label: 'afdekplank–regel' }); }
-    b.artikel('vinkel70', 2, 'hoofdeinde aan de muur (kantelen)');
+    b.muuranker({ kant: 1, toelichting: 'hoofdeinde aan de muur (kantelen)' });
     b.maat('voor', [-X - 15, 0, H], [X + 15, 0, H], 'h', 'boven', 0);
     b.maat('voor', [-X, 0, 0], [-X, 0, H], 'v', 'links', 0);
     b.infoRegel('Buitenmaat', `${B + 30} × 118 × ${H} mm`);
@@ -190,7 +189,7 @@ export const skirek = { // #84
       b.blok({ naam: 'Zijregel', doorsnede: '45x45', min: [x0, -90, zs], max: [x0 + 45, -45, zl + 95] });
       for (const z of [zs + 47.5, zl + 47.5]) b.schroef({ pos: [x0 + 22.5, -90, z], dir: [0, 1, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'zijregel–muurregel' });
     }
-    b.artikel('vinkel70', Math.max(2, Math.ceil(L / 500)), 'stokkenplank ondersteunen');
+    { const nh = Math.max(2, Math.ceil(L / 500)); for (let i = 0; i < nh; i++) b.hoekijzer({ c: [-L / 2 + 120 + (i * (L - 240)) / (nh - 1), -45, zs + 95], nA: [0, -1, 0], nB: [0, 0, -1], toelichting: 'stokkenplank ondersteunen' }); }
     b.buiging({ naam: 'Pen (ski\'s 4 kg)', L: 180, t: 45, w: 45, n: 1, P: 40 * 1.5, soort: 'uitkraging' });
     b.melding('info', 'Muurregels met pluggen/keilbouten in de muur (of op de stijlen van de schuur), om de ± 500 mm.');
     b.maat('voor', [-L / 2, 0, zl + 95], [L / 2, 0, zl + 95], 'h', 'boven', 0);
@@ -288,9 +287,9 @@ export const adventskandelaar = { // #92
       const x = -L / 2 + L / 8 + (i * L) / 4;
       const pts = Array.from({ length: 10 }, (_, k) => [x + r * Math.cos((k * Math.PI) / 5), r * Math.sin((k * Math.PI) / 5), t]);
       b.bekleding({ naam: 'Kaars', poly: pts, n: [0, 0, 1], as: [1, 0, 0], t: 150 - i * 0, kleur: '#f4efe6' });
+      b.beslag({ id: 'ljuskopp', pos: [x, 0, t - 1], n: [0, 0, 1], as: [1, 0, 0], maat: [52, 52, 2], kleur: '#8a8a8a', label: 'kaarsenmanchet', toelichting: 'metalen manchet, kaarsen staan nooit direct op het hout' });
     }
     for (let i = 0; i < 4; i++) b.gat({ pos: [-L / 2 + L / 8 + (i * L) / 4, 0, t], dir: [0, 0, -1], d: 40, L: 15, label: 'manchet' });
-    b.artikel('ljuskopp', 4, 'metalen manchet, kaarsen staan nooit direct op het hout');
     b.melding('let op', 'Brandveiligheid: altijd metalen manchetten, kaarsen niet onbeheerd laten branden, blok op een onbrandbare onderzetter.');
     b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
     b.infoRegel('Buitenmaat', `${L} × ${w} × ${t} mm`);

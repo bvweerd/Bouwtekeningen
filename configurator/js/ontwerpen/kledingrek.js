@@ -27,7 +27,7 @@ export default {
       b.blok({ naam: 'Voetbalk', doorsnede: voet, afschuin: { richting: [0, 0, 1], maat: 25 },  min: [x0 + (st - tv) / 2, -D / 2, 0], max: [x0 + (st + tv) / 2, D / 2, wv] });
       b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, -sw / 2, wv], max: [x0 + st, sw / 2, H] });
       for (const dy of [-sw / 4, sw / 4]) b.schroef({ pos: [x0 + st / 2, dy, 0], dir: [0, 0, 1], door: wv, ontvang: 200, inslag: 70, type: 'konstruktionsskruv6', label: 'voetbalk–staander (van onderaf)' });
-      b.artikel('vinkel70', 2, 'staander op voetbalk (voor + achter)');
+      for (const sy of [1, -1]) b.hoekijzer({ c: [x0 + st / 2, sy * sw / 2, wv], nA: [0, 0, 1], nB: [0, sy, 0], toelichting: 'staander op voetbalk (voor + achter)' });
       // schoren (45°) aan de buitenkant van staander en voetbalk, voor en achter
       const xb = s > 0 ? B / 2 : -B / 2 - 21;
       for (const sy of [1, -1]) {

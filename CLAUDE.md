@@ -92,6 +92,11 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   verticale poot + aparte schuine rugstijl (tuinbank-les).
 - Ophanging zoals in de praktijk: kettingen aan het zitframe (oogbout door de
   regel) en dóór de armleuning; achter-oog hoger dan voor (schommelbank-les).
+- [auto] **IJzerwaren staan met positie op de tekening** (scharnier, slot, greep, hoekijzer, wiel, haak,
+  oogbout, sluiting): altijd via `b.beslag` / `b.hoekijzer` / `b.muuranker` – dan komen ze in 3D, in
+  de bestellijst én gemaat op het onderdeel ("hart op 200 / 1116 / 1832 mm"). `b.artikel` alleen voor
+  losse waren zonder vaste plek (ketting, dakleer, lijm); de controle keurt ijzerwaren zonder plaats af
+  (ijzerwaren-les).
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames, hoge stellingen, hoogslapers en stapelbedden: korbelen/schoren in beide richtingen

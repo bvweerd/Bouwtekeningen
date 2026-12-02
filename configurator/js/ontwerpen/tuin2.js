@@ -200,7 +200,7 @@ export const spalje = { // #36
       if (p1) b.schroef({ vanAchter: true, pos: [p1[0], pf - 56, p1[1]], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (hoekstukje)' });
       else b.delen.splice(b.delen.indexOf(deel), 1);   // ligt nergens op: weglaten (klein hoekje blijft open)
     }
-    b.artikel('fotplatta', 2, 'palen verankeren (of paalpunt/stolpsko, of 60 cm in de grond met grind)');
+    for (const s2 of [1, -1]) b.beslag({ id: 'fotplatta', pos: [s2 * (X - pw / 2), 0, 0], n: [0, 0, -1], as: [1, 0, 0], maat: [120, 120, 6], kleur: '#555', label: 'voetplaat', toelichting: 'palen verankeren (of paalpunt/stolpsko, of 60 cm in de grond met grind)' });
     b.buiging({ naam: 'Paal (wind op het scherm)', L: H, t: pw, w: pw, n: 1, P: 0.5 * (2 * X) * H * 1e-6 * 300, soort: 'uitkraging' });
     b.maat('voor', [-X - 30, 0, H + 45], [X + 30, 0, H + 45], 'h', 'boven', 0);
     b.maat('voor', [-X, 0, 0], [-X, 0, H + 45], 'v', 'links', 0);
@@ -338,7 +338,7 @@ export const kanorek = { // #40
     // nokbalk op de toppen, uiteinden schuin
     const Xn = Lr / 2 + 45 + 120;
     b.deel({ naam: 'Nokbalk', doorsnede: nok, poly: [[-Xn + 80, -22.5, H], [Xn - 80, -22.5, H], [Xn, -22.5, H + 80], [Xn, -22.5, H + 145], [-Xn, -22.5, H + 145], [-Xn, -22.5, H + 80]], n: [0, 1, 0], as: [1, 0, 0], lengte: 2 * Xn, opmerking: 'onderhoeken van de uiteinden schuin afzagen' });
-    b.artikel('vinkel70', 4, 'nokbalk op de poten (2 per A-frame)');
+    for (const s of [1, -1]) for (const sy of [1, -1]) b.beslag({ id: 'vinkel70', pos: [s * (Lr / 2 - 22.5), sy * 22.5, H + 20], n: [0, sy, 0], as: [0, 0, 1], maat: [70, 40, 3], label: 'hoekijzer 70', toelichting: 'nokbalk op de poten (2 per A-frame)' });
     for (const s of [1, -1]) for (const sy of [1, -1]) b.schroef({ pos: [s * (Lr / 2 - 22.5), sy * 15, H + 145], dir: [0, 0, -1], door: 145, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'nokbalk–poot' });
     // langsregels laag tussen de A-frames (stijfheid in de lengte)
     const zl = 300;

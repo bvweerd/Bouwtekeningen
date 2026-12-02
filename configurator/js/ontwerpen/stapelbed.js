@@ -183,7 +183,7 @@ export default {
     b.buiging({ naam: 'Zijbalk (staand, volwassene op de rand)', L: 2 * xm, t: 145, w: 45, n: 1, P: 1000 });
     b.buiging({ naam: 'Sport (volwassene)', L: xb - xa, t: 45, w: 70, n: 1, P: 1000 });
     b.melding('info', 'Zet het bed met 2 hoekijzers aan de muur vast. Valbeveiliging rondom bovenbed ≥ 160 mm boven de matras; gebruik een matras van max. ' + p.matras + ' mm.');
-    b.artikel('vinkel70', 2, 'bed aan de muur verankeren');
+    b.muuranker({ kant: -1, toelichting: 'bed aan de muur verankeren (kant zonder ladder)' });
 
     b.maat('voor', [-xm - 70, 0, H], [xm + 70, 0, H], 'h', 'boven', 0);
     b.maat('voor', [-xm - 70, 0, 0], [-xm - 70, 0, zB], 'v', 'links', 0);

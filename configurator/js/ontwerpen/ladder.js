@@ -114,7 +114,7 @@ function bouwLadder(p, b, preset) {
     b.infoRegel('Diepte legplanken', `${Math.round(-5 - yV(zs[zs.length - 1]))}–${Math.round(Dmax)} mm (onder dieper)`);
   }
   b.melding('let op', 'Zet de ladder bovenaan vast aan de muur (hoekijzer of ophangoog), zeker met kinderen of katten in huis.');
-  b.artikel('vinkel70', 2, 'bovenkant aan de muur');
+  b.muuranker({ kant: 1, toelichting: 'bovenkant aan de muur' });
 
   b.maat('zij', [0, yV(0), 0], [0, 0, 0], 'h', 'onder', 0);
   b.maat('zij', [0, 0, 0], [0, 0, H], 'v', 'rechts', 0);

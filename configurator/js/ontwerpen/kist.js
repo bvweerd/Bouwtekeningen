@@ -83,7 +83,9 @@ function bouwKist(p, b, preset) {
     const dek = laag(A, { naam: 'Dekselplank', maat: p.plank, s: [-L / 2 - ov, L / 2 + ov], r: [-B / 2 - ov, B / 2 + ov], vlak: hb, verdeling: 'gelijk', spleet: gap, label: 'dekselplank–regel', filter: /Dekselregel/, buiten });
     b.eind();
     const wEcht = dek.verdeling[0].a1 - dek.verdeling[0].a0;
-    b.artikel(buiten ? 'tgangjarn' : 'gangjarn75', L > 1000 ? 3 : 2, 'deksel aan de achterwand');
+    // scharnieren buiten op de achterwand, bovenaan (het andere blad onder het deksel)
+    const xsch = L > 1000 ? [-(L / 2 - 120), 0, L / 2 - 120] : [-(L / 2 - 120), L / 2 - 120];
+    for (const x of xsch) b.beslag({ id: buiten ? 'tgangjarn' : 'gangjarn75', pos: [x, B / 2, hb - (buiten ? 60 : 40)], n: [0, 1, 0], as: [0, 0, 1], maat: buiten ? [110, 40, 3] : [75, 35, 2], label: buiten ? 'T-scharnier' : 'scharnier 75', toelichting: 'deksel aan de achterwand' });
     b.buiging({ naam: preset.zitten ? 'Dekselplank (iemand zit erop)' : 'Dekselplank (leunen)', L: latX.length === 3 ? dx : 2 * dx, t, w: wEcht, n: 2, P: preset.zitten ? 1000 : 500 });
     if (preset.veiligheid) b.melding('let op', preset.veiligheid);
   }
