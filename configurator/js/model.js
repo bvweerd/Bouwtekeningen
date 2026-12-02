@@ -367,6 +367,10 @@ export class Bouwer {
    *  (C24 24 N/mm² × kmod 0,8 / γM 1,3 ≈ 14,8, afgerond voor C14/onbekende klasse),
    *  belastingfactor 1,5. Doorbuiging max L/200 (overspanning) of L/100 (uitkraging).
    */
+  /** Vanaf hier begint een losse eenheid (bv. de tweede bank van een set): eigen samenhang-controle. */
+  nieuweEenheid() { (this._eenheidVanaf ??= []).push(this.delen.length); }
+  get eenheden() { return (this._eenheidVanaf ?? []).map((i) => this.delen[i]).filter(Boolean); }
+
   /** Ketting (alleen weergave): polylijn van punten. */
   ketting(punten) { (this.kettingen ??= []).push(punten); }
 

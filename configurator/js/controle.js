@@ -79,7 +79,9 @@ export function controleer(res) {
     }
     for (const set of perNet.values()) { const lijst = [...set]; for (const i of lijst) for (const j of lijst) if (i !== j) buren[i].add(j); }
   }
-  const gezien = new Set(delen.length ? [0] : []), stapel = delen.length ? [0] : [];
+  // meerdere losse eenheden (bv. twee banken): zoek vanaf het eerste deel van elke eenheid
+  const starts = [0, ...(res.model.eenheden ?? []).map((d) => delen.indexOf(d)).filter((i) => i > 0)];
+  const gezien = new Set(delen.length ? starts : []), stapel = delen.length ? [...starts] : [];
   while (stapel.length) for (const j of buren[stapel.pop()]) if (!gezien.has(j)) { gezien.add(j); stapel.push(j); }
   if (!res.model.afgebroken && delen.length && gezien.size < delen.length) {
     const los = delen.filter((_, i) => !gezien.has(i)).map(naam);

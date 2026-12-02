@@ -14,10 +14,9 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] Nacorrectie naar 0 (`node tools/nacorrectie.mjs`).
 - [x] Stap 5: openstaande ontwerpen: stoel, loungestoel (Adirondack-stijl), ligbed met verstelbare rug,
       stapelbed/hoogslaper, boomrondbank.
-- [ ] Klap-picknicktafel (bank ↔ tafel): vraagt een bouwsteen voor een scharnierend paneel met
-      armen (rugleuning die over de zitting naar voren klapt en op de armleuningen van beide banken
-      rust). Eerst de bouwsteen `scharnierPaneel(A, {as, hoek, …})` maken (ook bruikbaar voor de
-      ligbed-rug en deksels), dan het ontwerp.
+- [x] Klap-picknicktafel (`klappicknicktafel`): twee banken, de rug draait 105° om een draaibout in de
+      draaipost en wordt de helft van het tafelblad; aanslagklossen voor beide standen. Model: `b.nieuweEenheid()`
+      voor losse eenheden (samenhang-controle per bank).
 - [x] Bedframe van binnenuit geschroefd; `tools/zicht.mjs` (schroefkoppen op de buitenomtrek) staat op 0, met bewuste uitzonderingen (muurkant, pergola-bovenkant, werkplaats).
 - [x] Code-review van de hele codebase (ongebruikte code opgeruimd, sweep + zicht + nacorrectie schoon).
 
