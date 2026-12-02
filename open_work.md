@@ -42,7 +42,13 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 Aanleiding: de schoor onder de kraftskiva-tafel sloot niet aan (punt onder de drager) – inmiddels opgelost.
 Doel: elk ontwerp ziet eruit als iets dat je zou kopen bij een goede tuinmeubel- of meubelzaak.
 
-1. [ ] **Automatisch zoeken** (`tools/afwerking.mjs`, alle ontwerpen):
+Ronde 1 (gedaan): kraftskiva/picknicktafel-schoren, rugstijlen van alle banken en de stoel, spalier (afdeklijst),
+klap-picknicktafel (ronde armkoppen), dressoir/kasten (bovenblad vóór de deuren). Bekeken en in orde: tuintafel,
+eettafel, kussenkist, pergola, houtopslag, vogelhuisje, bedframe, insectenhotel. Automatisch meten bleek te veel ruis
+te geven (een schoor loopt nu eenmaal van de verbinding weg); `tools/closeup.mjs` vervangt het.
+Ronde 2 (open): hoekloungebank (stelpootjes onder de bakken gelijkmaken), ligbed (rugframe onderaan), overige
+families (rekken, wand, klein, decoratie, sauna) met closeup.mjs doorlopen; luxe details per familie.
+1. [x] ~~Automatisch zoeken~~ → vervangen door close-ups:
    - [ ] uitstekende punten/stompjes: hoekpunten van schuine delen die > 3 mm voorbij het deel steken waar ze
          tegenaan zitten (schoren, korbelen, regelkoppen);
    - [ ] scherpe kopse kanten in zicht (bovenkant/voorkant) zonder afschuining of afronding;

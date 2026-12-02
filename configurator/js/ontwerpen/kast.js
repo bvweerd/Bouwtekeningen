@@ -294,7 +294,8 @@ function bouwMassief(p, b, preset) {
 
   // ---- bovenblad met overstek, van onderaf vastgezet ----
   const yTa = ya + (p.achterwand ? tb : 0), xT = X + (p.zijkant === 'dicht' ? tb : 0) + ov;
-  laag(A, { naam: 'Bovenblad', maat: p.legplank, s: [-xT, xT], r: [yv - ov, yTa], vlak: zTop, verdeling: 'gelijk', verlijmd: p.verlijmd, spleet: gap, label: 'bovenblad–staander/regel', filter: filterRomp, extra: { opmerking: 'randen afronden' } });
+  const yTv = yv - ov - (p.deuren ? 21 : 0);              // overstek ook vóór de opdekdeuren (21 mm)
+  laag(A, { naam: 'Bovenblad', maat: p.legplank, s: [-xT, xT], r: [yTv, yTa], vlak: zTop, verdeling: 'gelijk', verlijmd: p.verlijmd, spleet: gap, label: 'bovenblad–staander/regel', filter: filterRomp, extra: { opmerking: 'randen afronden' } });
   if (p.verlijmd) {
     b.lijm += Math.ceil(((D / wp) * tp * B * 1e-6 * 200 * (R * k + 1)) / 5);
     b.stap('Verlijm bodem, legplanken en bovenblad elk tot een paneel (rip de randen recht), laat 24 uur drogen en schuur vlak.');
@@ -376,7 +377,7 @@ function bouwMassief(p, b, preset) {
   b.stap('Schroef per vak de draaglatten (+ lijm) en leg de legplanken erop; schroef ze van onderaf door de draaglatten vast.');
   if (p.achterwand) b.stap('Achterwand: staande planken (3 mm spleet) van binnenuit door de achterregels en staanders vastzetten – dit maakt de kast stijf.');
   if (p.zijkant === 'dicht') b.stap('Zijkanten: staande planken van binnenuit door de zijregels en staanders vastzetten; de onderkant ligt gelijk met de onderregel aan de voorkant.');
-  b.stap(`Bovenblad (${ov} mm overstek) van onderaf door staanders, regels en hoekbalkjes vastschroeven.`);
+  b.stap(`Bovenblad (${ov} mm overstek${p.deuren ? ' vóór de deuren' : ''}) van onderaf door staanders, regels en hoekbalkjes vastschroeven.`);
   if (p.deuren) b.stap('Deuren: planken van binnenuit op de klampen schroeven, scharnieren op de staander of tussenwand.');
   if (p.onderkant === 'plint') b.stap('Plint tussen de staanders zetten (voor en zijkanten, 10 mm terug), met hoekklossen aan de binnenkant.');
 }

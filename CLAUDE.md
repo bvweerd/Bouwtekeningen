@@ -190,6 +190,11 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   bovenkant van de wand en daar vastgezet met dakleernagels om de 150 mm (onder de afdekrand, boven de grondlijn);
   verhoogde bak: bodem + wanden met afwateringsgaatjes, op de grond: alleen de wanden (plantenbak-les).
 
+- **Geen stompjes onder of naast de constructie**: een schuine rugstijl eindigt gelijk met de onderkant van de
+  zitregel/zarge (niet 50 mm eronder door); latwerk krijgt een afdeklijst rondom over de latuiteinden; draaiende
+  armen ronde koppen om de bout; het bovenblad van een kast steekt ook vóór de opdekdeuren uit. Controleer met
+  `node tools/closeup.mjs <id …>` (orthogonale aanzichten, schuine delen donker) – afwerkings-les.
+
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.
 - Typische details van het meubel horen erbij: liggers in een wijnrek,
