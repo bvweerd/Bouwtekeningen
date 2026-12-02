@@ -7,9 +7,10 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 
 **Herontwerp architectuur (december 2026)**: plan, fasering en verdeling over agents in
 [docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md).
-- [ ] Fase 0 – vangnet: snapshot-test (`npm run snapshot`), typecontrole (`npm run typen`), playwright gedeclareerd,
+- [x] Fase 0 – vangnet: snapshot-test (`npm run snapshot`), typecontrole (`npm run typen`), playwright gedeclareerd,
       CI uitgebreid (branch `architectuur-fase0`).
-- [ ] Fase 1 – lagen rechtzetten (`geo.js`, bibliotheken naar `bouwstenen/`, register, lagencheck).
+- [x] Fase 1 – lagen rechtzetten (`kern/geo.js`, blad/dak/verdeel naar `bouwstenen/`, register, `npm run lagen`)
+      (branch `architectuur-fase1`). Verder: overdracht in §9 van het herontwerp.
 - [ ] Fase 2 – model en pijplijn (beslag apart, samenstelling-id, meldingcodes, correcties ≠ controle).
 - [ ] Fase 3 – bouwstenen (deur, raam, dak, schoor, deksel, frame) en monolieten opbreken.
 - [ ] Fase 4 – uitvoer en UI; 4.4–4.5 (app.js opsplitsen, tools) als parallel spoor B op `architectuur-ui`.

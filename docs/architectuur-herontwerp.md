@@ -1,7 +1,7 @@
 # Architectuur: analyse en herontwerpplan
 
-Status: **in uitvoering** (2 december 2026). Fase 0 loopt op branch `architectuur-fase0`; spoor B (UI en tools)
-kan parallel, zie §5a.
+Status: **fase 0 en 1 klaar** (2 december 2026), op branch `architectuur-fase1` (afgetakt van
+`architectuur-fase0`). Spoor B (UI en tools) loopt elders. **Verder werken: zie §9 Overdracht.**
 
 ## 1. Samenvatting
 
@@ -220,6 +220,14 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
 - Waar het kan, de guards als controle met een `code` (bv. een bouwsteen gebruiken in plaats van een schoor met de
   hand: dat is te herkennen aan `rol: 'schoor'` zonder `knip`).
 
+### Stand van uitvoering
+
+| Fase | Status | Branch | Afwijkingen van het plan |
+|---|---|---|---|
+| 0 | klaar, CI groen | `architectuur-fase0` | De snapshot slaat hashes per groep en per geval op (35 kB), niet per sectie. TypeScript 7 (`tsc`) ondersteunt `/** @type */ this.x;` niet, dus de optionele Bouwer-velden zijn class fields zonder waarde (blijven `undefined`, zoals voorheen). |
+| 1 | klaar | `architectuur-fase1` | `model.js`, `catalogus.js` en `beslagvorm.js` staan nog níet in `kern/`: verplaatsen zou botsen met spoor B (die `app.js` opsplitst en dezelfde importpaden raakt). Dat gebeurt na het samenvoegen van spoor B. `bank.js` blijft in `ontwerpen/`: het is een familie zoals `tafel.js`, geen constructie. Bestanden met één ontwerp houden hun default export; alleen bundels exporteren `ontwerpen`. |
+| 2–5 | open | | |
+
 ## 5a. Verdeling over agents (parallel werk)
 
 De fasen 0 → 1 → 2 → 3 vormen één spoor: elke fase raakt `model.js`, `controle.js`, de bouwstenen of de
@@ -271,3 +279,91 @@ Volgorde van samenvoegen: wat het eerst klaar is, eerst naar `main`; de andere b
 3. **`handleidingcheck` gaat in CI, als aparte job naast `check`.** Het is een `[auto]`-guard die nu alleen werkt
    als iemand eraan denkt. De job installeert alleen Chromium (met cache) en draait parallel, dus de controle
    wordt er niet trager van.
+
+## 9. Overdracht: verder met fase 2
+
+Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, guards), dan §3–§5 hierboven.
+
+### Uitgangspunt
+
+- Tak af van **`architectuur-fase1`** naar `architectuur-fase2`. Merge niet naar `main`; dat doet de gebruiker.
+- Na elke stap moeten deze vier schoon zijn (samen ± 2 min), en ze draaien ook in CI:
+  - `npm run check`: alle ontwerpen × 40 instellingen;
+  - `npm run snapshot`: het gedrag is ongewijzigd;
+  - `npm run typen`;
+  - `npm run lagen`.
+- Werk in kleine commits:
+  - Een ombouwcommit laat de snapshot gelijk.
+  - Verandert het gedrag bewust, dan volgt een eigen commit met `npm run snapshot -- --bijwerken`, en het
+    commitbericht noemt de veranderde ontwerpen (zie §8.1).
+  - Elk commitbericht eindigt met de regel `Co-Authored-By:` van de agent.
+- Een verschil onderzoeken: `node tools/snapshot.mjs --toon <id> <geval>` op deze branch en op de vorige, en
+  dan de uitvoer vergelijken.
+- Groeit een bestand foutloos door `tsc`, voeg het dan toe aan `tsconfig.typen.json`.
+
+### Wat er nu is (fase 0 en 1)
+
+- **`tools/snapshot.mjs`**: vangnet met de hele uitvoer van `bereken` per ontwerp (7 gevallen), plus de
+  werktekeningen en de handleiding bij de standaardinstelling.
+- **`configurator/js/typen.d.ts`**: de vorm van het model (`Deel`, `Bevestiging`, `Beslag`, `Samenstelling`,
+  `Kantel`, `Ontwerp`, …). Werk dit bij als het model verandert.
+- **`configurator/js/kern/geo.js`**: alle vector- en geometriefuncties (`binnen`, `binnenStrikt`,
+  `omhullende`, `grenzen`, `oppervlak`, `volume`, `knip`). Er zijn geen kopieën meer in andere modules.
+- **Bouwstenen**: `blad.js`, `dak.js` en `verdeel.js` staan in `bouwstenen/`.
+- **`ontwerpen/index.js`**: expliciet register met `controleerRegister`.
+- **`tools/lagen.mjs`**: de lagen staan in `LAGEN`. Een nieuwe map, zoals `analyse/`, staat er al in.
+
+### Fase 2, in deze volgorde (elke stap één of enkele commits)
+
+1. **Bouwer-API voor ad-hoc velden** (mechanisch; de snapshot blijft gelijk):
+   - `b.kantel.push({...})`/`(b.kantel ??= []).push` (7× in 6 ontwerpen) → `b.kantel({...})`. Let op: het veld
+     heet nu ook `kantel`. Geef de opslag een andere naam (`kantelgevallen`) en pas `bereken.js` aan. De naam
+     van het veld verandert de snapshot (groep `sterkte`). Kies dus een naam en werk de snapshot in een aparte
+     commit bij, of normaliseer de oude naam in `snapshot.mjs`.
+   - `b.afgebroken = true` (28× in 20 bestanden) → `b.afbreken()`.
+   - `b.lijm += n` (58× in 24 bestanden) → `b.lijmen(n)`. Laat `this.lijm` als teller bestaan.
+2. **Samenstelling-id per onderdeel en bevestiging** in plaats van indexbereiken:
+   - `begin()` geeft een id. `maakDeel` en `schroef`/`bout` krijgen `samenstelling` (de bovenste id op `_sam`).
+   - `bouwGroepen` en `samenstellingen` worden daaruit afgeleid.
+   - `b.verwijder(deel)` vervangt de `splice` in `controle.js` (`verbergSchroeven`) en in
+     `ontwerpen/tuin2.js:189`.
+   - Ontwerpen die in `b.delen` zoeken (`tafel.js:160`, `tuin2.js:201`, `stapelbed.js:138`, `hoekbank.js:96`,
+     `klein.js:341`) mogen dat blijven doen, maar muteren niet.
+   - Consumenten: `handleiding.js` (`maakStappen` gebruikt `bouwGroepen.start/eind`) en `tekening2d.js`
+     (deeltekeningen).
+3. **Beslag uit `delen`.** Dit is de grootste stap:
+   - Eerst helpers in `model.js`: `houtDelen(model)` (alle delen behalve `soort === 'bekleding'`) en
+     `beslagDelen(model)`.
+   - Vervang de handmatige filters één module per commit. Waar `'bekleding'` voorkomt:
+     - modules: `controle.js` 5×, `handleiding.js` 6×, `model.js` 5×, `lijsten.js` 2×, `viewer3d.js` 2×, en
+       `bereken.js`, `verkoop.js`, `tekening2d.js` elk 1×;
+     - bouwstenen en ontwerpen: `bouwstenen/basis.js`, `hoekbank.js`, `kas.js` 2×, `overkapping.js`,
+       `tafel.js`;
+     - tools: `closeup.mjs`, `dbg-los.mjs`.
+   - Zet pas daarna de opslag om (`model.beslag[]` en `model.overigeVormen[]` voor kussens en dakleer). Let op:
+     bekleding met `kg` telt mee in het gewicht (`bereken.js`).
+   - **`viewer3d.js` hoort ook bij spoor A**, maar spoor B kan het aanraken. Vraag de gebruiker of spoor B al
+     is samengevoegd voordat je `viewer3d.js` of tabbladcode verandert.
+4. **Correcties en controle scheiden**:
+   - `verdubbelSchroeven` en `verbergSchroeven` (nu in `controle.js`) gaan naar `analyse/correcties.js`;
+     `controleer` en `lijmnaden` gaan naar `analyse/controle.js`.
+   - Kantelen en gewicht gaan van `bereken.js` naar `analyse/stabiliteit.js`. Neem één houtdichtheid uit de
+     catalogus (480/600 in `bereken.js`, 530 in `kas.js`). Dat is een bewuste gedragsverandering voor kas:
+     eigen commit.
+   - Houd `controle.js` als doorverwijzing zolang tools ernaar verwijzen.
+5. **Meldingen met `code`**:
+   - `b.melding(type, tekst, code)`.
+   - `isControleFout` in `tools/lib.mjs:58` filtert nu met een regex op de tekst. Laat dat op `code` filteren,
+     en houd de regex als terugval tot alle bronnen een code hebben.
+6. **Zichtvlakken als data**:
+   - `controle.js:322-323` (`ZICHT`/`RUG`-regex op onderdeelnamen) → `zicht`/`rol` op het onderdeel.
+   - Eerst beide naast elkaar, met een tool die verschillen meldt; pas daarna de regex weghalen.
+
+### Daarna
+
+- Fase 3 (bouwstenen, monolieten opbreken) volgt §5. Begin met `deur.js` en `schoor.js`: daar horen de meeste
+  guards bij.
+- Fase 4.1–4.3 kan pas na fase 2.
+- Na het samenvoegen van spoor B: `model.js`, `catalogus.js` en `beslagvorm.js` naar `kern/`, en `LAGEN` in
+  `tools/lagen.mjs` bijwerken.
+- Werk `open_work.md` (afvinken) en dit document (tabel "Stand van uitvoering") bij aan het eind van elke fase.

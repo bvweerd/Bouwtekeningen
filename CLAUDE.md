@@ -245,3 +245,8 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
 - Ontwerpen in `configurator/js/ontwerpen/`; families: tafel, kast, kist,
   stelling, ladder, bank; varianten in `varianten.js`.
 - Onderdelen zijn convexe veelhoeken die worden geëxtrudeerd (`b.blok`, `b.deel`).
+- Lagen met één richting (`npm run lagen`): `kern/` (geometrie, importeert niets) → catalogus → model →
+  `bouwstenen/` → `ontwerpen/` → analyse (controle, lijsten) → `bereken.js` → uitvoer → app. Geometrie
+  (`binnen`, `omhullende`, `knip`, vectoren) altijd uit `kern/geo.js`, nooit een eigen kopie.
+- Architectuur wordt herzien in fasen: [docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md)
+  (stand en overdracht in §5 en §9).
