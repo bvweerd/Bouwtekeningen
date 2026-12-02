@@ -1,5 +1,7 @@
 // Gedeelde SVG-bouwstenen voor de werktekeningen (A3) en de handleiding (A4): escapen, getallen, tekst, lijnen,
-// bladen met paginanummering en het layoutraster per formaat. Alle maten in mm op het papier.
+// bladen met paginanummering, het layoutraster per formaat en de uitvoeropties (valuta, datum, idPrefix).
+// Alle maten in mm op het papier.
+import { huidigeValuta } from '../valuta.js';
 
 export const FONT = "font-family='Helvetica, Arial, sans-serif'";
 
@@ -73,4 +75,33 @@ export const svgBlad = (formaat, inner) => `<svg xmlns='http://www.w3.org/2000/s
 export function alsBladen(bladen, formaat, { kop, vulTotaalIn = false } = {}) {
   const T = bladen.length;
   return bladen.map((inner, i) => svgBlad(formaat, (kop ? kop(i + 1, T) : '') + (vulTotaalIn ? inner.replaceAll(TOTAAL, String(T)) : inner)));
+}
+
+// ---------- uitvoeropties ----------
+
+/**
+ * @typedef {object} UitvoerOpties
+ * @property {{ valuta: string, koers: number }} [valuta]  bedragen: 'SEK' of 'EUR' met koers (standaard: de keuze in de configurator)
+ * @property {string} [datum]     datum in het titelblok, JJJJ-MM-DD (standaard: vandaag)
+ * @property {string} [idPrefix]  voorvoegsel van de id's in de SVG (clip-paden); kies per document een eigen
+ *                                voorvoegsel als er meer handleidingen in één pagina staan (standaard 'dc')
+ */
+
+/**
+ * Vult ontbrekende opties aan met wat de app altijd deed. Met alle drie opgegeven is de uitvoer reproduceerbaar:
+ * binnen tekening en handleiding staat geen `new Date()`, globale valuta of doorlopende teller meer.
+ * @param {UitvoerOpties} [o] @returns {Required<UitvoerOpties>}
+ */
+export function uitvoerOpties(o = {}) {
+  return {
+    valuta: o.valuta ?? huidigeValuta(),
+    datum: o.datum ?? new Date().toISOString().slice(0, 10),
+    idPrefix: o.idPrefix ?? 'dc',
+  };
+}
+
+/** Teller voor id's binnen één document: `${prefix}1`, `${prefix}2`, … @param {string} prefix */
+export function idTeller(prefix) {
+  let n = 0;
+  return () => `${prefix}${++n}`;
 }

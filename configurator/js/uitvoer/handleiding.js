@@ -7,7 +7,7 @@
 import { dot, sub, add, mul, binnen as binnenGeo } from '../kern/geo.js';
 import { VIEWS, tekenVolgorde } from './tekening2d.js';
 import { isHout, houtDelen, beslagDelen, alleVormen } from '../kern/model.js';
-import { A4, f, tekst, alsBladen } from './svg.js';
+import { A4, f, tekst, alsBladen, uitvoerOpties, idTeller } from './svg.js';
 
 const { W, H } = A4, MAX_STAPPEN = 14;
 /** Tekst in de handleiding (standaard 3 mm, nooit gedraaid). */
@@ -231,12 +231,11 @@ function pijlen(map, oud, nieuw, kader = null) {
 }
 
 /** Detailcirkel: één verbinding van deze stap uitvergroot (delen rond de schroef/bout, middel als lijn). */
-let clipNr = 0;
-function detailCirkel(delen, e, map, { cx, cy, R = 15 }) {
+function detailCirkel(delen, e, map, { cx, cy, R = 15, nieuwId }) {
   const [px, py] = map(e.pos);
   const dicht = delen.filter((d) => [...d.onder, ...d.boven].some((q) => Math.hypot(...sub(q, e.pos)) < 400) || Math.hypot(...sub(d.midden, e.pos)) < 300);
   if (!dicht.length) return '';
-  const id = `dc${++clipNr}`, s = (2 * R) / 140;          // 140 mm in de cirkel
+  const id = nieuwId(), s = (2 * R) / 140;          // 140 mm in de cirkel
   let o = `<line x1='${f(px)}' y1='${f(py)}' x2='${f(cx)}' y2='${f(cy)}' stroke='#111' stroke-width='0.2' stroke-dasharray='0.8 0.6'/><circle cx='${f(px)}' cy='${f(py)}' r='2.2' fill='none' stroke='#111' stroke-width='0.35'/>`;
   o += `<defs><clipPath id='${id}'><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}'/></clipPath></defs><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}' fill='#fff'/>`;
   o += `<g clip-path='url(#${id})'>` + iso(dicht, dicht, { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R }, { ballonnen: false, schaal: s, centrum: e.pos, kleur: '#ead2a6',
@@ -246,12 +245,12 @@ function detailCirkel(delen, e, map, { cx, cy, R = 15 }) {
 }
 
 /** Detailcirkel bij een ijzerwaar (eerste scharnier of greep): uitvergroot, ijzerwaren donker. */
-function beslagDetail(delen, bsl, map, donker, { cx, cy, R = 15, achter = false }) {
+function beslagDetail(delen, bsl, map, donker, { cx, cy, R = 15, achter = false, nieuwId }) {
   const e = bsl.find((d) => /scharnier/i.test(d.beslag.label) && !d.beslag.vorm) ?? bsl.find((d) => !d.beslag.vorm);
   if (!e) return '';
   const c = e.midden, [px, py] = map(c);
   const dicht = delen.filter((d) => Math.hypot(...sub(d.midden, c)) < 600 || [...d.onder, ...d.boven].some((q) => Math.hypot(...sub(q, c)) < 250));
-  const id = `dc${++clipNr}`, s = (2 * R) / 260;
+  const id = nieuwId(), s = (2 * R) / 260;
   let o = `<line x1='${f(px)}' y1='${f(py)}' x2='${f(cx)}' y2='${f(cy)}' stroke='#111' stroke-width='0.2' stroke-dasharray='0.8 0.6'/><circle cx='${f(px)}' cy='${f(py)}' r='2.2' fill='none' stroke='#111' stroke-width='0.35'/>`;
   o += `<defs><clipPath id='${id}'><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}'/></clipPath></defs><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}' fill='#fff'/>`;
   o += `<g clip-path='url(#${id})'>` + iso(dicht, dicht.filter((d) => !donker.has(d)), { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R }, { ballonnen: false, schaal: s, centrum: c, kleur: '#ead2a6', donker, achter }) + '</g>';
@@ -288,9 +287,15 @@ function kop(nr, totaal) {
 }
 
 // ---------- bladen ----------
-export function maakHandleiding(res) {
+/**
+ * Montagehandleiding als lijst van SVG-strings (A4, één per blad). `opties.idPrefix` geeft de clip-paden een eigen
+ * voorvoegsel; de nummering begint bij elke aanroep opnieuw, dus de uitvoer is reproduceerbaar.
+ * @param {any} res @param {import('./svg.js').UitvoerOpties} [opties]
+ */
+export function maakHandleiding(res, opties) {
   const m = res.model, delen = houtDelen(m);
   if (!delen.length) return [];
+  const nieuwId = idTeller(uitvoerOpties(opties).idPrefix);
   const stappen = maakStappen(res);
   const bladen = [];
   const totaalBev = new Map();
@@ -382,7 +387,7 @@ export function maakHandleiding(res) {
         const rep2 = s.items.find((e) => e.soort === 'bout' && raak(e)) ?? s.items.find(raak);
         const klein = !s.uitgesteld && (!s.deel || s.deel === s.nDelen) && geplaatst.length;
         o += iso(delen, sDelen, { x: x + 2, y: y + 18, w: cw - 4, h: chh - (klein ? 48 : 18) - ond }, {
-          na: (map) => (binnenG.length ? pijlen(map, binnenG, sDelen, [x, y, cw, chh]) : '') + (rep2 ? detailCirkel(delen, rep2, map, { cx: x + cw - 18, cy: y + 33 }) : ''),
+          na: (map) => (binnenG.length ? pijlen(map, binnenG, sDelen, [x, y, cw, chh]) : '') + (rep2 ? detailCirkel(delen, rep2, map, { cx: x + cw - 18, cy: y + 33, nieuwId }) : ''),
         });
         if (klein) {
           o += `<rect x='${f(x + cw * 0.45)}' y='${f(yo - 60)}' width='${f(cw * 0.53)}' height='32' rx='1.5' fill='#fafafa' stroke='#ccc' stroke-width='0.25'/>`;
@@ -397,8 +402,8 @@ export function maakHandleiding(res) {
         o += iso([...nu, ...bslNu], nieuw, { x: x + 2, y: y + 18, w: cw - 4, h: chh - 18 - ond }, {
           donker, achter,
           ballonnen: s.soort !== 'beslag',
-          na: (map) => pijlen(map, geplaatst, s.delen, [x, y, cw, chh]) + (rep ? detailCirkel(nu, rep, map, { cx: x + cw - 18, cy: y + 33 }) : '')
-            + (s.soort === 'beslag' ? beslagDetail([...nu, ...bslNu], s.beslag, map, donker, { cx: x + cw - 18, cy: y + 33, achter }) : ''),
+          na: (map) => pijlen(map, geplaatst, s.delen, [x, y, cw, chh]) + (rep ? detailCirkel(nu, rep, map, { cx: x + cw - 18, cy: y + 33, nieuwId }) : '')
+            + (s.soort === 'beslag' ? beslagDetail([...nu, ...bslNu], s.beslag, map, donker, { cx: x + cw - 18, cy: y + 33, achter, nieuwId }) : ''),
         });
       }
       // van onderaf schroeven: eerst omdraaien
