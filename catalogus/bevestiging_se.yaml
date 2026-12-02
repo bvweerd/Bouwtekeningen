@@ -130,6 +130,7 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   barkloss:     {naam_nl: "Stelblokjes (bärklossar) kunststof onder de raamkarm, set", naam_sv: "Bärklossar plast, sats", prijs_st: 39, opmerking: "indicatief"}
   glasklossar:  {naam_nl: "Glasblokjes (klotsning) voor het glas in het raam, set", naam_sv: "Klotsar för glas, sats", prijs_st: 39, opmerking: "indicatief"}
   droppbleck:   {naam_nl: "Droppbleck (afdekprofiel met druiprand) boven kozijn, per m", naam_sv: "Droppbleck ovan fönster/dörr per m", prijs_st: 99, opmerking: "indicatief, op maat zetten"}
+  lockstod:     {naam_nl: "Dekselhouder / gasveer voor kistdeksel, paar (houdt het deksel open, remt het sluiten)", naam_sv: "Lockstöd / gasfjäder för lock, par", prijs_st: 249, opmerking: "indicatief; soft-close voor kinderkisten"}
   karmskruv:    {naam_nl: "Kozijnschroef (karmskruv) 5 × 100, met stelschroef", naam_sv: "Karmskruv 5x100", prijs_st: 6, opmerking: "indicatief"}
   dyckert:      {naam_nl: "Afwerknagels (dyckert) 1,6 × 40, doosje", naam_sv: "Dyckert 1,6x40", prijs_st: 39, opmerking: "indicatief"}
   fonstergangjarn: {naam_nl: "Raamscharnier (fönstergångjärn), paar", naam_sv: "Fönstergångjärn par", prijs_st: 129, opmerking: "indicatief"}

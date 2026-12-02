@@ -10,7 +10,7 @@ import { beslagVorm } from './beslagvorm.js';
 /** Scharnieren: binnen één groep (deur, deksel, raam) moeten ze op één draaias liggen. */
 const SCHARNIEREN = new Set(['gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn']);
 /** IJzerwaren die altijd een plaats op de tekening moeten hebben (via b.beslag). */
-const PLAATSGEBONDEN = new Set(['vinkel70', 'vinkel40', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
+const PLAATSGEBONDEN = new Set(['vinkel70', 'vinkel40', 'lockstod', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
 
 // ---------- vectoren ----------
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];

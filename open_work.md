@@ -55,7 +55,7 @@ achter), plantentrap, rekken, wand, saunabank, palletbank, c-bijzettafel, wandkl
 steigerbank, grilltafel, vuurplaatsbank, keukentrolley, zandbak, loungetafel, opbergbank, skiwasbank, salontafel,
 tv-meubel, nachtkastje, skirek, dienblad, hoofdeinde, douchemat, vlonder, eetbank, werkbank, saunatafel. De overige
 ontwerpen delen hun code met deze families (tafel, kast, kist, bank).
-1. [x] ~~Automatisch zoeken~~ → vervangen door close-ups:
+1. [x] ~~Automatisch zoeken~~ → vervangen door close-ups (alles gedaan, zie ronde 1 en 2):
    - [ ] uitstekende punten/stompjes: hoekpunten van schuine delen die > 3 mm voorbij het deel steken waar ze
          tegenaan zitten (schoren, korbelen, regelkoppen);
    - [ ] scherpe kopse kanten in zicht (bovenkant/voorkant) zonder afschuining of afronding;
@@ -67,7 +67,8 @@ ontwerpen delen hun code met deze families (tafel, kast, kist, bank).
 3. [ ] **Checklist luxe details per familie**: randen afgerond of afgeschuind, verstek waar kopse kanten zouden
        zien, verborgen bevestiging, consistente plankbreedtes en spleten, plint/overstek bij kasten, sierdetail
        (afschuining, kraal, schaduwvoeg) waar het past, grepen van hout of zwart beslag in stijl.
-4. [ ] **Online vergelijken** met hoogwaardige producten per familie (Skargaarden, Byggmax/Bauhaus premium, IKEA
+4. [x] **Online vergelijken** (gedaan: kussenboxen → dekselhouder/gasveer toegevoegd; plantenbakken zonder zichtbare
+       schroeven ✓; bergingen ytterpanel + tochtstrip ✓; Skargaarden-banken: zithoogte 45 / diepte 40 ✓) met hoogwaardige producten per familie (Skargaarden, Byggmax/Bauhaus premium, IKEA
        ÄPPLARÖ/ASKHOLMEN, Pinterest-bouwplannen) en gangbare details overnemen.
 5. [ ] **Herstellen per bevinding** met eerst een guard in CLAUDE.md; volgorde: tuinmeubels (meest in zicht) →
        kasten → kisten → overige. Na elke familie: check, review-beelden, commit.
