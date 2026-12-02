@@ -30,13 +30,13 @@ python3 -m http.server 8000     # in de hoofdmap van deze repository
 (Een webserver is nodig omdat de configurator de catalogus-YAML inleest.
 Online: GitHub Pages publiceert automatisch vanaf de branch `main` (Settings → Pages → Deploy from branch, map `/`): https://bvweerd.github.io/Bouwtekeningen/ )
 
-### Ontwerpen (87)
+### Ontwerpen (88)
 
 Alle afmetingen zijn instelbaar, net als (afhankelijk van het ontwerp) de houtmaten, het soort blad (losse planken, zelf verlijmd of plaat), de bevestiging en de afwerking.
 
 | Categorie | Ontwerpen |
 |---|---|
-| Tuin & terras | Picknicktafel, Tuinbank met rugleuning, Loungebank buiten, Schommelbank, Plantenbak / moestuinbak, Tuinbank zonder leuning, Bar-/statafel buiten, Grilltafel / buitenkeuken-werkblad, Kruk / voetenbank buiten, Pottafel / planteringsbord, Steigerbankje (brygga), Tuintafel, Kussenkist / tuinkist, Bank met opbergruimte, Plantentrap / etagère, Laarzen-/schoenenrek buiten, Vlonder / tegelvlonder, Fietsenrek, Houtopslag (vedförråd), Pergola, Vogelhuisje / nestkast, Insectenhotel, Kano-/kajakrek, Spaljé / plantenscherm, Zandbak met zitrand en deksel, Containerberging, Palletbank (pallet-stijl), Opklapbare wandtafel (balkon), Hangende schommelbank (zonder frame), Picknicktafel voor kinderen, Loungetafel buiten, Bankje voor de vuurplaats |
+| Tuin & terras | Overkapping douglas (carport / berging, L-vorm), Picknicktafel, Tuinbank met rugleuning, Loungebank buiten, Schommelbank, Plantenbak / moestuinbak, Tuinbank zonder leuning, Bar-/statafel buiten, Grilltafel / buitenkeuken-werkblad, Kruk / voetenbank buiten, Pottafel / planteringsbord, Steigerbankje (brygga), Tuintafel, Kussenkist / tuinkist, Bank met opbergruimte, Plantentrap / etagère, Laarzen-/schoenenrek buiten, Vlonder / tegelvlonder, Fietsenrek, Houtopslag (vedförråd), Pergola, Vogelhuisje / nestkast, Insectenhotel, Kano-/kajakrek, Spaljé / plantenscherm, Zandbak met zitrand en deksel, Containerberging, Palletbank (pallet-stijl), Opklapbare wandtafel (balkon), Hangende schommelbank (zonder frame), Picknicktafel voor kinderen, Loungetafel buiten, Bankje voor de vuurplaats |
 | Woonkamer | Bijzettafel, TV-meubel, Kruk / opstapje, Plantentafel binnen, Salontafel, Voetenbank, Boekenkast, Dressoir / lage kast met deuren, Platenkast (LP's), Haardhoutrek binnen, Ladderrek, Wandplank met consoles, Bijzettafel C-vorm |
 | Keuken & eetkamer | Wijnrek, Eetbank, Eettafel, Keukentrolley / kookeiland op wielen, Opbergkistje / broodtrommel, Keukenwandrek met haken, Kruidenrek, Dienblad met handgrepen, Snijplank-/pannendekselrek |
 | Slaapkamer & kinderkamer | Kindertafel, Nachtkastje, Speelgoedkist, Kledingrek (open garderobe), Bedframe met lattenbodem, Hoofdeinde (sänggavel) |

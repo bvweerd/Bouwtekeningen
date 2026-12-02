@@ -30,6 +30,7 @@ import * as wand from './wand.js';
 import * as tuin from './tuin.js';
 import * as tuin2 from './tuin2.js';
 import * as berging from './berging.js';
+import * as overkapping from './overkapping.js';
 import * as klein from './klein.js';
 import * as meubels2 from './meubels2.js';
 import * as sauna from './sauna.js';
@@ -49,7 +50,7 @@ export const ontwerpen = [
   ...Object.values(kisten),
   ...Object.values(rekken), kledingrek,
   bedframe, stapelbed, ...Object.values(vlonders), ...Object.values(werkplaats), ...Object.values(wand),
-  ...Object.values(tuin), ...Object.values(tuin2), ...Object.values(berging), ...Object.values(klein), ...Object.values(meubels2), ...Object.values(sauna), ...Object.values(decoratie), ...Object.values(varianten),
+  ...Object.values(tuin), ...Object.values(tuin2), ...Object.values(berging), ...Object.values(overkapping), ...Object.values(klein), ...Object.values(meubels2), ...Object.values(sauna), ...Object.values(decoratie), ...Object.values(varianten),
 ];
 
 export const CATEGORIEEN = ['Tuin & terras', 'Woonkamer', 'Keuken & eetkamer', 'Slaapkamer & kinderkamer', 'Opbergen', 'Werkplaats', 'Badkamer & sauna', 'Deuren & ramen', 'Seizoen & decoratie'];

@@ -41,6 +41,16 @@ schroeven:
     voorboren_mm: 4.0
     prijs_per_100mm: {rvs_a2: 3.5, rvs_a4: 4.0, varmforzinkad: 1.7, forzinkad: 1.2}
     verpakkingen: [25, 50, 100]
+  konstruktionsskruv8:
+    naam_nl: Constructieschroef 8 mm (tellerkop)
+    naam_sv: Konstruktionsskruv 8 mm, tellerhuvud
+    diameter: 8.0
+    lengtes: [160, 200, 240, 280, 300, 350, 400]
+    kop: tellerkop, torx
+    voorboren_mm: 5.0
+    prijs_per_100mm: {rvs_a2: 7.5, rvs_a4: 9.0, varmforzinkad: 3.2, forzinkad: 2.4}
+    verpakkingen: [10, 25, 50]
+    opmerking: "Balken op palen en balklaag op ringbalk (Essve/Würth/SFS); indicatief."
   traskruv:
     naam_nl: Houtschroef (binnen)
     naam_sv: Träskruv
@@ -124,6 +134,15 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   kantregel:    {naam_nl: "Kantschuif (kantregel) voor stolpraam/-deur", naam_sv: "Kantregel", prijs_st: 89, opmerking: "indicatief"}
   pir45:        {naam_nl: "Isolatieplaat PIR 45 mm, per m² (deurvulling)", naam_sv: "PIR-isolering 45 mm per m²", prijs_st: 180, opmerking: "indicatief"}
   eps30:        {naam_nl: "Cellplast EPS S80 30 mm (1200 × 600), per m²", naam_sv: "Cellplast EPS S80 30 mm per m²", prijs_st: 45, opmerking: "indicatief; pak van 14,4 m² (Bauhaus, Hornbach, Byggmax)"}
+  stolpsko:     {naam_nl: "Paalvoet (stolpsko) 150 × 150, verstelbaar, thermisch verzinkt", naam_sv: "Stolpsko justerbar 150x150 varmförzinkad", prijs_st: 249, opmerking: "indicatief; met ankerstaaf in de betonpoer gieten"}
+  balksko:      {naam_nl: "Balkdrager (balksko) 71 × 200, verzinkt, met ankernagels", naam_sv: "Balksko 71x200 med ankarspik", prijs_st: 69, opmerking: "indicatief"}
+  betongplint:  {naam_nl: "Betonpoer: gietkoker ø200 × 600 + 2 zakken snelbeton 25 kg", naam_sv: "Plintrör 200 mm + snabbetong 2×25 kg", prijs_st: 239, opmerking: "indicatief; tot onder de vorstgrens (NL 0,6 m, Zweden 0,8–1,5 m)"}
+  epdm:         {naam_nl: "EPDM-dakfolie 1,14 mm, per m² (uit één stuk, op maat)", naam_sv: "EPDM-takduk 1,14 mm per m²", prijs_st: 129, opmerking: "indicatief; 1 stuk, rondom 15 cm over de rand"}
+  epdmlijm:     {naam_nl: "EPDM-contactlijm + primer (dakvlak en randen), set voor ± 5 m²", naam_sv: "EPDM-kontaktlim + primer, sats ± 5 m²", prijs_st: 349, opmerking: "indicatief"}
+  daktrim:      {naam_nl: "Daktrim aluminium 2,5 m (opstand voor EPDM)", naam_sv: "Takkantlist aluminium 2,5 m", prijs_st: 189, opmerking: "indicatief; incl. koppelplaatjes"}
+  daktrimhoek:  {naam_nl: "Daktrim hoekstuk (uit- of inwendig)", naam_sv: "Takkantlist hörn", prijs_st: 99, opmerking: "indicatief"}
+  stadsuitloop: {naam_nl: "Stadsuitloop EPDM/rubber ø70 (door de daktrim naar de regenpijp)", naam_sv: "Takbrunn / utkastare ø70", prijs_st: 199, opmerking: "indicatief"}
+  pirtape:      {naam_nl: "Aluminium nadentape voor PIR, rol 25 m", naam_sv: "Aluminiumtejp för PIR, 25 m", prijs_st: 119, opmerking: "indicatief"}
   pir30:        {naam_nl: "Isolatieplaat PIR 30 mm, per m²", naam_sv: "PIR-isolering 30 mm per m²", prijs_st: 140, opmerking: "indicatief"}
   purlim:       {naam_nl: "Opschuimende PU-lijm voor isolatieplaten (cellplastlim), bus", naam_sv: "Cellplastlim PU-skum, burk", prijs_st: 129, opmerking: "indicatief"}
   raatkarton:   {naam_nl: "Raatvulling (honingraatkarton) voor vlakke deur, per m²", naam_sv: "Wellpappkärna per m²", prijs_st: 40, opmerking: "indicatief"}
