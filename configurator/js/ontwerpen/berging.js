@@ -118,7 +118,9 @@ export const berghok = { // #26-variant: berging tegen de garage
     for (const x0 of xs) {
       const poly = [[x0, yf, zU(yf)], [x0, yAch, zU(yAch)], [x0, yAch, zT(yAch)], [x0, yf, zT(yf)]];
       b.deel({ naam: 'Spant', doorsnede: bal, poly, n: [1, 0, 0], as: norm([0, 1, ta]), lengte: (yAch - yf) / ca + 95 * ta, hoekA: p.dakhelling, hoekB: p.dakhelling, opmerking: 'uiteinden loodrecht (verticaal in het werk)' });
-      for (const [y, z] of [[yv + 22.5, zF], [ya - 22.5, zB]]) b.hoekijzer({ c: [x0 + 45, y, z], nA: [0, 0, 1], nB: [1, 0, 0], toelichting: 'spanten op deurbalk en achterregel' });
+      // hoekijzer aan de kant van het hok (het laatste spant aan zijn linkerkant: niet buiten de zijwand)
+      const laatste = x0 === Math.max(...xs);
+      for (const [y, z] of [[yv + 22.5, zF], [ya - 22.5, zB]]) b.hoekijzer({ c: [laatste ? x0 : x0 + 45, y, z], nA: [0, 0, 1], nB: [laatste ? -1 : 1, 0, 0], toelichting: 'spanten op deurbalk en achterregel' });
     }
     // ================= dakbeschot (råspont), shingles, boeiboord, windveren =================
     const dS = [0, ca, sa], nD = [0, -sa, ca];            // langs het dak omhoog / normaal naar boven

@@ -405,7 +405,7 @@ export const raam = {
       } else if (type === 'uitzet') {
         // scharnieren boven (draaias langs x), uitzetter en sluiting onderaan in het midden
         for (const x of [x0 + 150, x1 - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [x, y0 + diep / 2, zc], n: [0, 0, 1], as: [1, 0, 0], draaias: [1, 0, 0], pen: [x, y0, zc], groep: grp, maat: [80, 25, 3], label: 'raamscharnier (boven)', toelichting: '1 paar per raam' });
-        b.beslag({ id: 'stormhake', pos: [x0 + 150, y0 + diep, za + 35], n: [0, 1, 0], as: [0, 1, 0], maat: [250, 15, 3], label: 'uitzetter', toelichting: 'uitzetter (stormhaak) per raam' });
+        b.beslag({ id: 'stormhake', pos: [x0 + 200, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [250, 15, 3], label: 'uitzetter', toelichting: 'uitzetter (stormhaak) per raam: ligt dicht langs de onderregel, haakt in een oog op de karm' });
         b.beslag({ id: 'spanjolett', pos: [xm, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [140, 30, 6], label: 'raamsluiting', toelichting: 'per raam' });
       } else {
         // openslaand: scharnieren aan de buitenkant van het vak; stolp: links vast vleugel met kantschuiven, rechts loopt met sluiting

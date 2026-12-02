@@ -222,22 +222,33 @@ export const containerberging = { // #26
       // deksel: latten dwars in het hellende vlak, op twee klampen
       const ca = Math.cos(helling), sa = Math.sin(helling), d = [0, ca, sa], nn = [0, -sa, ca];
       const ys0 = yv - 40, Ls = (ya + 22 - ys0) / ca, P0 = [0, ys0, zT(ys0)];
+      // deksel stopt 3 mm vóór de vaste achterlijst (95 breed); de scharnieren lopen over die naad
+      const LsD = Ls - 95 - 3, yKl = P0[1] + LsD * ca - 15;
       const dx0 = xf[k] + 25, dx1 = xf[k + 1] + 20;
       const Q = (s2, x, hh = 0) => [x, P0[1] + s2 * d[1] + hh * nn[1], P0[2] + s2 * d[2] + hh * nn[2]];
-      for (const [s0, s1] of plankjes(0, Ls, 95, 5)) {
+      for (const [s0, s1] of plankjes(0, LsD, 95, 5)) {
         b.deel({ naam: 'Dekselplank', doorsnede: lat, poly: [Q(s0, dx0), Q(s0, dx1), Q(s1, dx1), Q(s1, dx0)], n: nn, as: [1, 0, 0], lengte: dx1 - dx0, rip: rip(s1 - s0, 95), ripSneden: 1, opmerking: 'voorkant afronden' });
       }
       for (const xk of [xf[k] + 45 + 10, xf[k + 1] - 10 - 22]) {
-        const pk = [[xk, ys0 + 60, zT(ys0 + 60)], [xk, ya - 30, zT(ya - 30)], [xk, ya - 30, zT(ya - 30) - 70 / ca], [xk, ys0 + 60, zT(ys0 + 60) - 70 / ca]];
+        const pk = [[xk, ys0 + 60, zT(ys0 + 60)], [xk, yKl, zT(yKl)], [xk, yKl, zT(yKl) - 70 / ca], [xk, ys0 + 60, zT(ys0 + 60) - 70 / ca]];
         const geschikt = xk > xf[k] + 45 && xk + 22 < xf[k + 1];
         if (geschikt) {
-          b.deel({ naam: 'Dekselklamp', doorsnede: '22x95', poly: pk.map(([x, y, z], i) => [x, y, z]), n: [1, 0, 0], as: norm([0, 1, Math.tan(helling)]), lengte: (ya - 30 - ys0 - 60) / ca, hoekA: 6, hoekB: 6, rip: 70 / ca < 94.99 ? 70 : undefined, ripSneden: 1 });
-          for (const [s0, s1] of plankjes(0, Ls, 95, 5)) { const lo = Math.max(s0 + 10, (68 - (ys0 - P0[1])) / ca), hi = Math.min(s1 - 10, (ya - 38 - P0[1]) / ca); if (hi - lo >= 0) for (const sm of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) b.schroef({ vanAchter: true, pos: Q(sm, xk + 11, 22), dir: [0, sa, -ca], door: 22, ontvang: 60, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' }); }
+          b.deel({ naam: 'Dekselklamp', doorsnede: '22x95', poly: pk.map(([x, y, z], i) => [x, y, z]), n: [1, 0, 0], as: norm([0, 1, Math.tan(helling)]), lengte: (yKl - ys0 - 60) / ca, hoekA: 6, hoekB: 6, rip: 70 / ca < 94.99 ? 70 : undefined, ripSneden: 1 });
+          for (const [s0, s1] of plankjes(0, LsD, 95, 5)) { const lo = Math.max(s0 + 10, (68 - (ys0 - P0[1])) / ca), hi = Math.min(s1 - 10, (yKl - 8 - P0[1]) / ca); if (hi - lo >= 0) for (const sm of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) b.schroef({ vanAchter: true, pos: Q(sm, xk + 11, 22), dir: [0, sa, -ca], door: 22, ontvang: 60, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' }); }
         }
       }
       for (const dx of [-35, 35]) b.gat({ pos: Q(47.5, (dx0 + dx1) / 2 + dx, 22), dir: nn.map((v) => -v), d: 30, L: 22, label: 'greepgat (2× Ø30, ertussen uitzagen)' });
-      for (const x of [dx0 + 80, dx1 - 80]) b.beslag({ id: 'tgangjarn', pos: Q(Ls - 60, x, 22), n: nn, as: d.map((v) => -v), draaias: [1, 0, 0], maat: [200, 40, 3], label: 'T-scharnier', toelichting: 'deksel achteraan op de achterlat/paal' });
+      // T-scharnier: lang blad op het deksel, kort blad op de vaste achterlijst, pen in de naad
+      for (const x of [dx0 + 80, dx1 - 80]) b.beslag({ id: 'tgangjarn', pos: Q(LsD - 100, x, 22), n: nn, as: d.map((v) => -v), draaias: [1, 0, 0], pen: Q(LsD + 1.5, x, 22), maat: [200, 40, 3], label: 'T-scharnier', toelichting: 'lang blad op het deksel, kort blad op de vaste achterlijst' });
       b.eind();
+    }
+    // vaste achterlijst bovenop over de volle breedte: hier scharnieren de deksels tegen
+    {
+      const ca = Math.cos(helling), sa = Math.sin(helling), d = [0, ca, sa], nn = [0, -sa, ca];
+      const ys0 = yv - 40, Ls = (ya + 22 - ys0) / ca, P0 = [0, ys0, zT(ys0)];
+      const Q = (s2, x, hh = 0) => [x, P0[1] + s2 * d[1] + hh * nn[1], P0[2] + s2 * d[2] + hh * nn[2]];
+      b.deel({ naam: 'Achterlijst (vast)', doorsnede: lat, poly: [Q(Ls - 95, -X - 22), Q(Ls - 95, X + 22), Q(Ls, X + 22), Q(Ls, -X - 22)], n: nn, as: [1, 0, 0], lengte: B + 44, opmerking: 'vast op de zijregels; de deksels scharnieren hiertegen' });
+      for (const x0 of xf) for (const dx of [12, 33]) b.schroef({ pos: Q(Ls - 47.5, x0 + dx, 22), dir: nn.map((v) => -v), door: 22, ontvang: 70, inslag: 40, type: 'trallskruv', label: 'achterlijst–zijregel' });
     }
     b.melding('info', `Containers ${bak.label} (${bak.b} × ${bak.d} × ${bak.h} mm) passen met ± 70 mm speling opzij. Zet de palen op tegels; verankeren tegen wind kan met grondpennen. Een dekselketting of -stop voorkomt dat het deksel doorslaat.`);
     b.buiging({ naam: 'Dekselplank (sneeuw 2,5 kN/m²)', L: vak, t: 22, w: 95, n: 1, P: 0.625 * 2.5e-3 * 95 * vak * 1.5 });

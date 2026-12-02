@@ -67,7 +67,9 @@ export const saunabank = { // #86
       for (const x0 of xs) {
         // rugregel staat op de ligger (achter de zitlatten) en gaat tegen de wand
         b.blok({ naam: 'Rugregel (op de wand)', doorsnede: '45x45', min: [x0, -45, zLb], max: [x0 + 45, 0, z1] });
-        b.hoekijzer({ c: [x0 + 45, -22.5, zLb], nA: [0, 0, 1], nB: [1, 0, 0], been: [70, 70], breed: 30, toelichting: 'rugregel op de ligger' });
+        // hoekijzer aan de binnenkant van de rugregel (bij de laatste regel aan de linkerkant: niet buiten de bank)
+        const laatste = x0 === Math.max(...xs);
+        b.hoekijzer({ c: [laatste ? x0 : x0 + 45, -22.5, zLb], nA: [0, 0, 1], nB: [laatste ? -1 : 1, 0, 0], been: [70, 70], breed: 30, toelichting: 'rugregel op de ligger' });
       }
       for (const q of verdeelPlanken(z0 + 40, z1, 90, 30)) {
         b.blok({ naam: 'Ruglat', doorsnede: lat, groepen: ['bastu'], rip: q.rip, ripSneden: 1, min: [-X, -45 - tl, q.a0], max: [X, -45, q.a1], opmerking: 'randen afronden' });

@@ -104,6 +104,10 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   (`draaias`, `pen` bij `b.beslag`). Elk scharnier zit op een klamp/regel: een Z-deur met drie scharnieren
   krijgt drie klampen over de volle breedte (onder, midden, boven) met een schoor tussen elk paar – geen
   losse opvulklosjes (berghokdeur-les).
+- [auto] **IJzerwaren liggen helemaal op hout en steken nergens uit**: hoekijzers, scharnierbladen, grepen niet
+  naast het meubel in de lucht (berghok-spant, handdoekenladder, containerdeksel). Hoekijzer aan de binnenkant van
+  het laatste spant/de laatste regel; muuranker via `b.muuranker` (blad nooit langer dan het deel diep is: anders
+  hoekijzer 40). `controle.js` regel 10 keurt beslag buiten de omhulling af (hoekijzer-les).
 - **Beide bladen van een scharnier zitten ergens op vast**: het lange blad op de deur (regel/klamp), het korte
   blad op een vast deel van het meubel/hok in hetzelfde vlak – aanslagstijl, hoekplank of tussenstijl naast de
   deur. Een deur loopt dus nooit tot de buitenrand door als daar niets is om het scharnier aan te schroeven

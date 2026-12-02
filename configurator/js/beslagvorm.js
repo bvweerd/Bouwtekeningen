@@ -30,7 +30,7 @@ export function beslagVorm(b, e) {
   const W = cross(n, as);
   // schroefkoppen (verzonken, Ø8) op het blad: u langs de lengte-as, v dwars
   const koppen = (lijst) => { for (const [u, v] of lijst) cilinder(b, 'schroefkop', add(top, add(mul(as, u), mul(W, v))), n, 4, 0.8, '#777'); };
-  if (id === 'vinkel70') koppen([[-l * 0.1, 0], [l * 0.25, 0]]);                       // been: hoek bij u = −l/2
+  if (id === 'vinkel70' || id === 'vinkel40') koppen([[-l * 0.1, 0], [l * 0.25, 0]]);                       // been: hoek bij u = −l/2
   if (['gangjarn75', 'dorrgangjarn', 'fonstergangjarn'].includes(id)) koppen([[-l * 0.3, 0], [0, 0], [l * 0.3, 0]]);
   if (id === 'tgangjarn') koppen([[-l * 0.35, 0], [0, 0], [l * 0.35, 0]]);
   if (['overfallshake', 'skjutregel', 'kantregel', 'stormhake', 'klapkonsol', 'fotplatta', 'hjul', 'innerlas', 'ytterlas'].includes(id)) koppen([[-l * 0.4, 0], [l * 0.4, 0]]);

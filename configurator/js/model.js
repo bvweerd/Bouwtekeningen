@@ -10,7 +10,7 @@ import { beslagVorm } from './beslagvorm.js';
 /** Scharnieren: binnen één groep (deur, deksel, raam) moeten ze op één draaias liggen. */
 const SCHARNIEREN = new Set(['gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn']);
 /** IJzerwaren die altijd een plaats op de tekening moeten hebben (via b.beslag). */
-const PLAATSGEBONDEN = new Set(['vinkel70', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
+const PLAATSGEBONDEN = new Set(['vinkel70', 'vinkel40', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
 
 // ---------- vectoren ----------
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -405,7 +405,7 @@ export class Bouwer {
     // scharnieren: draaias + groep (één deur/deksel) voor de controle "alle scharnieren op één as"
     const sch = SCHARNIEREN.has(id);
     const grp = groep ?? (this._sam?.length ? `sam${this._sam[this._sam.length - 1].start}` : toelichting ?? label);
-    (this.beslagen ??= []).push({ id, pos, n: N, as: A, maat, label: d.beslag.label, deel: d, ...(sch ? { draaias: norm(draaias ?? as), groep: grp, pen: pen ?? pos } : {}) });
+    (this.beslagen ??= []).push({ id, pos, n: N, as: A, maat, label: d.beslag.label, toelichting, deel: d, ...(sch ? { draaias: norm(draaias ?? as), groep: grp, pen: pen ?? pos } : {}) });
     if (vorm) beslagVorm(this, { id, pos, n: N, as: A, maat, draaias: sch ? norm(draaias ?? as) : null, pen: pen ?? null });
     return d;
   }
@@ -417,22 +417,42 @@ export class Bouwer {
    */
   hoekijzer({ c, nA, nB, toelichting = '', id = 'vinkel70', been = 70, breed = 40 }) {
     const A = norm(nA), B = norm(nB), [bA, bB] = Array.isArray(been) ? been : [been, been];
-    this.beslag({ id, pos: add(c, mul(B, bA / 2)), n: A, as: B, maat: [bA, breed, 3], label: 'hoekijzer 70', toelichting });
-    this.beslag({ id, aantal: 0, pos: add(c, mul(A, bB / 2)), n: B, as: A, maat: [bB, breed, 3], label: 'hoekijzer 70', toelichting });
+    this.beslag({ id, pos: add(c, mul(B, bA / 2)), n: A, as: B, maat: [bA, breed, 3], label: `hoekijzer ${Math.max(bA, bB)}`, toelichting });
+    this.beslag({ id, aantal: 0, pos: add(c, mul(A, bB / 2)), n: B, as: A, maat: [bB, breed, 3], label: `hoekijzer ${Math.max(bA, bB)}`, toelichting });
   }
 
-  /** Hoekijzers om het meubel aan de muur te zetten (muur aan kant +y of −y): op de bovenkant bij de muur. */
+  /** Hoekijzers om het meubel aan de muur te zetten (muur aan kant +y of −y): op de bovenkant van een deel dat
+   *  tegen de muur staat. Het liggende blad ligt helemaal op het hout (nooit voor het deel uit): diep genoeg →
+   *  hoekijzer 70, anders een klein hoekijzer 40; x schuift zo nodig naar het midden van het deel. */
   muuranker({ kant = 1, xs = null, aantal = 2, toelichting = 'aan de muur verankeren' }) {
     const delen = this.delen.filter((d) => d.soort !== 'bekleding'), bb = (d) => { const p = [...d.onder, ...d.boven]; return [0, 1, 2].map((i) => [Math.min(...p.map((q) => q[i])), Math.max(...p.map((q) => q[i]))]); };
     const B = delen.map(bb), yW = kant > 0 ? Math.max(...B.map((b) => b[1][1])) : Math.min(...B.map((b) => b[1][0]));
     const x0 = Math.min(...B.map((b) => b[0][0])), x1 = Math.max(...B.map((b) => b[0][1]));
     const lijst = xs ?? Array.from({ length: aantal }, (_, i) => x0 + 80 + (i * (x1 - x0 - 160)) / Math.max(1, aantal - 1));
-    for (const x of lijst) {
-      const aanMuur = B.filter((b) => b[0][0] <= x && b[0][1] >= x && Math.abs((kant > 0 ? b[1][1] : b[1][0]) - yW) < 25);
-      if (!aanMuur.length) continue;
-      const z = Math.max(...aanMuur.map((b) => b[2][1]));
-      const y = kant > 0 ? Math.max(...aanMuur.filter((b) => Math.abs(b[2][1] - z) < 1).map((b) => b[1][1])) : Math.min(...aanMuur.filter((b) => Math.abs(b[2][1] - z) < 1).map((b) => b[1][0]));
-      this.hoekijzer({ c: [x, y, z], nA: [0, 0, 1], nB: [0, -kant, 0], toelichting });
+    const inD = (d, p) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= -0.3);
+    const gebruikt = [];
+    for (const xw of lijst) {
+      // kandidaten: delen die tegen de muur staan, hoogste bovenkant eerst; x eventueel naar het midden van het deel
+      const kand = delen.map((d, i) => ({ d, b: B[i] })).filter(({ b }) => Math.abs((kant > 0 ? b[1][1] : b[1][0]) - yW) < 25 && b[0][0] - 150 <= xw && b[0][1] + 150 >= xw)
+        .sort((p1, p2) => p2.b[2][1] - p1.b[2][1]);
+      let gekozen = null;
+      for (const { d, b } of kand) {
+        const z = b[2][1];
+        const xm = Math.min(Math.max(xw, b[0][0] + 12), b[0][1] - 12);
+        for (const x of [xm, (b[0][0] + b[0][1]) / 2]) {
+          const yIn = (t) => yW - kant * t;
+          if (!inD(d, [x, yIn(2), z - 1])) continue;
+          let diep = 0; while (diep < 75 && inD(d, [x, yIn(diep + 3), z - 1])) diep += 1;
+          const been = diep >= 72 ? 70 : diep >= 42 ? 40 : 0, breed = been === 70 ? 40 : 20;
+          if (!been || ![-1, 1].every((s2) => inD(d, [x + s2 * breed / 2, yIn(been - 2), z - 1]) && inD(d, [x + s2 * breed / 2, yIn(2), z - 1]))) continue;
+          if (gebruikt.some((g) => Math.abs(g - x) < 60)) continue;
+          gekozen = { x, z, been, breed }; break;
+        }
+        if (gekozen) break;
+      }
+      if (!gekozen) { this.melding('let op', `Muuranker bij x = ${Math.round(xw)}: geen deel tegen de muur met plek voor een hoekijzer – zet het meubel met een ophangoog of een strip aan de muur.`); continue; }
+      gebruikt.push(gekozen.x);
+      this.hoekijzer({ c: [gekozen.x, yW, gekozen.z], nA: [0, 0, 1], nB: [0, -kant, 0], toelichting, id: gekozen.been === 70 ? 'vinkel70' : 'vinkel40', been: gekozen.been, breed: gekozen.breed });
     }
   }
 

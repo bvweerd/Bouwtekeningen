@@ -184,6 +184,21 @@ export function controleer(res) {
       if (!ok) { gezienNaam.add(g.naam); melding('fout', `Controle: ${g.naam} heeft geen greep, knop of handgat (wat open moet, moet je kunnen vastpakken).`); }
     }
   }
+  // 10. ijzerwaren steken niet buiten het meubel uit (een hoekijzer of scharnierblad in de lucht naast het
+  //     meubel is fout); uitgezonderd: wat tegen een muur/gevel komt, voetplaten en klapconsoles
+  if (!res.model.afgebroken && delen.length) {
+    // omhulling: hout én bekleding (plaat, dakleer, glas) – geen ijzerwaren zelf
+    const P = res.model.delen.filter((d) => !d.beslag).flatMap((d) => [...d.onder, ...d.boven]);
+    const lo = [0, 1, 2].map((i) => Math.min(...P.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...P.map((p) => p[i])));
+    const uit = new Set();
+    for (const e of res.model.beslagen ?? []) {
+      if (/muur|gevel|wand/i.test(`${e.toelichting ?? ''} ${e.label}`) || ['fotplatta', 'klapkonsol', 'hjul'].includes(e.id)) continue;
+      const W = [e.n[1] * e.as[2] - e.n[2] * e.as[1], e.n[2] * e.as[0] - e.n[0] * e.as[2], e.n[0] * e.as[1] - e.n[1] * e.as[0]], [l, w] = e.maat;
+      const ver = Math.max(...[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].flatMap(([a, c]) => { const p = add(add(e.pos, mul(e.as, a * l)), mul(W, c * w)); return [0, 1, 2].map((i) => Math.max(lo[i] - p[i], p[i] - hi[i])); }));
+      if (ver > 3) uit.add(e.label);
+    }
+    if (uit.size) melding('fout', `Controle: ijzerwaren steken buiten het meubel uit (${[...uit].slice(0, 3).join(', ')}): verplaats ze naar de binnenkant of naar een onderdeel waar ze op passen.`);
+  }
   // 7. elk onderdeel zit ergens aan vast: schroef/bout erdoor, verlijmd, lijmnaad of (muur)gat
   if (!res.model.afgebroken && delen.length > 1) {
     const vast = new Set(delen.filter((d) => d.verlijmd));
