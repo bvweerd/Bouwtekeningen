@@ -155,6 +155,9 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
 - **Kasten als romp**: zijkant begint even laag als de voorkant (onderregel); bodem en bovenblad
   lopen door; tussen de vakken een dichte tussenwand (geen open gat tussen twee staanders);
   deuren werken bij elk aantal kolommen (dressoir-les).
+- **Rugleuning aan de kant waar je rug zit**: bij een boomrondbank zit je met je rug naar de stam, dus de leuning
+  staat aan de binnenkant (tegen de boom aan, met behoud van groeiruimte); bij elk ontwerp nagaan waar de zitter
+  naar kijkt (boomrondbank-les).
 - **Banken**: rugleuning schuin (instelbaar, ± 12°), niet haaks; armleuningkasten lopen tot achter
   door en de zitting/rug zitten ertussen; armleuning en rug met afdekplank (hoekbank-les).
 
