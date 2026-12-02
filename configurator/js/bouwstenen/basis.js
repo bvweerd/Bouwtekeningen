@@ -249,3 +249,31 @@ export function hoekklos(A, { van, tot, doelen, naam = 'Hoekklos', maat = '45x45
 
 export { knip };   // knip staat in kern/geo.js; ontwerpen importeren hem ook via de bouwstenen
 
+
+/**
+ * Hoeklatten over de vier verticale hoeken van een rechthoekige bak/kist (romp L × B, wanden t dik, de lange wanden
+ * over de volle lengte): een lat op de kopse kant (x = ±L/2), gelijk met de lange wand, dekt de kopse kanten van de
+ * lange wandplanken (kist-les). Van binnenuit vastgeschroefd door de hoekpaal (pp × pp, in de hoek binnen de wanden)
+ * en de kopse wandplank; de punt blijft ≥ 5 mm onder het zichtvlak. Bij een paal ≥ 80 van buiten met houtplugjes.
+ * @param {any} b
+ * @param {{ L: number, B: number, t: number, pp: number, z0: number, z1: number, maat: string, extra?: any,
+ *           type?: string, label?: string }} o
+ * @returns {number} de dikte van de lat (zoveel steekt hij buiten de romp)
+ */
+export function hoeklatten(b, { L, B, t, pp, z0, z1, maat, extra = {}, type = 'konstruktionsskruv5', label = 'hoekpaal–hoeklat (van binnenuit, + lijm)' }) {
+  const { t: tl, w: wl } = parseMaat(maat);
+  const xi = L / 2 - t, yi = B / 2 - t;
+  // langste constructieschroef (50–100 per 10, dan 120) waarvan de punt ≥ 5 mm onder het zichtvlak blijft
+  const door = pp + t, inslag = Math.max(...[50, 60, 70, 80, 90, 100, 120].filter((l) => l <= door + tl - 5)) - door;
+  const zs = z1 - z0 > 260 ? [z0 + 50, (z0 + z1) / 2, z1 - 50] : [z0 + 40, z1 - 40];
+  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    const y0 = sy > 0 ? B / 2 - wl : -B / 2;
+    b.blok({ naam: 'Hoeklat', doorsnede: maat, ...extra, min: [sx > 0 ? L / 2 : -L / 2 - tl, y0, z0], max: [sx > 0 ? L / 2 + tl : -L / 2, y0 + wl, z1], opmerking: 'randen licht afgerond; dekt de kopse kant van de lange wand' });
+    const yS = sy * ((B / 2 - wl + yi) / 2);                 // in de hoekpaal én de lat
+    // een dikke paal (≥ 80) kun je niet van binnenuit door: dan van buiten, verzonken en gestopt met een houtplugje
+    if (pp >= 80) for (const z of zs) b.schroef({ pos: [sx * (L / 2 + tl), yS, z], dir: [-sx, 0, 0], door: tl, inslag: 50, type, label: 'hoeklat–hoekpaal (van buiten, verzonken + houtplugje, + lijm)' });
+    else for (const z of zs) b.schroef({ pos: [sx * (xi - pp), yS, z], dir: [sx, 0, 0], door, inslag, type, label });
+  }
+  if (pp >= 80) b.artikel('houtdeuvel', 4 * zs.length, 'houtplugjes Ø10 over de verzonken schroeven in de hoeklatten');
+  return tl;
+}

@@ -1,6 +1,6 @@
 // Plantenbak / moestuinbak (odlingslåda): liggende planken rond hoekpalen,
 // tussenpalen bij lange zijden, optioneel verhoogd op poten met latten-bodem.
-import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { assen, hoekklos, hoeklatten } from '../bouwstenen/basis.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
@@ -92,9 +92,13 @@ export default {
       }
     }
 
-    // ---- afdekrand met verstekhoeken (20 mm overstek naar buiten) ----
+    // ---- hoeklatten over de kopse kanten van de lange planken (kist-les), van onder de bak tot onder de rand ----
+    const tl = hoeklatten(b, { L, B, t, pp, z0, z1: H, maat: '28x45', extra: { groepen: ['tryckimpregnerat', 'lakt'] }, type: 'konstruktionsskruv5' });
+    b.lijmen(2);
+
+    // ---- afdekrand met verstekhoeken (20 mm overstek voorbij de hoeklatten) ----
     if (p.afdekrand) {
-      const ra = '28x120', ov = 20, wr = 120, Xo = L / 2 + ov, Yo = B / 2 + ov, Xi = Xo - wr, Yi = Yo - wr;
+      const [ra, wr] = t > 28 ? ['28x145', 145] : ['28x120', 120], ov = 20, Xo = L / 2 + tl + ov, Yo = B / 2 + ov, Xi = Xo - wr, Yi = Yo - wr;
       const rand = (naam, pts, as, Lr) => b.deel({ naam, zicht: 'boven', doorsnede: ra, groepen: ['trall', 'tryckimpregnerat', 'konstruktionsvirke'], poly: pts.map(([x, y]) => [x, y, H]), n: [0, 0, 1], as, lengte: Lr, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, randen afronden' });
       rand('Afdekrand lang', [[-Xo, -Yo], [Xo, -Yo], [Xi, -Yi], [-Xi, -Yi]], [1, 0, 0], 2 * Xo);
       rand('Afdekrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
@@ -227,11 +231,12 @@ export default {
     b.stap('Zaag de zijplanken en palen op lengte. Korte zijplanken zijn 2 × plankdikte korter dan de breedte.');
     b.stap('Schroef per korte zijde de planken op twee hoekpalen (2 schroeven per plank per paal, voorboren bij de kopse kant).');
     b.stap('Zet de twee korte zijden rechtop en schroef de lange zijplanken eraan. Controleer haaksheid met de diagonalen.');
+    b.stap('Lijm en schroef op elke hoek een hoeklat 28 × 45 op de korte zijde, gelijk met de lange wand: hij dekt de kopse kanten van de lange planken. Van binnenuit door de hoekpaal (bij palen 95 × 95 van buiten, verzonken en gestopt).');
     if (nLang || nKort) b.stap('Schroef de tussenpalen vast aan de binnenkant van de lange (en brede) zijden.');
     if (voering !== 'geen') b.stap(voering === 'bak'
       ? 'Voering: leg de EPDM uit één stuk in de bak, duw hem in de hoeken en vouw de overtollige folie per hoek als een driehoek plat tegen de korte wand (niet knippen). Vouw de overlengte over de bovenkant van de wand en zet hem daar vast met pappspik om de 150 mm. Prik gaatjes Ø10 in de bodem tussen de latten.'
       : 'Voering: leg de EPDM-strook rondom tegen de wanden (150 mm overlap op een hoek, onderaan 100 mm naar binnen omgevouwen), vouw de overlengte over de bovenkant van de wand en zet hem vast met pappspik om de 150 mm.');
-    if (p.afdekrand) b.stap('Zaag de afdekrand met verstekhoeken van 45° (proefhoek eerst), en schroef hem op de palen met 20 mm overstek naar buiten. Rond de randen af.');
+    if (p.afdekrand) b.stap('Zaag de afdekrand met verstekhoeken van 45° (proefhoek eerst), en schroef hem van onderaf via de klossen vast, met 20 mm overstek voorbij wanden en hoeklatten. Rond de randen af.');
     if (p.verhoogd) b.stap('Schroef de bodemregels aan de binnenkant tegen de onderste plank, leg de bodemlatten erop met 10 mm spleet en schroef ze vast. Leg worteldoek op de bodem.');
     else b.stap('Zet de bak op een vlakke ondergrond; tegen woelmuizen eventueel gaas onder de bak.');
   },

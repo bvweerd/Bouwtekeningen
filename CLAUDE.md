@@ -36,7 +36,7 @@ documentatie: Nederlands.
    daarna de andere ontwerpen erop als bewuste verandering. Bevestigen standaard **van binnenuit**, 2 schroeven per
    kruising; `verbergSchroeven`/`verdubbelSchroeven` (`analyse/correcties.js`) zijn alleen een vangnet.
    - `basis.js`: `assen` (lokaal u/v/z), `paneel` (staande/liggende planken die een vlak vullen), `laag` (bodem,
-     legplank, blad, zitting), `hoekklos`, `vastzetten`, `verdeling`, `knip`, `schuinVlak`, `onderdeelOp`
+     legplank, blad, zitting), `hoekklos`, `hoeklatten` (kist, plantenbak), `vastzetten`, `verdeling`, `knip`, `schuinVlak`, `onderdeelOp`
    - `parameters.js` (`getal`, `maatKeuze`, `houtsoortParameter`/`HOUT_BUITEN`, `bevMatParameter`,
      `afwerkingParameter`, `schroefType`), `blad.js`, `verdeel.js`, `kussens.js`, `verplaats.js`
    - `schoor.js` (schoor, korbeel), `deur.js` (kaderdeur, raamwerkdeur, kozijndeuren), `raam.js`, `dak.js`

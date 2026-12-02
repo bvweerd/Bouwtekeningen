@@ -1,7 +1,7 @@
 // Generieke kist met deksel: liggende planken rond hoekpalen, bodem op regels
 // (latten buiten / multiplex binnen), deksel van planken op dwarslatten, scharnieren.
 import { parseMaat } from '../kern/catalogus.js';
-import { assen, laag, paneel, verdeling } from '../bouwstenen/basis.js';
+import { assen, hoeklatten, laag, paneel, verdeling } from '../bouwstenen/basis.js';
 import { deksel, greepgat, scharnier } from '../bouwstenen/deksel.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
@@ -100,7 +100,7 @@ function bouwKist(p, b, preset) {
   // krat op de vloer. Een plint rondom en een hoeklat op elke hoek (gelijk met de plint) maken er een meubel van;
   // beide van binnenuit door hoekpaal/bodemregel + wandplank geschroefd (+ lijm), geen schroefkoppen buiten.
   const [latM, plintM] = buiten ? ['28x45', '28x70'] : ['21x43', '21x69'];
-  const { t: tl, w: wl } = parseMaat(latM), { w: hp } = parseMaat(plintM);
+  const { t: tl } = parseMaat(latM), { w: hp } = parseMaat(plintM);
   const extraLat = buiten ? {} : { groepen: ['planhyvlat'] };
   // schroeflengte: zo lang mogelijk, punt ≥ 5 mm onder het zichtvlak (lengtes per 10 mm)
   const inslag = (door) => Math.floor((door + tl - 5) / 10) * 10 - door;
@@ -123,13 +123,8 @@ function bouwKist(p, b, preset) {
       b.schroef({ pos: [sx * (xi - pp), yS, hp / 2], dir: [sx, 0, 0], door: pp + t, inslag: inslag(pp + t), type: 'konstruktionsskruv5', label: 'hoekpaal–plint (van binnenuit, + lijm)' });
     }
   }
-  for (const sx of [1, -1]) for (const sy of [1, -1]) {
-    // hoeklat op de kopse kant, gelijk met de lange wand: dekt de kopse kant van de lange wandplanken
-    const y0 = sy > 0 ? B / 2 - wl : -B / 2;
-    b.blok({ naam: 'Hoeklat', doorsnede: latM, ...extraLat, min: [sx > 0 ? L / 2 : -L / 2 - tl, y0, hp], max: [sx > 0 ? L / 2 + tl : -L / 2, y0 + wl, hb], opmerking: 'randen licht afgerond; dekt de kopse kant van de lange wand' });
-    const yS = sy * ((B / 2 - wl + yi) / 2);
-    for (const z of [hp + 50, (hp + hb) / 2, hb - 50]) b.schroef({ pos: [sx * (xi - pp), yS, z], dir: [sx, 0, 0], door: pp + t, inslag: inslag(pp + t), type: 'konstruktionsskruv5', label: 'hoekpaal–hoeklat (van binnenuit, + lijm)' });
-  }
+  // hoeklat op de kopse kant, gelijk met de lange wand: dekt de kopse kant van de lange wandplanken
+  hoeklatten(b, { L, B, t, pp, z0: hp, z1: hb, maat: latM, extra: extraLat });
   b.lijmen(4);
   b.eind();
 
