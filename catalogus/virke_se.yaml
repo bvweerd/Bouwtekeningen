@@ -120,6 +120,24 @@ groepen:
     doorsneden:
       - {maat: 27x27, zekerheid: hoog, type: rond ø27, prijs_per_m: 39.95}
 
+  snickeri:
+    naam_nl: Snickerivirke grenen (kwastarm, voor kozijnen, deuren en ramen)
+    naam_sv: Snickerivirke furu (kvistren/kvistfri)
+    bron: indicatief (Byggmax/Beijer snickerivirke 2026) – controleer in de winkel
+    opmerking: "Kwastarm, gedroogd tot ± 12 %: vormvast voor kozijnen en deuren."
+    buiten: false
+    prijsfactor: 1.0
+    kleur: "#f1dcae"
+    lengtes: [2400, 2700, 3000, 3600, 4200, 4800, 5400]
+    doorsneden:
+      - {maat: 45x70,  zekerheid: middel, prijs_per_m: 59}
+      - {maat: 45x95,  zekerheid: middel, prijs_per_m: 79}
+      - {maat: 45x120, zekerheid: middel, prijs_per_m: 99}
+      - {maat: 45x145, zekerheid: middel, prijs_per_m: 119}
+      - {maat: 45x170, zekerheid: middel, prijs_per_m: 139}
+      - {maat: 12x56,  zekerheid: hoog, type: foderlist, prijs_per_m: 24}
+      - {maat: 12x44,  zekerheid: hoog, type: foderlist smal, prijs_per_m: 19}
+
   bastu:
     naam_nl: Saunalatten espen (asp) – harsvrij
     naam_sv: Bastulav asp SHP

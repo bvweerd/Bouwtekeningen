@@ -109,6 +109,18 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   hjul:         {naam_nl: "Zwenkwiel 50 mm met rem", naam_sv: "Länkhjul 50 mm med broms", prijs_st: 69, opmerking: "indicatief"}
   ikea_zitkussen: {naam_nl: "Zitkussen buiten 62 × 62 cm (IKEA FRÖSÖN hoes + DUVHOLMEN binnenkussen)", naam_sv: "FRÖSÖN/DUVHOLMEN sittdyna utomhus 62x62", prijs_st: 449, opmerking: "indicatief, ikea.se"}
   ikea_rugkussen: {naam_nl: "Rugkussen buiten 62 × 44 cm (IKEA FRÖSÖN hoes + DUVHOLMEN binnenkussen)", naam_sv: "FRÖSÖN/DUVHOLMEN ryggdyna utomhus 62x44", prijs_st: 399, opmerking: "indicatief, ikea.se"}
+  dorrgangjarn: {naam_nl: "Deurscharnier (lyftgångjärn) 100 mm, per stuk", naam_sv: "Lyftgångjärn 100 mm", prijs_st: 59, opmerking: "indicatief"}
+  innerlas:     {naam_nl: "Binnendeurslot (låshus) + deurkruk", naam_sv: "Låshus innerdörr + trycke", prijs_st: 349, opmerking: "indicatief"}
+  ytterlas:     {naam_nl: "Buitendeurslot: låskista, cilinder en kruk (inbraakklasse)", naam_sv: "Låskista + cylinder + trycke ytterdörr", prijs_st: 1290, opmerking: "indicatief"}
+  tatningslist: {naam_nl: "Tochtstrip (tätningslist) EPDM, rol 6 m", naam_sv: "Tätningslist EPDM 6 m", prijs_st: 89, opmerking: "indicatief"}
+  karmskruv:    {naam_nl: "Kozijnschroef (karmskruv) 5 × 100, met stelschroef", naam_sv: "Karmskruv 5x100", prijs_st: 6, opmerking: "indicatief"}
+  dyckert:      {naam_nl: "Afwerknagels (dyckert) 1,6 × 40, doosje", naam_sv: "Dyckert 1,6x40", prijs_st: 39, opmerking: "indicatief"}
+  fonstergangjarn: {naam_nl: "Raamscharnier (fönstergångjärn), paar", naam_sv: "Fönstergångjärn par", prijs_st: 129, opmerking: "indicatief"}
+  stormhake:    {naam_nl: "Raamuitzetter / stormhaak", naam_sv: "Stormhake", prijs_st: 49, opmerking: "indicatief"}
+  spanjolett:   {naam_nl: "Raamsluiting (spanjolett/fönsterhandtag)", naam_sv: "Fönsterhandtag / spanjolett", prijs_st: 149, opmerking: "indicatief"}
+  fonsterbleck: {naam_nl: "Waterslag (fönsterbleck) gecoat staal, per m", naam_sv: "Fönsterbleck per m", prijs_st: 129, opmerking: "indicatief, op maat zetten"}
+  isolerglas:   {naam_nl: "Isolatieglas 2-glas 4-12-4, per m²", naam_sv: "Isolerruta 2-glas per m²", prijs_st: 950, opmerking: "indicatief, op maat bestellen bij de glashandel"}
+  enkelglas:    {naam_nl: "Glas 4 mm (binnendeur, veiligheidsglas), per m²", naam_sv: "Härdat glas 4 mm per m²", prijs_st: 650, opmerking: "indicatief, op maat"}
   klapkonsol:   {naam_nl: "Klapconsole (opklapbaar), 300 mm, per stuk", naam_sv: "Hyllkonsol fällbar 300 mm", prijs_st: 149, opmerking: "indicatief"}
 
 overig:

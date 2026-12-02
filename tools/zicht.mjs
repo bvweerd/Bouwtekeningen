@@ -7,6 +7,7 @@ const TOEGESTAAN = [
   [/van achteren|achteren\)|ophanglat–achterkant|muurdeel/, 'muurkant: na ophangen onzichtbaar'],
   [/ligger–balk|afdekregel–paal|nokbalk–poot/, 'bovenkant boven ooghoogte (pergola, spalje, kanorek)'],
   [/boeiboord–spant/, 'boeiboord: gangbaar van voren genageld/geschroefd'],
+  [/tegen de muur/, 'kozijn: buitenkant karm zit na montage tegen de muur'],
   [/balk–kopregel|poot–dwarsregel|poot–langsregel/, 'werkplaatsgereedschap (zaagbok, afkortzaagtafel)'],
 ];
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ontwerpen.map((o) => o.id);

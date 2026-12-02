@@ -41,6 +41,23 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] **Stapelbed/hoogslaper schoren**: korbelen in de lengte; hoogslaper ook in de breedte (kopschotten
       maken het stapelbed in de breedte stijf).
 
+### Kozijnen, deuren en ramen – gebouwd (`kozijn.js`: binnendeur, buitendeur, raam)
+1. **Bouwsteen `kozijn`** (`ontwerpen/kozijn.js`): karm van snickerivirke 45 × muurdikte (stijlen,
+   bovendorpel, eventueel onderdorpel/tröskel), stoplat/aanslag 15 × 27, foderlijsten 12 × 56 met
+   verstek aan beide kanten, stelruimte 5–10 mm met karmskruv; de muur wordt grijs getoond rond de opening.
+2. **Maten vanuit de muuropening** (Zweedse modulmaten): deur M7–M10 × 21 (opening = modul, karmyttermått
+   = modul − 10), raam M5–M15 × M5–M15. Dagmaat, deurblad en speling volgen daaruit.
+3. **Binnendeur**: stijl-en-regeldeur 45 mm (stijlen/regels 45 × 95, onderregel 45 × 145), vullingen van
+   verlijmde planken 15 × 95 tussen latten 15 × 27 (of glas in het bovenvak), deuvels + lijm,
+   3 scharnieren, slot + kruk op 1000 mm.
+4. **Buitendeur**: zelfde deur, dikkere muur, tröskel met afschot (waterhol), tochtstrip, regenlat onderaan
+   het blad, buitendeurslot; Zweedse buitendeuren draaien naar buiten.
+5. **Raam**: karm met schuine onderdorpel + waterslag (fönsterbleck), draairaam 45 × 70 met 2-glas
+   tussen latten, 1 of 2 vakken (middenstijl), scharnieren, raamsluiting, stormhaak.
+6. Deeltekeningen: karm, deurblad, raam. Review met tools/review.mjs.
+7. [ ] Volgende: raam/deur als optie in berghok en tuinhuis (opening in de wand + kozijn), dubbele deur,
+   bovenlicht, profiel (sponning/kraal) i.p.v. latten zodra de geometrie niet-convexe profielen aankan.
+
 ### Binnendeuren met kozijn
 - Stompe of opdekdeur, paneeldeur (stijl en regel met vullingen) of geschaafde planken met Z-schoor.
 - Kozijn (karm) van geschaafd vuren met aanslag (stoplat), sponning voor de deur, hang- en sluitwerk
