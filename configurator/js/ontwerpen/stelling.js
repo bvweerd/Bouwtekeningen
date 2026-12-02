@@ -1,12 +1,9 @@
 // Generieke stelling: zijframes (2 staanders + dwarsregels per legbord), legborden
 // van planken, langsregels achter tegen scheeftrekken, middenframe bij lange stellingen.
 import { parseMaat } from '../kern/catalogus.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MAT_BUITEN = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
+const MAT_BUITEN = HOUT_BUITEN;
 const opt = (l) => l.map(([m, n]) => ({ waarde: m, label: `${m.replace('x', ' × ')}${n ? ' ' + n : ''}` }));
 
 export function maakStelling(preset) {

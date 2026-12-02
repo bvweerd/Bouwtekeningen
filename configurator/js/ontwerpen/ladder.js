@@ -3,12 +3,9 @@
 // (handdoekenladder). Bovenregel achter voor stijfheid, bovenkant aan de muur zetten.
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
-import { afwerkingParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MAT_BUITEN = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
+const MAT_BUITEN = HOUT_BUITEN;
 
 /** preset: {id,naam,sv,categorie,beschrijving,buiten,soort:'legplank'|'sport',std,bereik} */
 export function maakLadder(preset) {
