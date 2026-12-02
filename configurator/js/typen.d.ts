@@ -147,7 +147,10 @@ export interface Tekst {
 export interface Samenstelling {
   naam: string;
   toelichting: string;
+  /** Hout en plaat. */
   delen: Deel[];
+  /** IJzerwaren en bekleding (scharnieren, glas …). */
+  vormen: Deel[];
   bev: Bevestiging[];
   aantal: number;
 }

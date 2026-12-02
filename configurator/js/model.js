@@ -90,21 +90,31 @@ function newell(pts) {
 }
 
 // ---------- soorten onderdelen ----------
-// Hout en plaat worden gezaagd, geschroefd, geteld en gecontroleerd. Bekleding (soort 'bekleding') is alleen weergave
-// en gewicht: ijzerwaren (met d.beslag), kussens, dakleer, glas, isolatie. Gebruik deze helpers in plaats van zelf op
-// soort te filteren: in fase 2 verhuist de bekleding uit `delen` (zie docs/architectuur-herontwerp.md §9).
+// `delen` bevat alleen hout en plaat: dat wordt gezaagd, geschroefd, geteld en gecontroleerd. Bekleding (soort
+// 'bekleding') is alleen weergave en gewicht en staat apart: ijzerwaren (met d.beslag) in `beslagVormen`, kussens,
+// dakleer, glas en isolatie in `overigeVormen`. Wat getekend wordt (2D, 3D, handleiding) komt uit alleVormen(): alles in
+// de volgorde van maken (die telt bij de dieptesortering en bij het koppelen van ijzerwaren aan het deel ervóór).
 
 /** Is dit onderdeel hout of plaat (geen ijzerwaren, kussen, dakleer, glas)? */
 export const isHout = (d) => d.soort !== 'bekleding';
 /** Alle onderdelen van hout en plaat. */
-export const houtDelen = (model) => model.delen.filter(isHout);
+export const houtDelen = (model) => model.delen;
 /** Vormen van ijzerwaren: het plaatje uit b.beslag en de extra vormen uit beslagvorm.js (d.beslag.vorm). */
-export const beslagDelen = (model) => model.delen.filter((d) => !isHout(d) && d.beslag);
+export const beslagDelen = (model) => model.beslagVormen ?? [];
 /** Overige vormen: kussens, dakleer, glas, isolatie, muur ter oriëntatie. */
-export const overigeVormen = (model) => model.delen.filter((d) => !isHout(d) && !d.beslag);
+export const overigeVormen = (model) => model.overigeVormen ?? [];
+/** Alles wat getekend wordt (hout, plaat, ijzerwaren, bekleding), in de volgorde van maken. */
+export const alleVormen = (model) => model._volgorde ?? [...model.delen, ...beslagDelen(model), ...overigeVormen(model)];
+/** Een deelverzameling in de volgorde van maken (bv. delen + vormen van een samenstelling). */
+export function inVolgorde(model, lijst) {
+  const alle = alleVormen(model), idx = new Map(alle.map((d, i) => [d, i]));
+  return [...lijst].sort((a, b) => (idx.get(a) ?? 0) - (idx.get(b) ?? 0));
+}
 
 /** Alle delen van samenstelling `id` (ook die van geneste samenstellingen erin). */
 export function delenVan(model, id) { return model.delen.filter((d) => d.samenstelling?.includes(id)); }
+/** Alle vormen (ijzerwaren, bekleding) van samenstelling `id`. */
+export function vormenVan(model, id) { return [...beslagDelen(model), ...overigeVormen(model)].filter((d) => d.samenstelling?.includes(id)); }
 
 // ---------- zichtvlakken ----------
 // Een deel met `zicht` krijgt geen schroefkoppen in zijn zichtvlak (analyse/correcties.js draait ze om):
@@ -146,8 +156,14 @@ export class Bouwer {
     this.cat = cat;
     this.groepen = groepen;
     this.bevMat = bevMat;
-    /** @type {import('./typen').Deel[]} */
+    /** @type {import('./typen').Deel[]} hout en plaat */
     this.delen = [];
+    /** @type {import('./typen').Deel[]} vormen van ijzerwaren (b.beslag, beslagvorm.js) */
+    this.beslagVormen = [];
+    /** @type {import('./typen').Deel[]} kussens, dakleer, glas, isolatie … (alleen weergave en gewicht) */
+    this.overigeVormen = [];
+    /** @type {import('./typen').Deel[]} alles in de volgorde van maken (zie alleVormen) */
+    this._volgorde = [];
     /** @type {import('./typen').Bevestiging[]} */
     this.bevestiging = [];
     /** @type {import('./typen').Maat[]} */
@@ -184,7 +200,7 @@ export class Bouwer {
    */
   begin(naam, toelichting = '') {
     const id = ++this._samTeller;
-    (this._sam ??= []).push({ id, naam, toelichting, start: this.delen.length });
+    (this._sam ??= []).push({ id, naam, toelichting, start: this._volgorde.length });
     return id;
   }
   eind() {
@@ -201,8 +217,10 @@ export class Bouwer {
 
   /** Onderdeel weer weghalen (bv. een klos die nergens past); bevestigingen erdoor moet de aanroeper zelf laten. */
   verwijder(deel) {
-    const i = this.delen.indexOf(deel);
-    if (i >= 0) this.delen.splice(i, 1);
+    for (const lijst of [this.delen, this.beslagVormen, this.overigeVormen, this._volgorde]) {
+      const i = lijst.indexOf(deel);
+      if (i >= 0) lijst.splice(i, 1);
+    }
   }
 
   /**
@@ -215,7 +233,7 @@ export class Bouwer {
       const bestaand = this.samenstellingen.find((x) => x.naam === g.naam);
       if (bestaand) { bestaand.aantal++; continue; }
       const delen = delenVan(this, g.id);
-      if (delen.length) this.samenstellingen.push({ naam: g.naam, toelichting: g.toelichting, delen, bev: this.bevestiging.filter((f) => f.samenstelling?.includes(g.id)), aantal: 1 });
+      if (delen.length || vormenVan(this, g.id).length) this.samenstellingen.push({ naam: g.naam, toelichting: g.toelichting, delen, vormen: vormenVan(this, g.id), bev: this.bevestiging.filter((f) => f.samenstelling?.includes(g.id)), aantal: 1 });
     }
   }
 
@@ -345,6 +363,7 @@ export class Bouwer {
     d.kleur = o.kleur ?? '#333333';
     d.kg = o.kg ?? 0;                               // gewicht expliciet (bv. shingles); 0 = verwaarloosbaar
     if (o.doorzicht != null) d.doorzicht = o.doorzicht;   // doorzichtig in 3D (glas, kanaalplaat)
+    if (o.beslag) d.beslag = o.beslag;              // ijzerwaren: {id, label, vorm?} (komt in beslagVormen)
     this._nieuwDeel(d);
     return d;
   }
@@ -376,7 +395,8 @@ export class Bouwer {
   _nieuwDeel(d) {
     const pad = this._samPad();
     if (pad) d.samenstelling = pad;
-    this.delen.push(d);
+    (isHout(d) ? this.delen : d.beslag ? this.beslagVormen : this.overigeVormen).push(d);
+    this._volgorde.push(d);
   }
 
   _nieuweBevestiging(f) {
@@ -408,9 +428,9 @@ export class Bouwer {
       const { paar, ...r } = o, n = norm(o.dir);
       const binnenD = (d, pt, tol = -3) => binnen(d, pt, tol);
       const op = (p, k) => p.map((v, i) => v + n[i] * k);
-      const kop = this.delen.find((d) => isHout(d) && binnenD(d, op(o.pos, 1), 0.3));
+      const kop = this.delen.find((d) => binnenD(d, op(o.pos, 1), 0.3));
       const L = (o.door ?? 0) + (o.inslag ?? 20);
-      const ontv = kop && this.delen.find((d) => d !== kop && isHout(d) && binnenD(d, op(o.pos, L - 2), 0.3));
+      const ontv = kop && this.delen.find((d) => d !== kop && binnenD(d, op(o.pos, L - 2), 0.3));
       const assen = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].filter((a) => Math.abs(a[0] * n[0] + a[1] * n[1] + a[2] * n[2]) < 0.5);
       const mv = (a, k) => o.pos.map((v, i) => v + a[i] * k);
       const kand = [];
@@ -432,7 +452,7 @@ export class Bouwer {
     if (vanAchter) {
       const n = norm(dir), op = (k) => pos.map((v, i) => v + n[i] * k);
       const binnenD = (d, pt) => binnen(d, pt, 0.3);
-      const steun = this.delen.find((d) => isHout(d) && binnenD(d, op(door + 2)) && !binnenD(d, op(door / 2)));
+      const steun = this.delen.find((d) => binnenD(d, op(door + 2)) && !binnenD(d, op(door / 2)));
       if (steun) {
         let T = 2; while (T < 400 && binnenD(steun, op(door + T + 0.5))) T += 0.5;
         // lengte uit de catalogus die ≥ 8 mm in de plank grijpt en ≥ 6 mm onder het zichtvlak blijft;
@@ -505,8 +525,8 @@ export class Bouwer {
     this.artikel(id, aantal, toelichting ?? label, { metPlaats: true });
     const N = norm(n), A = norm(as), B = cross(N, A), [l, w, t] = maat;
     const hoek = (a, c) => add(pos, add(mul(A, a * l / 2), mul(B, c * w / 2)));
-    const d = this.bekleding({ naam: label || this.cat.bev.beslag?.[id]?.naam_nl || id, poly: [hoek(-1, -1), hoek(1, -1), hoek(1, 1), hoek(-1, 1)], n: N, as: A, t, kleur, kg: 0 });
-    d.beslag = { id, label: label || this.cat.bev.beslag?.[id]?.naam_nl || id };
+    const naam = label || this.cat.bev.beslag?.[id]?.naam_nl || id;
+    const d = this.bekleding({ naam, poly: [hoek(-1, -1), hoek(1, -1), hoek(1, 1), hoek(-1, 1)], n: N, as: A, t, kleur, kg: 0, beslag: { id, label: naam } });
     // scharnieren: draaias + groep (één deur/deksel) voor de controle "alle scharnieren op één as"
     const sch = SCHARNIEREN.has(id);
     const grp = groep ?? (this._sam?.length ? `sam${this._sam[this._sam.length - 1].start}` : toelichting ?? label);

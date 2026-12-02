@@ -1,6 +1,6 @@
 // Stabiliteit na de opbouw: gewicht van het meubel en de kantelgevallen die het ontwerp met b.kantel() opgaf.
 import { volume } from '../kern/geo.js';
-import { isHout } from '../model.js';
+import { isHout, alleVormen } from '../model.js';
 
 /**
  * Gewicht in kg: hout en plaat als volume × dichtheid uit de catalogus; bekleding met haar eigen gewicht (shingles,
@@ -8,7 +8,7 @@ import { isHout } from '../model.js';
  * @param {import('../model.js').Bouwer} model
  */
 export function gewicht(model) {
-  return model.delen.reduce((t, d) => (isHout(d) ? t + volume(d) * 1e-9 * model.cat.dichtheid(d.groep) : t + (d.kg ?? 0)), 0);
+  return alleVormen(model).reduce((t, d) => (isHout(d) ? t + volume(d) * 1e-9 * model.cat.dichtheid(d.groep) : t + (d.kg ?? 0)), 0);
 }
 
 /**

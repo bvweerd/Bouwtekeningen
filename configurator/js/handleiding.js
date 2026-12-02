@@ -6,7 +6,7 @@
 //    positienummer) en de bevestigingsmiddelen van die stap met aantallen.
 import { dot, sub, add, mul, binnen as binnenGeo } from './kern/geo.js';
 import { VIEWS, tekenVolgorde } from './tekening2d.js';
-import { isHout, houtDelen, beslagDelen } from './model.js';
+import { isHout, houtDelen, beslagDelen, alleVormen } from './model.js';
 
 const W = 210, H = 297, MAX_STAPPEN = 14;
 const FONT = "font-family='Helvetica, Arial, sans-serif'";
@@ -24,12 +24,12 @@ const basis = (naam) => naam.replace(/\s*\(.*\)\s*$/, '').trim();   // "Deur (45
 
 export function maakStappen(res) {
   const m = res.model, delen = houtDelen(m);
-  // samenstellingen op het hoogste niveau, met hun bereik in m.delen (eerste t/m laatste deel)
-  const idx = new Map(m.delen.map((d, i) => [d, i]));
+  // samenstellingen op het hoogste niveau, met hun bereik in de volgorde van maken (eerste t/m laatste vorm)
+  const alle = alleVormen(m), idx = new Map(alle.map((d, i) => [d, i]));
   const groepen = new Map();
   for (const g of m.bouwGroepen ?? []) {
     if (g.diepte !== 0) continue;
-    const ii = m.delen.filter((d) => d.samenstelling?.[0] === g.id).map((d) => idx.get(d));
+    const ii = alle.filter((d) => d.samenstelling?.[0] === g.id).map((d) => idx.get(d));
     if (ii.length) groepen.set(g.id, { ...g, start: Math.min(...ii), eind: Math.max(...ii) + 1 });
   }
   const groepVan = (d) => groepen.get(d.samenstelling?.[0]);
@@ -38,7 +38,7 @@ export function maakStappen(res) {
     const g = groepVan(d), laatst = stappen[stappen.length - 1];
     if (g) {
       if (laatst?.groep === g) laatst.delen.push(d);
-      else if (laatst?.soort === 'groep' && basis(laatst.naam) === basis(g.naam) && m.delen.slice(laatst.groep.eind, g.start).every((x) => !isHout(x))) { laatst.groep = g; laatst.aantal++; laatst.delen.push(d); if (laatst.naam !== g.naam) laatst.naam = basis(g.naam); }
+      else if (laatst?.soort === 'groep' && basis(laatst.naam) === basis(g.naam) && alle.slice(laatst.groep.eind, g.start).every((x) => !isHout(x))) { laatst.groep = g; laatst.aantal++; laatst.delen.push(d); if (laatst.naam !== g.naam) laatst.naam = basis(g.naam); }
       else stappen.push({ soort: 'groep', naam: g.naam, groep: g, aantal: 1, delen: [d] });
     } else if (laatst?.soort === 'los' && laatst.namen.has(d.naam) && laatst.namen.size === 1) laatst.delen.push(d);
     else stappen.push({ soort: 'los', naam: d.naam, namen: new Set([d.naam]), delen: [d] });
@@ -113,11 +113,11 @@ export function maakStappen(res) {
   for (const d of beslagDelen(m)) {
     const i = idx.get(d), g = groepVan(d);
     if (g) { (perGroep.get(g) ?? perGroep.set(g, []).get(g)).push(d); continue; }
-    let j = i; while (j > 0 && !isHout(m.delen[j])) j--;
+    let j = i; while (j > 0 && !isHout(alle[j])) j--;
     // direct na een samenstelling (scharnieren van een deksel na b.eind): hoort bij die samenstelling
-    const gj = groepVan(m.delen[j]);
-    if (gj && stappen.some((x) => x.soort === 'groep' && !x.apart && x.delen.includes(m.delen[j]))) { (perGroep.get(gj) ?? perGroep.set(gj, []).get(gj)).push(d); continue; }
-    const s2 = stappen.find((x) => x.soort !== 'plaats' && x.delen.includes(m.delen[j]));
+    const gj = groepVan(alle[j]);
+    if (gj && stappen.some((x) => x.soort === 'groep' && !x.apart && x.delen.includes(alle[j]))) { (perGroep.get(gj) ?? perGroep.set(gj, []).get(gj)).push(d); continue; }
+    const s2 = stappen.find((x) => x.soort !== 'plaats' && x.delen.includes(alle[j]));
     if (s2) (s2.beslag ??= []).push(d);
   }
   for (let k = stappen.length - 1; k >= 0; k--) {

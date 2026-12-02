@@ -21,7 +21,7 @@ const f = (x) => (Math.round(x * 100) / 100).toString();
 const nl = (x) => String(x).replace('.', ',');
 const rnd = (x) => Math.round(x);
 import { geld as kr } from './valuta.js';
-import { isHout } from './model.js';
+import { isHout, alleVormen, inVolgorde } from './model.js';
 
 function txt(x, y, s, { size = 2.8, anchor = 'start', weight = 'normal', rot = 0, fill = '#111' } = {}) {
   const tr = rot ? ` transform='rotate(${rot} ${f(x)} ${f(y)})'` : '';
@@ -119,7 +119,7 @@ export function tekenVolgorde(delen, V) {
 }
 
 // ---------- aanzicht ----------
-function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen = res.model.delen, bev = res.model.bevestiging, kettingen = true } = {}) {
+function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen = alleVormen(res.model), bev = res.model.bevestiging, kettingen = true } = {}) {
   const map = (p) => { const [a, b] = proj(p, V); return [ox + a * s, oy - b * s]; };
   let out = '';
   for (const d of tekenVolgorde(delen, V)) for (const v of d.vlakken) {
@@ -130,7 +130,8 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     out += `<polygon points='${pts}' fill='rgb(${shade},${shade},${Math.max(shade - 4, 0)})' stroke='#111' stroke-width='0.3' stroke-linejoin='round'/>`;
   }
   // lijmnaden: alleen waar het contactvlak als lijn (op zijn kant) te zien is
-  const set = delen === res.model.delen ? null : new Set(delen);
+  const geheel = delen === alleVormen(res.model);
+  const set = geheel ? null : new Set(delen);
   for (const n of res.model.lijmnaden ?? []) {
     if (set && !(set.has(n.a) && set.has(n.b))) continue;
     const hoeken = [];
@@ -155,7 +156,7 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     // verborgen? kijk vanaf de kop richting kijker of er hout tussen zit
     const binnenDeel = (p) => delen.some((d) => binnenStrikt(d, p, -0.5));
     const zichtbaar = (b) => { for (let k = 2; k < 1500; k += 4) if (binnenDeel(add(b.pos, mul(V.d, -k)))) return false; return true; };
-    for (const g of delen === res.model.delen ? res.model.gaten ?? [] : (res.model.gaten ?? []).filter((g) => delen.some((d) => binnenStrikt(d, add(g.pos, mul(g.dir, 2)), 0.6)))) {
+    for (const g of geheel ? res.model.gaten ?? [] : (res.model.gaten ?? []).filter((g) => delen.some((d) => binnenStrikt(d, add(g.pos, mul(g.dir, 2)), 0.6)))) {
       if (Math.abs(dot(g.dir, V.d)) < 0.98) continue;
       const [x, y] = map(g.pos), r = Math.max(0.8, (g.d * s) / 2);
       out += `<circle cx='${f(x)}' cy='${f(y)}' r='${f(r)}' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>` + line(x - r * 0.7, y, x + r * 0.7, y, 0.12, "stroke='#1d6b3a'") + line(x, y - r * 0.7, x, y + r * 0.7, 0.12, "stroke='#1d6b3a'");
@@ -244,7 +245,7 @@ function kiesSchaal(maxS) { return SCHALEN.find((d) => 1 / d <= maxS + 1e-9) ?? 
 
 // ---------- blad 1: overzicht ----------
 function bladOverzicht(res, blad, totaal) {
-  const delen = res.model.delen;
+  const delen = alleVormen(res.model);
   const kp = (res.model.kettingen ?? []).flat();          // kettingen moeten ook op het blad passen
   const bv = modelBBox(delen, VIEWS.voor, kp), bz = modelBBox(delen, VIEWS.zij, kp), bt = modelBBox(delen, VIEWS.boven, kp);
   const M = 24; // ruimte voor maatlijnen
@@ -325,7 +326,7 @@ function bladOverzicht(res, blad, totaal) {
 
 // ---------- deeltekening per samenstelling ----------
 function bladSamenstelling(res, sam, blad) {
-  const delen = sam.delen, opt = { delen, bev: sam.bev, kettingen: false };
+  const delen = inVolgorde(res.model, [...sam.delen, ...(sam.vormen ?? [])]), opt = { delen, bev: sam.bev, kettingen: false };
   const bv = modelBBox(delen, VIEWS.voor), bz = modelBBox(delen, VIEWS.zij), bt = modelBBox(delen, VIEWS.boven);
   const M = 24, x0 = 18, x1 = 404, y0 = 16, ymid = 152, y1 = 283, gapX = 6, totW = x1 - x0 - gapX;
   const voorW = Math.max(totW * 0.5, Math.min(totW - 150, (totW * bv.wa) / (bv.wa + bz.wa))), zijW = totW - voorW;

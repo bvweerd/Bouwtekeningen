@@ -2,6 +2,7 @@
 // bovenkant van de omhullende doos) – kandidaten voor hoekklossen / van binnenuit schroeven.
 //   node tools/zicht.mjs [id …]
 import { ontwerpen, zoek, draai } from './lib.mjs';
+const { alleVormen } = await import('../configurator/js/model.js');
 // bewust toegestaan (met reden): muurkant, bovenkant boven ooghoogte, werkplaatsgereedschap
 const TOEGESTAAN = [
   [/van achteren|achteren\)|ophanglat–achterkant|muurdeel/, 'muurkant: na ophangen onzichtbaar'],
@@ -15,7 +16,7 @@ let tot = 0;
 for (const id of ids) {
   const x = draai(zoek(id), {});
   if (x.exceptie) continue;
-  const pts = x.model.delen.flatMap((d) => [...d.onder, ...d.boven]);
+  const pts = alleVormen(x.model).flatMap((d) => [...d.onder, ...d.boven]);
   const lo = [0, 1, 2].map((i) => Math.min(...pts.map((q) => q[i]))), hi = [0, 1, 2].map((i) => Math.max(...pts.map((q) => q[i])));
   const per = {};
   for (const f of x.model.bevestiging) {

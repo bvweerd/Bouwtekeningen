@@ -1,5 +1,5 @@
 // Koppelt een ontwerp + parameters aan model, lijsten, controle en kosten.
-import { Bouwer } from './model.js';
+import { Bouwer, alleVormen } from './model.js';
 import { grenzen } from './kern/geo.js';
 import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten, parseVoorraad } from './lijsten.js';
 import { controleer, lijmnaden } from './analyse/controle.js';
@@ -42,7 +42,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   const bevestiging = maakBevestigingslijst(b.bevestiging, cat, { lijm: b.lijm ?? 0, buiten: ontwerp.buiten, overig: b.overig });
   const afwerking = maakAfwerking(b.delen, cat, p.afwerking);
   const kosten = maakKosten({ zaagplan, bevestiging, afwerking });
-  const res = { ontwerp, params: p, cat, model: b, stuklijst, zaagplan, bevestiging, afwerking, kosten, grenzen: grenzen(b.delen) };
+  const res = { ontwerp, params: p, cat, model: b, stuklijst, zaagplan, bevestiging, afwerking, kosten, grenzen: grenzen(alleVormen(b)) };
   res.gewicht = gewicht(b);
   if (b.delen.length) b.infoRegel('Gewicht', `ca. ${Math.round(res.gewicht)} kg`);
   toetsKantelen(b, res.gewicht);

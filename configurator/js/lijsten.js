@@ -2,7 +2,6 @@
 // afwerking en kostenraming.
 
 import { oppervlak } from './kern/geo.js';
-import { isHout } from './model.js';
 
 const rnd = (x) => Math.round(x);
 const r1 = (x) => Math.round(x * 10) / 10;
@@ -11,7 +10,6 @@ const r1 = (x) => Math.round(x * 10) / 10;
 export function maakStuklijst(delen) {
   const map = new Map();
   for (const d of delen) {
-    if (!isHout(d)) continue;                            // dakbedekking e.d.: via artikelen
     const hk = [Math.abs(d.hoekA), Math.abs(d.hoekB)].map((h) => h.toFixed(1)).sort().join('/');
     const key = d.soort === 'plaat'
       ? `P|${d.groep}|${d.t}|${rnd(d.plaat.b)}|${rnd(d.plaat.l)}|${d.naam}`
@@ -291,7 +289,7 @@ export function maakBevestigingslijst(bev, cat, { lijm = 0, buiten = true, overi
 // ---------- afwerking ----------
 export function maakAfwerking(delen, cat, afwerkingId) {
   // d.afwerken === false: niet schilderen (regelwerk); d.afwerkFactor: deel van het oppervlak (bv. alleen buitenkant)
-  delen = delen.filter((d) => isHout(d) && d.afwerken !== false);
+  delen = delen.filter((d) => d.afwerken !== false);
   const m2 = delen.reduce((s, d) => s + oppervlak(d) * (d.afwerkFactor ?? 1), 0) / 1e6;
   const regels = [];
   const a = cat.afw.afwerkingen[afwerkingId];

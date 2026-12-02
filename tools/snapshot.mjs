@@ -62,7 +62,7 @@ const hash = (x) => crypto.createHash('sha1').update(typeof x === 'string' ? x :
 
 /** Secties per groep: een verschil zegt dan waar je moet kijken, zonder een hash per veld op te slaan. */
 const GROEPEN = {
-  delen: ['model.delen', 'model.groepen', 'grenzen', 'gewicht'],
+  delen: ['model.delen', 'model.beslagVormen', 'model.overigeVormen', 'model.groepen', 'grenzen', 'gewicht'],
   bevestiging: ['model.bevestiging', 'model.gaten', 'model.beslagen', 'model.kettingen', 'model.verdubbeld', 'model.verborgen', 'model.bevMat'],
   lijm: ['model.lijm', 'model.lijmnaden', 'model.lijmLijnen'],
   samenstellingen: ['model.samenstellingen', 'model.bouwGroepen', 'model.stappen'],

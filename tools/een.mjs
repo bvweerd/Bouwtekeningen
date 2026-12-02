@@ -7,7 +7,7 @@ for (const m of x.meldingen ?? []) console.log(m.type.padEnd(7), m.tekst);
 // details: schroeven die niet goed zitten (positie, richting, label)
 if (process.argv.includes('--schroeven') && x.model) {
   const { binnen } = await import('../configurator/js/controle.js');
-  const delen = x.model.delen.filter((d) => d.soort !== 'bekleding');
+  const delen = x.model.delen;
   const r = (v) => v.map((c) => Math.round(c)).join(',');
   for (const f of x.model.bevestiging.filter((f) => f.soort !== 'bout')) {
     const op = (k) => f.pos.map((c, i) => c + f.dir[i] * k);

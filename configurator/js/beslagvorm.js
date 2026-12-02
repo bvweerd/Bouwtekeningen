@@ -7,9 +7,7 @@ const METAAL = '#4a4a4a', DONKER = '#2b2b2b';
 /** Prisma: veelhoek (punten) geëxtrudeerd langs n over t mm. */
 function prisma(b, naam, poly, n, t, kleur = METAAL) {
   const as = norm(sub(poly[1], poly[0]));
-  const d = b.bekleding({ naam, poly, n, as, t, kleur, kg: 0 });
-  d.beslag = { id: 'vorm', label: naam, vorm: true };
-  return d;
+  return b.bekleding({ naam, poly, n, as, t, kleur, kg: 0, beslag: { id: 'vorm', label: naam, vorm: true } });
 }
 /** Cilinder (12-hoek) met as a vanaf punt p, straal r, lengte L. */
 function cilinder(b, naam, p, a, r, L, kleur = METAAL) {

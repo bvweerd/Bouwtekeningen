@@ -13,7 +13,7 @@
 //  9. wat open moet heeft een greep; 10. ijzerwaren steken niet buiten het meubel uit
 
 import { dot, sub, add, mul, len, binnen, omhullende, doordringing } from '../kern/geo.js';
-import { delenVan, isHout, houtDelen, overigeVormen } from '../model.js';
+import { delenVan, houtDelen, overigeVormen } from '../model.js';
 
 function bboxOverlap(a, b, marge = 1) {
   const bb = omhullende;
@@ -156,7 +156,7 @@ export function controleer(res) {
     const gezienNaam = new Set();
     for (const g of res.model.bouwGroepen ?? []) {
       if (!BEWEEG.test(g.naam) || /karm|vast raam|vaste/i.test(g.naam) || gezienNaam.has(g.naam)) continue;
-      const delenG = delenVan(res.model, g.id).filter(isHout);
+      const delenG = delenVan(res.model, g.id);
       if (!delenG.length) continue;
       const bij = (p) => delenG.some((d) => binnen(d, p, 6));
       const ok = (res.model.beslagen ?? []).some((e) => GREEP.test(e.label) && bij(e.pos)) || (res.model.gaten ?? []).some((q) => GREEP.test(q.label ?? '') && bij(q.pos));

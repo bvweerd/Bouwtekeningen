@@ -5,7 +5,6 @@ import { parseMaat } from '../catalogus.js';
 import { binnen } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { bladParameters, bladDikte, bouwBlad } from '../bouwstenen/blad.js';
-import { isHout } from '../model.js';
 
 const MATERIAAL_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
@@ -206,7 +205,7 @@ function bouwTafel(p, b, preset) {
     const langsX = blad.richting === 'lengte';
     const kand = blad.type === 'planken' ? blad.planken.filter((q) => q.a1 - q.a0 >= 70).map((q) => (q.a0 + q.a1) / 2) : [0, -40, 40, -80, 80];
     kand.sort((q, r) => Math.abs(q) - Math.abs(r));
-    const vrij = (P) => [0, 1, 2].every((t) => { const q = [P[0], P[1], H - tt - 5 - t * 15]; return !b.delen.some((d) => isHout(d) && d.vlakken.every((v) => (q[0] - v.c[0]) * v.n[0] + (q[1] - v.c[1]) * v.n[1] + (q[2] - v.c[2]) * v.n[2] <= 0)); });
+    const vrij = (P) => [0, 1, 2].every((t) => { const q = [P[0], P[1], H - tt - 5 - t * 15]; return !b.delen.some((d) => d.vlakken.every((v) => (q[0] - v.c[0]) * v.n[0] + (q[1] - v.c[1]) * v.n[1] + (q[2] - v.c[2]) * v.n[2] <= 0)); });
     const pos = (mid, d) => (langsX ? [d, mid, H] : [mid, d, H]);
     const mid = kand.find((m) => [-50, 0, 50].every((d) => vrij(pos(m, d))));
     if (mid === undefined) b.aangepast('Geen handgat: er is onder de zitting geen vrije plek (zarge of te smalle planken).');

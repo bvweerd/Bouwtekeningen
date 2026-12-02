@@ -8,7 +8,6 @@
 import { binnen, norm, knip } from '../kern/geo.js';
 import { parseMaat } from '../catalogus.js';
 import { verdeelPlanken } from './verdeel.js';
-import { isHout } from '../model.js';
 
 const dot = (a, c) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2];
 
@@ -44,7 +43,7 @@ export function assen(b, { o = [0, 0, 0], u = [1, 0, 0], v = [0, 1, 0] } = {}) {
 
 /** Onderdeel op een punt (wereldcoördinaten), behalve de genoemde. */
 export function onderdeelOp(b, pt, behalve = [], filter = null) {
-  return b.delen.find((x) => isHout(x) && !behalve.includes(x) && (!filter || filter.test(x.naam)) && binnen(x, pt, -2));
+  return b.delen.find((x) => !behalve.includes(x) && (!filter || filter.test(x.naam)) && binnen(x, pt, -2));
 }
 
 /** Aaneengesloten stukken langs s waar hetzelfde onderdeel achter het punt f(s) zit. */

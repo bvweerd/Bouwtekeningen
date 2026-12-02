@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
+import { alleVormen } from './model.js';
 
 export class Viewer {
   constructor(el) {
@@ -70,7 +71,7 @@ export class Viewer {
     const { min, max } = res.grenzen;
     this.centrum = new THREE.Vector3((min[0] + max[0]) / 2, (min[1] + max[1]) / 2, (min[2] + max[2]) / 2);
     const lijnMat = new THREE.LineBasicMaterial({ color: 0x3b2f22, transparent: true, opacity: 0.45 });
-    for (const d of res.model.delen) {
+    for (const d of alleVormen(res.model)) {   // hout, ijzerwaren en bekleding
       const pos = [], nor = [], lijn = [];
       for (const v of d.vlakken) {
         for (let i = 1; i < v.pts.length - 1; i++) for (const p of [v.pts[0], v.pts[i], v.pts[i + 1]]) { pos.push(...p); nor.push(...v.n); }

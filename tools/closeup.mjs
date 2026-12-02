@@ -4,11 +4,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { zoek, draai, ROOT } from './lib.mjs';
+const { alleVormen } = await import('../configurator/js/model.js');
 import { startBrowser, leesParams } from './server.mjs';
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 function aanzicht(model, V, R, U, W, H) {
-  const delen = model.delen.filter((d) => !d.beslag || !d.beslag.vorm);
+  const delen = alleVormen(model).filter((d) => !d.beslag || !d.beslag.vorm);
   const vl = [];
   for (const d of delen) for (const v of d.vlakken) if (dot(v.n, V) < -0.02) vl.push({ d, v, diep: dot(v.c, V) });
   const P = delen.flatMap((d) => [...d.onder, ...d.boven]);
