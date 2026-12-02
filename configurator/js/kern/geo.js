@@ -92,3 +92,30 @@ export function knip(poly, n, c) {
   }
   return uit;
 }
+
+// ---------- doordringing van convexe delen ----------
+
+/** Kandidaat-scheidingsassen van een deel: vlaknormalen, randen van het profiel en de extrusierichting. */
+function randAssen(d) {
+  const r = d.vlakken.map((v) => v.n);
+  const k = d.onder.length;
+  for (let i = 0; i < k; i++) r.push(norm(sub(d.onder[(i + 1) % k], d.onder[i])));
+  r.push(d.n);
+  return r;
+}
+
+/** Diepste doordringing van twee convexe delen langs de scheidende assen (0 = raken of los; ≤ tol telt als raken). */
+export function doordringing(a, b, tol = 0.6) {
+  const pa = [...a.onder, ...a.boven], pb = [...b.onder, ...b.boven];
+  const kand = [...a.vlakken.map((v) => v.n), ...b.vlakken.map((v) => v.n)];
+  const ea = randAssen(a), eb = randAssen(b);
+  for (const x of ea) for (const y of eb) { const c = cross(x, y); if (len(c) > 1e-3) kand.push(norm(c)); }
+  let min = Infinity;
+  for (const ax of kand) {
+    const A = pa.map((p) => dot(p, ax)), B = pb.map((p) => dot(p, ax));
+    const o = Math.min(Math.max(...A), Math.max(...B)) - Math.max(Math.min(...A), Math.min(...B));
+    if (o < min) min = o;
+    if (min <= tol) return Math.max(0, min);
+  }
+  return min;
+}

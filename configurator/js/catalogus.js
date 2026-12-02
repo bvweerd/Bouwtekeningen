@@ -67,6 +67,11 @@ export class Catalogus {
     return this.virke.groepen[groep]?.kleur ?? this.virke.platen?.[groep]?.kleur ?? '#e6c88f';
   }
 
+  /** Dichtheid in kg/m³ van een houtgroep of plaatsoort (voor gewicht en kantelen). */
+  dichtheid(groep) {
+    return this.virke.groepen[groep]?.dichtheid_kg_m3 ?? this.virke.platen?.[groep]?.dichtheid_kg_m3 ?? this.virke.dichtheid_kg_m3 ?? 480;
+  }
+
   naamGroep(groep) {
     return this.virke.groepen[groep]?.naam_nl ?? this.virke.platen?.[groep]?.naam_nl ?? this.virke.platen?.[groep]?.naam_sv ?? groep;
   }

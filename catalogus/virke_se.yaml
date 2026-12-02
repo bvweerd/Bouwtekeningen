@@ -18,6 +18,7 @@ kortregel_mm: 2500
 zaagsnede_mm: 3          # dikte zaagblad (afkortzaag/cirkelzaag)
 afkortverlies_mm: 10     # per plank: haaks afkorten van een beschadigd/krom uiteinde
 reststuk_bruikbaar_mm: 300   # kortere resten = afval
+dichtheid_kg_m3: 480       # vuren/grenen droog; een groep of plaat met eigen dichtheid_kg_m3 gaat voor (gewicht, kantelen)
 prijsindicatie:
   kr_per_mm2_per_m: 0.0072   # alleen voor maten zonder eigen prijs
 
@@ -81,6 +82,7 @@ groepen:
     naam_sv: Tryckimpregnerat virke (furu), NTR AB / NTR A
     bron: Byggmax 2026-11-30
     buiten: true
+    dichtheid_kg_m3: 600   # geïmpregneerd, vochtig
     prijsfactor: 1.0
     kleur: "#b9a46a"
     doorsneden:
@@ -101,6 +103,7 @@ groepen:
     naam_sv: Trall, tryckimpregnerad furu
     bron: Byggmax 2026-11-30
     buiten: true
+    dichtheid_kg_m3: 600   # geïmpregneerd, vochtig
     prijsfactor: 1.0
     kleur: "#ad9a62"
     doorsneden:
@@ -115,6 +118,7 @@ groepen:
     bron: indicatief (Byggmax/Bauhaus 2026, obehandlad trall) – controleer in de winkel
     opmerking: "Onbehandeld: verven of oliën; minder lang houdbaar dan geïmpregneerd."
     buiten: true
+    dichtheid_kg_m3: 600   # geïmpregneerd, vochtig
     prijsfactor: 1.0
     kleur: "#e8cf9c"
     lengtes: [3000, 3600, 4200, 4800, 5400]

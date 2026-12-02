@@ -1,8 +1,10 @@
 // Koppelt een ontwerp + parameters aan model, lijsten, controle en kosten.
-import { Bouwer, isHout } from './model.js';
-import { grenzen, volume } from './kern/geo.js';
+import { Bouwer } from './model.js';
+import { grenzen } from './kern/geo.js';
 import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten, parseVoorraad } from './lijsten.js';
-import { controleer, verdubbelSchroeven, verbergSchroeven, lijmnaden } from './controle.js';
+import { controleer, lijmnaden } from './analyse/controle.js';
+import { verdubbelSchroeven, verbergSchroeven } from './analyse/correcties.js';
+import { gewicht, toetsKantelen } from './analyse/stabiliteit.js';
 import { maakVerkoop } from './verkoop.js';
 
 export function standaardParams(ontwerp) {
@@ -41,19 +43,9 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   const afwerking = maakAfwerking(b.delen, cat, p.afwerking);
   const kosten = maakKosten({ zaagplan, bevestiging, afwerking });
   const res = { ontwerp, params: p, cat, model: b, stuklijst, zaagplan, bevestiging, afwerking, kosten, grenzen: grenzen(b.delen) };
-  // gewicht: volume × dichtheid (vuren/grenen ~480 kg/m³, geïmpregneerd vochtig ~600)
-  const dichtheid = (g) => (/tryck|trall/.test(g) ? 600 : 480);
-  res.gewicht = b.delen.reduce((t, d) => {
-    if (!isHout(d)) return t + (d.kg ?? 0);   // bekleding: eigen gewicht (shingles), wielen/kaarsen/haken verwaarloosbaar
-    return t + volume(d) * 1e-9 * dichtheid(d.groep);
-  }, 0);
+  res.gewicht = gewicht(b);
   if (b.delen.length) b.infoRegel('Gewicht', `ca. ${Math.round(res.gewicht)} kg`);
-  for (const k of b.kantelgevallen ?? []) {
-    const G = (res.gewicht + (k.extraKg ?? 0)) * 9.81;
-    const veiligheid = (G * k.armGewicht) / (k.P * k.armLast);
-    if (veiligheid < 1) b.melding('fout', `Kantelgevaar bij ${k.naam}: het meubel (${Math.round(res.gewicht)} kg) kantelt. ${k.advies ?? 'Kleinere overstek of poten verder naar buiten.'}`);
-    else if (veiligheid < 1.5) b.melding('let op', `Kantelen: ${k.naam} – veiligheid ${veiligheid.toFixed(2).replace('.', ',')} (gewenst ≥ 1,5).`);
-  }
+  toetsKantelen(b, res.gewicht);
   res.controle = controleer(res);
   for (const m of res.controle.meldingen) b.melding(m.type, m.tekst);
   res.verkoop = maakVerkoop(res, opties.verkoop);

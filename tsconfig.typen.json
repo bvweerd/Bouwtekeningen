@@ -9,6 +9,7 @@
     "configurator/js/catalogus.js",
     "configurator/js/lijsten.js",
     "configurator/js/controle.js",
+    "configurator/js/analyse/*.js",
     "configurator/js/verkoop.js",
     "configurator/js/valuta.js",
     "configurator/js/beslagvorm.js",
