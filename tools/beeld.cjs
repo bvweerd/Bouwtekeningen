@@ -36,7 +36,12 @@ const server = http.createServer((req, res) => {
   const fouten = [];
   p.on('pageerror', (e) => fouten.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error') fouten.push(m.text()); });
-  const open = async () => { await p.goto(`${basis}#${id}${query ? '?' + query : ''}`, { waitUntil: 'networkidle' }); await p.reload({ waitUntil: 'networkidle' }); await p.waitForTimeout(900); };
+  const open = async () => {
+    await p.goto(`${basis}#${id}${query ? '?' + query : ''}`, { waitUntil: 'load', timeout: 60000 });
+    await p.reload({ waitUntil: 'load', timeout: 60000 });
+    await p.waitForSelector('#viewer canvas', { timeout: 60000 }).catch(() => {});
+    await p.waitForTimeout(1200);
+  };
 
   // ---- 3D vanuit vier hoeken ----
   await open();

@@ -17,6 +17,8 @@ const proj = (p) => [dot(p, V.r), dot(p, V.u)];
 const binnen = (d, p, tol = -0.3) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= tol);
 
 // ---------- stappen ----------
+const basis = (naam) => naam.replace(/\s*\(.*\)\s*$/, '').trim();   // "Deur (450 × 700)" → "Deur"
+
 export function maakStappen(res) {
   const m = res.model, delen = m.delen.filter((d) => d.soort !== 'bekleding');
   const idx = new Map(m.delen.map((d, i) => [d, i]));
@@ -27,7 +29,7 @@ export function maakStappen(res) {
     const i = idx.get(d), g = groepVan(i), laatst = stappen[stappen.length - 1];
     if (g) {
       if (laatst?.groep === g) laatst.delen.push(d);
-      else if (laatst?.soort === 'groep' && laatst.naam === g.naam && laatst.groep.eind === g.start) { laatst.groep = g; laatst.aantal++; laatst.delen.push(d); }
+      else if (laatst?.soort === 'groep' && basis(laatst.naam) === basis(g.naam) && m.delen.slice(laatst.groep.eind, g.start).every((x) => x.soort === 'bekleding')) { laatst.groep = g; laatst.aantal++; laatst.delen.push(d); if (laatst.naam !== g.naam) laatst.naam = basis(g.naam); }
       else stappen.push({ soort: 'groep', naam: g.naam, groep: g, aantal: 1, delen: [d] });
     } else if (laatst?.soort === 'los' && laatst.namen.has(d.naam) && laatst.namen.size === 1) laatst.delen.push(d);
     else stappen.push({ soort: 'los', naam: d.naam, namen: new Set([d.naam]), delen: [d] });
@@ -36,12 +38,29 @@ export function maakStappen(res) {
   for (let i = 0; i < stappen.length; i++) {
     if (stappen[i].soort !== 'los') continue;
     let j = i; while (j + 1 < stappen.length && stappen[j + 1].soort === 'los') j++;
-    const blok = stappen.slice(i, j + 1), namen = blok.map((x) => x.naam);
-    if (new Set(namen).size < namen.length) {
+    const blok = stappen.slice(i, j + 1), telling = new Map();
+    for (const x of blok) for (const n of new Set(x.delen.map((d) => d.naam))) telling.set(n, (telling.get(n) ?? 0) + 1);
+    if ([...telling.values()].some((v) => v > 1)) {
+      // per onderdeelsoort één stap (volgorde van eerste verschijnen)
       const per = new Map();
-      for (const x of blok) { const t = per.get(x.naam); if (t) t.delen.push(...x.delen); else per.set(x.naam, { ...x, delen: [...x.delen] }); }
+      for (const x of blok) for (const d of x.delen) { const t = per.get(d.naam); if (t) t.delen.push(d); else per.set(d.naam, { soort: 'los', naam: d.naam, namen: new Set([d.naam]), delen: [d] }); }
       stappen.splice(i, blok.length, ...per.values());
     }
+  }
+  // herhaling "losse delen – samenstelling – losse delen – zelfde samenstelling" (bv. draaglatten + legplank per
+  // vak): de losse delen samen vóór de samenstelling, en de samenstellingen samen (n×)
+  for (let k = 0; k < stappen.length; k++) {
+    const g = stappen[k];
+    if (g.soort !== 'groep') continue;
+    let k2 = k + 1;
+    while (k2 < stappen.length && stappen[k2].soort === 'los') k2++;
+    if (k2 >= stappen.length || k2 === k + 1 || stappen[k2].soort !== 'groep' || basis(stappen[k2].naam) !== basis(g.naam)) continue;
+    const tussen = stappen.splice(k + 1, k2 - k - 1), g2 = stappen.splice(k + 1, 1)[0];
+    g.aantal += g2.aantal; g.delen.push(...g2.delen); g.naam = basis(g.naam);
+    const voor = stappen[k - 1];
+    if (voor?.soort === 'los') { for (const t of tussen) { voor.delen.push(...t.delen); for (const n of t.namen) voor.namen.add(n); } voor.naam = [...voor.namen].join(' + '); }
+    else stappen.splice(k, 0, ...tussen);
+    k = -1;                                              // opnieuw beginnen (er kan meer samen)
   }
   // een blad/zitting dat eerst gemaakt is maar bovenop komt, gaat als laatste stap
   if (stappen.length > 1 && stappen[0].soort === 'los') {

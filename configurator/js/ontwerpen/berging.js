@@ -5,7 +5,7 @@
 import { druiprand } from './dak.js';
 import { rad, norm } from '../model.js';
 
-const GROEPEN = ['tryckimpregnerat', 'panel', 'trall'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall
+const GROEPEN = ['tryckimpregnerat', 'panel', 'trall', 'snickeri'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall
 
 export const berghok = { // #26-variant: berging tegen de garage
   id: 'berghok', naam: 'Berghok tegen de muur', sv: 'Väggförråd / redskapsskåp', categorie: 'Opbergen', buiten: true,
@@ -17,6 +17,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     { id: 'dakhelling', label: 'Dakhelling', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 14, max: 30, stap: 1, standaard: 18, hint: 'shingles: minimaal 14°' },
     { id: 'deuren', label: 'Deuren', groep: 'Indeling', type: 'keuze', standaard: '2', opties: [{ waarde: '1', label: '1 deur' }, { waarde: '2', label: '2 deuren (dubbel)' }, { waarde: '3', label: '3 deuren (dubbel + enkel, tussenstijl)' }, { waarde: '4', label: '4 deuren (2 × dubbel, tussenstijl)' }], hint: 'per deur 350–1000 mm breed; anders wordt het dichtstbijzijnde passende aantal gekozen' },
     { id: 'legplanken', label: 'Legplanken', groep: 'Indeling', type: 'getal', min: 0, max: 5, stap: 1, standaard: 3 },
+    { id: 'raam', label: 'Raam in de zijkant', groep: 'Indeling', type: 'keuze', standaard: 'geen', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'rechts', label: 'rechts' }, { waarde: 'links', label: 'links' }, { waarde: 'beide', label: 'beide zijkanten' }], hint: 'vast raam tussen de stijlen, vanaf ± 550 mm diepte' },
     { id: 'achterwand', label: 'Eigen achterwand', groep: 'Indeling', type: 'vink', standaard: true, hint: 'aanbevolen: gevel blijft droog en geventileerd' },
     { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] },
     { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'linoljefarg' },
@@ -138,6 +139,41 @@ export const berghok = { // #26-variant: berging tegen de garage
     b.blok({ naam: 'Boeiboord', doorsnede: bekl, min: [-xD + 30, yf - 22, zT(yf) - 95], max: [xD - 30, yf, zT(yf)] });
     for (const x0 of xs) b.schroef({ paar: true, pos: [x0 + 22.5, yf - 22, zT(yf) - 47.5], dir: [0, 1, 0], door: 22, ontvang: 300, inslag: 40, type: 'traskruv', label: 'boeiboord–spant' });
 
+    // ================= vast raam in een zijwand =================
+    // raamregel boven in het regelwerk, karm 45 × 70 (70 = regelwerk + bekleding) op de zijregel, glas 4 mm
+    // tussen glaslatten 12 × 44, waterslag onder; bekleding boven het raam begint op de karm
+    function zijRaam(s, { y0, y1, z0, z1 }) {
+      b.begin('Raam zijkant', 'karm 45 × 70 met glas tussen glaslatten; raamregel in het regelwerk erboven');
+      const x0 = s > 0 ? X - 45 : -X, xk0 = s > 0 ? X - 45 : -X - 25, xk1 = xk0 + 70;   // regelwerk | karm (tot buitenkant bekleding)
+      b.blok({ naam: 'Raamregel', doorsnede: st, min: [x0, yv + 70, z1 + 70], max: [x0 + 45, ya - 70, z1 + 140] });
+      for (const [y, d] of [[yv, 1], [ya, -1]]) for (const dz of [-15, 15]) b.schroef({ pos: [x0 + 22.5, y, z1 + 105 + dz], dir: [0, d, 0], door: 70, ontvang: D - 140, inslag: 80, type: 'konstruktionsskruv6', label: 'stijl–raamregel' });
+      // karm: stijlen over de volle hoogte, dorpels ertussen; karm zit tussen zijregel en raamregel
+      const kz0 = z0, kz1 = z1 + 70;
+      for (const [a, c] of [[y0, y0 + 45], [y1 - 45, y1]]) b.blok({ naam: 'Raamkarm stijl', doorsnede: '45x70', groepen: ['snickeri'], min: [xk0, a, kz0], max: [xk1, c, kz1] });
+      for (const [naam, za] of [['Raamkarm onder', kz0], ['Raamkarm boven', kz1 - 45]]) {
+        b.blok({ naam, doorsnede: '45x70', groepen: ['snickeri'], min: [xk0, y0 + 45, za], max: [xk1, y1 - 45, za + 45], opmerking: naam.endsWith('onder') ? 'bovenkant 5° afschot naar buiten' : '' });
+        for (const [y, d] of [[y0, 1], [y1, -1]]) b.schroef({ pos: [xk0 + 35, y, za + 22.5], dir: [0, d, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'karmstijl–dorpel (+ lijm)' });
+        b.lijm += 2;
+        b.gat({ pos: [(xk0 + xk1) / 2 - s * 12, (y0 + y1) / 2, naam.endsWith('onder') ? za + 45 : za], dir: [0, 0, naam.endsWith('onder') ? -1 : 1], d: 5, L: 45 + 50, label: 'karmskruv 5 × 100 (in zijregel / raamregel)' });
+      }
+      b.artikel('karmskruv', 2, 'raam in de zijwand');
+      // glas + glaslatten aan beide kanten
+      const gy0 = y0 + 45, gy1 = y1 - 45, gz0 = kz0 + 45, gz1 = kz1 - 45, xg = (xk0 + xk1) / 2 - 2;
+      b.bekleding({ naam: 'Glas 4 mm', poly: [[xg, gy0, gz0], [xg, gy1, gz0], [xg, gy1, gz1], [xg, gy0, gz1]], n: [1, 0, 0], as: [0, 1, 0], t: 4, kleur: '#a9cfe0', kg: ((gy1 - gy0) * (gz1 - gz0) * 4 * 2.5) / 1e6 });
+      b.artikel('enkelglas', Math.ceil(((gy1 - gy0) * (gz1 - gz0)) / 1e5) / 10, 'raam berghok (gehard glas of polycarbonaat)');
+      for (const xl of [xk0, xk1 - 12]) {
+        const L = (min, max, gat) => { b.blok({ naam: 'Glaslat', doorsnede: '12x44', groepen: ['snickeri'], min, max }); b.gat(gat); };
+        L([xl, gy0, gz0], [xl + 12, gy0 + 44, gz1], { pos: [xl + 6, gy0 + 44, (gz0 + gz1) / 2], dir: [0, -1, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+        L([xl, gy1 - 44, gz0], [xl + 12, gy1, gz1], { pos: [xl + 6, gy1 - 44, (gz0 + gz1) / 2], dir: [0, 1, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+        L([xl, gy0 + 44, gz0], [xl + 12, gy1 - 44, gz0 + 44], { pos: [xl + 6, (gy0 + gy1) / 2, gz0 + 44], dir: [0, 0, -1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+        L([xl, gy0 + 44, gz1 - 44], [xl + 12, gy1 - 44, gz1], { pos: [xl + 6, (gy0 + gy1) / 2, gz1 - 44], dir: [0, 0, 1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+      }
+      const xw = s > 0 ? X + 25 : -X - 25;
+      b.bekleding({ naam: 'Waterslag', poly: [[xw, y0 - 20, kz0 + 5], [xw, y1 + 20, kz0 + 5], [xw + s * 40, y1 + 20, kz0 - 10], [xw + s * 40, y0 - 20, kz0 - 10]].map((q) => q), n: [0, 0, 1], as: [0, 1, 0], t: 1, kleur: '#4d4d4d', kg: 0.5 });
+      b.artikel('fonsterbleck', Math.ceil((y1 - y0 + 40) / 100) / 10, 'waterslag onder het raam');
+      b.eind();
+    }
+
     // ================= bekleding (rabatdelen verticaal) =================
     const plankjes = (x0, x1, g = 3) => {               // verdeel een breedte over planken van 95
       const n = Math.ceil((x1 - x0 + g) / (95 + g) - 1e-6), w = (x1 - x0 - (n - 1) * g) / n;
@@ -146,8 +182,27 @@ export const berghok = { // #26-variant: berging tegen de garage
     // zijkanten: bovenkant volgt de dakhelling (tot onderkant windveer)
     for (const s of [1, -1]) {
       const xb = s > 0 ? X : -X - 22;
-      for (const [y0, y1] of plankjes(yv - 22, yAch)) {
+      const pl = plankjes(yv - 22, yAch);
+      // vast raam: opening over hele planken tussen voor- en achterstijl, op de zijregel
+      const wilRaam = p.raam === 'beide' || (p.raam === 'rechts' && s > 0) || (p.raam === 'links' && s < 0);
+      const binnen2 = pl.filter(([y0, y1]) => y0 >= yv + 70 + 5 && y1 <= ya - 70 - 5);
+      let raam = null;
+      if (wilRaam) {
+        const zo0 = Math.round((zV + zDb) / 2) + 70, zo1 = Math.min(zo0 + 600, zDb - 120);
+        if (binnen2.length < 3 || zo1 - zo0 < 300) b.aangepast(`Geen raam ${s > 0 ? 'rechts' : 'links'}: de zijkant is te ondiep of te laag (minstens 3 planken tussen de stijlen nodig, diepte ± 550 mm).`);
+        else raam = { y0: binnen2[0][0], y1: binnen2[binnen2.length - 1][1], z0: zo0, z1: zo1 };
+      }
+      if (raam) zijRaam(s, raam);
+      for (const [y0, y1] of pl) {
         const w = y1 - y0;
+        if (raam && y0 >= raam.y0 - 0.1 && y1 <= raam.y1 + 0.1) {
+          // plank onderbroken door het raam: stuk onder en stuk boven
+          b.blok({ naam: 'Zijbekleding onder raam', doorsnede: bekl, rip: w < 94.99 ? w : undefined, ripSneden: 1, min: [xb, y0, 30], max: [xb + 22, y1, raam.z0] });
+          b.deel({ naam: 'Zijbekleding boven raam', doorsnede: bekl, poly: [[xb, y0, raam.z1 + 70], [xb, y1, raam.z1 + 70], [xb, y1, zT(y1) - 95], [xb, y0, zT(y0) - 95]], n: [1, 0, 0], as: [0, 0, 1], lengte: zT(y1) - 95 - raam.z1 - 70, hoekB: p.dakhelling, rip: w < 94.99 ? w : undefined, ripSneden: 1, opmerking: `bovenkant ${p.dakhelling}° schuin` });
+          const ym = (y0 + y1) / 2;
+          for (const z of [45, raam.z0 - 35, raam.z1 + 105]) b.schroef({ paar: true, pos: [s * (X + 22), ym, z], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 25, type: 'traskruv', label: 'bekleding–regelwerk' });
+          continue;
+        }
         b.deel({ naam: 'Zijbekleding', doorsnede: bekl, poly: [[xb, y0, 30], [xb, y1, 30], [xb, y1, zT(y1) - 95], [xb, y0, zT(y0) - 95]], n: [1, 0, 0], as: [0, 0, 1], lengte: zT(y1) - 95 - 30, hoekB: p.dakhelling, rip: w < 94.99 ? w : undefined, ripSneden: 1, opmerking: `bovenkant ${p.dakhelling}° schuin` });
         const ym = (y0 + y1) / 2;
         const zm = Math.round((zV + zDb) / 2) + 35;
@@ -251,7 +306,8 @@ export const berghok = { // #26-variant: berging tegen de garage
     b.buiging({ naam: 'Deurbalk (sneeuw 2,5 kN/m²)', L: oMax + 45, t: hDb, w: 45, n: 1, P: 0.625 * q * (oMax + 45) });
     const veld = (B - 45) / nV;
     b.buiging({ naam: 'Dakbeschot råspont (sneeuw + persoon bij onderhoud)', L: veld, t: 20, w: 95, n: 1, P: 0.625 * 2.5e-3 * 95 * veld * 1.5 + 0 });
-    b.muuranker({ kant: 1, aantal: 4, toelichting: 'berghok aan de gevel zetten, met pluggen' });
+    // aan de gevel: hoekijzers aan de achterkant van beide zijwanden, hoog en laag (met pluggen in de gevel)
+    for (const s of [1, -1]) for (const z of [zV + 250, zB - 250]) b.hoekijzer({ c: [s * (X + 22), yAch, z], nA: [s, 0, 0], nB: [0, -1, 0], toelichting: 'berghok aan de gevel zetten, met pluggen' });
     b.melding('let op', 'Zet het berghok vast aan de gevel (hoekijzers met pluggen) – het is hoog en ondiep, wind kan het omduwen.');
     b.melding('info', 'Tegen een gebouw: kijk bij de gemeente of een bygglov of anmälan nodig is (afhankelijk van grootte en plaats).');
 

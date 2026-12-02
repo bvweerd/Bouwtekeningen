@@ -54,7 +54,8 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 5. **Raam**: karm met schuine onderdorpel + waterslag (fönsterbleck), draairaam 45 × 70 met 2-glas
    tussen latten, 1 of 2 vakken (middenstijl), scharnieren, raamsluiting, stormhaak.
 6. Deeltekeningen: karm, deurblad, raam. Review met tools/review.mjs.
-7. [ ] Volgende: raam/deur als optie in berghok en tuinhuis (opening in de wand + kozijn), dubbele deur,
+7. [x] Raam als optie in het berghok (vast raam in de zijwand, op de zijregel, met raamregel, karm, glas en waterslag).
+8. [ ] Later: buitendeur/raam in een groter tuinhuis (nog geen tuinhuis-ontwerp), dubbele deur,
    bovenlicht, profiel (sponning/kraal) i.p.v. latten zodra de geometrie niet-convexe profielen aankan.
 
 ### Binnendeuren met kozijn
@@ -87,4 +88,5 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
    onderdelenblad (alle posities met een klein beeld, aantal en maat; bevestigingsmiddelen),
    daarna 4 stappen per blad. Geen tekst behalve maten en aantallen.
 5. **UI**: tab "Handleiding" in de configurator, afdrukbaar (print → PDF).
-6. [ ] Later: pijlen voor de montagerichting, detail-cirkel van een verbinding, "omdraaien"-icoon, stappen bij grote kasten (dressoir 16) verder bundelen.
+6. [x] Stappen bundelen (gelijke samenstellingen n×, herhalende losse delen per soort): dressoir 16 → 13 stappen.
+7. [ ] Later: pijlen voor de montagerichting, detail-cirkel van een verbinding, "omdraaien"-icoon.
