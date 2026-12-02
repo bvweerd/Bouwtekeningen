@@ -19,7 +19,7 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       rust). Eerst de bouwsteen `scharnierPaneel(A, {as, hoek, …})` maken (ook bruikbaar voor de
       ligbed-rug en deksels), dan het ontwerp.
 - [x] Bedframe van binnenuit geschroefd; `tools/zicht.mjs` (schroefkoppen op de buitenomtrek) staat op 0, met bewuste uitzonderingen (muurkant, pergola-bovenkant, werkplaats).
-- [ ] Code-review van de hele codebase.
+- [x] Code-review van de hele codebase (ongebruikte code opgeruimd, sweep + zicht + nacorrectie schoon).
 
 ## Nieuwe ideeën
 
