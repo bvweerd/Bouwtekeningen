@@ -2,6 +2,7 @@
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
 import { bladParameters, bouwBlad } from './blad.js';
+import { knip } from '../bouwstenen/basis.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat NTR/AB)', groepen: ['tryckimpregnerat', 'trall'] },
@@ -128,18 +129,28 @@ export default {
         b.schroef({ vanAchter: true, pos: [x, s * (ya + wb * fy), Hs], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'zitting–bankdrager' });
     }
     // ---- schoren: van de bankdrager schuin omhoog naar de langsbalk, naast de balk ----
-    let beta = rad(45), h = 0, zt = 0;
+    // Netjes passend: onderaan een verticale snede over de volle hoogte van de bankdrager (bovenkant schoor = bovenkant
+    // drager) en een horizontale snede gelijk met de onderkant van de drager; bovenaan een verticale snede over de
+    // volle hoogte van de langsbalk en een horizontale snede tegen de onderkant van het blad. Geen punten die uitsteken.
+    const xt = Math.max(120, xb - (Hc - wf / 2 - supMid));   // ± 45°
+    const U = xb - xt;
+    let beta = rad(45), h = 0;
+    for (let i = 0; i < 30; i++) { h = wf / Math.cos(beta); beta = Math.atan((Hc - wf - supTop + h) / U); }
+    h = wf / Math.cos(beta);
     const zb = supMid;
-    const xt = Math.max(120, xb - (Hc - wf / 2 - zb));   // ± 45°
-    for (let i = 0; i < 8; i++) { h = wf / Math.cos(beta); zt = Hc - h / 2; beta = Math.atan((zt - zb) / (xb - xt)); }
     if (beta * 180 / Math.PI > 60) { b.melding('fout', `Schoor te steil (${Math.round(beta * 180 / Math.PI)}°): de tafel is te hoog t.o.v. de zitting of te kort. Lagere tafel, hogere zitting of kleinere overstek.`); b.afgebroken = true; return; }
+    // (u, z): u = afstand van de bankdrager naar binnen; onderrand z = supTop - h + u·tanβ, bovenrand + h
+    const tb2 = Math.tan(beta), A0 = supTop - h, E = 3 * wf;
+    let band = [[-E, A0 - E * tb2], [U + E, A0 + (U + E) * tb2], [U + E, A0 + h + (U + E) * tb2], [-E, A0 + h - E * tb2]];
+    band = knip(band, [-1, 0], 0); band = knip(band, [1, 0], U); band = knip(band, [0, -1], -supBot); band = knip(band, [0, 1], Hc);
     for (const f of frames) {
       const y0 = f > 0 ? tf / 2 : -tf / 2 - tf;           // naast de langsbalk, om en om
-      const poly = [[f * xb, y0, zb - h / 2], [f * xb, y0, zb + h / 2], [f * xt, y0, zt + h / 2], [f * xt, y0, zt - h / 2]];
+      const poly = band.map(([u, z]) => [f * (xb - u), y0, z]);
       b.deel({
-        naam: 'Schoor', doorsnede: p.frameDoorsnede, poly, n: [0, 1, 0], as: norm([f * (xt - xb), 0, zt - zb]),
-        lengte: (xb - xt) / Math.cos(beta) + wf * Math.tan(beta), hoekA: +(beta * 180 / Math.PI).toFixed(1), hoekB: +(beta * 180 / Math.PI).toFixed(1),
-        opmerking: 'uiteinden parallel, verticaal in het werk',
+        naam: 'Schoor', doorsnede: p.frameDoorsnede, poly, n: [0, 1, 0], as: norm([-f * Math.cos(beta), 0, Math.sin(beta)]),
+        lengte: Math.max(...band.map(([u, z]) => u * Math.cos(beta) + z * Math.sin(beta))) - Math.min(...band.map(([u, z]) => u * Math.cos(beta) + z * Math.sin(beta))),
+        hoekA: +(beta * 180 / Math.PI).toFixed(1), hoekB: +(beta * 180 / Math.PI).toFixed(1),
+        opmerking: 'elk eind twee zaagsneden: verticaal tegen bankdrager/langsbalk (volle hoogte), horizontaal gelijk met de onderkant van de drager en tegen de onderkant van het blad',
       });
       // onder: horizontaal door de bankdrager in de schoor; boven: door de schoor in de langsbalk
       const D = 55, sp = Math.min(0.18 * h, 0.3 * wf);

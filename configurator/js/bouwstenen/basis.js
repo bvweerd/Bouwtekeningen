@@ -191,7 +191,7 @@ export function hoekklos(A, { van, tot, doelen, naam = 'Hoekklos', maat = '45x45
 }
 
 /** Convexe veelhoek (2D) knippen met het halfvlak n·p <= c (Sutherland–Hodgman). */
-function knip(poly, n, c) {
+export function knip(poly, n, c) {
   const uit = [], f = (p) => n[0] * p[0] + n[1] * p[1] - c;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);

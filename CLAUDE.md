@@ -182,7 +182,9 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   zaagsneden afgekort (één langs de regel, één langs de stijl), zodat hij met beide vlakken volledig aanligt –
   geen punt, geen vrij uitstekende neus. Z-deuren daarom met een kader: stijlen aan beide kanten, regels
   ertussen (onder, [midden,] boven), schoren van hoek tot hoek (bouwsteen `schoor`); korbelen haaks op paal én
-  balk afgezaagd (schuine-verbinding-les).
+  balk afgezaagd. Een schoor die breder is dan de balk waar hij tegen zit (onder een tafel): verticale snede over
+  de volle balkhoogte + horizontale snede gelijk met de onder-/bovenkant, nooit een punt onder of boven de balk uit
+  (`knip` in `bouwstenen/basis.js`; kraftskiva-les) (schuine-verbinding-les).
 
 - **Plantenbakken krijgen een voering**: EPDM uit één stuk, hoeken gevouwen (niet geknipt), overlengte over de
   bovenkant van de wand en daar vastgezet met dakleernagels om de 150 mm (onder de afdekrand, boven de grondlijn);
