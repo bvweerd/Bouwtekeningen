@@ -155,6 +155,8 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   kanaalprofiel: {naam_nl: "Aluminium verbindings- en eindprofiel voor kanaalplaat 16 mm, per m", naam_sv: "Profil för kanalplast 16 mm (H/U), per m", prijs_st: 89, opmerking: "indicatief; incl. anti-stoftape aan de boven- en onderkant"}
   nokprofiel:   {naam_nl: "Aluminium nokprofiel kas, per m", naam_sv: "Nockprofil aluminium växthus, per m", prijs_st: 119, opmerking: "indicatief"}
   plaatschroef: {naam_nl: "Schroeven voor kanaalplaat met EPDM-ring (100 st)", naam_sv: "Skruv för kanalplast med tätningsbricka 100 st", prijs_st: 199, opmerking: "indicatief; gat 2 mm groter voorboren"}
+  windverband: {naam_nl: "Windverbandstrip geperforeerd 40 × 2 mm, verzinkt, rol 10 m", naam_sv: "Vindtrådsband / perforerat band 40x2 mm 10 m", prijs_st: 229, opmerking: "indicatief; per eind ± 10 kamnagels 4 × 40"}
+  kamnagel:    {naam_nl: "Kamnagels (ankernagels) 4 × 40 mm, 250 stuks", naam_sv: "Ankarspik 4x40 mm 250 st", prijs_st: 189, opmerking: "indicatief"}
   raamopener:   {naam_nl: "Automatische raamopener (wascilinder), tot 7 kg", naam_sv: "Automatisk fönsteröppnare växthus", prijs_st: 449, opmerking: "indicatief; opent vanaf ± 17 °C"}
   pir30:        {naam_nl: "Isolatieplaat PIR 30 mm, per m²", naam_sv: "PIR-isolering 30 mm per m²", prijs_st: 140, opmerking: "indicatief"}
   purlim:       {naam_nl: "Opschuimende PU-lijm voor isolatieplaten (cellplastlim), bus", naam_sv: "Cellplastlim PU-skum, burk", prijs_st: 129, opmerking: "indicatief"}
