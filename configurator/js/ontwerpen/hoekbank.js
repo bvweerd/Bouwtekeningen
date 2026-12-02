@@ -10,9 +10,11 @@
 // kant B loopt naar −y en zit naar links (−x). Per kant wordt gebouwd in (u, v): u langs de kant,
 // v = diepte vanaf de achterkant; voor B zijn u en v verwisseld.
 import { parseMaat } from '../kern/catalogus.js';
-import { binnen } from '../kern/geo.js';
-import { norm } from '../kern/geo.js';
-import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { binnen, norm } from '../kern/geo.js';
+import { assen, hoekklos, onderdeelOp, paneel, vastzetten, verdeling } from '../bouwstenen/basis.js';
+import { schroefType } from '../bouwstenen/parameters.js';
+import { deksel, greepgat, scharnier } from '../bouwstenen/deksel.js';
+import { lattenbodem, regel } from '../bouwstenen/frame.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
@@ -56,7 +58,7 @@ export const hoekloungebank = {
       if (alt) { b.aangepast(`Planken ${plank.replace('x', '×')} zijn er niet in ${MAT[p.materiaal].label.toLowerCase()}: ${alt.replace('x', '×')} gebruikt.`); plank = alt; }
     }
     const { t: tc, w: wP } = parseMaat(plank);
-    const P70 = '70x70', REG = '45x95', HL = '45x45';
+    const P70 = '70x70', REG = '45x95', REG70 = '45x70', HL = '45x45';
     const La = p.lengteA, Lb = p.lengteB, D = p.diepte, Hz = p.zithoogte, Hr = p.rughoogte;
     const arm = p.armleuning, hoek = p.hoek ?? 'zitting', kubus = hoek === 'kubus', hoekOpslag = hoek === 'opslag', zitOpslag = !!p.opslagZit;
     const al = (p.rughoek ?? 12) * Math.PI / 180, tA = Math.tan(al), cA = Math.cos(al), sA = Math.sin(al);
@@ -85,97 +87,51 @@ export const hoekloungebank = {
     if (eindZ(La) - uStart < 350 || eindZ(Lb) - uStart < 350) fout.push(`Te kort voor deze diepte${arm ? ' en armleuningen' : ''}: minstens ${Math.ceil(uStart + 350 + (arm ? wA : tc))} mm per kant.`);
     if (fout.length) { for (const f of fout) b.melding('fout', f); b.afbreken(); return; }
 
-    // ---- hulpfuncties ----
-    const P = (sw, u, v, z) => (sw ? [-v, -u, z] : [-u, -v, z]);
-    const doos = (a, c) => ({ min: a.map((x, i) => Math.min(x, c[i])), max: a.map((x, i) => Math.max(x, c[i])) });
-    const blok = (sw, naam, maat, a, c, extra = {}) => b.blok({ naam, doorsnede: maat, ...doos(P(sw, ...a), P(sw, ...c)), ...extra });
-    const schroef = (sw, pos, dir, o) => b.schroef({ pos: P(sw, ...pos), dir: P(sw, ...dir), ...o });
-    const uOf = (sw) => (pt) => (sw ? -pt[1] : -pt[0]);
-    const vOf = (sw) => (pt) => (sw ? -pt[0] : -pt[1]);
-    const ext = (d, f) => { const xs = [...d.onder, ...d.boven].map(f); return [Math.min(...xs), Math.max(...xs)]; };
-    const steun = (pt, behalve) => b.delen.find((d) => !behalve.includes(d) && binnen(d, pt, -2));
-    const runs = (f, s0, s1, behalve) => {
-      const uit = []; let cur = null;
-      for (let s = s0 + 8; s <= s1 - 8; s += 4) {
-        const d = steun(f(s), behalve);
-        if (d && cur && cur.d === d) cur.c = s;
-        else { if (cur) uit.push(cur); cur = d ? { d, a: s, c: s } : null; }
-      }
-      if (cur) uit.push(cur);
-      return uit.filter((r) => r.c - r.a >= 12);
-    };
-    const posities = (r) => { const L = r.c - r.a; if (L < 260) return [(r.a + r.c) / 2]; const n = Math.max(2, Math.ceil(L / 500) + 1); return Array.from({ length: n }, (_, i) => r.a + 40 + (i * (L - 80)) / (n - 1)); };
-    // plank [r0, r1] (dwars) over [s0, s1] (langs) vastzetten op alles erachter; per onderdeel 2 schroeven
-    const vast = (r0, r1, s0, s1, achter, tOf, plaats, alle) => {
-      const hw = r1 - r0, mid = (r0 + r1) / 2, per = new Map();
-      for (const t of [r0 + 12, mid - hw / 4, mid, mid + hw / 4, r1 - 12]) for (const r of runs((x) => achter(x, t), s0, s1, alle)) {
-        const e = per.get(r.d) ?? { a: r.a, c: r.c }; e.a = Math.min(e.a, r.a); e.c = Math.max(e.c, r.c); per.set(r.d, e);
-      }
-      for (const [d, r] of per) {
-        const [t0, t1] = ext(d, tOf);
-        const lo = Math.max(r0, t0) + 8, hi = Math.min(r1, t1) - 8;
-        if (hi < lo) continue;
-        const rijen = hw < 70 ? [(lo + hi) / 2] : hi - lo >= 30 ? [lo + 4, hi - 4] : [(lo + hi) / 2];
-        for (const sm of posities(r)) {
-          const ss = rijen.length === 1 && hw >= 70 && r.c - r.a >= 40 ? [sm - 12, sm + 12].map((x) => Math.min(Math.max(x, r.a + 8), r.c - 8)) : [sm];
-          for (const t of rijen) for (const x of ss) if (binnen(d, achter(x, t), -3)) plaats(x, t, d);
-        }
-      }
-    };
-    // liggende planken in het vlak v = vFace (plank aan de dv-kant), van binnenuit geschroefd door wat erachter zit
-    const liggend = (sw, naam, u0, u1, vFace, dv, z0, z1, label) => {
-      const pl = [];
-      for (const q of verdeelPlanken(z0, z1, wP, 3, 60)) pl.push({ d: blok(sw, naam, plank, [u0, dv > 0 ? vFace : vFace - tc, q.a0], [u1, dv > 0 ? vFace + tc : vFace, q.a1], { rip: q.rip, ripSneden: 1 }), q });
-      const alle = pl.map((x) => x.d);
-      for (const { q } of pl) vast(q.a0, q.a1, u0, u1, (x, z) => P(sw, x, vFace - dv * 6, z), (pt) => pt[2], (x, z, d) => {
-        const [a, c] = ext(d, vOf(sw)), ver = dv > 0 ? a : c;
-        schroef(sw, [x, ver, z], [0, dv, 0], { door: Math.abs(vFace - ver), ontvang: tc, inslag: tc - 6, type: Math.abs(vFace - ver) + tc - 6 <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: `${label} (van binnenuit)` });
-      }, alle);
-      return alle;
-    };
-    // staande planken in het vlak u = uFace (plank aan de du-kant), van binnenuit geschroefd
-    const staand = (sw, naam, v0s, v1s, uFace, du, z0, z1, label) => {
-      const pl = [];
-      for (const q of gelijk(v0s, v1s, 3)) pl.push({ d: blok(sw, naam, plank, [du > 0 ? uFace : uFace - tc, q.a0, z0], [du > 0 ? uFace + tc : uFace, q.a1, z1], { rip: q.rip, ripSneden: 1 }), q });
-      const alle = pl.map((x) => x.d);
-      for (const { q } of pl) vast(q.a0, q.a1, z0, z1, (z, v) => P(sw, uFace - du * 6, v, z), vOf(sw), (z, v, d) => {
-        const [a, c] = ext(d, uOf(sw)), ver = du > 0 ? a : c;
-        schroef(sw, [ver, v, z], [du, 0, 0], { door: Math.abs(uFace - ver), ontvang: tc, inslag: tc - 6, type: Math.abs(uFace - ver) + tc - 6 <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: `${label} (van binnenuit)` });
-      }, alle);
-      return alle;
-    };
-
-    // gelijke planken (geen smal reepje aan de rand, zodat elke plank op een balkje valt)
-    const gelijk = (a0, a1, gap) => { const n = Math.max(1, Math.ceil((a1 - a0 + gap) / (wP + gap) - 1e-6)), w = (a1 - a0 - (n - 1) * gap) / n; return Array.from({ length: n }, (_, i) => ({ a0: a0 + i * (w + gap), a1: a0 + i * (w + gap) + w, rip: w < wP - 0.01 ? w : undefined })); };
+    // ---- lokale assen per kant: u langs de kant, v = diepte vanaf de achterkant (B: u en v verwisseld) ----
+    const AX = [false, true].map((sw) => assen(b, { u: sw ? [0, -1, 0] : [-1, 0, 0], v: sw ? [-1, 0, 0] : [0, -1, 0] }));
+    const AA = (sw) => AX[sw ? 1 : 0];
+    const P = (sw, u, v, z) => AA(sw).p(u, v, z);           // punt
+    const R = (sw, u, v, z) => AA(sw).d(u, v, z);           // richting
+    const blok = (sw, naam, maat, a, c, extra = {}) => AA(sw).blok(naam, maat, a, c, extra);
+    const schroef = (sw, pos, dir, o) => AA(sw).schroef(pos, dir, o);
+    const ext = (sw, d, as) => AA(sw).omvang(d, as);
+    const steun = (pt, behalve) => onderdeelOp(b, pt, behalve);
+        // liggende planken in het vlak v = vFace (plank aan de dv-kant), van binnenuit geschroefd door wat erachter zit
+    const liggend = (sw, naam, u0, u1, vFace, dv, z0, z1, label) => paneel(AA(sw), { naam, maat: plank, s: [u0, u1], r: [z0, z1], vlak: vFace, kant: dv, label, extra: { ripSneden: 1 } });
+    // staande planken in het vlak u = uFace (plank aan de du-kant), even breed (elke plank op een balkje), van binnenuit
+    const staand = (sw, naam, v0s, v1s, uFace, du, z0, z1, label) => paneel(AA(sw).sub({ u: [0, 1, 0], v: [1, 0, 0] }), { naam, maat: plank, s: [z0, z1], r: [v0s, v1s], vlak: uFace, kant: du, richting: 'staand', verdeling: 'gelijk', label, extra: { ripSneden: 1 } });
 
     // ---- zitframe ----
     const frame = (sw, naam, u0, u1, { dwars = 'auto', vSteun = null } = {}) => {
-      b.begin(naam, 'palen 70×70 (ook de pootjes) met regels 45×95');
+      // regels 45×70: de zitplanken worden er van onderaf door geschroefd (schroef ± 100 mm). Onder deksels blijven de
+      // langsregels 45×95 (de steunlatten voor de dekselklampen hangen eraan) en krijgt de vaste plank een hoekbalkje.
+      const hL = vSteun !== null ? 95 : 70;
+      b.begin(naam, `palen 70×70 (ook de pootjes), langsregels 45×${hL}, kop- en dwarsregels 45×70; zitplanken van onderaf geschroefd`);
       const ud = [];
       for (const uu of [u0, u1 - 70]) for (const vv of [v0, v1 - 70]) blok(sw, 'Poot', P70, [uu, vv, 0], [uu + 70, vv + 70, zr1]);
-      for (const vv of [v0, v1 - 45]) {
-        blok(sw, 'Langsregel', REG, [u0 + 70, vv, zr1 - 95], [u1 - 70, vv + 45, zr1]);
-        for (const [uu, du] of [[u0, 1], [u1, -1]]) for (const z of [zr1 - 72, zr1 - 24]) schroef(sw, [uu, vv + 22.5, z], [du, 0, 0], { door: 70, ontvang: 300, inslag: 60, type: 'konstruktionsskruv6', label: 'poot–langsregel' });
-      }
-      for (const uu of [u0, u1 - 45]) {
-        blok(sw, 'Kopregel', REG, [uu, v0 + 70, zr1 - 95], [uu + 45, v1 - 70, zr1]);
-        for (const [vv, dv] of [[v0, 1], [v1, -1]]) for (const z of [zr1 - 72, zr1 - 24]) schroef(sw, [uu + 22.5, vv, z], [0, dv, 0], { door: 70, ontvang: 300, inslag: 60, type: 'konstruktionsskruv6', label: 'poot–kopregel' });
-      }
-      if (vSteun !== null) {                               // steunregel onder de vaste achterste zitplank
-        blok(sw, 'Steunregel', REG, [u0 + 45, vSteun, zr1 - 95], [u1 - 45, vSteun + 45, zr1]);
-        for (const [uu, du] of [[u0, 1], [u1, -1]]) for (const z of [zr1 - 72, zr1 - 24]) schroef(sw, [uu, vSteun + 22.5, z], [du, 0, 0], { door: 45, ontvang: 300, inslag: 60, type: 'konstruktionsskruv6', label: 'kopregel–steunregel' });
-      }
+      const zs = [zr1 - 72, zr1 - 24], zs70 = [zr1 - 52, zr1 - 18];   // 2 constructieschroeven per eind (regel 95 / 70 hoog)
+      for (const vv of [v0, v1 - 45]) regel(AA(sw), { naam: 'Langsregel', maat: hL === 95 ? REG : REG70, van: [u0 + 70, vv, zr1 - hL], tot: [u1 - 70, vv + 45, zr1], eindes: [[u0, 1], [u1, -1]], door: 70, zs: hL === 95 ? zs : zs70, label: 'poot–langsregel' });
+      for (const uu of [u0, u1 - 45]) regel(AA(sw), { naam: 'Kopregel', maat: REG70, van: [uu, v0 + 70, zr1 - 70], tot: [uu + 45, v1 - 70, zr1], langs: 'v', eindes: [[v0, 1], [v1, -1]], door: 70, zs: zs70, label: 'poot–kopregel' });
+      // steunregel onder de vaste achterste zitplank
+      if (vSteun !== null) regel(AA(sw), { naam: 'Steunregel', maat: REG, van: [u0 + 45, vSteun, zr1 - 95], tot: [u1 - 45, vSteun + 45, zr1], eindes: [[u0, 1], [u1, -1]], door: 45, zs: zs70, label: 'kopregel–steunregel' });
       const ucs = dwars === 'auto' ? (() => { const n = Math.max(0, Math.ceil((u1 - u0 - 45) / 600) - 1); return Array.from({ length: n }, (_, i) => u0 + 22.5 + ((i + 1) * (u1 - u0 - 45)) / (n + 1)); })() : dwars;
       const dv0 = vSteun !== null ? vSteun + 45 : v0 + 45;
       for (const uc of ucs) {
         ud.push(uc);
-        blok(sw, 'Dwarsregel', REG, [uc - 22.5, dv0, zr1 - 95], [uc + 22.5, v1 - 45, zr1]);
-        for (const [vv, dv, dd] of [[v1, -1, 45], [vSteun !== null ? vSteun : v0, 1, 45]]) for (const z of [zr1 - 72, zr1 - 24]) schroef(sw, [uc, vv, z], [0, dv, 0], { door: dd, ontvang: 300, inslag: 70, type: 'konstruktionsskruv6', label: 'regel–dwarsregel' });
+        regel(AA(sw), { naam: 'Dwarsregel', maat: REG70, van: [uc - 22.5, dv0, zr1 - 70], tot: [uc + 22.5, v1 - 45, zr1], langs: 'v', eindes: [[v1, -1], [vSteun !== null ? vSteun : v0, 1]], door: 45, zs: zs70, inslag: 70, label: 'regel–dwarsregel' });
         if (u1 - u0 > 1300) for (const vv of [v0, v1 - 70]) {
-          blok(sw, 'Poot', P70, [uc - 35, vv, 0], [uc + 35, vv + 70, zr1 - 95]);
+          blok(sw, 'Poot', P70, [uc - 35, vv, 0], [uc + 35, vv + 70, zr1 - hL]);
           const vr = vv === v0 ? v0 + 22.5 : v1 - 22.5;
-          for (const du of [-15, 15]) schroef(sw, [uc + du, vr, zr1], [0, 0, -1], { door: 95, ontvang: zr1 - 95, inslag: 60, type: 'konstruktionsskruv6', label: 'langsregel–tussenpoot (onder de zitting)' });
+          for (const du of [-15, 15]) schroef(sw, [uc + du, vr, zr1], [0, 0, -1], { door: hL, ontvang: zr1 - hL, inslag: 60, type: 'konstruktionsskruv6', label: 'langsregel–tussenpoot (onder de zitting)' });
         }
+      }
+      if (vSteun !== null) {
+        // doorlopend hoekbalkje achter de (hoge) steunregel, bovenkant gelijk: de vaste achterste zitplank wordt daar
+        // van onderaf door geschroefd – geen lange schroef door de steunregel (na de dwarsregels monteren)
+        const ua = u0 + 45, ub = u1 - 45, n = Math.max(2, Math.ceil((ub - ua) / 400) + 1);
+        blok(sw, 'Hoekbalkje steunregel', HL, [ua, vSteun - 45, zr1 - 45], [ub, vSteun, zr1], { opmerking: 'tegen de steunregel, bovenkant gelijk; lijmen en schroeven' });
+        for (let i = 0; i < n; i++) schroef(sw, [ua + 20 + (i * (ub - ua - 40)) / (n - 1), vSteun - 45, zr1 - 22.5], [0, 1, 0], { door: 45, ontvang: 45, inslag: 30, type: 'konstruktionsskruv5', label: 'hoekbalkje–steunregel (+ lijm)' });
+        b.lijmen(1);
       }
       b.eind();
       return { sw, u0, u1, ud, vSteun };
@@ -189,26 +145,17 @@ export const hoekloungebank = {
       vakken.push([a, u1 - 70]);
       for (const [a0, a1] of vakken) {
         if (a1 - a0 < 80) continue;
-        for (const vv of [v0, v1 - 45]) {
-          blok(sw, 'Bodemregel', HL, [a0, vv, 40], [a1, vv + 45, 85]);
-          for (const [uu, du] of [[a0 - 70, 1], [a1 + 70, -1]]) schroef(sw, [uu, vv + 22.5, 62.5], [du, 0, 0], { door: 70, ontvang: 300, inslag: 40, type: 'konstruktionsskruv6', label: 'poot–bodemregel' });
-        }
-        for (const q of verdeelPlanken(a0, a1, wl, 15)) {
-          blok(sw, 'Bodemlat', lat, [q.a0, v0, 85], [q.a1, v1, 85 + tl], { rip: q.rip, ripSneden: 1 });
-          const um = (q.a0 + q.a1) / 2, dus = q.a1 - q.a0 >= 70 ? [-(q.a1 - q.a0) / 4, (q.a1 - q.a0) / 4] : [0];
-          for (const vv of [v0 + 22.5, v1 - 22.5]) for (const du of dus) schroef(sw, [um + du, vv, 85 + tl], [0, 0, -1], { door: tl, ontvang: 45, inslag: 25, type: 'konstruktionsskruv5', label: 'bodemlat–bodemregel' });
-        }
+        for (const vv of [v0, v1 - 45]) regel(AA(sw), { naam: 'Bodemregel', maat: HL, van: [a0, vv, 40], tot: [a1, vv + 45, 85], eindes: [[a0 - 70, 1], [a1 + 70, -1]], door: 70, zs: [62.5], inslag: 40, label: 'poot–bodemregel' });
+        lattenbodem(AA(sw), { maat: lat, u: [a0, a1], v: [v0, v1], z: 85, regels: [v0 + 22.5, v1 - 22.5], label: 'bodemlat–bodemregel' });
       }
     };
 
     // schroef van onderaf door de ondergrond (regel/klamp) omhoog in een plank met bovenkant zTop
-    const zOf = (pt) => pt[2];
     const vanOnder = (sw, u, v, zTop, dikte, d, label) => {
-      const [zl] = ext(d, zOf), door = zTop - dikte - zl, ins = Math.max(9, dikte - 6);
-      if (door <= 0 || door + ins > 160) return;
-      schroef(sw, [u, v, zl], [0, 0, 1], { door, ontvang: dikte, inslag: ins, type: door + ins <= 60 ? 'traskruv' : door + ins <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6', label: `${label} (van onderaf)` });
+      const [zl] = ext(sw, d, 'z'), door = zTop - dikte - zl, ins = Math.max(9, dikte - 6);
+      if (door <= 0 || door > 75) return;                 // alleen door een regel/balkje van hooguit ± 70 (geen lange schroeven)
+      schroef(sw, [u, v, zl], [0, 0, 1], { door, ontvang: dikte, inslag: ins, type: schroefType(door + ins), label: `${label} (van onderaf)` });
     };
-    const AA = (sw) => assen(b, { u: sw ? [0, -1, 0] : [-1, 0, 0], v: sw ? [-1, 0, 0] : [0, -1, 0] });   // zelfde stelsel als P
 
     // ---- zitting: vaste planken en/of deksels ----
     const vPl = verdeelPlanken(vS, D, wP, 5, 60);           // zelfde verdeling over de diepte overal
@@ -216,26 +163,22 @@ export const hoekloungebank = {
     const vSteun = vStrip - 45;
     const vasteZit = (sw, u0, u1, planken = vPl) => {
       const alle = planken.map((q) => blok(sw, 'Zitplank', plank, [u0, q.a0, zr1], [u1, q.a1, Hz], { rip: q.rip, ripSneden: 1, opmerking: 'randen afronden' }));
-      planken.forEach((q, i) => vast(q.a0, q.a1, u0, u1, (x, v) => P(sw, x, v, zr1 - 6), vOf(sw), (x, v, d) => vanOnder(sw, x, v, Hz, tc, d, 'zitplank–frame'), alle.filter((_, j) => j !== i).concat([alle[i]])));
+      for (const q of planken) vastzetten(b, { r0: q.a0, r1: q.a1, s0: u0, s1: u1, achter: (x, v) => P(sw, x, v, zr1 - 6), rOf: AA(sw).vOf, plaats: (x, v, d) => vanOnder(sw, x, v, Hz, tc, d, 'zitplank–frame'), behalve: alle });
       return alle;
     };
     let nDeksels = 0;
-    const deksels = (sw, u0, u1, vB, kMin = -Infinity, kMax = Infinity) => {                   // deksels tussen u0 en u1, achterrand vB (na de vaste plank)
-      const n = Math.max(1, Math.ceil((u1 - u0) / 1000)), w = (u1 - u0 - (n - 1) * 5) / n, lids = [];
+    // deksels tussen u0 en u1, achterrand vB (na de vaste plank); n = aantal (zelfde verdeling als de dwarsregels van het frame)
+    const deksels = (sw, u0, u1, vB, kMin = -Infinity, kMax = Infinity, n = Math.max(1, Math.ceil((u1 - u0) / 1000))) => {
+      const w = (u1 - u0 - (n - 1) * 5) / n, lids = [];
       for (let i = 0; i < n; i++) {
         const a = u0 + i * (w + 5), c = a + w;
         b.begin('Deksel kussenopslag', 'zitplanken op klampen; scharnieren aan de vaste achterste plank');
         const kl = [Math.max(a + 60, kMin), Math.min(c - 60, kMax) - 45]; if (c - a > 800) kl.splice(1, 0, (a + c) / 2 - 22.5);
-        for (const uk of kl) blok(sw, 'Dekselklamp', '45x70', [uk, vB + 5, zr1 - 70], [uk + 45, v1 - 50, zr1]);
-        for (const q of vPl.slice(1)) {
-          blok(sw, 'Dekselplank', plank, [a, q.a0, zr1], [c, q.a1, Hz], { rip: q.rip, ripSneden: 1, opmerking: 'randen afronden' });
-          const lo = Math.max(q.a0, vB + 5) + 12, hi = Math.min(q.a1, v1 - 50) - 12;
-          if (hi >= lo) for (const uk of kl) for (const v of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) schroef(sw, [uk + 22.5, v, zr1 - 70], [0, 0, 1], { door: 70, ontvang: tc, inslag: Math.max(9, tc - 6), type: 'konstruktionsskruv5', label: 'klamp–dekselplank (van onderaf)' });
-        }
-        b.gat({ pos: P(sw, (a + c) / 2, D - 40, Hz), dir: [0, 0, -1], d: 30, L: tc, label: 'greepgat Ø30' });
+        deksel(AA(sw), { maat: plank, s: [a, c], planken: vPl.slice(1), vlak: zr1, klampen: kl, kv: [vB + 5, v1 - 50] });
+        greepgat(AA(sw), { pos: [(a + c) / 2, D - 40, Hz], L: tc, dubbel: false });
         // twee scharnieren bovenop over de naad met de vaste achterste plank
-        const vdir = P(sw, 0, 1, 0).map((x, i) => x - P(sw, 0, 0, 0)[i]);
-        for (const u of [a + 100, c - 100]) b.beslag({ id: 'gangjarn75', pos: P(sw, u, vB + 2.5, Hz), n: [0, 0, 1], as: vdir, draaias: P(sw, 1, 0, 0), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksels kussenopslag aan de vaste achterste zitplank' });
+        const vdir = R(sw, 0, 1, 0);
+        for (const u of [a + 100, c - 100]) scharnier(b, { pos: P(sw, u, vB + 2.5, Hz), n: [0, 0, 1], as: vdir, draaias: R(sw, 1, 0, 0), toelichting: 'deksels kussenopslag aan de vaste achterste zitplank' });
         b.eind();
         lids.push([a, c]); nDeksels++;
       }
@@ -265,7 +208,8 @@ export const hoekloungebank = {
       for (const u of us) {
         const poly = [[u, vFb - 70 / cA, zb], [u, vFb, zb], [u, vF(hTop) - tc / cA, hTop], [u, tc + 45, hTop]];
         b.deel({ naam: 'Rugstijl (schuin)', doorsnede: '45x70', poly: poly.map((q) => P(sw, ...q)), n: P(sw, 1, 0, 0), as: norm(P(sw, 0, -sA, cA)), lengte: (hTop - zb) / cA + 70 * tA, hoekA: p.rughoek ?? 12, hoekB: p.rughoek ?? 12, opmerking: 'beide uiteinden horizontaal afgezaagd' });
-        if (steun(P(sw, u + 22.5, v0 + 22.5, zb - 10), [])) for (const dv of [-10, 10]) schroef(sw, [u + 22.5, v0 + 22.5 + dv, zb - 95], [0, 0, 1], { door: 95, ontvang: 100, inslag: 45, type: 'konstruktionsskruv6', label: 'zitframe–rugstijl (van onderaf)' });
+        const rs = steun(P(sw, u + 22.5, v0 + 22.5, zb - 10), []), zl = rs ? ext(sw, rs, 'z')[0] : 0;
+        if (rs && zb - zl <= 95) for (const dv of [-10, 10]) schroef(sw, [u + 22.5, v0 + 22.5 + dv, zl], [0, 0, 1], { door: zb - zl, ontvang: 100, inslag: 45, type: schroefType(zb - zl + 45), label: 'zitframe–rugstijl (van onderaf)' });
         if (lat.includes(u)) {
           // vulklos (wig) tussen hoeklat en schuine stijl; schuin door stijl en klos in de hoeklat
           const h = 150;
@@ -292,7 +236,7 @@ export const hoekloungebank = {
       // kopschot: sluit de rugwand af boven de zitting (staande planken, voorkant volgt de schuinte)
       const zK0 = Hz, topV = (v) => Math.max(zK0, Math.min(hTop, hTop + (vTop - v) / tA));
       const uK = uEind - tc;
-      for (const q of gelijk(tc, vF(zK0), 3)) {
+      for (const q of verdeling(tc, vF(zK0), wP, 3, 'gelijk')) {
         const pts = [[q.a0, zK0], [q.a1, zK0]];
         if (q.a1 > vTop && q.a0 < vTop) pts.push([q.a1, topV(q.a1)], [vTop, hTop]); else pts.push([q.a1, topV(q.a1)]);
         pts.push([q.a0, topV(q.a0)]);
@@ -309,10 +253,10 @@ export const hoekloungebank = {
           // de twee punten die het verst uit elkaar liggen
           let best = [alle[0]], afst = 0;
           for (const a of alle) for (const c of alle) { const h = Math.hypot(a[0] - c[0], a[1] - c[1]); if (h > afst) { afst = h; best = [a, c]; } }
-          for (const [vv, zz] of (afst >= 20 ? best : [alle[0]])) { const [a] = ext(d, uOf(sw)); schroef(sw, [a, vv, zz], [1, 0, 0], { door: uK - a, ontvang: tc, inslag: tc - 6, type: 'konstruktionsskruv5', label: 'kopschot–hoeklat/stijl (van binnenuit)' }); } }
+          for (const [vv, zz] of (afst >= 20 ? best : [alle[0]])) { const [a] = ext(sw, d, 'u'); schroef(sw, [a, vv, zz], [1, 0, 0], { door: uK - a, ontvang: tc, inslag: tc - 6, type: 'konstruktionsskruv5', label: 'kopschot–hoeklat/stijl (van binnenuit)' }); } }
       }
       // afdekplank
-      b.blok({ naam: 'Afdekplank', doorsnede: kap.maat, rip: kap.rip, ripSneden: kap.rip ? 1 : 0, ...doos(P(sw, uKap0, -ovC, hTop), P(sw, uKap1, vTop + ovC, Hr)), opmerking: 'randen afronden, kopse kant schuin' });
+      blok(sw, 'Afdekplank', kap.maat, [uKap0, -ovC, hTop], [uKap1, vTop + ovC, Hr], { rip: kap.rip, ripSneden: kap.rip ? 1 : 0, opmerking: 'randen afronden, kopse kant schuin' });
       // afdekplank van onderaf: een hoekklos naast elke hoeklat, in de hoeklat en omhoog in de afdekplank
       for (const u of lat) {
         const naar = u + 90 <= uEind - tc - 2 && !lat.some((x) => x > u && x < u + 95) ? 1 : -1;
@@ -330,8 +274,7 @@ export const hoekloungebank = {
       b.begin(`Armleuning ${sw ? 'B' : 'A'}`, 'kast met hoekbalkjes 45×45 en regels; planken van binnenuit geschroefd');
       for (const uu of [ui, uo]) for (const vv of [tc, D - tc - 45]) blok(sw, 'Hoekbalkje', HL, [uu, vv, 0], [uu + 45, vv + 45, hA]);
       for (const uu of [ui, uo]) for (const z0 of [120, hA - 45]) {
-        blok(sw, 'Armregel', HL, [uu, tc + 45, z0], [uu + 45, D - tc - 45, z0 + 45]);
-        for (const [vv, dv] of [[tc, 1], [D - tc, -1]]) schroef(sw, [uu + 22.5, vv, z0 + 22.5], [0, dv, 0], { door: 45, ontvang: 300, inslag: 45, type: 'konstruktionsskruv5', label: 'hoekbalkje–armregel' });
+        regel(AA(sw), { naam: 'Armregel', maat: HL, van: [uu, tc + 45, z0], tot: [uu + 45, D - tc - 45, z0 + 45], langs: 'v', eindes: [[tc, 1], [D - tc, -1]], door: 45, zs: [z0 + 22.5], inslag: 45, type: 'konstruktionsskruv5', label: 'hoekbalkje–armregel' });
       }
       staand(sw, 'Armbekleding buiten', 0, D, L - tc, 1, 50, hA, 'armplank buiten–hoekbalkje/regel');
       const binnenPl = staand(sw, 'Armbekleding binnen', tc, D - tc, u0 + tc, -1, 50, hA, 'armplank binnen–hoekbalkje/regel');
@@ -339,12 +282,12 @@ export const hoekloungebank = {
         const pl = blok(sw, naam, plank, [u0, dv > 0 ? vv : vv - tc, 50], [L - tc, dv > 0 ? vv + tc : vv, hA], { rip: wA - tc < wP - 0.01 ? wA - tc : undefined, ripSneden: 1 });
         for (const uu of [ui, uo]) for (const z of [140, hA - 100]) { const ver = dv > 0 ? vv - 45 : vv + 45; void pl; schroef(sw, [uu + 22.5, ver, z], [0, dv, 0], { door: 45, ontvang: tc, inslag: tc - 6, type: 'traskruv', label: `${naam.toLowerCase()}–hoekbalkje (van binnenuit)` }); }
       }
-      b.blok({ naam: 'Armleuning', doorsnede: kapA.maat, rip: kapA.rip, ripSneden: kapA.rip ? 1 : 0, afschuin: { richting: P(sw, 0, 1, 0), maat: 15 }, ...doos(P(sw, u0, -10, hA), P(sw, L + 10, D + 15, Ha)), opmerking: 'bovenkant afronden; voorkant 15 mm afgeschuind' });
+      blok(sw, 'Armleuning', kapA.maat, [u0, -10, hA], [L + 10, D + 15, Ha], { rip: kapA.rip, ripSneden: kapA.rip ? 1 : 0, afschuin: { richting: R(sw, 0, 1, 0), maat: 15 }, opmerking: 'bovenkant afronden; voorkant 15 mm afgeschuind' });
       for (const uu of [ui, uo]) for (const f of [0.15, 0.5, 0.85]) schroef(sw, [uu + 22.5, tc + 45 + f * (D - 2 * tc - 90), hA - 45], [0, 0, 1], { door: 45, ontvang: kapA.t, inslag: Math.max(9, kapA.t - 6), type: 'konstruktionsskruv5', label: 'armregel–armleuning (van onderaf)' });
       b.eind();
       // zitframe aan de armkast: door de eindpaal en de binnenplank in hoekbalkje / armregel
       // v midden op een binnenplank (niet in een spleet)
-      const opPlank = (v) => { const pl = binnenPl.map((d) => ext(d, vOf(sw))).find(([a, c]) => v >= a + 8 && v <= c - 8); return pl ? v : (() => { const q = binnenPl.map((d) => ext(d, vOf(sw))).sort((x, y) => Math.abs((x[0] + x[1]) / 2 - v) - Math.abs((y[0] + y[1]) / 2 - v))[0]; return Math.min(Math.max(v, q[0] + 10), q[1] - 10); })(); };
+      const opPlank = (v) => { const pl = binnenPl.map((d) => ext(sw, d, 'v')).find(([a, c]) => v >= a + 8 && v <= c - 8); return pl ? v : (() => { const q = binnenPl.map((d) => ext(sw, d, 'v')).sort((x, y) => Math.abs((x[0] + x[1]) / 2 - v) - Math.abs((y[0] + y[1]) / 2 - v))[0]; return Math.min(Math.max(v, q[0] + 10), q[1] - 10); })(); };
       for (const [v, z] of [[opPlank(D - tc - 22.5), 200], [opPlank(v0 + 35), 142.5]]) if (steun(P(sw, ui + 20, v, z), []) && steun(P(sw, u0 - 35, v, z), [])) schroef(sw, [u0 - 70, v, z], [1, 0, 0], { door: 70 + tc, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'zitframe–armkast' });
     };
 
@@ -357,39 +300,29 @@ export const hoekloungebank = {
       b.begin('Opslagkubus', 'kubus tot bovenaan de rug met hoekbalkjes 45×45; planken van binnenuit, deksel bovenop');
       for (const x of [tc, D - tc - 45]) for (const y of [tc, D - tc - 45]) blok(false, 'Hoekbalkje kubus', HL, [x, y, 0], [x + 45, y + 45, hK]);
       for (const y of [tc, D - tc - 45]) for (const z0 of [40, hK - 45]) {
-        blok(false, 'Kubusregel', HL, [tc + 45, y, z0], [D - tc - 45, y + 45, z0 + 45]);
-        for (const [x, d] of [[tc, 1], [D - tc, -1]]) schroef(false, [x, y + 22.5, z0 + 22.5], [d, 0, 0], { door: 45, ontvang: 300, inslag: 40, type: 'konstruktionsskruv5', label: 'hoekbalkje–kubusregel' });
+        regel(AA(false), { naam: 'Kubusregel', maat: HL, van: [tc + 45, y, z0], tot: [D - tc - 45, y + 45, z0 + 45], eindes: [[tc, 1], [D - tc, -1]], door: 45, zs: [z0 + 22.5], inslag: 40, type: 'konstruktionsskruv5', label: 'hoekbalkje–kubusregel' });
       }
       liggend(false, 'Kubuswand', 0, D, tc, -1, 50, hK, 'kubusplank–hoekbalkje');
       liggend(true, 'Kubuswand', tc, D, tc, -1, 50, hK, 'kubusplank–hoekbalkje');
       liggend(true, 'Kubuswand', tc, D, D - tc, 1, 50, hK, 'kubusplank–hoekbalkje');
       liggend(false, 'Kubuswand', tc, D - tc, D - tc, 1, 50, hK, 'kubusplank–hoekbalkje');
-      for (const q of verdeelPlanken(tc + 45, D - tc - 45, wl, 15)) {
-        blok(false, 'Bodemlat', lat, [q.a0, tc, 85], [q.a1, D - tc, 85 + tl], { rip: q.rip, ripSneden: 1 });
-        for (const y of [tc + 22.5, D - tc - 22.5]) schroef(false, [(q.a0 + q.a1) / 2, y, 85 + tl], [0, 0, -1], { door: tl, ontvang: 45, inslag: 25, type: 'konstruktionsskruv5', label: 'bodemlat–kubusregel' });
-      }
+      lattenbodem(AA(false), { maat: lat, u: [tc + 45, D - tc - 45], v: [tc, D - tc], z: 85, regels: [tc + 22.5, D - tc - 22.5], perRegel: 1, label: 'bodemlat–kubusregel' });
       b.eind();
       b.begin('Deksel kubus', 'planken op twee klampen; scharnieren achter op de buitenwand');
       const kl = [tc + 60, D - tc - 60 - 45];
-      for (const x of kl) blok(false, 'Dekselklamp', '45x70', [x, tc + 50, hK - 70], [x + 45, D - tc - 50, hK]);
       const nL = Math.ceil((D + 2 * ovC + 5) / (wP + 5) - 1e-6), wL = (D + 2 * ovC - (nL - 1) * 5) / nL;   // gelijke planken: ook de buitenste liggen op de klampen
       const lidPl = Array.from({ length: nL }, (_, i) => ({ a0: -ovC + i * (wL + 5), a1: -ovC + i * (wL + 5) + wL, rip: wL < wP - 0.01 ? wL : undefined }));
-      for (const q of lidPl) {
-        blok(false, 'Dekselplank', plank, [-ovC, q.a0, hK], [D + ovC, q.a1, Hr], { rip: q.rip, ripSneden: 1, opmerking: 'randen afronden' });
-        const lo = Math.max(q.a0, tc + 50) + 12, hi = Math.min(q.a1, D - tc - 50) - 12;
-        if (hi >= lo) for (const x of kl) for (const y of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) schroef(false, [x + 22.5, y, hK - 70], [0, 0, 1], { door: 70, ontvang: tc, inslag: Math.max(9, tc - 6), type: 'konstruktionsskruv5', label: 'klamp–dekselplank (van onderaf)' });
-      }
+      deksel(AA(false), { maat: plank, s: [-ovC, D + ovC], planken: lidPl, vlak: hK, klampen: kl, kv: [tc + 50, D - tc - 50] });
       b.eind();
-      for (const du of [-35, 35]) b.gat({ pos: P(false, D / 2 + du, D + ovC - 45, Hr), dir: [0, 0, -1], d: 30, L: Hr - hK, label: 'greepgat (2× Ø30, ertussen uitzagen)' });
-      for (const u of [D / 4, (3 * D) / 4]) b.beslag({ id: 'gangjarn75', pos: P(false, u, -ovC + 40, Hr), n: [0, 0, 1], as: P(false, 0, 1, 0).map((x, i) => x - P(false, 0, 0, 0)[i]), draaias: P(false, 1, 0, 0), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksel kubus, achter' });
+      greepgat(AA(false), { pos: [D / 2, D + ovC - 45, Hr], L: Hr - hK });
+      for (const u of [D / 4, (3 * D) / 4]) scharnier(b, { pos: P(false, u, -ovC + 40, Hr), n: [0, 0, 1], as: R(false, 0, 1, 0), draaias: R(false, 1, 0, 0), toelichting: 'deksel kubus, achter' });
       b.infoRegel('Opslagkubus', `${Math.round(D - 2 * tc)} × ${Math.round(D - 2 * tc)} × ${Math.round(hK - 85 - tl)} mm binnen`);
     } else {
       const C = frame(false, hoekOpslag ? 'Hoekframe (opslag)' : 'Hoekframe', v0, v1, { dwars: hoekOpslag ? [] : 'auto', vSteun: hoekOpslag ? vSteun : null });
       void C;
       if (hoekOpslag) {
         // steunregel aan de B-kant (onder de vaste plank van B in de hoek)
-        blok(false, 'Steunregel', REG, [vSteun, vStrip, zr1 - 95], [vStrip, v1 - 45, zr1]);
-        for (const [y, d] of [[v1, -1], [vSteun, 1]]) for (const z of [zr1 - 72, zr1 - 24]) schroef(false, [vSteun + 22.5, y, z], [0, d, 0], { door: 45, ontvang: 300, inslag: 60, type: 'konstruktionsskruv6', label: 'regel–steunregel' });
+        regel(AA(false), { naam: 'Steunregel', maat: REG70, van: [vSteun, vStrip, zr1 - 70], tot: [vStrip, v1 - 45, zr1], langs: 'v', eindes: [[v1, -1], [vSteun, 1]], door: 45, zs: [zr1 - 52, zr1 - 18], label: 'regel–steunregel' });
         steunlatten(false, vStrip, v1 - 70, vStrip);
         bodem(false, v0, v1, []);
         if (!zitOpslag) {                                  // tussenwanden naar de zitframes
@@ -441,7 +374,7 @@ export const hoekloungebank = {
         for (const dl of delen) {
           if (!dl.deksel) { vasteZit(sw, dl.a, dl.c, vPl.slice(1)); continue; }
           if (dl.hoekvak) { deksels(false, dl.a, dl.c, vStrip, vStrip + 5, v1 - 75); continue; }
-          const ls = deksels(sw, dl.a, dl.c, vStrip, fr.u0 + 75, fr.u1 - 75);
+          const ls = deksels(sw, dl.a, dl.c, vStrip, fr.u0 + 75, fr.u1 - 75, fr.ud.length + 1);
           let a0 = fr.u0 + 70; void ls;
           for (const uc of fr.ud) { steunlatten(sw, a0, uc - 35, vStrip); a0 = uc + 35; }
           steunlatten(sw, a0, fr.u1 - 70, vStrip);
@@ -451,17 +384,17 @@ export const hoekloungebank = {
       if (arm) armkast(sw, L);
     }
     if (!arm) for (const { sw, L } of zijden) {
-      const pl = [];
-      for (const q of verdeelPlanken(50, Hz, wP, 3, 60)) pl.push({ d: blok(sw, 'Kopse bekleding', plank, [L - tc, tc, q.a0], [L, v1, q.a1], { rip: q.rip, ripSneden: 1 }), q });
-      const alle = pl.map((x) => x.d);
-      for (const { q } of pl) vast(q.a0, q.a1, tc, v1, (v, z) => P(sw, L - tc - 6, v, z), (pt) => pt[2], (v, z, d) => {
-        const [a] = ext(d, uOf(sw)); schroef(sw, [a, v, z], [1, 0, 0], { door: L - tc - a, ontvang: tc, inslag: tc - 6, type: L - tc - a + tc - 6 <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: 'kopse plank–paal/hoeklat (van binnenuit)' });
-      }, alle);
+      paneel(AA(sw).sub({ u: [0, 1, 0], v: [1, 0, 0] }), { naam: 'Kopse bekleding', maat: plank, s: [tc, v1], r: [50, Hz], vlak: L - tc, kant: 1, label: 'kopse plank–paal/hoeklat', extra: { ripSneden: 1 } });
     }
 
     // ---- sterkte ----
     const span = Math.min(600, Math.max(...zijden.map(({ L }) => (eindZ(L) - fStart - 45) / Math.max(1, Math.ceil((eindZ(L) - fStart - 45) / 600)))));
     b.buiging({ naam: 'Zitplank (persoon 100 kg op 2 planken)', L: span, t: tc, w: wP, n: 2, P: 1000 });
+    b.buiging({ naam: 'Dwarsregel 45×70 (persoon 100 kg)', L: v1 - v0 - 90, t: 70, w: 45, n: 1, P: 1000 });
+    if (!zitOpslag) {                                      // langsregels 45×70 tussen de poten (tussenpoten vanaf 1300 mm)
+      const Ll = Math.max(...zijden.map(({ L }) => { const l = eindZ(L) - fStart; return l > 1300 ? 600 : l - 140; }));
+      b.buiging({ naam: 'Langsregel 45×70 (persoon 100 kg)', L: Ll, t: 70, w: 45, n: 1, P: 1000 });
+    }
     if (zitOpslag || hoekOpslag) {
       b.buiging({ naam: 'Dekselplank tussen de klampen (persoon 100 kg)', L: 1000 / 2 - 60, t: tc, w: wP, n: 2, P: 1000 });
       b.buiging({ naam: 'Dekselklamp (persoon 100 kg)', L: v1 - 50 - vStrip - 5, t: 70, w: 45, n: 1, P: 1000 });
