@@ -130,10 +130,14 @@ export const overkapping = {
     const frontX = vulPalen([0, L - P, ...(schuur ? [schuur.xp] : []), ...(wing ? [wing.xj, wing.xa, wing.xb - P] : [])], vFront, 0, L - P);
     const backX = vulPalen([0, L - P, ...(schuur ? [schuur.xp] : [])], vBack, 0, L - P);
     const wingX = wing ? vulPalen([wing.xa, wing.xb - P], vWing, wing.xa, wing.xb - P) : [];
+    // aansluitpaal in de binnenhoek van de L: 80 mm naar voren, zodat ringbalk voor (y 0…70) én zijbalk van de vleugel
+    // (y −80…0) er allebei op rusten. Valt de aansluiting op een hoekpaal (vleugel over de volle breedte), dan niet.
+    const jSchuif = wing && wing.xj > 1 && wing.xj < L - P - 1 && !(schuur && Math.abs(wing.xj - schuur.xp) < 1) ? -80 : 0;
     const wingY = wing ? vulPalen([-wing.L2, 0], 3600, -wing.L2, 0) : [];   // zijlijnen vleugel (alleen koppeling + korbelen)
+    const wingYzijde = (xLijn) => wingY.map((y) => (Math.abs(y) < 1 && Math.abs(xLijn - wing.xj) < 1 ? jSchuif : y));
     const palen = new Map();
     const paal = (x0, y0) => palen.set(`${Math.round(x0)}|${Math.round(y0)}`, [x0, y0]);
-    for (const x of frontX) paal(x, 0);
+    for (const x of frontX) paal(x, wing && Math.abs(x - wing.xj) < 1 ? jSchuif : 0);
     for (const x of backX) paal(x, D - P);
     if (wing) {
       for (const x of wingX) paal(x, -wing.L2);
@@ -198,6 +202,13 @@ export const overkapping = {
       const ysW = naarCentrum(wingY.filter((y) => y < -1)).map((y) => y);
       for (const [naam, x0] of [['Zijbalk vleugel links', xa], ['Zijbalk vleugel rechts', xb - RBT]]) {
         ringY(naam, x0, -L2 + RBT, 0, ysW.map((y) => (y < -L2 + P ? -L2 + 110 : y)));
+        const opPaal = jSchuif < 0 && Math.abs((x0 === xa ? xa : xb - P) - wing.xj) < 1;
+        if (opPaal) {
+          // rust op de aansluitpaal: van bovenaf in de paal schroeven, en tegen de ringbalk voor
+          b.schroef({ paar: true, pos: [x0 + RBT / 2, -40, zR], dir: [0, 0, -1], door: RBH, ontvang: hP, inslag: 80, type: 'konstruktionsskruv8', label: 'zijbalk vleugel–aansluitpaal' });
+          b.schroef({ pos: [x0 + RBT / 2, RBT, hP + 100], dir: [0, -1, 0], door: RBT, ontvang: L2, inslag: 120, type: 'konstruktionsskruv8', label: 'ringbalk–zijbalk vleugel' });
+          continue;
+        }
         b.beslag({ id: 'balksko', pos: [x0 + RBT / 2, 0, hP + RBH / 2], n: [0, -1, 0], as: [0, 0, 1], maat: [RBH, RBT + 40, 2], label: 'balkdrager', toelichting: 'zijbalk vleugel tegen de ringbalk voor' });
         b.schroef({ pos: [x0 + RBT / 2, RBT, hP + 60], dir: [0, -1, 0], door: RBT, ontvang: L2, inslag: 120, type: 'konstruktionsskruv8', label: 'ringbalk–zijbalk vleugel (naast de balkdrager)' });
         b.schroef({ pos: [x0 + RBT / 2, RBT, hP + 140], dir: [0, -1, 0], door: RBT, ontvang: L2, inslag: 120, type: 'konstruktionsskruv8', label: 'ringbalk–zijbalk vleugel (naast de balkdrager)' });
@@ -424,27 +435,31 @@ export const overkapping = {
       const a0 = omtrek[(k - 1 + nV) % nV], c0 = omtrek[(k + 1) % nV];
       return (v[0] - a0[0]) * (c0[1] - v[1]) - (v[1] - a0[1]) * (c0[0] - v[0]) > 0;
     });
-    const trimStuk = (a, dir, out, s0, s1, hoek, extA = 0, extB = 0) => {
-      // bij een knik in het afschot (y = yK) in twee vlakken tekenen
-      const P2 = (s2) => [a[0] + dir[0] * s2, a[1] + dir[1] * s2];
+    // één stuk daktrim tussen s0 en s1 langs de rand; aan een hoek (mA/mB = 'uit' | 'in') in verstek op de hoeklijn
+    const TI = -60, TU = 55;                               // binnen- en buitenrand van de daktrim t.o.v. de dakrand
+    const trimStuk = (a, dir, out, f, s0, s1, hoek, mA = null, mB = null) => {
       const knik = Math.abs(dir[1]) > 0.5 ? (yK - a[1]) / dir[1] : null;
-      const grenzen = [s0 - extA, ...(knik !== null && knik > s0 && knik < s1 ? [knik] : []), s1 + extB];
+      const grenzen = [s0, ...(knik !== null && knik > s0 + 1 && knik < s1 - 1 ? [knik] : []), s1];
+      const Z = (s2) => zS(f, a[1] + dir[1] * s2);
+      const Q = (s2, o, z) => [a[0] + dir[0] * s2 + out[0] * o, a[1] + dir[1] * s2 + out[1] * o, z];
       for (let q = 0; q + 1 < grenzen.length; q++) {
-        const pa = P2(grenzen[q]), pb = P2(grenzen[q + 1]);
-        const za = zOp(pa[0] - out[0] * 5, pa[1] - out[1] * 5), zb = zOp(pb[0] - out[0] * 5, pb[1] - out[1] * 5);
-        const Q = (pt, o, z) => [pt[0] + out[0] * o, pt[1] + out[1] * o, z];
-        b.bekleding({ naam: hoek ? 'Daktrim hoekstuk' : 'Daktrim', poly: [Q(pa, -60, za), Q(pb, -60, zb), Q(pb, 55, zb), Q(pa, 55, za)], n: [0, 0, 1], as: dir, t: 20, kleur: hoek ? '#9fa4a9' : '#b9bdc1', kg: 0.4 });
+        const sa = grenzen[q], sb = grenzen[q + 1], za = Z(sa), zb = Z(sb);
+        // verstek: uitwendige hoek → buitenrand langer, binnenrand korter; inwendige hoek andersom
+        const iA = q === 0 && mA ? (mA === 'uit' ? -TI : TI) : 0, uA = q === 0 && mA ? (mA === 'uit' ? -TU : TU) : 0;
+        const last = q + 2 === grenzen.length;
+        const iB = last && mB ? (mB === 'uit' ? TI : -TI) : 0, uB = last && mB ? (mB === 'uit' ? TU : -TU) : 0;
+        b.bekleding({ naam: hoek ? 'Daktrim hoekstuk' : 'Daktrim', poly: [Q(sa + iA, TI, za), Q(sb + iB, TI, zb), Q(sb + uB, TU, zb), Q(sa + uA, TU, za)], n: [0, 0, 1], as: dir, t: 20, kleur: hoek ? '#a7abb0' : '#b9bdc1', kg: 0.4 });
       }
     };
     for (let k = 0; k < nV; k++) {
       const a = omtrek[k], c = omtrek[(k + 1) % nV];
       const len = Math.hypot(c[0] - a[0], c[1] - a[1]), dir = [(c[0] - a[0]) / len, (c[1] - a[1]) / len], out = [dir[1], -dir[0]];
-      const langsX = Math.abs(dir[0]) > 0.5;
       if (vexOp[k]) nHoekUit++; else nHoekIn++;
+      const f = fOp((a[0] + c[0]) / 2 - out[0] * 5, (a[1] + c[1]) / 2 - out[1] * 5);
       const bA = Math.min(BEEN, len / 2), bC = Math.min(BEEN, len / 2);
       // hoekbenen: langs x tot de buitenhoek doortrekken (over de rand van het boeideel)
-      trimStuk(a, dir, out, 0, bA - VOEG / 2, true, langsX && vexOp[k] ? 55 : 0, 0);
-      trimStuk(a, dir, out, len - bC + VOEG / 2, len, true, 0, langsX && vexOp[(k + 1) % nV] ? 55 : 0);
+      trimStuk(a, dir, out, f, 0, bA - VOEG / 2, true, vexOp[k] ? 'uit' : 'in', null);
+      trimStuk(a, dir, out, f, len - bC + VOEG / 2, len, true, null, vexOp[(k + 1) % nV] ? 'uit' : 'in');
       const mid = len - bA - bC;
       let lengtes = [];
       if (mid > 1) {
@@ -457,7 +472,7 @@ export const overkapping = {
       }
       let s2 = bA;
       for (const l of lengtes) {
-        trimStuk(a, dir, out, s2 + VOEG / 2, s2 + l - VOEG / 2, false);
+        trimStuk(a, dir, out, f, s2 + VOEG / 2, s2 + l - VOEG / 2, false);
         s2 += l;
         if (Math.abs(l - TRIM) < 0.5) nVol++; else tussen.push(l);
       }
@@ -466,7 +481,7 @@ export const overkapping = {
     const staven = [];
     for (const t of [...tussen].sort((x, y) => y - x)) { const st = staven.find((r2) => r2 >= t + 5); if (st !== undefined) staven[staven.indexOf(st)] -= t + 5; else staven.push(TRIM - t - 5); }
     b.artikel('daktrim', nVol + staven.length, `${nVol} hele lengtes${tussen.length ? ` + ${tussen.length} tussenstuk${tussen.length > 1 ? 'ken' : ''} op maat (${tussen.map((t) => Math.round(t)).join(', ')} mm) uit ${staven.length} lengte${staven.length > 1 ? 's' : ''}` : ''}`);
-    b.artikel('daktrimhoek', nHoekUit + nHoekIn, `${nHoekUit} uitwendig${nHoekIn ? `, ${nHoekIn} inwendig` : ''} (benen ${BEEN} mm)`);
+    b.artikel('daktrimhoek', nHoekUit + nHoekIn, `kant-en-klaar L-stuk, niet zagen: ${nHoekUit} uitwendig${nHoekIn ? `, ${nHoekIn} inwendig` : ''} (benen ± ${BEEN} mm)`);
     b.artikel('daktrimkoppel', nKoppel, 'één per naad tussen hoekstukken, hele lengtes en tussenstukken');
     const laag = W ? 2 : 1;
     b.artikel('stadsuitloop', laag, `${laag === 1 ? 'aan de lage (achter)kant' : 'aan de lage kant van hoofddak én vleugel'}, naar een regenpijp`);
@@ -526,8 +541,8 @@ export const overkapping = {
     const Avr = W ? assen(b, { o: [W.xb, 0, 0], u: [0, 1, 0], v: [-1, 0, 0] }) : null;
     if (W) {
       if (p.wandVleugelVoor === 'dicht') zetWand('Voorwand L-deel', Avv, lijnPanelen(wingX));
-      if (p.wandVleugelLinks === 'dicht') zetWand('Zijwand L-deel links', Avl, lijnPanelen(wingY));
-      if (p.wandVleugelRechts === 'dicht') zetWand('Zijwand L-deel rechts', Avr, lijnPanelen(wingY));
+      if (p.wandVleugelLinks === 'dicht') zetWand('Zijwand L-deel links', Avl, lijnPanelen(wingYzijde(W.xa)));
+      if (p.wandVleugelRechts === 'dicht') zetWand('Zijwand L-deel rechts', Avr, lijnPanelen(wingYzijde(W.xb - P)));
     }
     {
       const kanten = W ? [p.wandAchter, p.wandLinks, p.wandRechts, p.wandVleugelVoor, p.wandVleugelLinks, p.wandVleugelRechts, ...(W.xa > 1 && W.xb < L - 1 ? [p.wandVoor] : [])] : [p.wandVoor, p.wandAchter, p.wandLinks, p.wandRechts];
@@ -617,7 +632,7 @@ export const overkapping = {
         if (!deurStijl) b.schroef({ paar: true, pos: A.p(s + 22.5, 74.5, 0), dir: A.d(0, 0, 1), door: 45, ontvang: 2000, inslag: 60, type: 'konstruktionsskruv6', label: 'onderregel–stijl' });
         b.schroef({ paar: true, pos: A.p(s + 22.5, 74.5, hP), dir: A.d(0, 0, -1), door: 45, ontvang: 2000, inslag: 60, type: 'konstruktionsskruv6', label: 'bovenregel–stijl' });
         // stijlen tegen een staander: in de staander schroeven
-        for (const [rand, d] of [[u0, -1], [u1 - 45, 1]]) if (Math.abs(s - rand) < 0.5) for (const z of [300, hP / 2, hP - 300]) b.schroef({ paar: true, pos: A.p(d < 0 ? s + 45 : s, 74.5, z), dir: A.d(d, 0, 0), door: 45, ontvang: P, inslag: 70, type: 'konstruktionsskruv6', label: 'stijl–staander' });
+        for (const [rand, d] of [[u0, -1], [u1 - 45, 1]]) if (Math.abs(s - rand) < 0.5) for (const z of [300, hP / 2, hP - 300]) for (const dz of [0, 40]) b.schroef({ pos: A.p(d < 0 ? s + 45 : s, 52, z + dz), dir: A.d(d, 0, 0), door: 45, ontvang: P, inslag: 70, type: 'konstruktionsskruv6', label: 'stijl–staander' });
         if (deurStijl) for (const [a, c] of onder) { const e = Math.abs(c - s) < 0.5 ? c : Math.abs(a - (s + 45)) < 0.5 ? a : null; if (e !== null) b.schroef({ paar: true, pos: A.p(e === c ? s + 45 : s, 74.5, 22.5), dir: A.d(e === c ? -1 : 1, 0, 0), door: 45, ontvang: 300, inslag: 60, type: 'konstruktionsskruv6', label: 'deurstijl–onderregel' }); }
       }
       if (opening) {
@@ -684,7 +699,9 @@ export const overkapping = {
           }
           // scharnieren op elke deurregel, greep en sluiting aan de slotkant
           const xe = scharnierLinks ? ua : ub, sg = scharnierLinks ? 1 : -1;
-          for (const [a, c] of regels) b.beslag({ id: 'tgangjarn', pos: A.p(xe + sg * 100, 12, (a + c) / 2), n: A.d(0, -1, 0), as: A.d(1, 0, 0), draaias: [0, 0, 1], pen: A.p(xe, 12, (a + c) / 2), maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'op de drie deurregels, kort blad op de deurstijl van de wand' });
+          // paumelles (lift-off scharnieren) op de kant: blad op de kopse kant van deurstijl + rabat, tegenblad op de
+          // deurstijl van de wand – beide vlak hout; draaias op de buitenkant, zodat de deur naar buiten vrij opendraait
+          for (const [a, c] of regels) b.beslag({ id: 'dorrgangjarn', pos: A.p(xe, 37, (a + c) / 2), n: A.d(-sg, 0, 0), as: A.d(0, 0, 1), draaias: [0, 0, 1], pen: A.p(xe, 12, (a + c) / 2), maat: [100, 50, 3], label: 'paumelle (deurscharnier)', toelichting: 'op de kant van de deur, ter hoogte van de deurregels; tegenblad op de deurstijl van de wand' });
           b.beslag({ id: 'dorrgrepp', pos: A.p(scharnierLinks ? ub - 70 : ua + 70, rabatT(1000), 1000), n: A.d(0, -1, 0), as: A.d(0, 0, 1), maat: [150, 25, 4], label: 'deurgreep' });
           if (slot) b.beslag({ id: 'overfallshake', pos: A.p(scharnierLinks ? ub : ua, rabatT(1150), 1150), n: A.d(0, -1, 0), as: A.d(1, 0, 0), maat: [180, 40, 4], label: 'overvalsluiting', toelichting: 'met hangslot' });
           else for (const z of [z0 + 120, z1 - 120]) b.beslag({ id: 'skjutregel', pos: A.p(ub - 40, 82, z), n: A.d(0, 1, 0), as: A.d(0, 0, 1), maat: [100, 30, 3], label: 'schuifgrendel', toelichting: 'vaste deur boven en onder vastzetten' });
@@ -713,10 +730,12 @@ export const overkapping = {
           const nrm = langs === 'x' ? [0, 1, 0] : [1, 0, 0];
           b.deel({ naam: 'Korbeel', doorsnede: KORBEEL, poly, n: nrm, as: norm(langs === 'x' ? [kant, 0, 1] : [0, kant, 1]), lengte: r * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'haaks op staander en ringbalk afgezaagd (45°), onderkant afgeschuind' });
           const mid = vlak + 25;
-          const posP = langs === 'x' ? [face - kant * P, mid, zt2 - r + h45 / 2] : [mid, face - kant * P, zt2 - r + h45 / 2];
-          b.schroef({ paar: true, pos: posP, dir: langs === 'x' ? [kant, 0, 0] : [0, kant, 0], door: P, ontvang: 100, inslag: 45, type: 'konstruktionsskruv6', label: 'staander–korbeel' });
-          const uTop = face + kant * (r - h45 / 2);
-          b.schroef({ paar: true, pos: langs === 'x' ? [uTop, mid, zR] : [mid, uTop, zR], dir: [0, 0, -1], door: RBH, ontvang: 100, inslag: 80, type: 'konstruktionsskruv8', label: 'ringbalk–korbeel' });
+          // door de korbeel heen (haaks op paal en balk), niet in de kopse kant: twee schroeven per eind
+          const Pk = (dd, z, dy) => (langs === 'x' ? [face + kant * dd, mid + dy, z] : [mid + dy, face + kant * dd, z]);
+          for (const dy of [-12, 12]) {
+            b.schroef({ pos: Pk(45, zt2 - r + 45, dy), dir: langs === 'x' ? [-kant, 0, 0] : [0, -kant, 0], door: 45, ontvang: P, inslag: 70, type: 'konstruktionsskruv5', label: 'korbeel–staander (door de korbeel)' });
+            b.schroef({ pos: Pk(r - 45, zt2 - 45, dy), dir: [0, 0, 1], door: 45, ontvang: RBH, inslag: 80, type: 'konstruktionsskruv6', label: 'korbeel–ringbalk (door de korbeel)' });
+          }
         }
       }
     };
@@ -726,8 +745,8 @@ export const overkapping = {
     korbeelLijn({ langs: 'y', vlak: L - 60, posities: [0, D - P], lijnA: Arechts });
     if (W) {
       korbeelLijn({ langs: 'x', vlak: -W.L2 + 10, posities: wingX, lijnA: Avv });
-      korbeelLijn({ langs: 'y', vlak: W.xa + 10, posities: wingY, lijnA: Avl });
-      korbeelLijn({ langs: 'y', vlak: W.xb - 60, posities: wingY, lijnA: Avr });
+      korbeelLijn({ langs: 'y', vlak: W.xa + 10, posities: wingYzijde(W.xa), lijnA: Avl });
+      korbeelLijn({ langs: 'y', vlak: W.xb - 60, posities: wingYzijde(W.xb - P), lijnA: Avr });
     }
 
     // ================= sterkte =================

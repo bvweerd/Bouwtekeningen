@@ -2,9 +2,10 @@
 //   node tools/handleiding.mjs stapelbed ["param=waarde&…"]
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { zoek, draai, ROOT } from './lib.mjs';
-const { maakHandleiding, maakStappen } = await import(path.join(ROOT, 'configurator/js/handleiding.js'));
+const { maakHandleiding, maakStappen } = await import(pathToFileURL(path.join(ROOT, 'configurator/js/handleiding.js')).href);
 const { chromium } = createRequire(import.meta.url)('playwright');
 const [id, q = ''] = process.argv.slice(2);
 const o = zoek(id), p = Object.fromEntries(new URLSearchParams(q));

@@ -204,6 +204,9 @@ groepen:
       - {maat: 45x70,   zekerheid: middel, type: regelwerk / deurhout, prijs_per_m: 34}
       - {maat: 45x95,   zekerheid: middel, type: regelwerk, prijs_per_m: 44}
       - {maat: 45x145,  zekerheid: middel, type: kasspant / regelwerk, prijs_per_m: 66}
+      - {maat: 45x170,  zekerheid: middel, type: spant, prijs_per_m: 78}
+      - {maat: 45x195,  zekerheid: middel, type: spant, prijs_per_m: 89}
+      - {maat: 22x45,   zekerheid: middel, type: klemlat / afdeklat, prijs_per_m: 14}
       - {maat: 25x195,  zekerheid: middel, type: Zweeds rabat 25/11 × 195 (werkende breedte 175), prijs_per_m: 62}
       - {maat: 25x250,  zekerheid: middel, type: boeideel / vogelschot, prijs_per_m: 82}
       - {maat: 25x300,  zekerheid: middel, type: boeideel, prijs_per_m: 99}

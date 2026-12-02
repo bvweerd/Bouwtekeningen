@@ -2,9 +2,10 @@
 // Rendert alle bladen in de browser en meet elk element (tekst, vlak, lijn).
 //   node tools/handleidingcheck.mjs [id …]
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
 import { ontwerpen, zoek, draai, ROOT } from './lib.mjs';
-const { maakHandleiding } = await import(path.join(ROOT, 'configurator/js/handleiding.js'));
+const { maakHandleiding } = await import(pathToFileURL(path.join(ROOT, 'configurator/js/handleiding.js')).href);
 const { chromium } = createRequire(import.meta.url)('playwright');
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ontwerpen.map((o) => o.id);
 const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 794, height: 1123 } });
