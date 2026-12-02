@@ -1,6 +1,7 @@
 // Groep 2: C-bijzettafel, wandklaptafel (balkon), palletbank, containerberging,
 // afkortzaagtafel.
 import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { rad, norm } from '../model.js';
 
 const plankjes = (a0, a1, w, g) => {
@@ -97,7 +98,7 @@ export const wandklaptafel = { // #18
 export const palletbank = { // #14
   id: 'palletbank', naam: 'Palletbank (pallet-stijl)', sv: 'Pallsoffa', categorie: 'Tuin & terras', buiten: true, zitten: true,
   beschrijving: 'Loungebank in pallet-stijl, maar van nieuw geschaafd hout: gestapelde "pallets" als zitting en een staande pallet als rug. Met kussens erop.',
-  parameters: [getal('lengte', 'Lengte', 1000, 2000, 1200), getal('diepte', 'Diepte zitting', 600, 900, 800), { id: 'lagen', label: 'Lagen (zithoogte)', groep: 'Afmetingen', type: 'getal', min: 1, max: 3, stap: 1, standaard: 2, hint: '± 140 mm per laag, + kussen' }, { id: 'rug', label: 'Rugleuning', groep: 'Afmetingen', type: 'vink', standaard: true }, matParam, bevParam, afw('traolja')],
+  parameters: [getal('lengte', 'Lengte', 1000, 2000, 1200), getal('diepte', 'Diepte zitting', 600, 900, 800), kussenParameter(), { id: 'lagen', label: 'Lagen (zithoogte)', groep: 'Afmetingen', type: 'getal', min: 1, max: 3, stap: 1, standaard: 2, hint: '± 140 mm per laag, + kussen' }, { id: 'rug', label: 'Rugleuning', groep: 'Afmetingen', type: 'vink', standaard: true }, matParam, bevParam, afw('traolja')],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
     const L = p.lengte, D = p.diepte, X = L / 2, ld = '22x95', reg = '45x95';
@@ -131,6 +132,8 @@ export const palletbank = { // #14
       b.melding('info', `Rug ${Hr - Hs} mm boven de dekplanken; met een zitkussen van 10 cm en een rugkussen zit het als een loungebank.`);
       b.buiging({ naam: 'Rugplank (achterover leunen)', L: (L - 45) / (ns - 1), t: 22, w: 95, n: 2, P: 400 });
     }
+    if (p.kussens && p.kussens !== 'geen') kussenRij(b, { merk: p.kussens, lengte: L, diepte: D - (p.rug ? 140 : 0), as: [1, 0, 0],
+      zit: (u, v) => [-X + u, -D / 2 + v, Hs], ...(p.rug ? { nRug: [0, -1, 0], rug: (u, s2) => [-X + u, D / 2, Hs + s2] } : {}) });
     b.buiging({ naam: 'Dekplank (1 persoon)', L: (L - 45) / (ns - 1), t: 22, w: 95, n: 3, P: 1000 });
     b.maat('voor', [-X, 0, 0], [X, 0, 0], 'h', 'onder', 0);
     b.maat('voor', [-X, 0, 0], [-X, 0, Hs], 'v', 'links', 0);

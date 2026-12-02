@@ -1,6 +1,7 @@
 // Schommelbank: vrijstaand A-frame met bovenbalk, en een hangende bank met
 // rugleuning aan kettingen (oogbouten + karabijnhaken).
 import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
 
@@ -17,6 +18,7 @@ export default {
   marktprijs: { omschrijving: 'Hammock Pelle utan tak (Baltic Garden)', prijs: 4829, bron: 'Byggmax 2026-11-30' },
   beschrijving: 'Vrijstaand A-frame van palen 95×95 met middenstijl, korbelen en een dubbele bovenbalk; de bank met rug- en armleuningen hangt aan kettingen die aan het zitframe vastzitten en door de armleuningen lopen. Voor 2–3 personen.',
   parameters: [
+    kussenParameter(),
     { id: 'banklengte', label: 'Lengte bank', groep: 'Bank', type: 'getal', eenheid: 'mm', min: 1000, max: 1800, stap: 50, standaard: 1400 },
     { id: 'zitdiepte', label: 'Zitdiepte', groep: 'Bank', type: 'getal', eenheid: 'mm', min: 400, max: 600, stap: 10, standaard: 480 },
     { id: 'zithoogte', label: 'Zithoogte (hangend)', groep: 'Bank', type: 'getal', eenheid: 'mm', min: 380, max: 520, stap: 10, standaard: 450 },
@@ -159,6 +161,9 @@ export default {
         b.schroef({ vanAchter: true, pos: [s * (X - 67.5), voorvlak(Hs) + sm * dR[1] + nV[1] * tz, Hs + sm * dR[2] + nV[2] * tz], dir: [0, -nV[1], -nV[2]], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'rugplank–rugsteun' });
       }
     }
+    if (p.kussens && p.kussens !== 'geen') kussenRij(b, { merk: p.kussens, lengte: 2 * xi, diepte: voorvlak(Hs) - tz - yV - 140, as: [1, 0, 0],
+      zit: (u, v) => [-xi + u, yV + v, Hs], nRug: nV,
+      rug: (u, s2) => [-xi + u, voorvlak(Hs) + s2 * dR[1] + nV[1] * tz, Hs + s2 * dR[2] + nV[2] * tz] });
 
     b.eind();
     // ================= ophanging =================

@@ -32,7 +32,8 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       (`node tools/galerij.mjs` maakt de beelden opnieuw).
 - [x] **Combi's met standaardkussens** (tuinbank, loungebank, loungestoel): optie "Kussens: IKEA
       FRÖSÖN/DUVHOLMEN" (zit 62 × 62, rug 62 × 44 cm) – lengte en zitdiepte worden afgestemd, kussens in 3D
-      en in de inkooplijst. Nog te doen: hoek-loungebank, palletbank, schommelbank; tweede merk (Jysk).
+      en in de inkooplijst. Ook op hoek-loungebank, palletbank en schommelbank (bouwsteen `kussens.js`).
+      Nog te doen: een tweede merk (bv. Jysk) zodra de maten betrouwbaar online te vinden zijn.
 - [x] **Zelfstaand skirek** (`skistandaard`): eindframes met korbelen in beide
       richtingen, ligger met uitsparingen/pennen voor ski's en stokken, optioneel dakje.
 - [x] **Geschat totaalgewicht** in de inkooplijst (staat ook in de info en de galerij).

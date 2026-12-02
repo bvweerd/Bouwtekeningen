@@ -13,6 +13,7 @@ import { parseMaat } from '../catalogus.js';
 import { binnen } from '../controle.js';
 import { norm } from '../model.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { verdeelPlanken } from './verdeel.js';
 
 const MAT = {
@@ -28,6 +29,7 @@ export const hoekloungebank = {
   buiten: true,
   beschrijving: 'Hoekbank in L-vorm in steigerhout-stijl: armleuningkasten over de volle diepte, schuine rugleuning voor een rechte achterwand, dichte voorkant. In de hoek een zitvlak, een lage kussenopslag of een opslagkubus tot bovenaan de rug; optioneel kussenopslag onder de zitting. Alle planken van binnenuit geschroefd.',
   parameters: [
+    kussenParameter(),
     getal('lengteA', 'Lengte lange kant', 1800, 3600, 2700, { hint: 'buitenmaat, inclusief hoek en armleuning' }),
     getal('lengteB', 'Lengte korte kant', 1500, 3200, 2200, { hint: 'buitenmaat, inclusief hoek en armleuning' }),
     getal('diepte', 'Diepte (incl. rugwand)', 750, 1000, 880, { hint: 'zitdiepte = diepte − rugwand' }),
@@ -475,6 +477,11 @@ export const hoekloungebank = {
     const zd = Math.round(D - vS);
     b.infoRegel('Buitenmaat', `${La} × ${Lb} mm, diepte ${D}, rug ${Hr} mm`);
     b.infoRegel('Zitting', `${Hz} mm hout (+ kussen ± 100 mm), zitdiepte ${zd} mm, rugleuning ${p.rughoek ?? 12}° schuin`);
+    if (p.kussens && p.kussens !== 'geen') for (const [sw, ua, ub] of [[false, kubus ? D : vS, eindZ(La)], [true, D, eindZ(Lb)]]) {
+      kussenRij(b, { merk: p.kussens, lengte: ub - ua, diepte: D - vF(Hz + 100) - 5, as: P(sw, 1, 0, 0), label: sw ? 'korte kant' : 'lange kant',
+        zit: (u, v) => P(sw, ua + u, D - v, Hz), nRug: P(sw, 0, cA, sA),
+        rug: (u, s2) => { const z = Hz + s2 * cA; return P(sw, ua + u, vF(z), z); } });
+    }
     b.infoRegel('Kussens', `zit lange kant ${Math.round(eindZ(La) - (kubus ? D : vS))} × ${zd}, korte kant ${Math.round(eindZ(Lb) - D)} × ${zd} mm; rugkussens ± ${Math.round((hTop - Hz) / cA)} mm hoog`);
     if (nDeksels) b.infoRegel('Kussenopslag', `${nDeksels} deksel(s) met greepgat; bodem van latten met spleten (water loopt weg)`);
     b.melding('info', 'Zet de bank op tegels of rubberen doppen. Alle planken worden van binnenuit door hoekbalkjes, palen en regels geschroefd: aan de buitenkant geen schroefkoppen. Kussens bij regen binnen of in de opslag.');
