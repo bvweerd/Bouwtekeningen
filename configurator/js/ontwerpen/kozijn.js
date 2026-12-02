@@ -250,9 +250,20 @@ function deurOntwerp({ id, naam, sv, buiten }) {
       const sk = p.draairichting === 'rechts' ? 1 : -1;
       // scharnieren op de scharnierkant van het blad (in de kier met de karm): 200 mm van boven en onder + midden
       for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + dikte / 2, z], draaias: [0, 0, 1], groep: 'deur', n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
-      const zk = (zMid[0] + zMid[1]) / 2, xk = -sk * (x1 - 60);
-      b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: dikte, label: 'gat Ø20 voor de krukstift (låshus inkrozen)' });
-      b.beslag({ id: buiten ? 'ytterlas' : 'innerlas', pos: [xk + sk * 12, -D / 2, zk], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 8], label: 'slot + kruk (langschild)', toelichting: 'slot en kruk op ± 1000 mm' });
+      // slot: insteekslot (låshus/låskista) als cassette in de slotkant van het blad, doornde 50 mm
+      const zk = (zMid[0] + zMid[1]) / 2, xe = -sk * x1, xk = -sk * (x1 - 50), ym = -D / 2 + dikte / 2;
+      const lot = buiten ? 'ytterlas' : 'innerlas', zc = zk - 45;   // cassette 180 hoog: 45 boven de kruk, 135 eronder
+      b.gat({ pos: [xe, ym, zc], dir: [sk, 0, 0], d: 16, L: 82, label: 'slotkast 180 × 16, 82 diep: rij gaten Ø16 boren en uitsteken; voorplaat 235 × 24 × 3 inlaten' });
+      b.beslag({ id: lot, aantal: 0, vorm: false, pos: [xe + sk * 3, ym, zc], n: [sk, 0, 0], as: [0, 0, 1], maat: [180, 16, 77], kleur: '#8a8a8a', label: 'slotkast 180 × 16, 82 diep (cassette)', toelichting: 'låshus in de slotkast' });
+      b.beslag({ id: lot, aantal: 0, vorm: false, pos: [xe + sk * 3, ym, zc], n: [-sk, 0, 0], as: [0, 0, 1], maat: [235, 24, 3], kleur: '#b8b8b8', label: 'voorplaat slot 235 × 24, 3 mm inlaten', toelichting: 'voorplaat 3 mm ingelaten' });
+      b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: dikte, label: 'gat Ø20 voor de krukstift (door de slotkast)' });
+      if (buiten) b.gat({ pos: [xk, -D / 2, zk - 72], dir: [0, 1, 0], d: 22, L: dikte, label: 'gat voor de profielcilinder (Ø22 + sleuf), hart 72 onder de kruk' });
+      b.beslag({ id: lot, pos: [xk + sk * 8, -D / 2, zk - 24], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 8], label: 'kruk + langschild', toelichting: buiten ? 'låskista + cilinder + kruk, kruk op ± 1000 mm' : 'låshus + kruk, kruk op ± 1000 mm' });
+      b.beslag({ id: lot, pos: [xk + sk * 8, -D / 2 + dikte, zk - 24], n: [0, 1, 0], as: [0, 0, 1], maat: [200, 45, 8], aantal: 0, label: 'kruk + langschild (andere kant)', toelichting: 'kruk aan beide kanten' });
+      // sluitplaat in de karm, met uitsparing voor de schoot (en het nachtslot bij de buitendeur)
+      b.beslag({ id: lot, aantal: 0, vorm: false, pos: [-sk * (xi + 2), ym, zc], n: [sk, 0, 0], as: [0, 0, 1], maat: [200, 24, 2], kleur: '#b8b8b8', label: 'sluitplaat', toelichting: 'sluitplaat 2 mm ingelaten in de karm' });
+      b.gat({ pos: [-sk * xi, ym, zk], dir: [-sk, 0, 0], d: 20, L: 15, label: 'karm: uitsparing voor de schoot achter de sluitplaat' });
+      if (buiten) b.gat({ pos: [-sk * xi, ym, zk - 72], dir: [-sk, 0, 0], d: 20, L: 25, label: 'karm: gat voor het nachtslot' });
       if (buiten) {
         // regenlat onderaan de buitenkant van het blad, tochtstrip rondom in de stoplat
         b.blok({ naam: 'Regenlat', doorsnede: '21x43', groepen: ['planhyvlat'], min: [x0 + 20, -D / 2 - 21, z0 + 8], max: [x1 - 20, -D / 2, z0 + 51], afschuin: { richting: [0, -1, 1], maat: 12 }, opmerking: 'bovenkant schuin afgeschaafd, onderkant waterhol' });
@@ -273,7 +284,7 @@ function deurOntwerp({ id, naam, sv, buiten }) {
       b.stap('Zaag de karmdelen en het deurblad (zaaglijst). Boor de deuvelgaten met een deuvelmal; lijm en klem het deurblad, controleer haaksheid (diagonalen).');
       b.stap('Vullingen: verlijm de planken tot een paneel, schuur, en zet ze zwevend tussen de latten (latten lijmen en nagelen aan stijlen/regels, niet aan het paneel).');
       b.stap(`Karm: lijm en schroef de dorpel${buiten ? 's' : ''} tussen de stijlen. Zet het kozijn in de opening, stel waterpas en te lood met wiggen (5 mm rondom) en zet vast met karmskruv achter de stoplat.`);
-      b.stap('Hang het blad aan 3 scharnieren (2 mm speling rondom, 10 mm onder' + (buiten ? ' – boven de tröskel 5 mm' : '') + '). Frees het slot in en monteer de kruk.');
+      b.stap('Hang het blad aan 3 scharnieren (2 mm speling rondom, 10 mm onder' + (buiten ? ' – boven de tröskel 5 mm' : '') + '). Slotkast: zet de cassette af op de slotkant (hart kruk op ± 1000 mm), boor een rij gaten Ø16, 82 diep, en steek de kast schoon uit; laat de voorplaat 3 mm in. Boor het krukgat Ø20' + (buiten ? ' en het cilindergat 72 mm eronder' : '') + ' dwars door het blad. Zet de sluitplaat in de karm op dezelfde hoogte, met een uitsparing voor de schoot' + (buiten ? ' en het nachtslot' : '') + '.');
       b.stap('Lijm en nagel de stoplatten tegen het gesloten blad' + (buiten ? ', leg de tochtstrip in' : '') + '. Werk af met foderlijsten (verstek) aan beide kanten.');
     },
   };

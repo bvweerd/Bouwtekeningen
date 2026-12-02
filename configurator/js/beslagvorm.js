@@ -52,7 +52,7 @@ export function beslagVorm(b, e) {
       cilinder(b, 'kruk hals', z, n, 8, 45, DONKER);
       const richting = norm(cross(as, n));
       cilinder(b, 'kruk', add(add(z, mul(n, 45)), mul(richting, -10)), richting, 8, 120, DONKER);
-      if (id === 'ytterlas') cilinder(b, 'cilinderslot', add(top, mul(as, -l * 0.25)), n, 11, 6, '#b08d3c');
+      if (id === 'ytterlas') cilinder(b, 'cilinderslot', add(top, mul(as, -l * 0.24)), n, 11, 6, '#b08d3c');
       break;
     }
     case 'spanjolett': {

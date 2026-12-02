@@ -395,7 +395,7 @@ export class Bouwer {
    *   pos: midden van het contactvlak · n: normaal van dat vlak, naar buiten (het beslag ligt aan die kant)
    *   as: lengterichting van het beslag · maat: [lengte, breedte, dikte] in mm
    */
-  beslag({ id, pos, n, as, maat = [60, 30, 3], label = '', kleur = '#3b3b3b', aantal = 1, toelichting, draaias = null, groep = null, pen = null }) {
+  beslag({ id, pos, n, as, maat = [60, 30, 3], label = '', kleur = '#3b3b3b', aantal = 1, toelichting, draaias = null, groep = null, pen = null, vorm = true }) {
     this.artikel(id, aantal, toelichting ?? label, { metPlaats: true });
     const N = norm(n), A = norm(as), B = cross(N, A), [l, w, t] = maat;
     const hoek = (a, c) => add(pos, add(mul(A, a * l / 2), mul(B, c * w / 2)));
@@ -405,7 +405,7 @@ export class Bouwer {
     const sch = SCHARNIEREN.has(id);
     const grp = groep ?? (this._sam?.length ? `sam${this._sam[this._sam.length - 1].start}` : toelichting ?? label);
     (this.beslagen ??= []).push({ id, pos, n: N, as: A, maat, label: d.beslag.label, deel: d, ...(sch ? { draaias: norm(draaias ?? as), groep: grp, pen: pen ?? pos } : {}) });
-    beslagVorm(this, { id, pos, n: N, as: A, maat, draaias: sch ? norm(draaias ?? as) : null, pen: pen ?? null });
+    if (vorm) beslagVorm(this, { id, pos, n: N, as: A, maat, draaias: sch ? norm(draaias ?? as) : null, pen: pen ?? null });
     return d;
   }
 

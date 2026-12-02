@@ -104,6 +104,11 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   dan een opvulklos eronder van dezelfde dikte (berghokdeur-les).
 - [auto] **Wat open moet, kun je vastpakken**: elke deur, deksel, klep, la of draaiend raam heeft een greep,
   kruk, knop, sluiting of een handgat (greepgat 2× Ø30, ertussen uitzagen) – controle regel 9 (handvat-les).
+- **Een deur met slot krijgt een slotkast**: insteekslot (låshus/låskista) als cassette in de slotkant
+  van het blad (kast 180 × 16, ± 80 diep, doornde 50 mm; voorplaat ingelaten), krukgat Ø20 dwars door het
+  blad, bij buitendeuren een cilindergat 72 mm onder de kruk, en een sluitplaat in de karm met uitsparing
+  voor schoot/nachtslot. De slotstijl (of slotklos) is breed genoeg voor de kast (slot-les). Schuren en
+  bergingen zonder kozijnslot: overval + hangslot of grendel.
 - **Thuis te maken**: alleen materialen en technieken die een doe-het-zelver in een Zweedse bouwmarkt
   kan kopen en met gewoon gereedschap kan verwerken – geen fabrieksvullingen (honingraat), geen frees-
   of persmallen. Vlakke deur: raamwerk + ribben om de ≤ 200 mm onder het hardboard (vlakke-deur-les).
