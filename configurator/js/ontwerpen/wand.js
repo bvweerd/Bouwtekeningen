@@ -80,17 +80,19 @@ function maakWandrek(preset) {
       if (n > 1 && (H - t) / (n - 1) < 90) { b.melding('fout', 'Te veel planken voor deze hoogte.'); b.afgebroken = true; return; }
       for (const z of zs) {
         b.blok({ naam: 'Legplank', doorsnede: p.diepte, min: [-B / 2 + t, -D, z], max: [B / 2 - t, 0, z + t] });
-        for (const sx of [1, -1]) for (const f of [0.3, 0.7]) b.schroef({ pos: [sx * B / 2, -D * f, z + t / 2], dir: [-sx, 0, 0], door: t, ontvang: B / 2, inslag: 25, type: 'traskruv', label: 'zijkant–legplank (+ lijm)' });
+        for (const sx of [1, -1]) for (const f of [0.3, 0.7]) b.gat({ pos: [sx * (B / 2 - 4), -D * f, z + t / 2], dir: [-sx, 0, 0], d: 6, L: t - 4 + 25, label: 'blinde deuvel Ø6 + lijm (zijkant–legplank)' });
         b.lijm += 2;
         if (p.rand && z < H - t - 40) {
           b.blok({ naam: 'Randje', doorsnede: '15x27', min: [-B / 2 + t, -D, z + t], max: [B / 2 - t, -D + 15, z + t + 27] });
-          for (const sx of [1, -1]) b.schroef({ pos: [sx * B / 2, -D + 7.5, z + t + 13.5], dir: [-sx, 0, 0], door: t, ontvang: B / 2, inslag: 20, type: 'traskruv', label: 'zijkant–randje' });
+          for (const sx of [1, -1]) b.gat({ pos: [sx * (B / 2 - 4), -D + 7.5, z + t + 13.5], dir: [-sx, 0, 0], d: 6, L: t - 4 + 20, label: 'blinde deuvel Ø6 + lijm (zijkant–randje)' });
+          b.lijm += 2;
         }
       }
       // ophanglat achter, onder de bovenste plank
       const zl = H - t - 43;
       b.blok({ naam: 'Ophanglat', doorsnede: '21x43', min: [-B / 2 + t, -21, zl], max: [B / 2 - t, 0, zl + 43] });
-      for (const sx of [1, -1]) b.schroef({ paar: true, pos: [sx * B / 2, -10.5, zl + 21.5], dir: [-sx, 0, 0], door: t, ontvang: B / 2, inslag: 25, type: 'traskruv', label: 'zijkant–ophanglat' });
+      for (const sx of [1, -1]) for (const dz of [-10, 10]) b.gat({ pos: [sx * (B / 2 - 4), -10.5, zl + 21.5 + dz], dir: [-sx, 0, 0], d: 6, L: t - 4 + 25, label: 'blinde deuvel Ø6 + lijm (zijkant–ophanglat)' });
+      b.lijm += 2;
       b.buiging({ naam: 'Legplank (potjes/flessen 5 kg)', L: B - 2 * t, t, w: D, n: 1, P: 50 });
       if (preset.haken) {
         const nh = Math.max(3, Math.round(B / 120));

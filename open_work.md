@@ -18,7 +18,7 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       armen (rugleuning die over de zitting naar voren klapt en op de armleuningen van beide banken
       rust). Eerst de bouwsteen `scharnierPaneel(A, {as, hoek, …})` maken (ook bruikbaar voor de
       ligbed-rug en deksels), dan het ontwerp.
-- [ ] Bedframe: zijbalk–poot nog met schroeven van buitenaf → hoekklossen zoals bij het stapelbed.
+- [x] Bedframe van binnenuit geschroefd; `tools/zicht.mjs` (schroefkoppen op de buitenomtrek) staat op 0, met bewuste uitzonderingen (muurkant, pergola-bovenkant, werkplaats).
 - [ ] Code-review van de hele codebase.
 
 ## Nieuwe ideeën

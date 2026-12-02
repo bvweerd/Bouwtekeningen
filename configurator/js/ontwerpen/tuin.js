@@ -3,6 +3,7 @@ import { verdeelPlanken } from './verdeel.js';
 import { druiprand } from './dak.js';
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
+import { assen, hoekklos } from '../bouwstenen/basis.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
@@ -35,7 +36,8 @@ export const fietsenrek = { // #37
     for (const s of [1, -1]) {
       const x0 = s > 0 ? L / 2 - 45 : -L / 2;
       b.blok({ naam: 'Eindregel', doorsnede: rail, afschuin: { richting: [0, 0, 1], maat: 30 },  min: [x0, yF - 47.5, 0], max: [x0 + 45, yP1 + R, 95], opmerking: 'achterste hoek schuin of rond afwerken' });
-      for (const y of [yF, yB]) for (const dz of [-11, 11]) b.schroef({ pos: [s * L / 2, y, 22.5 + dz], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'eindregel–onderregel' });
+      // hoekklos naast elke onderregel, tegen de binnenkant van de eindregel (geen koppen aan de kopse kant)
+      for (const [y, e] of [[yF, 1], [yB, -1]]) hoekklos(assen(b), { van: [s * (L / 2 - 90), y + e * 47.5, 0], tot: [s * (L / 2 - 45), y + e * 92.5, 45], doelen: [{ dir: [s, 0, 0], dikte: 45, label: 'klos–eindregel' }, { dir: [0, -e, 0], dikte: 95, label: 'klos–onderregel' }] });
       // paal op de eindregel
       b.blok({ naam: 'Paal', doorsnede: rail, min: [x0, yP0, 95], max: [x0 + 45, yP1, H] });
       for (const dy of [-25, 25]) b.schroef({ pos: [x0 + 22.5, yB + dy, 0], dir: [0, 0, 1], door: 95, ontvang: H - 95, inslag: 70, type: 'konstruktionsskruv6', label: 'eindregel–paal (van onderaf)' });

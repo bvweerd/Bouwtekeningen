@@ -110,12 +110,12 @@ export const dienblad = { // #69
       for (const dy of [-35, 35]) b.gat({ pos: [s > 0 ? L / 2 : -L / 2, dy, 65], dir: [-s, 0, 0], d: 25, L: tk, label: 'greepgat (2× Ø25, ertussen uitzagen)' });
       const y0 = s > 0 ? W / 2 - tk : -W / 2;
       b.blok({ naam: 'Zijrand', doorsnede: '15x69', min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y0 + tk, 50], rip: 50, opmerking: 'gerept op 50 mm' });
-      for (const sy of [1, -1]) for (const dz of [-8, 8]) b.schroef({ pos: [s * L / 2, sy * (W / 2 - tk / 2), 25 + dz], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–zijrand (+ lijm)' });
+      for (const sy of [1, -1]) for (const dz of [-8, 8]) b.gat({ pos: [s * (L / 2 - 4), sy * (W / 2 - tk / 2), 25 + dz], dir: [-s, 0, 0], d: 6, L: tk - 4 + 18, label: 'blinde deuvel Ø6 + lijm (kopstuk–zijrand)' });
     }
     // bodem: latten 15×69 in de lengte, ingelijmd tussen de randen
     for (const [y0, y1] of plankjes(-W / 2 + tk, W / 2 - tk, 69, 0)) {
       b.blok({ naam: 'Bodemlat', doorsnede: '15x69', verlijmd: true, min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y1, 15], rip: rip(y1 - y0, 69), ripSneden: 1 });
-      for (const s of [1, -1]) b.schroef({ paar: true, pos: [s * L / 2, (y0 + y1) / 2, 7.5], dir: [-s, 0, 0], door: tk, ontvang: L / 2, inslag: 18, type: 'traskruv', label: 'kopstuk–bodem' });
+      for (const s of [1, -1]) b.gat({ pos: [s * (L / 2 - 4), (y0 + y1) / 2, 7.5], dir: [-s, 0, 0], d: 6, L: tk - 4 + 18, label: 'blinde deuvel Ø6 + lijm (kopstuk–bodem)' });
     }
     b.lijm += 6;
     b.maat('voor', [-L / 2, 0, 95], [L / 2, 0, 95], 'h', 'boven', 0);

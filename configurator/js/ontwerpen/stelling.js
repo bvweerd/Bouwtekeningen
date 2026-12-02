@@ -109,7 +109,8 @@ function bouwStelling(p, b, preset) {
   const zl = [zs[0] - wr - 5 - wr, H - 120].filter((z, i, a) => z >= 0 && (i === 0 || Math.abs(z - a[0]) > wr + 10 || a[0] < 0));
   for (const z of zl) {
     b.blok({ naam: 'Langsregel achter', doorsnede: regel, min: [-B / 2, D / 2, z], max: [B / 2, D / 2 + tr, z + wr] });
-    for (const x0 of frameX) b.schroef({ pos: [x0 + st / 2, D / 2 + tr, z + wr / 2], dir: [0, -1, 0], door: tr, ontvang: sw, type: 'konstruktionsskruv5', label: 'langsregel–staander' });
+    // van binnenuit door de achterste staander in de langsregel: geen schroefkoppen aan de achterkant
+    for (const x0 of frameX) b.schroef({ paar: true, pos: [x0 + st / 2, D / 2 - sw, z + wr / 2], dir: [0, 1, 0], door: sw, ontvang: tr, inslag: Math.max(12, tr - 6), type: 'konstruktionsskruv5', label: 'staander–langsregel (van binnenuit)' });
   }
   // sterkte
   const veld = (B - st) / nVelden;

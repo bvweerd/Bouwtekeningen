@@ -33,8 +33,8 @@ export default {
       for (const sy of [1, -1]) {
         const P = (dy, z) => [xb, sy * (y0s + dy), z];
         b.deel({ naam: 'Schoor voet', doorsnede: '21x69', poly: [P(0, R), P(0, R - h45), P(R - h45, 0), P(R, 0)], n: [1, 0, 0], as: norm([0, sy, -1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
-        b.schroef({ pos: [s * (B / 2 + 21), sy * (y0s + 12), R - h45 / 2 - 12], dir: [-s, 0, 0], door: 21, ontvang: st, inslag: 30, type: 'traskruv', label: 'schoor–staander' });
-        b.schroef({ pos: [s * (B / 2 + 21), sy * (y0s + R - wv / 2 - h45 / 2), wv / 2], dir: [-s, 0, 0], door: 21, ontvang: tv, inslag: 30, type: 'traskruv', label: 'schoor–voetbalk' });
+        b.schroef({ vanAchter: true, pos: [s * (B / 2 + 21), sy * (y0s + 12), R - h45 / 2 - 12], dir: [-s, 0, 0], door: 21, ontvang: st, type: 'traskruv', label: 'schoor–staander (van binnenuit)' });
+        b.schroef({ vanAchter: true, pos: [s * (B / 2 + 21), sy * (y0s + R - wv / 2 - h45 / 2), wv / 2], dir: [-s, 0, 0], door: 21, ontvang: tv, type: 'traskruv', label: 'schoor–voetbalk (van binnenuit)' });
       }
     }
     // roede: rondhout tussen de staanders, door een gat ø28 of met schroef vanaf buiten

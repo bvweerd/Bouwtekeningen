@@ -180,7 +180,7 @@ export const containerberging = { // #26
       for (const x0 of xf) b.schroef({ vanAchter: true, pos: [x0 + 22.5, ya + 22, (z0 + z1) / 2], dir: [0, -1, 0], door: 22, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'lat–paal' });
       for (const s of [1, -1]) {
         b.blok({ naam: 'Zijlat', doorsnede: lat, min: [s > 0 ? X : -X - 22, yv, z0], max: [s > 0 ? X + 22 : -X, ya + 22, z1], rip: rip(z1 - z0, 95), ripSneden: 1 });
-        for (const y of [yv + 35, ya - 35]) b.schroef({ paar: true, pos: [s * (X + 22), y, (z0 + z1) / 2], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 30, type: 'trallskruv', label: 'zijlat–paal' });
+        for (const y of [yv + 35, ya - 35]) b.schroef({ vanAchter: true, paar: true, pos: [s * (X + 22), y, (z0 + z1) / 2], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 16, type: 'trallskruv', label: 'zijlat–paal (van binnenuit)' });
       }
     }
     // per vak: deur (verticale latten op Z-klampen) en klepdeksel
