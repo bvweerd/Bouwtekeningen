@@ -5,7 +5,7 @@
 
 import { dot, sub, add, mul, binnen, binnenStrikt } from '../kern/geo.js';
 import { VIEWS, proj, tekenVolgorde, verborgen } from './aanzicht.js';
-import { geld } from '../valuta.js';
+import { geld, huidigeValuta } from '../valuta.js';
 import { isHout, alleVormen, inVolgorde } from '../kern/model.js';
 import { A3, f, nl, rnd, tekst, lijn as line, rechthoek as rect, ombreek as wrap, alsBladen, svgBlad, TOTAAL, uitvoerOpties } from './svg.js';
 
@@ -557,7 +557,7 @@ function bladZaagplan(res, blad, opties) {
   let t = tabel(tx, ty, [{ t: 'Artikel', w: 70 }, { t: 'Aantal', w: 22 }, { t: 'Prijs*', w: 20, r: true }], rows, { size: 2.2, rijH: 3.9 });
   out += t.svg; ty = t.y + 7;
   out += txt(tx, ty, 'KOSTENRAMING*', { size: 3, weight: 'bold' }); ty += 2;
-  t = tabel(tx, ty, [{ t: 'Post', w: 70 }, { t: '', w: 22 }, { t: 'SEK', w: 20, r: true }], [
+  t = tabel(tx, ty, [{ t: 'Post', w: 70 }, { t: '', w: 22 }, { t: (opties.valuta ?? huidigeValuta()).valuta === 'EUR' ? 'EUR' : 'SEK', w: 20, r: true }], [
     ['Hout en plaatmateriaal', '', kr(res.kosten.hout)],
     ['Bevestigingsmiddelen', '', kr(res.kosten.bevestiging)],
     ['Afwerking + schuurpapier', '', kr(res.kosten.afwerking)],
