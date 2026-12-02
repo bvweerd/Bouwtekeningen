@@ -540,8 +540,9 @@ export class Bouwer {
     this.beslag({ id, aantal: 0, pos: add(c, mul(A, bB / 2)), n: B, as: A, maat: [bB, breed, 3], label: `hoekijzer ${Math.max(bA, bB)}`, toelichting });
   }
 
-  /** Hoekijzers om het meubel aan de muur te zetten (muur aan kant +y of −y): op de bovenkant van een deel dat
-   *  tegen de muur staat. Het liggende blad ligt helemaal op het hout (nooit voor het deel uit): diep genoeg →
+  /** Hoekijzers om het meubel aan de muur te zetten (muur aan kant +y of −y), op een deel dat tegen de muur staat
+   *  (hoogste eerst). Liefst onzichtbaar: onder dat deel, het staande been tegen de muur in een vrije ruimte (geen
+   *  achterwand ertussen); anders op de bovenkant. Het liggende blad ligt helemaal op het hout: diep genoeg →
    *  hoekijzer 70, anders een klein hoekijzer 40; x schuift zo nodig naar het midden van het deel. */
   muuranker({ kant = 1, xs = null, aantal = 2, toelichting = 'aan de muur verankeren' }) {
     const delen = houtDelen(this), bb = omhullende;
@@ -549,29 +550,45 @@ export class Bouwer {
     const x0 = Math.min(...B.map((b) => b[0][0])), x1 = Math.max(...B.map((b) => b[0][1]));
     const lijst = xs ?? Array.from({ length: aantal }, (_, i) => x0 + 80 + (i * (x1 - x0 - 160)) / Math.max(1, aantal - 1));
     const inD = (d, p) => binnen(d, p, -0.3);
+    const vrij = (p) => !delen.some((d) => binnen(d, p, 0.3));
+    const yIn = (t) => yW - kant * t;
+    const zMin = Math.min(...B.map((b) => b[2][0])), zMax = Math.max(...B.map((b) => b[2][1]));
     const gebruikt = [];
     for (const xw of lijst) {
       // kandidaten: delen die tegen de muur staan, hoogste bovenkant eerst; x eventueel naar het midden van het deel
       const kand = delen.map((d, i) => ({ d, b: B[i] })).filter(({ b }) => Math.abs((kant > 0 ? b[1][1] : b[1][0]) - yW) < 25 && b[0][0] - 150 <= xw && b[0][1] + 150 >= xw)
         .sort((p1, p2) => p2.b[2][1] - p1.b[2][1]);
       let gekozen = null;
-      for (const { d, b } of kand) {
-        const z = b[2][1];
-        const xm = Math.min(Math.max(xw, b[0][0] + 12), b[0][1] - 12);
-        for (const x of [xm, (b[0][0] + b[0][1]) / 2]) {
-          const yIn = (t) => yW - kant * t;
-          if (!inD(d, [x, yIn(2), z - 1])) continue;
-          let diep = 0; while (diep < 75 && inD(d, [x, yIn(diep + 3), z - 1])) diep += 1;
-          const been = diep >= 72 ? 70 : diep >= 42 ? 40 : 0, breed = been === 70 ? 40 : 20;
-          if (!been || ![-1, 1].every((s2) => inD(d, [x + s2 * breed / 2, yIn(been - 2), z - 1]) && inD(d, [x + s2 * breed / 2, yIn(2), z - 1]))) continue;
-          if (gebruikt.some((g) => Math.abs(g - x) < 60)) continue;
-          gekozen = { x, z, been, breed }; break;
+      // eerst overal onder het deel proberen (onzichtbaar), dan pas op de bovenkant
+      for (const onder of [true, false]) {
+        for (const { d, b } of kand) {
+          const z = onder ? b[2][0] : b[2][1], dz = onder ? 1 : -1;
+          // onder: alleen bovenin het meubel (niet onder een poot op de vloer)
+          if (onder && (z - 75 < zMin + 100 || z < zMin + 0.6 * (zMax - zMin))) continue;
+          const xm = Math.min(Math.max(xw, b[0][0] + 12), b[0][1] - 12);
+          const mid = (b[0][0] + b[0][1]) / 2, naarMidden = Math.sign(mid - xm);
+          for (const x of onder ? [xm, xm + naarMidden * 60, xm + naarMidden * 120, mid] : [xm, mid]) {
+            // onder: staan er een achterwand (en achterregel) tegen de muur, dan komt het staande been tegen de
+            // binnenkant daarvan (lange schroef erdoor in de muur)
+            let a = 0;
+            if (onder) while (a < 70 && !vrij([x, yIn(a + 1), z - 5])) a += 1;
+            if (a >= 70) continue;
+            if (!inD(d, [x, yIn(a + 2), z + dz])) continue;
+            let diep = 0; while (diep < 75 && inD(d, [x, yIn(a + diep + 3), z + dz])) diep += 1;
+            const been = diep >= 72 ? 70 : diep >= 42 ? 40 : 0, breed = been === 70 ? 40 : 20;
+            if (!been || ![-1, 1].every((s2) => inD(d, [x + s2 * breed / 2, yIn(a + been - 2), z + dz]) && inD(d, [x + s2 * breed / 2, yIn(a + 2), z + dz]))) continue;
+            // onder: het staande been moet in vrije ruimte vallen (geen regel of plank ertussen)
+            if (onder && ![-1, 0, 1].every((s2) => [3, been / 2, been - 2].every((k) => vrij([x + s2 * breed / 2, yIn(a + 1.5), z - k])))) continue;
+            if (gebruikt.some((g) => Math.abs(g - x) < 60)) continue;
+            gekozen = { x, z, been, breed, onder, a }; break;
+          }
+          if (gekozen) break;
         }
         if (gekozen) break;
       }
       if (!gekozen) { this.melding('let op', `Muuranker bij x = ${Math.round(xw)}: geen deel tegen de muur met plek voor een hoekijzer – zet het meubel met een ophangoog of een strip aan de muur.`, 'muuranker'); continue; }
       gebruikt.push(gekozen.x);
-      this.hoekijzer({ c: [gekozen.x, yW, gekozen.z], nA: [0, 0, 1], nB: [0, -kant, 0], toelichting, id: gekozen.been === 70 ? 'vinkel70' : 'vinkel40', been: gekozen.been, breed: gekozen.breed });
+      this.hoekijzer({ c: [gekozen.x, yIn(gekozen.a ?? 0), gekozen.z], nA: [0, 0, gekozen.onder ? -1 : 1], nB: [0, -kant, 0], toelichting: gekozen.onder ? `${toelichting} (onder het deel${gekozen.a ? ', door de achterwand' : ''}, onzichtbaar)` : toelichting, id: gekozen.been === 70 ? 'vinkel70' : 'vinkel40', been: gekozen.been, breed: gekozen.breed });
     }
   }
 

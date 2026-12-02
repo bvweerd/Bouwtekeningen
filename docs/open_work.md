@@ -47,7 +47,6 @@ gedaan (alle families bekeken met `tools/closeup.mjs`, bevindingen hersteld en a
 - [x] Mobiele zaagbok-set, inklapbaar: `klapzaagbok` (helften met 2 scharnieren op de nok, poten buiten, spreidlijn).
 - [ ] Salontafel met opbergvak/klep (★★, binnen; limfog 18/28 mm): vraagt een klep-bouwsteen (deel van het blad als
       deksel op een romp onder het blad, of een valklep voor in het vak) – nog niet begonnen.
-- [ ] Poppenhuis / speelkeuken (★★★, binnen; 12 mm plywood): plaatontwerp met veel kleine delen – nog niet begonnen.
 
 ## Wensen
 
