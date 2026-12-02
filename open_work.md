@@ -35,7 +35,7 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       buitenkussens: zitkussen 62×62, 116×45, rugkussen 62×44) of een andere stabiele fabrikant
       (Hornbach/Jysk); keuzelijst "kussen" bij banken/loungesets die zitdiepte, zitbreedte per vak en
       rughoogte op het kussen afstemt, en het kussen in de inkooplijst + 3D (als bekleding).
-- [ ] **Zelfstaand skirek** (vrijstaand, voor buiten of in de garage): A-frame met korbelen in beide
+- [x] **Zelfstaand skirek** (`skistandaard`): eindframes met korbelen in beide
       richtingen, ligger met uitsparingen/pennen voor ski's en stokken, optioneel dakje.
 - [x] **Geschat totaalgewicht** in de inkooplijst (staat ook in de info en de galerij).
 - [x] **Boomrondbank met rugleuning** (optie).

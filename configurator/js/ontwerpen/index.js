@@ -16,6 +16,7 @@ import * as stoelen from './stoelen.js';
 import ligbed from './ligbed.js';
 import stapelbed from './stapelbed.js';
 import boomrondbank from './boomrondbank.js';
+import skistandaard from './skistandaard.js';
 import * as kasten from './kasten.js';
 import * as kisten from './kisten.js';
 import * as rekken from './rekken.js';
@@ -37,7 +38,7 @@ const cat = (o, c) => (o.categorie ? o : { ...o, categorie: c });
 
 export const ontwerpen = [
   cat(werkbank, 'Werkplaats'),
-  cat(picknicktafel, 'Tuin & terras'), cat(tuinbank, 'Tuin & terras'), cat(loungebank, 'Tuin & terras'), cat(hoekloungebank, 'Tuin & terras'), ligbed, boomrondbank,
+  cat(picknicktafel, 'Tuin & terras'), cat(tuinbank, 'Tuin & terras'), cat(loungebank, 'Tuin & terras'), cat(hoekloungebank, 'Tuin & terras'), ligbed, boomrondbank, skistandaard,
   cat(schommelbank, 'Tuin & terras'), cat(plantenbak, 'Tuin & terras'),
   bijzettafel, cat(tvmeubel, 'Woonkamer'),
   cat(wijnrek, 'Keuken & eetkamer'),
