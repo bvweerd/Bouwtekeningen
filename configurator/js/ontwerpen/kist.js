@@ -95,9 +95,49 @@ function bouwKist(p, b, preset) {
     for (const sy of [1, -1]) for (const x of [-xb + 40, 0, xb - 40]) b.schroef({ pos: [x, sy * (yi - rs / 2), 0], dir: [0, 0, 1], door: rs, ontvang: 12, inslag: 8, type: 'traskruv', label: 'bodemregel–bodem (van onderaf)' });
   }
 
+  // ---- afwerking: plint rondom (verstek) en hoeklatten over de kopse hoeken ----
+  // Zonder afwerking zie je op de kopse kanten de kopse kanten van de lange wandplanken en staat de kist als een
+  // krat op de vloer. Een plint rondom en een hoeklat op elke hoek (gelijk met de plint) maken er een meubel van;
+  // beide van binnenuit door hoekpaal/bodemregel + wandplank geschroefd (+ lijm), geen schroefkoppen buiten.
+  const [latM, plintM] = buiten ? ['28x45', '28x70'] : ['21x43', '21x69'];
+  const { t: tl, w: wl } = parseMaat(latM), { w: hp } = parseMaat(plintM);
+  const extraLat = buiten ? {} : { groepen: ['planhyvlat'] };
+  // schroeflengte: zo lang mogelijk, punt ≥ 5 mm onder het zichtvlak (lengtes per 10 mm)
+  const inslag = (door) => Math.floor((door + tl - 5) / 10) * 10 - door;
+  b.begin('Plint en hoeklatten', 'plint rondom in verstek en hoeklatten over de kopse kanten, van binnenuit geschroefd + lijm');
+  for (const sy of [1, -1]) {
+    const y = sy * B / 2;
+    b.deel({ naam: 'Plint lang', doorsnede: plintM, ...extraLat, poly: [[-L / 2, y, 0], [L / 2, y, 0], [L / 2, y, hp], [-L / 2, y, hp]], n: [0, sy, 0], as: [1, 0, 0], lengte: L + 2 * tl, hoekA: 45, hoekB: 45, verschuif: [[-tl, 0, 0], [tl, 0, 0], [tl, 0, 0], [-tl, 0, 0]], opmerking: 'beide uiteinden 45° verstek, bovenrand licht afgerond' });
+    const nx = Math.max(2, Math.ceil((2 * xb) / 450) + 1);
+    for (let i = 0; i < nx; i++) {
+      const x = -xb + 60 + (i * (2 * xb - 120)) / (nx - 1);
+      b.schroef({ pos: [x, sy * (yi - rs), rs / 2], dir: [0, sy, 0], door: rs + t, inslag: inslag(rs + t), type: 'konstruktionsskruv5', label: 'bodemregel–plint (van binnenuit, + lijm)' });
+    }
+  }
+  for (const sx of [1, -1]) {
+    const x = sx * L / 2;
+    b.deel({ naam: 'Plint kort', doorsnede: plintM, ...extraLat, poly: [[x, -B / 2, 0], [x, B / 2, 0], [x, B / 2, hp], [x, -B / 2, hp]], n: [sx, 0, 0], as: [0, 1, 0], lengte: B + 2 * tl, hoekA: 45, hoekB: 45, verschuif: [[0, -tl, 0], [0, tl, 0], [0, tl, 0], [0, -tl, 0]], opmerking: 'beide uiteinden 45° verstek, bovenrand licht afgerond' });
+    for (const sy of [1, -1]) {
+      b.lijmLijn([sx * L / 2, sy * B / 2, 0], [sx * (L / 2 + tl), sy * (B / 2 + tl), hp]);
+      const yS = sy * (yi - pp / 2);
+      b.schroef({ pos: [sx * (xi - pp), yS, hp / 2], dir: [sx, 0, 0], door: pp + t, inslag: inslag(pp + t), type: 'konstruktionsskruv5', label: 'hoekpaal–plint (van binnenuit, + lijm)' });
+    }
+  }
+  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    // hoeklat op de kopse kant, gelijk met de lange wand: dekt de kopse kant van de lange wandplanken
+    const y0 = sy > 0 ? B / 2 - wl : -B / 2;
+    b.blok({ naam: 'Hoeklat', doorsnede: latM, ...extraLat, min: [sx > 0 ? L / 2 : -L / 2 - tl, y0, hp], max: [sx > 0 ? L / 2 + tl : -L / 2, y0 + wl, hb], opmerking: 'randen licht afgerond; dekt de kopse kant van de lange wand' });
+    const yS = sy * ((B / 2 - wl + yi) / 2);
+    for (const z of [hp + 50, (hp + hb) / 2, hb - 50]) b.schroef({ pos: [sx * (xi - pp), yS, z], dir: [sx, 0, 0], door: pp + t, inslag: inslag(pp + t), type: 'konstruktionsskruv5', label: 'hoekpaal–hoeklat (van binnenuit, + lijm)' });
+  }
+  b.lijmen(4);
+  b.eind();
+
   // ---- deksel: planken op dekselregels, van onderaf door de regels geschroefd ----
   if (p.deksel) {
-    const ov = 15, gap = buiten ? 5 : 2;
+    // overstek tot voorbij plint en hoeklatten; voor en achter begrensd: de buitenste plank moet ≥ 32 mm op de
+    // dekselregel liggen (die valt binnen de wand)
+    const ov = tl + 12, gap = buiten ? 5 : 2;
     const lat = buiten ? '45x45' : '21x69';
     const { t: tla, w: wla } = parseMaat(lat);
     const hl = buiten ? tla : wla;
@@ -105,7 +145,8 @@ function bouwKist(p, b, preset) {
     const latX = L > (preset.zitten ? 600 : 1000) ? [-dx, 0, dx] : [-dx, dx];
     const latLen = 2 * (yi - 8);
     b.begin('Deksel', 'planken op dekselregels (van onderaf geschroefd), scharnieren aan de achterkant');
-    const planken = verdeling(-B / 2 - ov, B / 2 + ov, w, gap, 'gelijk');
+    let ovY = ov, planken = verdeling(-B / 2 - ovY, B / 2 + ovY, w, gap, 'gelijk');
+    while (ovY > 15 && planken[0].a1 - (-(yi - 8)) < 32) { ovY -= 3; planken = verdeling(-B / 2 - ovY, B / 2 + ovY, w, gap, 'gelijk'); }
     deksel(A, {
       maat: p.plank, s: [-L / 2 - ov, L / 2 + ov], planken, vlak: hb, klampen: latX.map((x) => x - tla / 2), kv: [-latLen / 2, latLen / 2],
       klampNaam: 'Dekselregel', klampMaat: lat, klampExtra: buiten ? { groepen: groepPaal } : {}, label: 'dekselplank–regel (van onderaf)', buiten, extra: {},
@@ -124,13 +165,14 @@ function bouwKist(p, b, preset) {
     if (preset.veiligheid) b.melding('let op', preset.veiligheid);
   }
   const liter = Math.round(((2 * xi) * (2 * yi) * (hb - rs)) / 1e6);
-  b.infoRegel('Buitenmaat (L × D × H)', `${L} × ${B} × ${hb + (p.deksel ? t : 0)} mm`);
+  b.infoRegel('Buitenmaat (L × D × H)', `${L + 2 * tl} × ${B + 2 * tl} × ${hb + (p.deksel ? t : 0)} mm (romp ${L} × ${B})`);
   b.infoRegel('Inhoud', `± ${liter} liter`);
   b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
   b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, hb], 'v', 'links', 0);
   b.maat('zij', [0, -B / 2, 0], [0, B / 2, 0], 'h', 'onder', 0);
   b.stap('Zaag wandplanken, hoekpalen, bodemregels en dekseldelen op lengte; de bovenste wandplank wordt in de lengte op breedte gerept zodat de hoogte precies klopt.');
   b.stap('Zet de hoekpalen en bodemregels neer en schroef de wandplanken er van binnenuit op (2 schroeven per plank per paal, + lijm): geen schroefkoppen aan de buitenkant.');
+  b.stap(`Afwerking: zaag de plint (${plintM.replace('x', ' × ')}) in verstek rondom en lijm + schroef hem van binnenuit door bodemregels en hoekpalen vast; zet daarboven op elke hoek een hoeklat (${latM.replace('x', ' × ')}) op de kopse kant, gelijk met de lange wand, ook van binnenuit door de hoekpaal geschroefd. Rond de zichtranden licht af.`);
   b.stap(`Leg de ${buiten ? 'bodemlatten (spleet voor afwatering)' : 'bodemplaat'} op de bodemregels en schroef ze van onderaf vast.`);
   if (p.deksel) b.stap('Deksel: schroef de planken van onderaf door de dekselregels (die precies binnen de wanden vallen) en monteer de scharnieren aan de achterkant. Monteer aan beide korte wanden een dekselhouder (gasveer) tussen wand en dekselregel.');
 }

@@ -128,6 +128,9 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   de vakken een dichte tussenwand; deuren werken bij elk aantal kolommen (dressoir-les). **Open kast**: bovenin een
   voorregel tussen de staanders, gelijk met de voorkant, per vak aansluitend op staander én tussenwand (tvmeubel-les); draaglatten 8 mm terug en voor-onder afgeschuind
   (nachtkastje-les). Het bovenblad steekt ook vóór opdekdeuren uit.
+- **Kisten als meubel, geen krat**: geen kopse kanten van wandplanken in zicht – hoeklat over de hoek (gelijk met de
+  wand) en een plint rondom in verstek, beide van binnenuit door hoekpaal/bodemregel geschroefd; het deksel steekt
+  voorbij plint en hoeklatten uit (kist-les).
 - **Wanden zijn dicht tot onder het deksel of dak**: bij een schuine bovenkant loopt de bovenste wandplank schuin
   mee; ventilatie uit de spleten, niet uit een gat onder het deksel (containerberging-les).
 - **Daken buiten**: dakleer/shingles op het beschot en een druiprand langs de randen (`dak.js`); kleine daken
