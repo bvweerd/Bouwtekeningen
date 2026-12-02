@@ -50,7 +50,7 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
   richting = richting ?? p.bladRichting ?? 'breedte';
   if (type === 'plaat') {
     const pl = PLATEN[p.bladPlaat];
-    b.plaat({ naam: naam.replace('plank', '').trim() || 'Blad', soort: pl.soort, dikte: pl.dikte, min: [x0, y0, z], max: [x1, y1, z + pl.dikte] });
+    b.plaat({ naam: naam.replace('plank', '').trim() || 'Blad', soort: pl.soort, dikte: pl.dikte, min: [x0, y0, z], max: [x1, y1, z + pl.dikte], zicht: 'boven' });
     if (p.bladPlaat === 'plywood15') b.melding('info', 'Multiplex: zichtbare randen afwerken met een lijst (bv. 15×27 planhyvlad) of afronden en goed lakken.');
     return { t: pl.dikte, x0, x1, y0, y1, planken: [], richting, type };
   }
@@ -112,7 +112,7 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
     if (langsX) { lo[0] = l0; hi[0] = l1; lo[1] = a; hi[1] = a + bw; } else { lo[1] = l0; hi[1] = l1; lo[0] = a; hi[0] = a + bw; }
     const ripB = Math.abs(bw - w) > 0.01 ? bw : undefined;
     const sneden = ripB ? (Math.abs(bw - wEff) < 0.5 ? 2 : (rip ? 2 : 1)) : 0;
-    const dl = b.blok({ naam, doorsnede: p.bladDoorsnede, min: lo, max: hi, rip: ripB, ripSneden: sneden });
+    const dl = b.blok({ naam, doorsnede: p.bladDoorsnede, min: lo, max: hi, rip: ripB, ripSneden: sneden, zicht: 'boven' });
     if (verlijmd && breedtes.length > 1) dl.verlijmd = true;   // één paneel: 2-schroevenregel per plank geldt niet
     planken.push({ a0: a, a1: a + bw });
     a += bw + gap;
