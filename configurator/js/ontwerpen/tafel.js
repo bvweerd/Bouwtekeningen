@@ -64,7 +64,11 @@ function bouwTafel(p, b, preset) {
   const zwaar = tz >= 40;
 
   const nBlad0 = b.delen.length;
-  const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.breedte / 2, y1: p.breedte / 2, z: H - tt, buiten, naam: preset.zitten ? 'Zitplank' : 'Bladplank', overstek: p.overstek });
+  // de buitenste plank moet tot op het hoekbalkje naast de zarge reiken: zo nodig blijven de buitenste planken vol en
+  // komt de gerepte plank in het midden (anders zou de overstek begrensd moeten worden)
+  // (dun blad ≤ 28 mm); een dik blad wordt door de zarge geschroefd en moet daar ruim op liggen
+  const reik = tt <= 28 ? terug + tz + Math.min(24, (buiten ? HOEKBALKJE.buiten : HOEKBALKJE.binnen).b) : terug + tz / 2 + 15;
+  const blad = bouwBlad(b, p, { x0: -p.lengte / 2, x1: p.lengte / 2, y0: -p.breedte / 2, y1: p.breedte / 2, z: H - tt, buiten, naam: preset.zitten ? 'Zitplank' : 'Bladplank', overstek: p.overstek + reik - 30 });
   const nBlad1 = b.delen.length;
   const L = blad.x1 - blad.x0, B = blad.y1 - blad.y0;
   let ovX = preset.zijOverstek0 ? 0 : ov, ovY = ov;
@@ -72,9 +76,9 @@ function bouwTafel(p, b, preset) {
     const pl = blad.planken, wpl = Math.min(pl[0].a1 - pl[0].a0, pl[pl.length - 1].a1 - pl[pl.length - 1].a0);   // buitenste planken
     // de buitenste plank moet ook op het hoekbalkje vallen (≥ 21 mm), zodat hij van onderaf met korte schroeven
     // vast kan – niet alleen op de zarge (dan zou de schroef 120 mm door de zarge gaan)
-    const maxOv = Math.max(0, Math.floor(wpl - terug - tz - Math.min(24, (buiten ? HOEKBALKJE.buiten : HOEKBALKJE.binnen).b)));
-    if (blad.richting === 'breedte' && ovX > maxOv) { ovX = maxOv; b.aangepast(`Overstek aan de korte kanten begrensd op ${maxOv} mm, zodat de buitenste plank op het hoekbalkje naast de zarge rust.`); }
-    if (blad.richting === 'lengte' && ov > maxOv) { ovY = maxOv; b.aangepast(`Overstek aan de lange kanten begrensd op ${maxOv} mm, zodat de buitenste plank op het hoekbalkje naast de zarge rust.`); }
+    const maxOv = Math.max(0, Math.floor(wpl - reik));
+    if (blad.richting === 'breedte' && ovX > maxOv) { ovX = maxOv; b.aangepast(`Overstek aan de korte kanten begrensd op ${maxOv} mm, zodat de buitenste plank ${tt <= 28 ? 'op het hoekbalkje naast de zarge' : 'op de zarge'} rust.`); }
+    if (blad.richting === 'lengte' && ov > maxOv) { ovY = maxOv; b.aangepast(`Overstek aan de lange kanten begrensd op ${maxOv} mm, zodat de buitenste plank ${tt <= 28 ? 'op het hoekbalkje naast de zarge' : 'op de zarge'} rust.`); }
   }
   const xo = L / 2 - ovX, yo = B / 2 - ovY;
   const [px, py] = tp === wp ? [tp, tp] : [wp, tp];
@@ -125,13 +129,10 @@ function bouwTafel(p, b, preset) {
       const yIn = s > 0 ? y0 : y0 + t, xIn = s > 0 ? x0 : x0 + t;
       const kdY = Math.min(45, py - t - terug), kdX = Math.min(45, px - t - terug);
       for (const e of [1, -1]) {
-        const rect = (q0, q1) => [[Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1])], [Math.max(q0[0], q1[0]), Math.max(q0[1], q1[1])]];
         if (lang) {
-          if (metBlad) zRects.push(rect([e * (lx / 2 - 45), yIn - s * kdY], [e * lx / 2, yIn]));
           klos([e * (lx / 2 - 45), yIn - s * kdY, z0], [e * lx / 2, yIn, zk],
             [{ dir: [0, s, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [e, 0, 0], dikte: px, label: 'klos–poot' }]);
         } else {
-          if (metBlad) zRects.push(rect([xIn - s * kdX, e * (ly / 2 - 45)], [xIn, e * ly / 2]));
           klos([xIn - s * kdX, e * (ly / 2 - 45), z0], [xIn, e * ly / 2, zk],
             [{ dir: [s, 0, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [0, e, 0], dikte: py, label: 'klos–poot' }]);
         }

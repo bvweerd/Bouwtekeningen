@@ -42,7 +42,8 @@ if (isMainThread) {
     const o = zoek(id), r = rng(workerData.seed * 7919 + id.length * 31 + id.charCodeAt(0));
     const std = draai(o, {});
     // bij de standaardinstelling telt elke rode melding (ook sterkte en kantelen): die moet foutloos zijn
-    const stdFout = std.exceptie ? [`EXCEPTIE ${std.exceptie.message}`] : std.meldingen.filter((m) => m.type === 'fout').map((m) => m.tekst.slice(0, 200));
+    // en geen gele "instelling aangepast": de standaard moet zonder aanpassing kloppen
+    const stdFout = std.exceptie ? [`EXCEPTIE ${std.exceptie.message}`] : std.meldingen.filter((m) => m.type === 'fout' || m.code === 'aangepast').map((m) => (m.code === 'aangepast' ? 'aangepast: ' : '') + m.tekst.slice(0, 200));
     const fouten = {};
     for (let i = 0; i < workerData.n; i++) {
       const p = willekeurig(o, r), x = draai(o, p);

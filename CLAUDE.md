@@ -46,7 +46,7 @@ documentatie: Nederlands.
 4. **Vóór elke commit schoon** (ook in CI; los draaien, niet door een pijp):
    `npm run check` (alle ontwerpen × 40 instellingen), `npm run snapshot`, `npm run typen`, `npm run lagen`; bij
    wijzigingen aan de handleiding ook `node tools/handleidingcheck.mjs`. Bij de standaardinstelling telt elke rode
-   melding (ook sterkte/kantelen); in de sweep tellen controlefouten, excepties en niet-koopbaar materiaal.
+   melding (ook sterkte/kantelen) en elke gele "aangepast" (de standaard moet kloppen zonder aanpassing); in de sweep tellen controlefouten, excepties en niet-koopbaar materiaal.
    Verandert een ontwerp bewust: eerst de codecommit, dan `npm run snapshot -- --bijwerken` in een eigen commit met
    de veranderde ontwerpen in het bericht. Verschil onderzoeken: `node tools/snapshot.mjs --toon <id> <geval>`.
 5. Commit + push. `main` is de live site (GitHub Pages); refactorbranches worden door de gebruiker samengevoegd.
