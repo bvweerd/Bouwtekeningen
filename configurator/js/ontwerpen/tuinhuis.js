@@ -11,7 +11,7 @@ import { assen, verdeling, knip, onderdeelOp, schuinVlak } from '../bouwstenen/b
 import { verplaatst } from '../bouwstenen/verplaats.js';
 import { bouwDeur } from '../bouwstenen/deur.js';
 import { bouwRaam, glasParameter } from '../bouwstenen/raam.js';
-import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
+import { druiprand, dakbeschot, dakbedekking, windveer } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
 import { kskr } from '../bouwstenen/balk.js';
@@ -273,9 +273,8 @@ function dak(c) {
   // windveren op de zijgevels, onder de råspont-overstek
   //  onder de dakrand: windveer over de topgevel; in het overstek een opvulregel tussen windveer en eindspar
   for (const sx of [-1, 1]) for (const s of [-1, 1]) {
-    const x0 = sx < 0 ? -X - 22 : X, P = (y, z) => [x0, y, z];
     const yA = s * (yE + 22), zt = (y) => zR(y);
-    b.deel({ naam: 'Windveer', doorsnede: '22x145', ...PANEL, poly: [P(0, zt(0) - 145 / ca), P(yA, zt(yA) - 145 / ca), P(yA, zt(yA)), P(0, zt(0))], n: [1, 0, 0], as: norm([0, s * ca, -sa]), lengte: (yE + 22) / ca, hoekA: 90 - p.dakhelling, hoekB: 90 - p.dakhelling, opmerking: 'op de nok in verstek met de andere windveer; onderkant loodrecht gelijk met het boeiboord' });
+    windveer(b, { x: sx < 0 ? -X - 22 : X, y0: 0, y1: yA, zTop: zt, h: 145 / ca, doorsnede: '22x145', extra: PANEL, lengte: (yE + 22) / ca, hoekA: 90 - p.dakhelling, hoekB: 90 - p.dakhelling, opmerking: 'op de nok in verstek met de andere windveer; onderkant loodrecht gelijk met het boeiboord' });
     const xf = sx < 0 ? -X : X - 22, F = (y, z) => [xf, y, z], yf0 = s * (Y - tP), yf1 = s * yE;
     b.deel({ naam: 'Opvulregel windveer', doorsnede: '22x95', ...PANEL, poly: [F(yf0, zt(yf0) - 95 / ca), F(yf1, zt(yf1) - 95 / ca), F(yf1, zt(yf1)), F(yf0, zt(yf0))], n: [1, 0, 0], as: norm([0, s * ca, -sa]), lengte: (yE - Y + tP) / ca, opmerking: 'in het dakoverstek tegen de eindspar, even dik als de gevelbekleding' });
     for (const f of [0.25, 0.75]) { const y = yf0 + f * (yf1 - yf0); b.schroef({ pos: [sx * X, y, zt(y) - 47 / ca], dir: [-sx, 0, 0], door: 22, ontvang: 45, inslag: 30, type: 'trallskruv', label: 'opvulregel–eindspar' }); }

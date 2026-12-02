@@ -78,3 +78,14 @@ export function dakbedekking(b, Q, { soort, s0, s1, x0, x1, h, n, kg, m2, artike
   }
   return opp;
 }
+
+/**
+ * Windveer langs de schuine dakrand van een gevel: een plank in het vlak x (dikte langs n), van y0 tot y1, met de
+ * bovenkant op zTop(y) (onder het beschot) en h verticaal hoog. De richting volgt de helling.
+ *   windveer(b, { x, y0, y1, zTop, h: 145 / cos, doorsnede: '22x145', lengte, hoekA, hoekB, opmerking })
+ */
+export function windveer(b, { naam = 'Windveer', x, y0, y1, zTop, h, n = [1, 0, 0], doorsnede, extra = {}, lengte, hoekA, hoekB, opmerking }) {
+  const P = (y, z) => [x, y, z];
+  const as = norm([0, y1 - y0, zTop(y1) - zTop(y0)]);
+  return b.deel({ naam, doorsnede, ...extra, poly: [P(y0, zTop(y0) - h), P(y1, zTop(y1) - h), P(y1, zTop(y1)), P(y0, zTop(y0))], n, as, lengte, hoekA, hoekB, opmerking });
+}

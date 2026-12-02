@@ -2,7 +2,7 @@
 // Z-deuren aan de voorkant en een lessenaarsdak (hoog tegen de muur, laag aan de
 // voorkant) van råspont met onderlaag en shingles.
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
-import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
+import { druiprand, dakbeschot, dakbedekking, windveer } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen, schuinVlak } from '../bouwstenen/basis.js';
 import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
@@ -252,7 +252,7 @@ function bekleding(c) {
     }
     // windveer over de bovenkant van de zijbekleding, onder het dakbeschot
     const xw = s > 0 ? X : -X - 22;                     // in het vlak van de bekleding, direct op het spant
-    b.deel({ naam: 'Windveer', doorsnede: bekl, poly: [[xw, yf, zT(yf) - 95], [xw, yAch, zT(yAch) - 95], [xw, yAch, zT(yAch)], [xw, yf, zT(yf)]], n: [1, 0, 0], as: norm([0, 1, ta]), lengte: (yAch - yf) / ca, hoekA: p.dakhelling, hoekB: p.dakhelling, opmerking: 'uiteinden loodrecht' });
+    windveer(b, { x: xw, y0: yf, y1: yAch, zTop: zT, h: 95, doorsnede: bekl, lengte: (yAch - yf) / ca, hoekA: p.dakhelling, hoekB: p.dakhelling, opmerking: 'uiteinden loodrecht' });
     for (const yy of [yv + 60, ya - 60]) b.schroef({ pos: [s * (X + 22), yy, zT(yy) - 40], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 30, type: 'traskruv', label: 'windveer–spant' });
   }
   // achterwand
