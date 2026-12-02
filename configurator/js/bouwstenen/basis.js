@@ -52,6 +52,45 @@ export function schuinVlak(o, d, n = [0, 0, 0]) {
   return (s, x, h = 0) => [x, o[1] + s * d[1] + h * n[1], o[2] + s * d[2] + h * n[2]];
 }
 
+/**
+ * Hoekbalkje, gangbare maten rond 30 mm: buiten geïmpregneerde läkt 28 × 45 liggend (28 hoog, 45 tegen de regel),
+ * binnen geschaafd grenen 21 × 33 rechtop (33 hoog, 21 tegen de regel). h = hoogte (de schroef van onderaf gaat
+ * daardoor), b = maat dwars op de regel.
+ */
+export const HOEKBALKJE = {
+  buiten: { maat: '28x45', h: 28, b: 45, groepen: ['tryckimpregnerat', 'lakt'] },
+  binnen: { maat: '21x33', h: 33, b: 21, groepen: ['planhyvlat'] },
+};
+
+/**
+ * Hoekbalkje (liggend) tegen een regel of wand, bovenkant gelijk met de bovenkant ervan: een plank erop wordt van
+ * onderaf met een korte schroef door het balkje vastgezet – nooit een lange schroef dwars door een hoge regel
+ * (hoekbalkje-les). Gelijmd en om de ≤ 250 mm opzij in de regel geschroefd. Werkt in elk assenstelsel (ook schuin).
+ *   A: assen (u langs de regel, v dwars, z omhoog); u0/u1: lengte; v: vlak van de regelzijde; kant: ±1 (het balkje
+ *   ligt aan die kant van het vlak); z: bovenkant; buiten: läkt 28 × 45, anders grenen 21 × 33;
+ *   ontvang: hoeveel hout de regel achter het vlak heeft (voor de schroeflengte)
+ * Geeft { deel, h, b, onder(u, {ontvang, label}) }: onder() zet een schroef van onderaf door het balkje in de plank.
+ */
+export function hoekbalkje(A, { naam = 'Hoekbalkje', u0, u1, v, kant = 1, z, buiten = true, ontvang = 45, label = 'hoekbalkje–regel (+ lijm)', opmerking = 'tegen de regel, bovenkant gelijk; lijmen en schroeven' }) {
+  const m = buiten ? HOEKBALKJE.buiten : HOEKBALKJE.binnen, { h, b: bb } = m;
+  const va = kant > 0 ? v : v - bb;
+  // geëxtrudeerd over de dikte van de lat: liggend (h is de dikte) vanaf de onderkant omhoog, rechtop (b is de dikte)
+  // vanaf het zijvlak tegen de regel
+  const poly = h <= bb ? [[u0, va, z - h], [u1, va, z - h], [u1, va + bb, z - h], [u0, va + bb, z - h]] : [[u0, va, z - h], [u1, va, z - h], [u1, va, z], [u0, va, z]];
+  const deel = A.deel(naam, m.maat, poly, h <= bb ? [0, 0, 1] : [0, 1, 0], [1, 0, 0], { groepen: m.groepen, lengte: u1 - u0, opmerking });
+  const n = Math.max(2, Math.ceil((u1 - u0 - 40) / 250) + 1), ins = Math.min(30, ontvang - 6);
+  for (let i = 0; i < n; i++) {
+    const u = u0 + 20 + (i * (u1 - u0 - 40)) / (n - 1);
+    A.b.schroef({ pos: A.p(u, v + kant * bb, z - h / 2), dir: A.d(0, -kant, 0), door: bb, ontvang, inslag: ins, type: schroefType(bb + ins, buiten), label });
+  }
+  A.b.lijmen(1);
+  const onder = (u, { ontvang: tp, label: lb = 'plank–hoekbalkje (van onderaf)' }) => {
+    const ins2 = Math.max(9, Math.min(tp - 6, 25));
+    A.b.schroef({ pos: A.p(u, v + kant * bb / 2, z - h), dir: A.d(0, 0, 1), door: h, ontvang: tp, inslag: ins2, type: schroefType(h + ins2, buiten), label: lb });
+  };
+  return { deel, h, b: bb, onder };
+}
+
 /** Onderdeel op een punt (wereldcoördinaten), behalve de genoemde. */
 export function onderdeelOp(b, pt, behalve = [], filter = null) {
   return b.delen.find((x) => !behalve.includes(x) && (!filter || filter.test(x.naam)) && binnen(x, pt, -2));

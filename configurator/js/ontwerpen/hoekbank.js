@@ -11,7 +11,7 @@
 // v = diepte vanaf de achterkant; voor B zijn u en v verwisseld.
 import { parseMaat } from '../kern/catalogus.js';
 import { binnen, norm } from '../kern/geo.js';
-import { assen, hoekklos, onderdeelOp, paneel, vastzetten, verdeling } from '../bouwstenen/basis.js';
+import { assen, hoekbalkje, hoekklos, onderdeelOp, paneel, vastzetten, verdeling } from '../bouwstenen/basis.js';
 import { schroefType } from '../bouwstenen/parameters.js';
 import { deksel, greepgat, scharnier } from '../bouwstenen/deksel.js';
 import { lattenbodem, regel } from '../bouwstenen/frame.js';
@@ -137,10 +137,7 @@ export const hoekloungebank = {
       if (vSteun !== null) {
         // doorlopend hoekbalkje achter de (hoge) steunregel, bovenkant gelijk: de vaste achterste zitplank wordt daar
         // van onderaf door geschroefd – geen lange schroef door de steunregel (na de dwarsregels monteren)
-        const ua = u0 + 45, ub = u1 - 45, n = Math.max(2, Math.ceil((ub - ua) / 400) + 1);
-        blok(sw, 'Hoekbalkje steunregel', HL, [ua, vSteun - 45, zr1 - 45], [ub, vSteun, zr1], { opmerking: 'tegen de steunregel, bovenkant gelijk; lijmen en schroeven' });
-        for (let i = 0; i < n; i++) schroef(sw, [ua + 20 + (i * (ub - ua - 40)) / (n - 1), vSteun - 45, zr1 - 22.5], [0, 1, 0], { door: 45, ontvang: 45, inslag: 30, type: 'konstruktionsskruv5', label: 'hoekbalkje–steunregel (+ lijm)' });
-        b.lijmen(1);
+        hoekbalkje(AA(sw), { naam: 'Hoekbalkje steunregel', u0: u0 + 45, u1: u1 - 45, v: vSteun, kant: -1, z: zr1, ontvang: 45, label: 'hoekbalkje–steunregel (+ lijm)' });
       }
       b.eind();
       return { sw, u0, u1, ud, vSteun };

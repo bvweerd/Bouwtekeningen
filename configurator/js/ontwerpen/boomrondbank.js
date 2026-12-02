@@ -4,9 +4,9 @@
 //  - zitplanken evenwijdig aan de zijden, beide uiteinden 30° verstek; de verstekken van twee
 //    segmenten vallen samen op de regel; van onderaf door de regel geschroefd
 import { parseMaat } from '../kern/catalogus.js';
-import { verdeling } from '../bouwstenen/basis.js';
+import { verdeling, assen, hoekbalkje, HOEKBALKJE } from '../bouwstenen/basis.js';
 import { rad, norm } from '../kern/geo.js';
-import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter, schroefType } from '../bouwstenen/parameters.js';
 
 
 export default {
@@ -67,10 +67,10 @@ export default {
     const rA0 = ri / c30 + 15, rB = ro / c30 - 25;          // regel langs de hoeklijn, onder de zitting
     const rA = rug ? rBack(zRt) - 25 : rA0;               // hoekregel verlengd tot achter (binnen) de stijlen
     const pootMin = rug ? Math.max(rA0 + 30, rF(zSb) + 8) : rA0 + 30;
-    // hoekbalkjes 45 × 45 aan beide kanten van de hoekregel, bovenkant gelijk: de zitplanken worden van onderaf met
+    // hoekbalkjes (läkt 28 × 45, bouwsteen hoekbalkje) aan beide kanten van de hoekregel, bovenkant gelijk: de zitplanken worden van onderaf met
     // korte schroeven door het balkje vastgezet (niet met 160 mm door de hele regel – hoekbalkje-les). Aan de kant
     // van de poten (+q) loopt het balkje tussen de poten door; een plankeind boven een poot gaat schuin vanuit de poot.
-    const poten = [[pootMin, pootMin + 95], [rB - 125, rB - 30]];
+    const poten = [[pootMin, pootMin + 95], [rB - 125, rB - 30]], HB = HOEKBALKJE.buiten;
     const rb0 = rug ? Math.max(rA, rF(zRt - 45) + 3) : rA;
     const balkjes = {
       [-1]: [[rb0, rB]],
@@ -86,16 +86,8 @@ export default {
         b.deel({ naam, doorsnede: '45x95', poly: [P0, P1, add(P1, [0, 0, zRt]), add(P0, [0, 0, zRt])], n: q, as: [0, 0, 1], lengte: zRt });
         for (const [dr, z] of [[30, zRt - 40], [65, zRb + 40]]) b.bout({ pos: add(V(r + dr, phi, z), q, 67.5), dir: q.map((v) => -v), klem: 90, d: 10, label: 'poot–hoekregel' });
       }
-      for (const sg of [1, -1]) for (const [r0, r1] of balkjes[sg]) {
-        const qa = sg > 0 ? 22.5 : -67.5, B = (r, z) => add(V(r, phi, z), q, qa);
-        b.deel({ naam: 'Hoekbalkje', doorsnede: '45x45', poly: [B(r0, zRt - 45), B(r1, zRt - 45), B(r1, zRt), B(r0, zRt)], n: q, as: c, lengte: r1 - r0, opmerking: 'tegen de hoekregel, bovenkant gelijk; lijmen en schroeven' });
-        const n = Math.max(2, Math.ceil((r1 - r0 - 60) / 250) + 1);
-        for (let i = 0; i < n; i++) {
-          const r = r0 + 30 + (i * (r1 - r0 - 60)) / (n - 1);
-          b.schroef({ pos: add(V(r, phi, zRt - 22.5), q, sg * 67.5), dir: q.map((v) => -sg * v), door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'hoekbalkje–hoekregel (+ lijm)' });
-        }
-        b.lijmen(1);
-      }
+      const AH = assen(b, { u: c, v: q });                      // u langs de hoeklijn, v dwars op de hoekregel
+      for (const sg of [1, -1]) for (const [r0, r1] of balkjes[sg]) hoekbalkje(AH, { u0: r0, u1: r1, v: sg * 22.5, kant: sg, z: zRt, ontvang: 45, label: 'hoekbalkje–hoekregel (+ lijm)' });
       if (rug) for (const sg of [1, -1]) {
         // halve stijl: zijvlak tegen de hoekregel (d = 22,5), voorkant evenwijdig aan de rugklamp van zijn segment
         // (aan de buitenkant d = 67,5 dus 26 mm verder naar binnen)
@@ -122,12 +114,13 @@ export default {
         for (const e of [-1, 1]) {
           const phiC = ph + e * rad(30), qC = [-Math.sin(phiC), Math.cos(phiC), 0], sg = -e;   // plank ligt aan kant −e·qC
           const P = (r, z, qq2) => add(V(r, phiC, z), qC, sg * qq2);
-          const rVan = (f) => (qq.a0 + f * (qq.a1 - qq.a0) - 22.5) / c30;   // hart balkje onder het plankdeel op fractie f
+          const rVan = (f) => (qq.a0 + f * (qq.a1 - qq.a0) - 0.5 * (22.5 + HB.b / 2)) / c30;   // hart balkje onder het plankdeel op fractie f
           const fs = [0.22, 0.78, 0.36, 0.64, 0.5], nodig = qq.a1 - qq.a0 >= 70 ? 2 : 1;
           const opBalkje = fs.map(rVan).filter((r) => balkjes[sg].some(([r0, r1]) => r >= r0 + 15 && r <= r1 - 15));
           const gekozen = [];
           for (const r of opBalkje) if (gekozen.length < nodig && gekozen.every((x) => Math.abs(x - r) >= 30)) gekozen.push(r);
-          for (const r of gekozen) b.schroef({ pos: P(r, zRt - 45, 45), dir: [0, 0, 1], door: 45, ontvang: tz, inslag: tz - 8, type: 'konstruktionsskruv5', label: 'zitplank–hoekbalkje (van onderaf)' });
+          const ins = Math.min(tz - 6, 25);
+          for (const r of gekozen) b.schroef({ pos: P(r, zRt - HB.h, 22.5 + HB.b / 2), dir: [0, 0, 1], door: HB.h, ontvang: tz, inslag: ins, type: schroefType(HB.h + ins, true), label: 'zitplank–hoekbalkje (van onderaf)' });
           if (gekozen.length >= nodig || sg < 0) continue;
           const opPoot = fs.map(rVan).filter((r) => poten.some(([r0, r1]) => r >= r0 + 15 && r <= r1 - 15) && gekozen.every((x) => Math.abs(x - r) >= 30));
           const dS = norm(add(qC.map((v) => -sg * 0.5 * v), [0, 0, 0.866]));
@@ -180,7 +173,7 @@ export default {
     b.infoRegel('Opening', `${p.binnen} mm vrij ${rug ? 'tussen de leuningen' : 'tussen de zijden'}: stam max. ± ${Math.max(0, p.binnen - 300)} mm (15 cm groeiruimte rondom)`);
     b.infoRegel('Zitplaatsen', `${Math.max(6, Math.round((6 * 2 * ((ri + ro) / 2) * t30) / 550))}`);
     b.stap('Zaag per segment de zitplanken met 30° verstek aan beide uiteinden (lengte aan de lange kant, zie zaaglijst); zaag eerst een proefsegment.');
-    b.stap('Maak zes hoekframes: hoekregel met twee poten, boor Ø11 en zet vast met slotbouten. Lijm en schroef aan beide kanten een hoekbalkje 45 × 45 tegen de hoekregel, bovenkant gelijk (aan de kant van de poten tussen de poten door).');
+    b.stap('Maak zes hoekframes: hoekregel met twee poten, boor Ø11 en zet vast met slotbouten. Lijm en schroef aan beide kanten een hoekbalkje 28 × 45 (28 hoog) tegen de hoekregel, bovenkant gelijk (aan de kant van de poten tussen de poten door).');
     b.stap('Zet de frames rond de boom op tegels of stoeptegels (niet op de wortels graven), op de hoeken van een zeshoek; zet ze waterpas.');
     b.stap('Leg per segment de planken: binnenste plank eerst, verstekvoeg precies op het hart van de hoekregel, spleet met afstandhouders. Schroef ze van onderaf door de hoekbalkjes (2 per uiteinde); boven een poot schuin vanuit de poot.');
     if (rug) b.stap('Rugleuning (binnenkant, rug naar de boom): zet per hoek twee halve rugstijlen 45 × 95 tegen het naar binnen verlengde deel van de hoekregel, schuin naar de stam (slotbouten erdoor). Schroef op elke stijl een rugklamp 45 × 145 (verstek op de hoeklijn, samen een V). Zaag de rugplanken met 30° verstek zoals de zitting, leg ze vóór de klampen (verstekvoeg op de hoeklijn) en schroef ze van achteren door de klampen vast, van onder naar boven.');

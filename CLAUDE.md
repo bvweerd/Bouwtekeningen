@@ -78,8 +78,10 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
 - [auto, regel 6] **Minstens 2 schroeven per kruising** bij planken ≥ 70 mm breed; ontwerp zelf al met 2.
 - [auto, regel 11] **Geen schroeven dwars door een hoge regel**: een plank van onderaf vastzetten gaat door een regel
   van hooguit ± 70 mm (schroef ± 100 mm). Bij een hogere regel (45 × 145 onder een zitting) een doorlopend hoekbalkje
-  45 × 45 tegen de regel, bovenkant gelijk, korte schroeven van onderaf door het balkje; boven een poot schuin vanuit
-  de poot. Nooit 160 mm door een balk om een plank vast te zetten (boomrondbank-hoekbalkje-les). Lijst:
+  tegen de regel, bovenkant gelijk, korte schroeven van onderaf door het balkje; boven een poot schuin vanuit de poot.
+  Bouwsteen `hoekbalkje` (`basis.js`), gangbare maten rond 30 mm: buiten geïmpregneerde läkt 28 × 45 liggend (28 hoog),
+  binnen geschaafd grenen 21 × 33 rechtop. Eén doorlopend balkje per regel/zarge, geen losse klosjes per plank
+  (stoel-les). Nooit 160 mm door een balk om een plank vast te zetten (boomrondbank-hoekbalkje-les). Lijst:
   `node tools/langeschroeven.mjs`; nog open werk in `docs/open_work.md` (de controle is een `let op` tot de lijst leeg is).
 - [auto] **Geen schroefkoppen in zichtvlakken** (bovenkant blad/zitting/armleuning/legplank, voorkant rugleuning):
   schroef vanaf de niet-zichtzijde, punt ≥ 5 mm onder het zichtvlak. Zichtdelen krijgen `zicht: 'boven' | 'voor'`

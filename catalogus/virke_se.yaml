@@ -60,6 +60,7 @@ groepen:
       - {maat: 21x69,  zekerheid: hoog, prijs_per_m: 52.45}
       - {maat: 21x95,  zekerheid: hoog, prijs_per_m: 68.25}
       - {maat: 21x118, zekerheid: hoog, prijs_per_m: 78.65}
+      - {maat: 21x33,  zekerheid: hoog, bron: "Bauhaus 2026-12 (Moelven planhyvlad list 21x33, 1,0 / 3,3 m)"}   # hoekbalkje binnen
 
   panel:
     naam_nl: Panelen / ruw-geschaafd vuren (goedkoop)

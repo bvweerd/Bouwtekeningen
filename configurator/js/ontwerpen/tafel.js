@@ -3,7 +3,7 @@
 // maakTafel(preset) levert een volledig ontwerp-object op.
 import { parseMaat } from '../kern/catalogus.js';
 import { binnen } from '../kern/geo.js';
-import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { assen, hoekbalkje, hoekklos, HOEKBALKJE } from '../bouwstenen/basis.js';
 import { bladParameters, bladDikte, bouwBlad } from '../bouwstenen/blad.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
@@ -100,7 +100,7 @@ function bouwTafel(p, b, preset) {
   }
 
   const lx = 2 * xo - 2 * px, ly = 2 * yo - 2 * py;
-  const klosTekst = (metBlad) => `hoekklossen aan de binnenzijde${metBlad ? ' + bladklosjes' : ''} (lijmen en schroeven)`;
+  const klosTekst = (metBlad) => `hoekklossen aan de binnenzijde${metBlad ? ' + hoekbalkje onder het blad' : ''} (lijmen en schroeven)`;
   const A = assen(b, {});
   const zarge = (z0, maat, naam, metBlad) => {
     const { t, w } = parseMaat(maat);
@@ -131,13 +131,12 @@ function bouwTafel(p, b, preset) {
       }
       if (metBlad) {
         zRects.push([[-lx / 2, y0], [lx / 2, y0 + t]], [[x0, -ly / 2], [x0 + t, ly / 2]]);
-        // bladklosjes 21x43x60 aan de binnenkant van de zarge, bovenkant gelijk: 2 schroeven in de zarge,
-        // 2 omhoog in het blad (per plank die over de zarge loopt, anders gelijk verdeeld)
-        const klm = buiten ? '28x45' : '21x43', ktk = buiten ? 28 : 21, kkh = buiten ? 45 : 43;
-        const zk = z0 + w - Math.min(kkh, w), H2 = 30, dS = 0.22 * 60;
+        // doorlopend hoekbalkje aan de binnenkant van elke zarge, bovenkant gelijk, tussen de hoekklossen (bouwsteen
+        // hoekbalkje): het blad wordt er van onderaf door geschroefd, 2 schroeven per plank – geen losse klosjes
+        const HB = buiten ? HOEKBALKJE.buiten : HOEKBALKJE.binnen, dS = 0.22 * 60;
         const raak = (x, y) => blad.type !== 'planken' || blad.planken.some((q) => { const v = blad.richting === 'lengte' ? y : x; return v >= q.a0 + 5 && v <= q.a1 - 5; });
         const reeks = (half, dwars) => {
-          const m = half - 45 - H2 - 3;
+          const m = half - 45 - 30 - 3;
           if (m < 0) return [];
           let c;
           if (blad.type === 'planken' && blad.richting === dwars) c = blad.planken.map((q) => [Math.max(q.a0 + 18, -m), Math.min(q.a1 - 18, m), (q.a0 + q.a1) / 2]).filter(([a0, a1]) => a0 <= a1).map(([a0, a1, mid]) => Math.min(a1, Math.max(a0, mid)));
@@ -146,17 +145,23 @@ function bouwTafel(p, b, preset) {
           for (const x of c.sort((p1, p2) => p1 - p2)) if (!uit.length || x - uit[uit.length - 1] >= 62) uit.push(x);
           return uit;
         };
-        const yk = yIn - s * ktk / 2, xk = xIn - s * ktk / 2;
-        for (const x of reeks(lx / 2, 'breedte')) if (raak(x - dS, yk) && raak(x + dS, yk))
-          hoekklos(A, { van: [x - H2, yIn - s * ktk, zk], tot: [x + H2, yIn, z0 + w], naam: 'Bladklosje', maat: klm, doelen: [{ dir: [0, s, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
-        for (const y of reeks(ly / 2, 'lengte')) if (raak(xk, y - dS) && raak(xk, y + dS))
-          hoekklos(A, { van: [xIn - s * ktk, y - H2, zk], tot: [xIn, y + H2, z0 + w], naam: 'Bladklosje', maat: klm, doelen: [{ dir: [s, 0, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
+        const rand = 45 + 3;                                   // vrij van de hoekklossen
+        if (lx - 2 * rand >= 80) {
+          const hb = hoekbalkje(A, { naam: 'Hoekbalkje zarge', u0: -lx / 2 + rand, u1: lx / 2 - rand, v: yIn, kant: -s, z: z0 + w, buiten, ontvang: t, label: 'hoekbalkje–zarge (+ lijm)' });
+          const yk = yIn - s * HB.b / 2;
+          for (const x of reeks(lx / 2, 'breedte')) if (raak(x - dS, yk) && raak(x + dS, yk)) for (const dx of [-dS, dS]) hb.onder(x + dx, { ontvang: tt, label: `${preset.zitten ? 'zitting' : 'blad'}–hoekbalkje (van onderaf)` });
+        }
+        if (ly - 2 * rand >= 80) {
+          const hb = hoekbalkje(assen(b, { u: [0, 1, 0], v: [1, 0, 0] }), { naam: 'Hoekbalkje zarge kort', u0: -ly / 2 + rand, u1: ly / 2 - rand, v: xIn, kant: -s, z: z0 + w, buiten, ontvang: t, label: 'hoekbalkje–zarge (+ lijm)' });
+          const xk = xIn - s * HB.b / 2;
+          for (const y of reeks(ly / 2, 'lengte')) if (raak(xk, y - dS) && raak(xk, y + dS)) for (const dy of [-dS, dS]) hb.onder(y + dy, { ontvang: tt, label: `${preset.zitten ? 'zitting' : 'blad'}–hoekbalkje (van onderaf)` });
+        }
       }
     }
   };
   const zRects = [];
   zarge(hp - wz, p.zarge, 'Zarge', true);
-  // delen van het blad zonder bladklosje (smalle plank, plank boven de hoek, klein blad): van onderaf
+  // delen van het blad zonder hoekbalkje eronder (smalle plank, plank boven de hoek, klein blad): van onderaf
   // door de zarge schroeven (verzonken gat, Bouwer.vanAchter) – nooit een schroefkop in het blad
   for (const d of b.delen.slice(nBlad0, nBlad1)) {
     if (b.bevestiging.some((f) => f.pos && binnen(d, f.pos.map((v, i) => v + f.dir[i] * (f.L - 2))))) continue;
@@ -235,10 +240,10 @@ function bouwTafel(p, b, preset) {
   if (preset.info) for (const [k, v] of preset.info(p, L, B)) b.infoRegel(k, v);
 
   b.stap('Zaag poten, zarge en (indien gekozen) onderregels en latten volgens de zaaglijst. Schuur alles vóór montage (K120).');
-  b.stap(`Zaag de hoekklossen (45 × 45, zo nodig op dikte geript) en de bladklosjes (21 × 43 × 60). Boor ze voor: dwars naar zarge en poot, en verticaal voor de schroeven naar het ${preset.zitten ? 'zitvlak' : 'blad'}.`);
+  b.stap(`Zaag de hoekklossen (45 × 45, zo nodig op dikte geript) en de hoekbalkjes (${buiten ? 'läkt 28 × 45' : 'grenen 21 × 33'}, tussen de hoekklossen). Boor ze voor: dwars naar zarge en poot, en verticaal voor de schroeven naar het ${preset.zitten ? 'zitvlak' : 'blad'}.`);
   b.stap(`Maak twee zijframes: 2 poten + korte zarge (+ korte onderregel), zarge ${terug} mm terug van de buitenkant poot (afstandsklosje). Lijm en schroef in elke hoek een hoekklos aan de binnenkant: 2 schroeven in de zarge, 2 in de poot.`);
   b.stap('Verbind beide zijframes met de lange zargen. Controleer haaksheid (diagonalen gelijk) voordat de lijm droogt.');
   if (p.onderplank) b.stap('Schroef de latten van de onderplank op de onderregels (voorboren).');
-  b.stap(`Leg het ${preset.zitten ? 'zitvlak' : 'blad'} met de goede kant naar beneden op een deken, zet het onderstel ondersteboven erop, centreer en schroef het van onderaf vast door de hoekklossen en bladklosjes (bij een verlijmd blad de gaten in de bladklosjes dwars ovaal maken, zodat het blad kan werken).`);
+  b.stap(`Leg het ${preset.zitten ? 'zitvlak' : 'blad'} met de goede kant naar beneden op een deken, zet het onderstel ondersteboven erop, centreer en schroef het van onderaf vast door de hoekbalkjes (bij een verlijmd blad de gaten in de balkjes dwars ovaal maken, zodat het blad kan werken).`);
   b.stap('Afwerken volgens de afwerkingslijst.');
 }
