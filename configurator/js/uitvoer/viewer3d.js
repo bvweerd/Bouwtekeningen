@@ -77,9 +77,21 @@ export class Viewer {
         for (let i = 1; i < v.pts.length - 1; i++) for (const p of [v.pts[0], v.pts[i], v.pts[i + 1]]) { pos.push(...p); nor.push(...v.n); }
         for (let i = 0; i < v.pts.length; i++) lijn.push(...v.pts[i], ...v.pts[(i + 1) % v.pts.length]);
       }
-      const geo = new THREE.BufferGeometry();
+      let geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
       geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      if (d.rond && d.U) {
+        // rondhout: cilinder langs de as, even lang als het deel, diameter = de kleinste maat van de doorsnede
+        const as = new THREE.Vector3(...d.U).normalize(), P = [...d.onder, ...d.boven].map((q) => new THREE.Vector3(...q));
+        const k = P.map((q) => q.dot(as)), k0 = Math.min(...k), k1 = Math.max(...k);
+        const m = P.reduce((s, q) => s.add(q), new THREE.Vector3()).multiplyScalar(1 / P.length);
+        const c = m.clone().add(as.clone().multiplyScalar((k0 + k1) / 2 - m.dot(as)));
+        geo.dispose();
+        geo = new THREE.CylinderGeometry(Math.min(d.t, d.w) / 2, Math.min(d.t, d.w) / 2, k1 - k0, 24);
+        geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), as));
+        geo.translate(c.x, c.y, c.z);
+        lijn.length = 0;
+      }
       const kleur = new THREE.Color(d.soort === 'bekleding' ? d.kleur : res.cat.kleur(d.groep));
       const hsl = {}; kleur.getHSL(hsl);
       kleur.setHSL(hsl.h, hsl.s, hsl.l * (0.94 + (((d.pos ?? 0) * 37) % 10) / 100));

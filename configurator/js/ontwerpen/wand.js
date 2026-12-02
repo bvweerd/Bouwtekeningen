@@ -242,17 +242,20 @@ export const droogrek = { // #85
   bevMat: () => 'forzinkad',
   bouw(p, b) {
     const L = p.lengte, n = p.pennen, z0 = 400, H = 600, a = rad(20);
-    for (const [y0, y1] of [[-21, 0]]) {
-      for (const [z1, z2] of gelijkePlanken(z0, z0 + H, 118, 3)) b.blok({ naam: 'Achterplank', doorsnede: '21x118', min: [-L / 2, y0, z1], max: [L / 2, y1, z2], rip: ripMaat(z2 - z1, 118), ripSneden: 1 });
-    }
-    // twee draagregels achter (tegen de muur), hier: de planken zijn ermee verbonden
+    // bord van liggende planken (zichtzijde voor), met twee draagregels erachter tegen de muur: de planken worden
+    // van achteren door de regels geschroefd – geen schroefkoppen aan de voorkant
+    const planken = gelijkePlanken(z0, z0 + H, 118, 3);
+    for (const [z1, z2] of planken) b.blok({ naam: 'Achterplank', zicht: 'voor', doorsnede: '21x118', min: [-L / 2, -42, z1], max: [L / 2, -21, z2], rip: ripMaat(z2 - z1, 118), ripSneden: 1, afschuin: { richting: [0, -1, 0], maat: 2 }, opmerking: 'voorranden licht afgeschuind (V-groef tussen de planken)' });
     for (const x of [-L / 2 + 60, L / 2 - 60]) {
-      b.blok({ naam: 'Draagregel', doorsnede: '21x43', min: [x - 21.5, -21 - 21, z0], max: [x + 21.5, -21, z0 + H], opmerking: 'aan de voorkant, verbindt de planken' });
-      for (const [z1, z2] of gelijkePlanken(z0, z0 + H, 118, 3)) b.schroef({ pos: [x, -42, (z1 + z2) / 2], dir: [0, 1, 0], door: 21, ontvang: 21, inslag: 15, type: 'traskruv', label: 'draagregel–plank' });
+      b.blok({ naam: 'Draagregel', doorsnede: '21x43', min: [x - 21.5, -21, z0], max: [x + 21.5, 0, z0 + H], opmerking: 'achter de planken, tegen de muur' });
+      for (const [z1, z2] of planken) for (const dz of [-25, 25]) b.schroef({ pos: [x, 0, (z1 + z2) / 2 + dz], dir: [0, -1, 0], door: 21, ontvang: 21, inslag: 15, type: 'traskruv', label: 'draagregel–plank (van achteren)' });
+      // ophangen: door plank en draagregel in de muur, verzonken en gestopt met een houtplugje
+      for (const z of [z0 + 60, z0 + H - 60]) b.gat({ pos: [x, -42, z], dir: [0, 1, 0], d: 10, L: 42, label: 'muur: schroef 6 × 80 + plug, Ø10 verzonken en gestopt met een houtplugje' });
     }
+    b.artikel('houtdeuvel', 4, 'houtplugje Ø10 over de verzonken muurschroeven (inlijmen, gelijk schaven)');
     const pen = (x, z, len) => {
       const d = 27, dy = Math.cos(a), dz = Math.sin(a);
-      const y0 = -21, P = (l, h) => [x - d / 2, y0 - l * dy, z + l * dz + h];
+      const y0 = -42, P = (l, h) => [x - d / 2, y0 - l * dy, z + l * dz + h];
       b.deel({ naam: len > 200 ? 'Pen laarzen (rondhout Ø27)' : 'Pen wanten (rondhout Ø27)', doorsnede: '27x27', groepen: ['rundstav'], poly: [P(0, -d / 2), P(len, -d / 2 - 0), P(len, d / 2), P(0, d / 2)].map((q, i) => (i < 2 ? q : q)), n: [1, 0, 0], as: norm([0, -dy, dz]), lengte: len, hoekA: 20, opmerking: '15 mm diep in een gat Ø27 onder 20° gelijmd; uiteinde afronden' });
       b.lijmen(1);
       b.lijmLijn([x - d / 2, y0, z], [x + d / 2, y0, z]);   // pen in het gat gelijmd
@@ -265,11 +268,11 @@ export const droogrek = { // #85
       pen(x, z0 + 130, 280);
       pen(x + (n > 1 ? 0 : 0), z0 + 450, 160);
     }
-    b.melding('info', 'Boor de gaten Ø27 onder 20° (boormal: klosje met schuin gat). Pennen erin lijmen. Ophangen met 4 pluggen door de achterplanken.');
+    b.melding('info', 'Boor de gaten Ø27 onder 20° (boormal: klosje met schuin gat). Pennen erin lijmen. Ophangen met 4 schroeven en pluggen door planken en draagregels; gaten verzonken en dicht met een houtplugje.');
     b.maat('voor', [-L / 2, 0, z0 + H], [L / 2, 0, z0 + H], 'h', 'boven', 0);
     b.maat('voor', [-L / 2, 0, z0], [-L / 2, 0, z0 + H], 'v', 'links', 0);
     b.infoRegel('Pennen', `${nP} voor laarzen (280 mm), ${nP} voor wanten (160 mm), 20° omhoog`);
-    b.stap('Zaag achterplanken, draagregels en pennen (rondhout Ø27). Verbind de planken met de draagregels.');
+    b.stap('Zaag achterplanken, draagregels en pennen (rondhout Ø27). Schuin de voorranden van de planken licht af en schroef ze van achteren door de draagregels (2 per plank per regel).');
     b.stap('Boor de gaten onder 20° en lijm de pennen erin; rond de uiteinden af.');
     b.stap('Werk af en hang het rek op, liefst boven of naast een radiator.');
   },

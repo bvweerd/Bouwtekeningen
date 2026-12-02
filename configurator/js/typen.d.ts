@@ -42,6 +42,8 @@ export interface Deel {
   verlijmd?: boolean;
   /** Werkend hout (rabat, potdekselwerk): bewust 1 bevestiging per kruising. */
   werkt?: boolean;
+  /** rondhout (groep rundstav): in 3D als cilinder langs U */
+  rond?: boolean;
   afwerken?: boolean;
   afwerkFactor?: number;
   /** Alleen bij soort 'bekleding'. */
