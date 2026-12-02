@@ -32,6 +32,8 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] Fout "Artikel houtdeuvel niet in catalogus" opgelost; check strenger (standaard foutloos, niet-koopbaar
       materiaal telt mee).
 - [x] Scharnieren op één draaias (berghokdeur: middelste scharnier op opvulklos) + automatische controle.
+- [x] Insteekslot: slotkast (cassette) in de slotkant, voorplaat, sluitplaat in de karm, cilindergat bij de buitendeur.
+- [x] Vlakke deur: vulling naar keuze ribben, EPS-cellplast 30 mm of PIR 30 mm (bouwmarkt), PU-lijm.
 - [ ] Later: handgrepen om te dragen (kistjes, krukjes), nog fijnere beslagvormen (gaten in hoekijzers, schroefkoppen).
 
 ### Wensen (december 2026)

@@ -127,10 +127,19 @@ function deurblad(b, { x0, x1, z0, z1, y0, glas, buiten }) {
   return { zMid };
 }
 
-/** Vlakke (stompe) binnendeur 40 mm: raamwerk 34 × 70, ribben 34 × 35 om de ≤ 200 mm (geen honingraat nodig),
- *  slotklos, hardboard 3 mm aan beide kanten gelijmd. */
-function deurVlak(b, { x0, x1, z0, z1, y0, slotKant }) {
-  b.begin('Deurblad (vlak)', 'raamwerk 34 × 70 met ribben (max. 200 mm uit elkaar) en slotklos, hardboard 3 mm aan beide kanten verlijmd');
+/** Vlakke (stompe) binnendeur 40 mm: raamwerk 34 × 70, slotklos, hardboard 3 mm aan beide kanten gelijmd.
+ *  Vulling: ribben 34 × 35 om de ≤ 200 mm, of EPS/PIR 30 mm (bouwmarkt) tussen ribben om de ≤ 600 mm,
+ *  verlijmd met opschuimende PU-lijm (vult de 2 mm aan elke kant). Geen honingraat nodig. */
+const VULLING = {
+  ribben: { naam: 'ribben om de 200 mm', gat: 200 },
+  eps: { naam: 'EPS-cellplast S80 30 mm', gat: 600, artikel: 'eps30', kleur: '#f4f4f0', kg: 20 },
+  pir: { naam: 'PIR-isolatie 30 mm', gat: 600, artikel: 'pir30', kleur: '#e9e3b8', kg: 32 },
+};
+function deurVlak(b, { x0, x1, z0, z1, y0, slotKant, vulling = 'ribben' }) {
+  const V = VULLING[vulling] ?? VULLING.ribben, schuim = !!V.artikel;
+  b.begin('Deurblad (vlak)', schuim
+    ? `raamwerk 34 × 70, ribben om de ≤ 600 mm, ${V.naam} met PU-lijm, slotklos, hardboard 3 mm aan beide kanten verlijmd`
+    : 'raamwerk 34 × 70 met ribben (max. 200 mm uit elkaar) en slotklos, hardboard 3 mm aan beide kanten verlijmd');
   const yf = y0 + 3;                                       // raamwerk tussen de beplatingen
   const L = (naam, a, c, za, zc, extra = {}) => b.blok({ naam, doorsnede: '34x70', groepen: ['konstruktionsvirke'], min: [a, yf, za], max: [c, yf + 34, zc], ...extra });
   L('Deurstijl', x0, x0 + 70, z0, z1); L('Deurstijl', x1 - 70, x1, z0, z1);
@@ -139,13 +148,15 @@ function deurVlak(b, { x0, x1, z0, z1, y0, slotKant }) {
   const slotZone = [930 - 150, 1050 + 150];
   L('Onderregel', x0 + 70, x1 - 70, z0, z0 + 70); L('Bovenregel', x0 + 70, x1 - 70, z1 - 70, z1);
   for (const [z, dir] of [[z0, 0], [z1 - 70, 0]]) for (const [xe, d] of [[x0 + 70 + 30, -1], [x1 - 70 - 30, 1]]) b.gat({ pos: [xe, yf + 17, z + 35 + dir], dir: [d, 0, 0], d: 8, L: 60, label: 'deuvel Ø8 + lijm' });
-  const vrij0 = z0 + 70, vrij1 = z1 - 70, nR = Math.ceil((vrij1 - vrij0 - 200) / (200 + 35));
+  const vrij0 = z0 + 70, vrij1 = z1 - 70, nR = Math.max(0, Math.ceil((vrij1 - vrij0 - V.gat) / (V.gat + 35)));
+  const regelZ = [[z0, vrij0]];
   const tus = (vrij1 - vrij0 - nR * 35) / (nR + 1);
   for (let i = 0; i < nR; i++) {
     const z = vrij0 + tus + i * (tus + 35);
     // ter hoogte van het slot stopt de rib tegen de slotklos (70 breed naast de slotstijl)
     const bijSlot = z + 35 > slotZone[0] && z < slotZone[1];
     const ra = x0 + 70 + (bijSlot && slotKant < 0 ? 70 : 0), rc = x1 - 70 - (bijSlot && slotKant > 0 ? 70 : 0);
+    regelZ.push([z, z + 35]);
     L('Rib', ra, rc, z, z + 35, { rip: 35, ripSneden: 1, opmerking: '34 × 70 in de lengte doormidden gezaagd' });
     for (const [xe, d] of [[ra + 25, -1], [rc - 25, 1]]) b.gat({ pos: [xe, yf + 17, z + 17.5], dir: [d, 0, 0], d: 3, L: 25 + 35, label: 'rib: 1 schroef 3,5 × 60 door de stijl + lijm' });
   }
@@ -154,6 +165,28 @@ function deurVlak(b, { x0, x1, z0, z1, y0, slotKant }) {
   const xs = slotKant > 0 ? x1 - 70 - 70 : x0 + 70, zMid = [930, 1050];
   L('Slotklos', xs, xs + 70, zMid[0] - 150, zMid[1] + 150, { opmerking: 'slot hier inkrozen' });
   b.gat({ pos: [xs + 35, yf + 17, zMid[0] - 150 + 20], dir: [0, 0, 1], d: 8, L: 1, label: 'slotklos: lijm op beide beplatingen' });
+  if (schuim) {
+    // schuimplaten in elk vak tussen de regels/ribben, naast de slotklos smaller
+    regelZ.push([vrij1, z1]);
+    let m2 = 0;
+    const blok = (a, c, za, zc) => {
+      if (c - a < 5 || zc - za < 5) return;
+      b.bekleding({ naam: `Vulling ${V.naam}`, poly: [[a, yf + 2, za], [c, yf + 2, za], [c, yf + 2, zc], [a, yf + 2, zc]], n: [0, 1, 0], as: [1, 0, 0], t: 30, kleur: V.kleur, kg: (c - a) * (zc - za) * 30 * V.kg * 1e-9 });
+      m2 += ((c - a) * (zc - za)) / 1e6;
+    };
+    const k0 = zMid[0] - 150, k1 = zMid[1] + 150, xa = x0 + 70, xc = x1 - 70;
+    const ka = slotKant > 0 ? xc - 70 : xa + 70, kc = slotKant > 0 ? xc : xa;   // vrije kant naast de slotklos
+    for (let i = 0; i + 1 < regelZ.length; i++) {
+      const za = regelZ[i][1], zc = regelZ[i + 1][0];
+      const delen = [[za, Math.min(zc, k0), false], [Math.max(za, k0), Math.min(zc, k1), true], [Math.max(za, k1), zc, false]];
+      for (const [p, q, naastKlos] of delen) if (q - p > 1) {
+        if (!naastKlos) blok(xa, xc, p, q);
+        else if (slotKant > 0) blok(xa, ka, p, q); else blok(kc + 70, xc, p, q);
+      }
+    }
+    b.artikel(V.artikel, Math.ceil(m2 * 1.15 * 10) / 10, 'vulling vlakke deur (plaat 1200 × 600, met snijverlies)');
+    b.artikel('purlim', 1, 'opschuimende PU-lijm: schuimplaten op het hardboard');
+  }
   for (const yb of [y0, y0 + 37]) { const d = b.plaat({ naam: 'Deurbeplating', soort: 'hardfiber', dikte: 3, min: [x0, yb, z0], max: [x1, yb + 3, z1] }); if (d) d.verlijmd = true; }
   b.lijmLijn([x0, y0 + 3, z0], [x0, y0 + 3, z1]); b.lijmLijn([x1, y0 + 37, z0], [x1, y0 + 37, z1]);
   b.lijm += 6;
@@ -228,10 +261,12 @@ function deurOntwerp({ id, naam, sv, buiten }) {
         : { id: 'deurtype', label: 'Deurblad', groep: 'Uitvoering', type: 'keuze', standaard: 'paneel', opties: [{ waarde: 'paneel', label: 'stijl-en-regel met vullingen (45 mm)' }, { waarde: 'vlak', label: 'vlakke stompe deur (40 mm, hardboard)' }] },
       buiten
         ? { id: 'glasDeur', label: 'Glas in het bovenvak', groep: 'Uitvoering', type: 'keuze', standaard: 'geen', zichtbaar: (p) => p.deurtype === 'geisoleerd', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'dubbel', label: GLAS_NAMEN.dubbel }, { waarde: 'triple', label: GLAS_NAMEN.triple }] }
+        : { id: 'vulling', label: 'Vulling vlakke deur', groep: 'Uitvoering', type: 'keuze', standaard: 'ribben', zichtbaar: (p) => p.deurtype === 'vlak', opties: Object.entries(VULLING).map(([waarde, v]) => ({ waarde, label: v.naam })) },
+      buiten ? null
         : { id: 'glas', label: 'Glas in het bovenvak', groep: 'Uitvoering', type: 'vink', standaard: false, zichtbaar: (p) => p.deurtype !== 'vlak' },
       { id: 'draairichting', label: 'Scharnierkant', groep: 'Uitvoering', type: 'keuze', standaard: 'links', opties: [{ waarde: 'links', label: 'links (gezien van de draaikant)' }, { waarde: 'rechts', label: 'rechts' }] },
       { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: buiten ? 'lack' : 'lack' },
-    ],
+    ].filter(Boolean),
     groepen: GROEPEN,
     bevMat: () => 'forzinkad',
     bouw(p, b) {
@@ -243,7 +278,7 @@ function deurOntwerp({ id, naam, sv, buiten }) {
       const { xi, zBin, zTop } = karm(b, { B, Hk, D, onderdorpel: tr, stopY });
       const x0 = -xi + 3, x1 = xi - 3, z0 = (buiten ? zBin + 5 : 10), z1 = zTop - 3;
       const sk0 = p.draairichting === 'rechts' ? 1 : -1;
-      const { zMid } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0 })
+      const { zMid } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0, vulling: p.vulling })
         : type === 'geisoleerd' ? deurGeisoleerd(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glasDeur })
           : deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: buiten ? false : p.glas, buiten });
       // beslag: 3 scharnieren aan de scharnierkant, slot + kruk op ± 1000 mm aan de andere kant

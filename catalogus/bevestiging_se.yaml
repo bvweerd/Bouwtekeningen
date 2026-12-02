@@ -123,6 +123,9 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   isolerglas3:  {naam_nl: "Isolatieglas 3-glas 4-12-4-12-4, per m²", naam_sv: "Isolerruta 3-glas per m²", prijs_st: 1450, opmerking: "indicatief, op maat bestellen bij de glashandel"}
   kantregel:    {naam_nl: "Kantschuif (kantregel) voor stolpraam/-deur", naam_sv: "Kantregel", prijs_st: 89, opmerking: "indicatief"}
   pir45:        {naam_nl: "Isolatieplaat PIR 45 mm, per m² (deurvulling)", naam_sv: "PIR-isolering 45 mm per m²", prijs_st: 180, opmerking: "indicatief"}
+  eps30:        {naam_nl: "Cellplast EPS S80 30 mm (1200 × 600), per m²", naam_sv: "Cellplast EPS S80 30 mm per m²", prijs_st: 45, opmerking: "indicatief; pak van 14,4 m² (Bauhaus, Hornbach, Byggmax)"}
+  pir30:        {naam_nl: "Isolatieplaat PIR 30 mm, per m²", naam_sv: "PIR-isolering 30 mm per m²", prijs_st: 140, opmerking: "indicatief"}
+  purlim:       {naam_nl: "Opschuimende PU-lijm voor isolatieplaten (cellplastlim), bus", naam_sv: "Cellplastlim PU-skum, burk", prijs_st: 129, opmerking: "indicatief"}
   raatkarton:   {naam_nl: "Raatvulling (honingraatkarton) voor vlakke deur, per m²", naam_sv: "Wellpappkärna per m²", prijs_st: 40, opmerking: "indicatief"}
   enkelglas:    {naam_nl: "Glas 4 mm (binnendeur, veiligheidsglas), per m²", naam_sv: "Härdat glas 4 mm per m²", prijs_st: 650, opmerking: "indicatief, op maat"}
   klapkonsol:   {naam_nl: "Klapconsole (opklapbaar), 300 mm, per stuk", naam_sv: "Hyllkonsol fällbar 300 mm", prijs_st: 149, opmerking: "indicatief"}

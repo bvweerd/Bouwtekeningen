@@ -111,7 +111,9 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   bergingen zonder kozijnslot: overval + hangslot of grendel.
 - **Thuis te maken**: alleen materialen en technieken die een doe-het-zelver in een Zweedse bouwmarkt
   kan kopen en met gewoon gereedschap kan verwerken – geen fabrieksvullingen (honingraat), geen frees-
-  of persmallen. Vlakke deur: raamwerk + ribben om de ≤ 200 mm onder het hardboard (vlakke-deur-les).
+  of persmallen. Vlakke deur: raamwerk + ribben om de ≤ 200 mm onder het hardboard, of bouwmarkt-isolatie
+  (EPS-cellplast / PIR 30 mm) tussen ribben om de ≤ 600 mm, verlijmd met opschuimende PU-lijm; de plaat
+  moet in het raamwerk passen (≤ 2 mm kier per kant) – vlakke-deur-les.
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames, hoge stellingen, hoogslapers en stapelbedden: korbelen/schoren in beide richtingen
