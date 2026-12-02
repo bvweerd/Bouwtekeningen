@@ -3,9 +3,8 @@
 //   node tools/closeup.mjs id1 id2 … ["param=waarde&…" per id met id@query]
 import fs from 'node:fs';
 import path from 'node:path';
-import { createRequire } from 'node:module';
 import { zoek, draai, ROOT } from './lib.mjs';
-const { chromium } = createRequire(import.meta.url)('playwright');
+import { startBrowser, leesParams } from './server.mjs';
 const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
 function aanzicht(model, V, R, U, W, H) {
@@ -31,13 +30,12 @@ function aanzicht(model, V, R, U, W, H) {
 
 const ids = process.argv.slice(2);
 const W = 900, H = 620;
-const b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 2 * W, height: 4 * H } });
+const b = await startBrowser(), pg = await b.newPage({ viewport: { width: 2 * W, height: 4 * H } });
 fs.mkdirSync(path.join(ROOT, 'tools/out'), { recursive: true });
 for (let k = 0; k < ids.length; k += 4) {
   let svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${2 * W}' height='${4 * H}'><rect width='100%' height='100%' fill='#fff'/>`;
   ids.slice(k, k + 4).forEach((spec, j) => {
-    const [id, q = ''] = spec.split('@'), o = zoek(id), p = Object.fromEntries(new URLSearchParams(q));
-    for (const pr of o.parameters) if (p[pr.id] !== undefined) p[pr.id] = pr.type === 'getal' ? Number(p[pr.id]) : pr.type === 'vink' ? p[pr.id] === '1' : p[pr.id];
+    const [id, q = ''] = spec.split('@'), o = zoek(id), p = leesParams(o, q);
     const m = draai(o, p).model;
     for (const [i, [V, R, U, naam]] of [[[0, 1, 0], [1, 0, 0], [0, 0, 1], 'langs y (voor)'], [[1, 0, 0], [0, -1, 0], [0, 0, 1], 'langs x (zij)']].entries()) {
       svg += `<g transform='translate(${i * W},${j * H})'><rect width='${W}' height='${H}' fill='none' stroke='#ccc'/>${aanzicht(m, V, R, U, W, H)}<text x='8' y='18' font-size='15' font-family='Arial'>${spec} – ${naam}</text></g>`;

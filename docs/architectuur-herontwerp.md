@@ -1,7 +1,7 @@
 # Architectuur: analyse en herontwerpplan
 
-Status: **fase 0 en 1 klaar** (2 december 2026), op branch `architectuur-fase1` (afgetakt van
-`architectuur-fase0`). Spoor B (UI en tools) loopt elders. **Verder werken: zie §9 Overdracht.**
+Status: **fase 0, 1 en spoor B klaar; fase 2 op één stap na** (2 december 2026), op branch `architectuur-fase2`
+(afgetakt van `architectuur-fase1`, met spoor B van `architectuur-ui` samengevoegd). **Verder werken: zie §9.**
 
 ## 1. Samenvatting
 

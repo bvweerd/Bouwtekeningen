@@ -22,6 +22,6 @@ const run = (titel, cmd, a) => {
   if (r.status !== 0) ok = false;
 };
 run('controle + sweep', 'node', ['tools/check.mjs', ...ids, '-n', '300']);
-for (const id of ids) for (const v of varianten) run(`beelden + UI: ${id}${v ? ' ' + v : ''}`, 'node', ['tools/beeld.cjs', id, ...(v ? [v] : []), ...(v ? ['--zonder-ui'] : [])]);
+for (const id of ids) for (const v of varianten) run(`beelden + UI: ${id}${v ? ' ' + v : ''}`, 'node', ['tools/beeld.mjs', id, ...(v ? [v] : []), ...(v ? ['--zonder-ui'] : [])]);
 console.log(ok ? '\nReview: automatisch alles groen – nu de beelden bekijken.' : '\nReview: er zijn bevindingen (zie hierboven).');
 process.exit(ok ? 0 : 1);

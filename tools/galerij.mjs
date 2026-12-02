@@ -3,26 +3,15 @@
 //   node tools/galerij.mjs eettafel   alleen dit beeld vernieuwen (pagina wordt altijd opnieuw gemaakt)
 import fs from 'node:fs';
 import path from 'node:path';
-import http from 'node:http';
-import { createRequire } from 'node:module';
 import { ontwerpen, draai, ROOT } from './lib.mjs';
+import { startServer, startBrowser } from './server.mjs';
 
-const { chromium } = createRequire(import.meta.url)('playwright');
 const UIT = path.join(ROOT, 'galerij'), IMG = path.join(UIT, 'img');
 fs.mkdirSync(IMG, { recursive: true });
 const alleen = process.argv.slice(2);
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.yaml': 'text/plain', '.json': 'application/json', '.svg': 'image/svg+xml' };
-const server = http.createServer((req, res) => {
-  let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
-  if (f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] ?? 'application/octet-stream' });
-  fs.createReadStream(f).pipe(res);
-});
-await new Promise((ok) => server.listen(0, ok));
-const basis = `http://localhost:${server.address().port}/configurator/`;
-const browser = await chromium.launch();
+const { basis, sluit } = await startServer();
+const browser = await startBrowser();
 const page = await browser.newPage({ viewport: { width: 1100, height: 760 } });
 for (const o of ontwerpen) {
   if (alleen.length && !alleen.includes(o.id)) continue;
@@ -32,7 +21,7 @@ for (const o of ontwerpen) {
   await (await page.$('#viewer')).screenshot({ path: path.join(IMG, `${o.id}.jpg`), type: 'jpeg', quality: 78 });
   process.stdout.write('.');
 }
-await browser.close(); server.close();
+await browser.close(); sluit();
 
 // ---- overzichtspagina ----
 const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);

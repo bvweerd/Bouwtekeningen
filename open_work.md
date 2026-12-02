@@ -17,10 +17,13 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       Stand: §9 "Stand fase 2" van het herontwerp.
 - [ ] Fase 3 – bouwstenen (deur, raam, dak, schoor, deksel, frame) en monolieten opbreken.
 - [ ] Fase 4 – uitvoer en UI; 4.4–4.5 (app.js opsplitsen, tools) als parallel spoor B op `architectuur-ui`.
+  - [x] Spoor B: `app.js` → `configurator/js/app/` (`start`, `staat`, `formulier`, `downloads`, `params`, `opmaak`,
+        `afgeleid` (restwaarde, CSV), `tabs/*.js` als zuivere functies `res → html`); `tools/server.mjs` gedeeld,
+        `beeld.cjs` → `beeld.mjs` (test ook alle tabs en downloads), één `leesParams` voor UI en tools.
 - [ ] Fase 5 – CLAUDE.md en PLAN.md bijwerken.
 
 
-- [x] Review-gereedschap in de repo (`tools/check.mjs`, `beeld.cjs`, `review.mjs`, `nacorrectie.mjs`).
+- [x] Review-gereedschap in de repo (`tools/check.mjs`, `beeld.mjs`, `review.mjs`, `nacorrectie.mjs`).
 - [x] Bouwstenen-basis: `assen`, `paneel`, `laag`, `hoekklos`, `vastzetten`; `vanAchter` in de Bouwer.
 - [x] Stap 1: kastfamilie (dressoir) en kisten.
 - [x] Stap 2: banken (hoekbank, tuinbank, loungebank, schommelbank, palletbank).
