@@ -11,7 +11,7 @@ import { assen, verdeling, knip, onderdeelOp, schuinVlak } from '../bouwstenen/b
 import { verplaatst } from '../bouwstenen/verplaats.js';
 import { bouwDeur } from '../bouwstenen/deur.js';
 import { bouwRaam, glasParameter } from '../bouwstenen/raam.js';
-import { druiprand, dakbeschot, dakbedekking, windveer } from '../bouwstenen/dak.js';
+import { druiprand, dakbeschot, dakbedekking, dakArtikelen, windveer } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
 import { kskr } from '../bouwstenen/balk.js';
@@ -259,7 +259,7 @@ function dak(c) {
     const Q = schuinVlak([0, 0, zR(0)], d, nD);
     dakbeschot(b, Q, { rijen: verdeling(0, Lsl, 95, 0, 'vol'), x0: xD0, x1: xD1, n: nD, deel: { naam: 'Dakbeschot (råspont)', doorsnede: '20x95', ...PANEL, werkt: true, opmerking: 'messing en groef' },
       bevestig: (um) => { for (const xs of xSp) b.schroef({ pos: Q(um, xs + 22.5, 20), dir: nD.map((v) => -v), door: 20, ontvang: hS, inslag: 40, type: 'trallskruv', label: 'råspont–spar' }); } });
-    dakbedekking(b, Q, { soort: 'shingles', s0: -30, s1: Lsl + 10, x0: xD0 - 10, x1: xD1 + 10, h: 20, n: nD, kg: ((xD1 - xD0) * Lsl * 12) / 1e6 });
+    dakbedekking(b, Q, { soort: 'shingles', s0: -30, s1: Lsl + 10, x0: xD0 - 10, x1: xD1 + 10, h: 20, n: nD });
     druiprand(b, Q, { s0: 0, s1: Lsl, x0: xD0 - 10, x1: xD1 + 10, hTop: 25, flap: 50, randen: ['eind', 'links', 'rechts'], dir: d });
     // boeiboord op de sparkoppen
     const zb = zU(yE), yb = s * yE;
@@ -267,9 +267,7 @@ function dak(c) {
     for (const xs of xSp) for (const dz of [-30, 30]) b.schroef({ pos: [xs + 22.5, s * (yE + 22), zb + 72.5 + dz], dir: [0, -s, 0], door: 22, ontvang: hS, inslag: 50, type: 'trallskruv', label: 'boeiboord–spar' });
   }
   const m2dak = (2 * Lsl * (xD1 - xD0)) / 1e6;
-  b.artikel('underlagspapp', Math.ceil(m2dak / 10), 'onderlaag op de råspont');
-  b.artikel('shingel', Math.ceil((m2dak * 1.1) / 2), 'shingles + nokstroken');
-  b.artikel('takpappspik', Math.ceil(m2dak / 15), 'onderlaag en shingles');
+  dakArtikelen(b, 'shingles', m2dak);
   // windveren op de zijgevels, onder de råspont-overstek
   //  onder de dakrand: windveer over de topgevel; in het overstek een opvulregel tussen windveer en eindspar
   for (const sx of [-1, 1]) for (const s of [-1, 1]) {

@@ -148,10 +148,8 @@ export const houtopslag = { // #27
     dakbeschot(b, Q, { rijen, x0: -L / 2 - 100, x1: L / 2 + 100, n: nrm, deel: { naam: 'Dakbeschot', doorsnede: dak, groepen: ['panel', 'trall', 'tryckimpregnerat'] },
       bevestig: (sm) => { for (const x0 of spX) b.schroef({ paar: true, pos: Qh(sm, x0 + 22.5, td), dir: [0, -st, -ct], door: td, ontvang: 95, type: 'konstruktionsskruv5', label: 'dakbeschot–spoor' }); } });
     // dakleer (ytpapp) over het beschot (± 4 kg/m²) en een druiprand rondom (water druipt vrij van het hout af)
-    const dakM2 = dakbedekking(b, Qh, { soort: 'ytpapp', s0: -10, s1: sLen + 10, x0: -L / 2 - 110, x1: L / 2 + 110, h: td, n: nrm, m2: ((L + 200) * sLen) / 1e6 });
+    const dakM2 = dakbedekking(b, Qh, { soort: 'ytpapp', s0: -10, s1: sLen + 10, x0: -L / 2 - 110, x1: L / 2 + 110, h: td, n: nrm, m2: ((L + 200) * sLen) / 1e6, artikelen: true });
     druiprand(b, Qh, { s0: 0, s1: sLen, x0: -L / 2 - 100, x1: L / 2 + 100, hTop: td + 3, flap: 45, randen: ['begin', 'eind', 'links', 'rechts'], dir });
-    b.artikel('ytpapp', Math.ceil((dakM2 * 1.15) / 8), `${dakM2.toFixed(1).replace('.', ',')} m² + overlap, banen evenwijdig aan de lage rand`);
-    b.artikel('takpappspik', 1, 'dakleer en druiprand vastnagelen');
     b.infoRegel('Dakbedekking', `± ${dakM2.toFixed(1).replace('.', ',')} m² dakleer (ytpapp) met druiprand rondom`);
     // achterwand en zijwanden: liggende latten 28×70 met 25 mm spleet
     const latW = '28x70', gapW = 25;

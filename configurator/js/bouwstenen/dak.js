@@ -58,8 +58,8 @@ const BEDEKKING = {
 
 /**
  * Dakbedekking als bekleding op hoogte h boven het vlak Q, van s0 tot s1 langs de helling en x0 tot x1 dwars.
- * Met `artikelen` komen bij shingles de onderlaag, de shingles en de nagels mee, op basis van `m2` (standaard het
- * oppervlak van het vlak). Bij dakleer zet het ontwerp de artikelen zelf, na de druiprand.
+ * Met `artikelen` komen de bestelartikelen mee (`dakArtikelen`), op basis van `m2` (standaard het oppervlak van het
+ * vlak). Een dak met twee vlakken roept `dakArtikelen` één keer aan met het totaal.
  * @param {any} b
  * @param {(s: number, x: number, h?: number) => number[]} Q
  * @param {{ soort: 'shingles'|'ytpapp'|'dakleer', s0: number, s1: number, x0: number, x1: number, h: number,
@@ -69,14 +69,26 @@ const BEDEKKING = {
 export function dakbedekking(b, Q, { soort, s0, s1, x0, x1, h, n, kg, m2, artikelen = false }) {
   const s = BEDEKKING[soort];
   const opp = m2 ?? ((x1 - x0) * (s1 - s0)) / 1e6;
-  const tekst = opp.toFixed(1).replace('.', ',');
   b.bekleding({ naam: s.naam, poly: [Q(s0, x0, h), Q(s0, x1, h), Q(s1, x1, h), Q(s1, x0, h)], n, as: [1, 0, 0], t: s.t, kleur: '#2f3033', kg: kg ?? opp * s.kgM2 });
-  if (artikelen && soort === 'shingles') {
-    b.artikel('underlagspapp', Math.ceil((opp * 1.15) / 10), `${tekst} m² dak + overlap; banen evenwijdig aan de dakrand, 10 cm overlap`);
-    b.artikel('shingel', Math.ceil((opp * 1.1) / 2), `${tekst} m² + 10 % snijverlies en startrij`);
-    b.artikel('takpappspik', 1, '± 4 nagels per shingle-strook + onderlaag');
-  }
+  if (artikelen) dakArtikelen(b, soort, opp);
   return opp;
+}
+
+/**
+ * Bestelartikelen voor de dakbedekking over `m2` m² dak: shingles → onderlaag, shingles, nagels; ytpapp → rollen
+ * dakleer en nagels. Dakleer op kleine daken (stroken) zit in het ontwerp zelf.
+ * @param {any} b @param {'shingles'|'ytpapp'|'dakleer'} soort @param {number} m2
+ */
+export function dakArtikelen(b, soort, m2) {
+  const tekst = m2.toFixed(1).replace('.', ',');
+  if (soort === 'shingles') {
+    b.artikel('underlagspapp', Math.ceil((m2 * 1.15) / 10), `${tekst} m² dak + overlap; banen evenwijdig aan de dakrand, 10 cm overlap`);
+    b.artikel('shingel', Math.ceil((m2 * 1.1) / 2), `${tekst} m² + 10 % snijverlies, startrij en nokstroken`);
+    b.artikel('takpappspik', Math.max(1, Math.ceil(m2 / 15)), '± 4 nagels per shingle-strook + onderlaag');
+  } else if (soort === 'ytpapp') {
+    b.artikel('ytpapp', Math.ceil((m2 * 1.15) / 8), `${tekst} m² + overlap, banen evenwijdig aan de lage rand`);
+    b.artikel('takpappspik', 1, 'dakleer en druiprand vastnagelen');
+  }
 }
 
 /**
