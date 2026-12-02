@@ -14,7 +14,10 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] Fase 2 – model en pijplijn (branch `architectuur-fase2`, met spoor B en `main` samengevoegd): Bouwer-API,
       samenstelling-id, beslag en bekleding uit `delen`, correcties ≠ controle, stabiliteit, meldingcodes, `zicht` op
       het deel. Rest voor fase 3: `zicht` in de bouwstenen zetten, dan kan de naamregex weg. Zie §9 van het herontwerp.
-- [ ] Fase 3 – bouwstenen (deur, raam, dak, schoor, deksel, frame) en monolieten opbreken.
+- [ ] Fase 3 – bouwstenen en monolieten opbreken (branch `architectuur-fase3`). Klaar: kern-verhuizing, `parameters.js`,
+      `schuinVlak`, `schoor.js` (schoor + korbeel), `deur.js` (kaderdeur, raamwerkdeur, kozijndeuren), `raam.js`.
+      Open: korbeel-bevestiging, berghok-/kasramen op `raam.js`, `dak.js`, deksel/frame, monolieten, hoekbank,
+      `aangepast`, bundels, `zicht` in de bouwstenen. Overdracht: §9 "Stand fase 3" van het herontwerp.
 - [ ] Fase 4 – uitvoer en UI; 4.4–4.5 (app.js opsplitsen, tools) als parallel spoor B op `architectuur-ui`.
   - [x] Spoor B: `app.js` → `configurator/js/app/` (`start`, `staat`, `formulier`, `downloads`, `params`, `opmaak`,
         `afgeleid` (restwaarde, CSV), `tabs/*.js` als zuivere functies `res → html`); `tools/server.mjs` gedeeld,

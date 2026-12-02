@@ -1,7 +1,7 @@
 # Architectuur: analyse en herontwerpplan
 
-Status: **fase 0, 1, 2 en spoor B klaar** (2 december 2026), op branch `architectuur-fase2`
-(afgetakt van `architectuur-fase1`, met spoor B van `architectuur-ui` samengevoegd). **Verder werken: zie §9.**
+Status: **fase 0, 1, 2 en spoor B klaar; fase 3 half** (2 december 2026), op branch `architectuur-fase3` (afgetakt
+van `architectuur-fase2`, die spoor B en `main` tot en met het tuinhuis bevat). **Verder werken: zie §9.**
 
 ## 1. Samenvatting
 
@@ -227,7 +227,8 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
 | 0 | klaar, CI groen | `architectuur-fase0` | De snapshot slaat hashes per groep en per geval op (35 kB), niet per sectie. TypeScript 7 (`tsc`) ondersteunt `/** @type */ this.x;` niet, dus de optionele Bouwer-velden zijn class fields zonder waarde (blijven `undefined`, zoals voorheen). |
 | 1 | klaar | `architectuur-fase1` | `model.js`, `catalogus.js` en `beslagvorm.js` staan nog níet in `kern/`: verplaatsen zou botsen met spoor B (die `app.js` opsplitst en dezelfde importpaden raakt). Dat gebeurt na het samenvoegen van spoor B. `bank.js` blijft in `ontwerpen/`: het is een familie zoals `tafel.js`, geen constructie. Bestanden met één ontwerp houden hun default export; alleen bundels exporteren `ontwerpen`. |
 | 2 | klaar, op één rest na: `zicht` in de bouwstenen zetten (fase 3) | `architectuur-fase2` (met spoor B en `main` samengevoegd) | De samenstelling op een deel is een **pad** van id's (`samenstelling: number[]`, buiten → binnen), niet één id: dan werken geneste samenstellingen zonder ouderkaart. `bouwGroepen` = `{id, naam, toelichting, diepte}`; `samenstellingen` wordt na de correcties afgeleid (`b.leidSamenstellingenAf()`). De snapshot hasht `samenstelling` niet (boekhouding; wat ervan afhangt wel). Het kantelveld heet `kantelgevallen` (snapshot hasht het onder de oude naam). `controle.js` is een doorverwijzing naar `analyse/controle.js` + `analyse/correcties.js`; `doordringing` staat in `kern/geo.js`. Dichtheid uit de catalogus (`dichtheid_kg_m3`, `Catalogus.dichtheid`). `zicht` op het deel valt zonder expliciete waarde terug op de naam (`zichtUitNaam`); de regex is dus nog niet weg (zie hieronder). Beslag en bekleding staan in `beslagVormen`/`overigeVormen`; de volgorde van maken houdt een privé `_volgorde` bij (`alleVormen`), zonder volgnummer op het deel. |
-| 3–5 | open | | |
+| 3 | half: stap 1–4 klaar (parameters, schuin vlak, schoor/korbeel, deur/raam), 5–10 open | `architectuur-fase3` | Uitgesteld uit fase 1: `model.js`, `catalogus.js` en `beslagvorm.js` staan nu in `kern/` (eigen laag per bestand in `LAGEN`). `assen.schuin` werd `schuinVlak(o, d, n)` in `basis.js` (alleen dakvlakken met de nok langs x). De korbeel-bevestiging is nog niet geüniformeerd (zie §9). Gevonden en hersteld: kas-dakraam zakte in de dwarsverbinding. |
+| 4–5 | open | | |
 
 ## 5a. Verdeling over agents (parallel werk)
 
@@ -281,13 +282,17 @@ Volgorde van samenvoegen: wat het eerst klaar is, eerst naar `main`; de andere b
    als iemand eraan denkt. De job installeert alleen Chromium (met cache) en draait parallel, dus de controle
    wordt er niet trager van.
 
-## 9. Overdracht: verder met fase 2
+## 9. Overdracht: verder met fase 3
 
-Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, guards), dan §3–§5 hierboven.
+Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, guards), dan §3–§5 hierboven. Fase 2 is
+afgerond (stand hieronder bewaard); fase 3 loopt op `architectuur-fase3`.
 
 ### Uitgangspunt
 
-- Tak af van **`architectuur-fase1`** naar `architectuur-fase2`. Merge niet naar `main`; dat doet de gebruiker.
+- Werk verder op **`architectuur-fase3`** (of tak daarvan af). Merge niet naar `main`; dat doet de gebruiker.
+  `architectuur-fase2` en `-fase3` bevatten spoor B en `main` tot en met het tuinhuis; komt er op `main` iets bij,
+  voeg het dan eerst samen (conflicten verwacht in `controle.js` → `analyse/`, `ontwerpen/index.js`, en bestanden die
+  intussen naar `bouwstenen/` of `kern/` zijn verhuisd).
 - Na elke stap moeten deze vier schoon zijn (samen ± 2 min), en ze draaien ook in CI:
   - `npm run check`: alle ontwerpen × 40 instellingen;
   - `npm run snapshot`: het gedrag is ongewijzigd;
@@ -300,7 +305,14 @@ Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, gu
   - Elk commitbericht eindigt met de regel `Co-Authored-By:` van de agent.
 - Een verschil onderzoeken: `node tools/snapshot.mjs --toon <id> <geval>` op deze branch en op de vorige, en
   dan de uitvoer vergelijken.
-- Groeit een bestand foutloos door `tsc`, voeg het dan toe aan `tsconfig.typen.json`.
+- Groeit een bestand foutloos door `tsc`, voeg het dan toe aan `tsconfig.typen.json`. Alles in `bouwstenen/` wordt al
+  gecontroleerd: code die je daarheen verhuist, moet foutloos door `tsc` (tuple-typen met `/** @type */`).
+- Let op bij `npm run typen | tail`: het pijpje verbergt de foutcode. Draai de vier controles los of met `&&` zonder pijp.
+- In fase 3 mag het gedrag bewust veranderen, maar per ontwerp dat verandert hoort de review uit CLAUDE.md:
+  `node tools/review.mjs <id>` (gerichte sweep van 300 instellingen, 3D, tekeningen, UI) en de beelden zelf bekijken.
+  De gerichte sweep vindt meer dan `npm run check` (40 instellingen).
+- Playwright: de gepinde versie vindt in de cloudomgeving de browser niet zelf; `tools/server.mjs` (`startBrowser`)
+  valt terug op `/opt/pw-browsers/chromium`. Tools die nog zelf `chromium.launch()` doen: zet die om naar `startBrowser`.
 
 ### Wat er nu is (fase 0 en 1)
 
@@ -376,14 +388,33 @@ Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, gu
 `tools/zichtvlakken.mjs` 0 delen meldt die het zichtvlak nog aan de naam ontlenen, kan `zichtUitNaam` weg. Dat past
 bij fase 3 (bouwstenen), en elke afwijking van de naam is een gedragsverandering met een eigen commit.
 
+### Stand fase 3 (2 december 2026, branch `architectuur-fase3`)
+
+| Stap | Stand |
+|---|---|
+| (fase 1-rest) | klaar: `model.js`, `catalogus.js`, `beslagvorm.js` in `kern/`. |
+| 1. `parameters.js` | klaar: `getal`, `houtsoortParameter` + `HOUT_BUITEN`, `bevMatParameter`, `afwerkingParameter`, `schroefType`. 42× afwerking, 18× bevestiging, 16× houtsoort omgezet. **Open:** de eigen houttabellen die van `HOUT_BUITEN` afwijken (groepen in een andere volgorde of met `panel`: plantenbak, picknicktafel, tafel, kist, stelling, ladder, tuin, tuin2, meubels2, hoekbank, kas) – gelijktrekken verandert welke groep een doorsnede levert (prijs, kleur): per ontwerp een bewuste commit. |
+| 2. Schuin vlak | klaar: `schuinVlak(o, d, n)` in `basis.js`, 8 kopieën omgezet. **Open:** `tuinhuis.js` (± regel 220) en `bank.js:186` rekenen anders (vanuit een hoek, of met een verschoven vlak). |
+| 3. `schoor.js` | klaar: `schoor` (Z-deur) en `korbeel(b, {hoek, paal, balk, r, n, maat})`, 13 kopieën omgezet. **Open:** (a) één bevestigingsregel voor de korbeel (nu per ontwerp: schroeven door de korbeel, hoekijzer, of schroeven door paal/balk); het voorbeeld met twee schroeven per eind, haaks op de snede, staat in `overkapping.js` bij `korbeel(` – maak er een optie `bevestiging` van en zet de ontwerpen één voor één om, met review. (b) De tafelschoor in `picknicktafel.js:150` (met `knip`) is een derde soort. |
+| 4. `deur.js`, `raam.js` | klaar: `kaderdeur` (berghok = referentie, containerberging), `raamwerkdeur` (overkapping = referentie, kas); `raam.js` met `karm`, `droppbleck`, `muur`, glas en `bouwRaam`; de kozijndeuren (`deurblad`, `deurVlak`, `deurGeisoleerd`, `bouwDeur`) in `deur.js`. **Open:** het zijraam van het berghok (`berging.js:153`, eigen karm + glas) en de uitzetramen van de kas op `raam.js`/`glazing` zetten; de deur van `kast.js:316` (planken op klampen) is een vierde soort – eventueel `klampdeur`. |
+| 5. `dak.js` | open. `druiprand` staat er al. Beschot, dakleer/shingles en windveer staan per ontwerp in berging, tuin (houtopslag, vogelhuisje), tuin2 (insectenhotel), klein (kerststal), overkapping en tuinhuis. Zoek op `'Dakleer'`, `'Shingles'`, `Dakbeschot`, `Windveer`. |
+| 6. `deksel.js`, `frame.js` | open. Deksels: kist/kisten, hoekbank, zandbak, meubels2 (containerberging). |
+| 7. Monolieten | open. Grootste bestanden: overkapping (± 800 regels), kas (± 510), hoekbank (± 500), klein, tuin2, kast, berging, tuinhuis. |
+| 8. `hoekbank.js` | open: eigen bouwstenen vervangen door `basis.js`. |
+| 9. `begin`/`eind`, `aangepast` | open. 47× `melding('info')` in de ontwerpen; alleen de echte aanpassingen worden `b.aangepast` (bv. `stelling.js:46`, onderste legbord begrensd), voorlichtende teksten blijven info. |
+| 10. Bundels opsplitsen | open: `klein.js`, `tuin.js`, `tuin2.js`, `meubels2.js` (per familie, §8.2). |
+| (fase 2-rest) | open: `zicht` in de bouwstenen (`laag`, `bouwBlad`, `paneel`) en ontwerpen zetten; `node tools/zichtvlakken.mjs` telt nu 1214 delen die het nog aan de naam ontlenen. Elke afwijking van de naam is een gedragsverandering. |
+
+Aanpak die werkte: eerst de bouwsteen zó schrijven dat het referentieontwerp bit-voor-bit gelijk blijft (snapshot
+gelijk, ombouwcommit), dan de andere ontwerpen erop zetten als bewuste verandering (eigen commit + snapshotcommit +
+review). Gebruik dezelfde rekenvolgorde als het origineel als de snapshot gelijk moet blijven (`a + s·d + h·n`).
+
 ### Daarna
 
 - `architectuur-fase2` bevat spoor B (`architectuur-ui`) en `main` tot en met het tuinhuis: samenvoegen naar `main` kan
   in één keer.
 
-- Fase 3 (bouwstenen, monolieten opbreken) volgt §5. Begin met `deur.js` en `schoor.js`: daar horen de meeste
-  guards bij.
-- Fase 4.1–4.3 kan pas na fase 2.
-- Na het samenvoegen van spoor B: `model.js`, `catalogus.js` en `beslagvorm.js` naar `kern/`, en `LAGEN` in
-  `tools/lagen.mjs` bijwerken.
+- Fase 3 afmaken volgens de tabel hierboven; daarna fase 4.1–4.3 (uitvoer, kan nu: fase 2 is klaar) en fase 5
+  (CLAUDE.md en PLAN.md: o.a. `controle.js` → `analyse/`, `ZICHT`/`RUG` → `zicht`, `b.lijm +=` → `b.lijmen`, de nieuwe
+  bouwstenen `parameters`, `schoor`, `deur`, `raam` in de werkvolgorde).
 - Werk `open_work.md` (afvinken) en dit document (tabel "Stand van uitvoering") bij aan het eind van elke fase.
