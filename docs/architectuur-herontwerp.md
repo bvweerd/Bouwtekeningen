@@ -1,0 +1,250 @@
+# Architectuur: analyse en herontwerpplan
+
+Status: **voorstel** (2 december 2026). Nog niets uitgevoerd.
+
+## 1. Samenvatting
+
+De pijplijn is goed: `catalogus → ontwerp.bouw(p, b) → model → lijsten/controle → 3D, tekeningen, handleiding`.
+De kern is deterministisch, draait zonder DOM in Node, en de sweep (`tools/check.mjs`) is een sterk vangnet.
+Een herschrijving is daarom niet nodig. Wel is de code gegroeid sneller dan de structuur:
+
+- **Ontwerpen bouwen het meeste nog met de hand.** Bouwstenen worden nauwelijks gebruikt (`paneel`/`laag` alleen in
+  kast en kist), en dezelfde constructies staan er in 5–11 kopieën (Z-deur, schoor/korbeel, dak, schuin vlak).
+  `hoekbank.js` heeft zelfs een eigen kopie van de bouwstenen.
+- **Het model is een losse verzameling velden zonder vast schema.** Beslag is een nep-onderdeel (`soort: 'bekleding'`,
+  24× met de hand weggefilterd). Samenstellingen zijn indexbereiken die breken bij `splice`. Betekenis zit in namen
+  en Nederlandse teksten (`/scharnier/`, `ZICHT`-regex, `isControleFout`-regex op meldingen).
+- **Controleren en corrigeren lopen door elkaar**: in de Bouwer, in `bereken.js` (kantelen, gewicht) en in
+  `controle.js`, dat het model ook nog wijzigt (`verbergSchroeven`).
+- **De lagen lopen kris-kras**: `model ↔ beslagvorm` is cyclisch, bouwstenen importeren uit `controle.js` en
+  `ontwerpen/`, en vectorwiskunde zit in `model.js`.
+- **`app.js` doet alles** (laden, URL, formulier, alle tabs als HTML-strings, downloads, beheer) met globale state.
+
+Het plan is een **reeks kleine, gedragsbehoudende stappen**, elk afzonderlijk te committen en te controleren.
+
+## 2. Bevindingen
+
+### 2.1 Ontwerpen (`configurator/js/ontwerpen/`, ± 600 kB, ± 100 ontwerpen)
+
+| Probleem | Waar | Gevolg |
+|---|---|---|
+| Monolieten | `overkapping.js` `bouw` ± 730 regels, `kas.js` ± 460, `hoekbank.js` ± 445, `berging.js` ± 370, `kast.js` `bouwMassief` ± 230 | Moeilijk te reviewen. Een les die in één ontwerp wordt geleerd, komt niet in de andere terecht. |
+| Z-deur met de hand, 5× | `berging.js:278`, `meubels2.js:201` (bijna letterlijk dezelfde), `kas.js:183`, `overkapping.js:682`, `kozijn.js` (`deurblad` …) | Een guard (scharnieren op één draaias, klampen per scharnier) moet je 5× herstellen. |
+| Schoor/korbeel 45°, ± 11× | overkapping, kas, tuin (3×), schommelbank, skistandaard (2×), stapelbed (2×) | Twee soorten bevestiging (schroeven of hoekijzer), en de `knip`-les wordt niet overal toegepast. |
+| Schuin vlak `Q(s,x,h)`, 7+× | berging, meubels2 (2×), tuin (2×), tuin2, klein, overkapping | `assen` kent alleen horizontale u/v. |
+| Dak (beschot + dakleer + druiprand) | berging, tuin (2×), tuin2, klein, overkapping, kas | Alleen `druiprand` wordt gedeeld. |
+| Planken verdelen | `plankjes` in klein, meubels2 en berging, en ± 12× een eigen `Math.ceil(...)` | Er zijn twee functies (`verdeling` en `verdeelPlanken`) met een andere minimumbreedte. |
+| Parameterboilerplate | Tabel `MAT`/`bevMat` in ± 20 bestanden, `getal()` 4×, `schroefType` 8× inline | Labels en standaardwaarden lopen uit elkaar. |
+| Eigen bouwstenen | `hoekbank.js:87-148` (`vast`, `liggend`, `staand`, `runs`) | Een dubbel van `basis.js`. |
+| Ontwerpen in de interne velden van het model | `tafel.js:68`, `tuin2.js:201` (`b.delen.splice`), `stapelbed.js:138`, `blad.js:124` (`b.overig.push`) | Breekt samenstellingen; omzeilt `b.artikel`. |
+| Ad-hoc velden | `b.kantel.push`, `b.afgebroken = true` (± 20 bestanden), `b.lijm += n` (23) | Geen API, niet gedocumenteerd. |
+| Bibliotheken tussen de ontwerpen | `blad.js`, `bank.js`, `dak.js`, `verdeel.js` | `bouwstenen/basis.js` importeert uit `ontwerpen/`. |
+| Register | `index.js` spreidt `Object.values(module)`, `kozijn.js` heeft een speciaal filter nodig, de categorie staat op twee plaatsen | Een geëxporteerde helper wordt per ongeluk een ontwerp. |
+| Regels uit CLAUDE.md niet nageleefd | Geen `b.begin` in tafel, tuin, tuin2, klein, wand, werkbank, wijnrek, bedframe, … `melding('info')` in plaats van `aangepast` in plantenbak en stelling | `stelling.js:45` past stil aan bij n > 2. |
+
+### 2.2 Model en pijplijn
+
+- **Bouwer** (`model.js`): de onderdelen zijn platte data (veelhoek × dikte, met de vlakken vooraf berekend). Dat is goed.
+  Maar het model is de Bouwer-instantie zelf, en downstream code roept er weer methodes op aan (`verbergSchroeven`
+  doet `model.deel()`). Er is geen schema; velden ontstaan met `??=` en worden later bijgeschreven (`pos`, `_bb`).
+- **Beslag als `bekleding`-deel**: elke consument moet filteren. Dat gebeurt 24× in 9 modules en in de tools.
+- **Samenstellingen** (`bouwGroepen`) zijn indexbereiken in `delen`. Een `splice` (`controle.js:396/402`,
+  `tuin2.js:201`) maakt ze ongeldig.
+- **Controle verspreid**: in de Bouwer (doorsnede, lengte, `buiging`), in `bereken.js` (zaagplan, kantelen, gewicht
+  met een eigen oppervlakteformule) en in `controle.js`. Dat laatste muteert het model ook (`verdubbelSchroeven`,
+  `verbergSchroeven`).
+- **Betekenis via strings**: `ZICHT`/`RUG`-regex op namen van onderdelen (`controle.js:324`), labelregexen
+  (`/scharnier|greep|deur/`), houtdichtheid via een regex op de groepsnaam, en `isControleFout` via een regex op de
+  meldingtekst (`tools/lib.mjs:58`).
+- **Dubbele geometrie**: `binnen` staat er ± 7×, `bb` ± 6×, en de schroeflengte bij het omdraaien 2×
+  (`model.js:336`, `controle.js:363`).
+- **Lagen**: `model ↔ beslagvorm` is cyclisch. `bouwstenen/basis.js` en 4 ontwerpen importeren `binnen` uit
+  `controle.js`.
+
+### 2.3 Uitvoer en UI
+
+- `tekening2d.js` en `handleiding.js` werken op het hele `res`. Layoutconstanten staan inline. `esc`/`f`/`txt`
+  zijn gedupliceerd. Er is verborgen state: de valuta is een globale variabele, `new Date()` staat in het
+  titelblok, en `clipNr` en `tekenVolgorde.cycli` zijn modulecounters. Daardoor is de SVG niet reproduceerbaar.
+- De handleiding leidt stappen af uit de invoegvolgorde, uit de indexbereiken en uit labelregexen.
+- `app.js` (418 regels) heeft 13 globale variabelen. Er is geen scheiding tussen toestand, logica en DOM. Een deel
+  van de bedrijfslogica zit in de UI (restwaarde van reststukken, CSV-regels, hardgecodeerde teksten over de
+  controleregels).
+
+### 2.4 Gereedschap en kwaliteit
+
+- `check.mjs` (sweep met worker threads) is uitstekend en draait in CI.
+- **`playwright` staat niet in `package.json`/lockfile**, maar `beeld.cjs`, `galerij.mjs`, `closeup.mjs` en
+  `handleidingcheck.mjs` hebben het nodig.
+- De statische HTTP-server staat 2× in de code, het ontleden van de URL-parameters 3×.
+- Er zijn geen unittests, geen typecontrole (ook geen JSDoc) en geen lint.
+- `handleidingcheck.mjs` draait niet in CI.
+
+## 3. Uitgangspunten voor het herontwerp
+
+1. **Geen build-stap, geen framework.** Statische ES-modules op GitHub Pages blijven. Dat is een sterk punt.
+2. **Gedragsbehoudend refactoren, met bewijs.** Elke stap levert bit-voor-bit hetzelfde model op (zie fase 0),
+   tenzij de stap bewust een fout herstelt. Zo'n herstel krijgt een eigen commit met een uitleg.
+3. **Lagen met één richting:**
+   `geo` → `catalogus` → `model` (Bouwer + schema) → `bouwstenen` → `ontwerpen` → `analyse` (correcties, controle,
+   lijsten) → `uitvoer` (tekening, handleiding, 3D) → `app`/`tools`.
+   Een laag importeert alleen naar links.
+4. **Betekenis als data, niet als tekst.** Rollen en tags op onderdelen, codes op meldingen, soorten op beslag.
+5. **Elke constructie die in twee ontwerpen voorkomt, wordt een bouwsteen** (dit staat al in CLAUDE.md, maar
+   wordt nu ook afgedwongen).
+
+## 4. Doelarchitectuur
+
+```
+configurator/js/
+├── kern/
+│   ├── geo.js            vector, binnen, bb, oppervlak, knip, projectie (geen imports)
+│   ├── catalogus.js      (ongewijzigd, puur)
+│   ├── model.js          Bouwer → geeft een plat Model terug (schema in JSDoc)
+│   └── beslagvorm.js     importeert alleen geo
+├── bouwstenen/
+│   ├── basis.js          assen (nu ook een schuin vlak), paneel, laag, hoekklos, vastzetten, verdeling, knip
+│   ├── parameters.js     getal/keuze/afwerking, materiaal- en bevMat-parameter, schroefType
+│   ├── schoor.js         schoor + korbeel (één bevestigingsregel)
+│   ├── deur.js           Z-deur/kaderdeur, vlakke deur, scharnieren op één as, greep, sluiting
+│   ├── raam.js           karm, kilpaar, droppbleck, glazing (uit kozijn.js)
+│   ├── dak.js            beschot, dakleer/shingles, druiprand, boeideel, daktrim
+│   ├── deksel.js         deksel op klampen + scharnieren (uit kist/hoekbank/zandbak)
+│   ├── blad.js · bank.js · kussens.js · verdeel.js   (verhuisd uit ontwerpen/)
+│   └── frame.js          poot + regel/zarge, lattenbodem
+├── ontwerpen/            alleen ontwerpen; elk bestand exporteert `export const ontwerpen = [...]`
+├── analyse/
+│   ├── correcties.js     verdubbelSchroeven, verbergSchroeven (muteren, expliciet)
+│   ├── controle.js       alleen controleren, geeft meldingen met een code terug
+│   ├── stabiliteit.js    kantelen, gewicht, doorbuiging
+│   └── lijsten.js        stuklijst, zaagplan, bevestiging, afwerking, kosten
+├── uitvoer/
+│   ├── svg.js            esc, getallen, tekst, paginanummering, layoutraster
+│   ├── tekening2d.js · handleiding.js   (krijgen `opties` mee: valuta, datum, idPrefix)
+│   └── viewer3d.js
+├── bereken.js            de pijplijn, en niets anders
+└── app/                  staat.js (URL + instellingen), formulier.js, tabs/*.js, downloads.js, start.js
+```
+
+### Belangrijkste veranderingen in het model
+
+| Nu | Straks |
+|---|---|
+| Beslag als `delen[]` met `soort:'bekleding'` | `model.beslag[]` met eigen vormen. `delen[]` bevat alleen hout en plaat. Kussens en bekleding komen in `model.overigeVormen[]`. |
+| `bouwGroepen` als indexbereik | Elk onderdeel en elke bevestiging krijgt `samenstelling: id` op het moment dat het wordt gemaakt. Verwijderen kan dan veilig via `b.verwijder(deel)`. |
+| `b.kantel.push`, `b.afgebroken = true`, `b.lijm += n` | `b.kantel(...)`, `b.afbreken(reden)` en `b.lijm(n, waar)`, gedocumenteerd. |
+| Naam-regex `ZICHT`/`RUG` | `zicht: ['boven','voor']` of `rol: 'zitting'` op het onderdeel, met de regex als overgangsvangnet. |
+| Meldingen als tekst | `{type, code, tekst}`, bv. `code: 'controle.randafstand'`. De tools filteren op code. |
+| `res.model` is de Bouwer | `res.model = b.alsModel()`: platte data, `Object.freeze` in de check-modus. |
+
+## 5. Fasering
+
+Elke fase bestaat uit kleine commits. Na elke commit moeten `node tools/check.mjs` en de snapshotvergelijking
+(fase 0) schoon zijn.
+
+### Fase 0: vangnet (± 1 dag)
+
+1. **Snapshot-test** `tools/snapshot.mjs`: maakt per ontwerp × (standaard + 10 vaste seeds) een genormaliseerde
+   JSON van model, stuklijst, zaagplan, bevestiging, kosten en meldingen, en slaat de hashes op in
+   `tools/snapshot.json`. `--vergelijk` toont per ontwerp wat er verschilt. Dit bewijst dat een refactor niets
+   verandert.
+2. `playwright` toevoegen als devDependency. `npm run review` en `npm run galerij` gaan via `package.json`.
+3. Een `jsconfig.json` met `checkJs` voor `kern/` en `analyse/`, plus JSDoc-typen voor `Deel`, `Bevestiging`,
+   `Beslag` en `Model`. Dit zijn alleen controles in de editor/CI (`tsc --noEmit`); er komt geen build bij.
+4. CI: snapshot-vergelijking erbij. `handleidingcheck` wordt een nachtelijke of handmatige job.
+
+### Fase 1: lagen rechtzetten (± 1 dag, geen gedragsverandering)
+
+1. `kern/geo.js`: vectorfuncties uit `model.js`, en één `binnen`, `bb`, `oppervlak` en `knip`. Alle kopieën gaan
+   hierheen (controle, handleiding, tekening2d, model, `tuin2.js:15`, `bereken.js:42`). Daarmee verdwijnt de cyclus
+   `model ↔ beslagvorm`.
+2. `blad.js`, `bank.js`, `dak.js`, `verdeel.js` en `kussens.js` verhuizen naar `bouwstenen/`. Bouwstenen
+   importeren niet meer uit `controle.js` of `ontwerpen/`.
+3. Register: elk ontwerpbestand exporteert `ontwerpen` (een array). `index.js` doet geen namespace-spread meer.
+   De categorie staat altijd op het ontwerp. Er komt een schemacontrole bij het laden (`id`, `bouw`, `groepen`).
+4. Een `tools/lagen.mjs`-check in CI die importen tegen de laagrichting afkeurt.
+
+### Fase 2: model en pijplijn (± 2–3 dagen)
+
+1. Bouwer-API voor `kantel`, `afbreken` en `lijm`. Ontwerpen gaan mechanisch om (± 50 plekken).
+2. `samenstelling`-id per onderdeel en bevestiging; `b.verwijder()`. `bouwGroepen` en `samenstellingen` worden
+   daaruit afgeleid. De handleiding en de deeltekeningen gaan op de id's over.
+3. Beslag uit `delen` naar `model.beslag[]`. De 24 `bekleding`-filters verdwijnen. Dit is de grootste stap:
+   eerst een helper `houtDelen(model)` zodat de consumenten één voor één kunnen overgaan, daarna de opslag
+   omzetten.
+4. `controle.js` splitsen in `analyse/correcties.js` (muteert, draait eerst) en `analyse/controle.js` (puur).
+   Kantelen en gewicht gaan van `bereken.js` naar `analyse/stabiliteit.js`, met één houtdichtheid uit de
+   catalogus (nu 480/600 in `bereken.js` en 530 in `kas.js`).
+5. Meldingen met `code`. `isControleFout` in `tools/lib.mjs` filtert op code in plaats van op een regex.
+6. Zichtvlakken als data (`zicht`/`rol`) in plaats van de `ZICHT`/`RUG`-regex. Eerst beide, en een tool meldt
+   waar ze verschillen.
+
+### Fase 3: bouwstenen uitbreiden en monolieten opbreken (± 1–2 weken, per familie)
+
+Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp de review uit CLAUDE.md
+(`tools/review.mjs`). De snapshot mag hier bewust veranderen: leg het verschil per commit vast.
+
+1. `bouwstenen/parameters.js`: materiaal/bevMat, `getal`, `schroefType`. Dit raakt ± 20 bestanden, mechanisch.
+2. `assen` met een schuin vlak (`assen.schuin(origin, u, helling)`). De 7+ kopieën van `Q(s, x, h)` vervallen.
+3. `schoor.js`: één schoor/korbeel met `knip` en één bevestigingsregel. De ± 11 kopieën gaan over.
+4. `deur.js`: Z-deur/kaderdeur uit `berging.js` als referentie. Daarna gaan `meubels2` (containerberging),
+   `kas`, `overkapping` en de deuren in `kozijn.js` over. `raam.js` uit `kozijn.js` (karm, kilpaar, glazing)
+   wordt ook gebruikt voor het zijraam van het berghok en de ramen van de kas.
+5. `dak.js`: beschot, dakleer en druiprand voor berghok, houtopslag, vogelhuisje, insectenhotel, kerststal en
+   overkapping.
+6. `deksel.js` en `frame.js` (poot + regel, lattenbodem).
+7. **Monolieten splitsen** in deelfuncties per bouwdeel (fundering, frame, wand, dak, deur), eventueel als map
+   `ontwerpen/overkapping/`. Doel: geen `bouw` boven ± 150 regels.
+8. `hoekbank.js`: de eigen bouwstenen eruit en vervangen door `basis.js`.
+9. Een `b.begin`/`b.eind` toevoegen waar dat nu ontbreekt, en `melding('info')` vervangen door `aangepast`
+   (inclusief de stille begrenzing in `stelling.js:45`).
+10. Bundelbestanden (`klein.js`, `tuin.js`, `tuin2.js`, `meubels2.js`) opsplitsen naar één ontwerp of één familie
+    per bestand, met namen die zeggen wat erin staat.
+
+### Fase 4: uitvoer en UI (± 3–4 dagen)
+
+1. `uitvoer/svg.js` met de gedeelde helpers en een layoutraster voor A3 en A4.
+2. `tekening2d` en `handleiding` krijgen `opties` mee (valuta, datum, idPrefix): reproduceerbare SVG's, zodat er
+   snapshot-tests voor tekeningen mogelijk worden.
+3. Ray-marching voor zichtbaarheid en de dieptesortering (`tekenVolgorde`) één keer per view berekenen en delen.
+4. `app.js` opsplitsen: `staat.js` (URL, instellingen, één `toestand`-object in plaats van 13 globals),
+   `formulier.js`, `tabs/*.js` (zuivere functies `res → html`), `downloads.js`. De bedrijfslogica uit de UI
+   (restwaarde, CSV) gaat naar `analyse/`.
+5. Tools: een gedeelde `tools/server.mjs` en één functie voor de URL-parameters; `beeld.cjs` wordt `beeld.mjs`.
+
+### Fase 5: borgen
+
+- De regels in CLAUDE.md (paragraaf Techniek en Werkvolgorde) aanpassen aan de nieuwe structuur, en PLAN.md §4/§5
+  bijwerken (die beschrijven nog de oude mappenstructuur).
+- Waar het kan, de guards als controle met een `code` (bv. een bouwsteen gebruiken in plaats van een schoor met de
+  hand: dat is te herkennen aan `rol: 'schoor'` zonder `knip`).
+
+## 6. Risico's
+
+| Risico | Maatregel |
+|---|---|
+| Een refactor verandert stilletjes een ontwerp | De snapshot uit fase 0 vóór alles. Een bewuste verandering krijgt een eigen commit met de diff in de beschrijving. |
+| Beslag uit `delen` halen raakt alle uitvoer | De helper eerst, de opslag als laatste omzetten. Daarna de visuele review (3D, tekening, handleiding) op ± 10 representatieve ontwerpen. |
+| Een bouwsteen past niet op alle varianten | Eerst één referentieontwerp, dan per ontwerp omzetten. De afwijkingen worden opties van de bouwsteen, geen kopie. |
+| De omvang van fase 3 | Per familie afronden en committen. De volgorde volgt het nut: deuren en schoren eerst, omdat daar de meeste guards bij horen. |
+| Lopend werk in `open_work.md` (afwerkingsreview ronde 2) botst met de refactor | Fase 0–2 eerst afmaken (kort, raakt de ontwerpen nauwelijks). De afwerkingsreview daarna in de nieuwe bouwstenen. |
+
+## 7. Bewust buiten scope
+
+- Geen TypeScript-migratie, bundler of UI-framework (zie uitgangspunt 1). JSDoc + `checkJs` geeft het meeste
+  voordeel zonder build.
+- Geen andere geometriekern (OpenCascade/STEP). Die staat los van dit herontwerp.
+- Geen echte afscherming van de verkoopprijs (dat vraagt een server; staat al in `open_work.md`).
+
+## 8. Besluiten over de open vragen (2 december 2026)
+
+1. **Eerst ombouwen, dan verbeteren, maar wel in dezelfde fase.** Een ombouwcommit laat de snapshot ongewijzigd.
+   Een verbetering die een bouwsteen mogelijk maakt (bv. een korbeel die nu overal met `knip` wordt afgezaagd)
+   komt in een eigen commit direct erna, met de lijst van veranderde ontwerpen uit `snapshot.mjs` in het
+   commitbericht. Zo blijft elke gedragsverandering herleidbaar, zonder dat verbeteringen weken blijven liggen.
+2. **Opsplitsen per familie (± 30 bestanden), niet per ontwerp.** Ontwerpen in een familie delen parameters en
+   hulpfuncties. Honderd losse bestanden geven vooral importboilerplate. Een ontwerp dat met niets iets deelt,
+   gaat naar de familie waar het in de galerij bij hoort (`klein.js` → `wand.js`, `decoratie.js`, …).
+3. **`handleidingcheck` gaat in CI, als aparte job naast `check`.** Het is een `[auto]`-guard die nu alleen werkt
+   als iemand eraan denkt. De job installeert alleen Chromium (met cache) en draait parallel, dus de controle
+   wordt er niet trager van.
