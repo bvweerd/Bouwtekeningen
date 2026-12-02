@@ -74,8 +74,8 @@ function bouwTafel(p, b, preset) {
   if (blad.type === 'planken') {
     const pl = blad.planken, wpl = Math.min(pl[0].a1 - pl[0].a0, pl[pl.length - 1].a1 - pl[pl.length - 1].a0);   // buitenste planken
     const maxOv = Math.max(0, Math.floor(wpl - terug - tz / 2 - 8));
-    if (blad.richting === 'breedte' && ovX > maxOv) { ovX = maxOv; b.melding('info', `Overstek aan de korte kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
-    if (blad.richting === 'lengte' && ov > maxOv) { ovY = maxOv; b.melding('info', `Overstek aan de lange kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
+    if (blad.richting === 'breedte' && ovX > maxOv) { ovX = maxOv; b.aangepast(`Overstek aan de korte kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
+    if (blad.richting === 'lengte' && ov > maxOv) { ovY = maxOv; b.aangepast(`Overstek aan de lange kanten begrensd op ${maxOv} mm, zodat de buitenste plank op de zarge rust.`); }
   }
   const xo = L / 2 - ovX, yo = B / 2 - ovY;
   const [px, py] = tp === wp ? [tp, tp] : [wp, tp];

@@ -41,8 +41,8 @@ export default {
     if (blad.type === 'planken') { // buitenste plank moet op een regel rusten
       const pl = blad.planken, wpl = Math.min(pl[0].a1 - pl[0].a0, pl[pl.length - 1].a1 - pl[pl.length - 1].a0);   // buitenste planken
       const max = Math.max(0, Math.floor(wpl - 35));   // ≥ 35 mm van de buitenste plank op de regel
-      if (blad.richting === 'lengte' && ov > max) { ovY = max; b.melding('info', `Overstek aan de lange kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
-      if (blad.richting === 'breedte' && ov > max) { ovX = max; b.melding('info', `Overstek aan de korte kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
+      if (blad.richting === 'lengte' && ov > max) { ovY = max; b.aangepast(`Overstek aan de lange kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
+      if (blad.richting === 'breedte' && ov > max) { ovX = max; b.aangepast(`Overstek aan de korte kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
     }
     const X = L / 2 - ovX, Y = B / 2 - ovY;                // buitenkant regels
     if (X - wl - tr < 150 || Y - tr - tl < 40) { b.melding('fout', 'Werkbank te klein voor deze poten en regels.'); b.afbreken(); return; }

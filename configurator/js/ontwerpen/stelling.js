@@ -43,8 +43,8 @@ function bouwStelling(p, b, preset) {
   const schroef = buiten ? (tp <= 28 ? 'trallskruv' : 'konstruktionsskruv5') : 'konstruktionsskruv5';
   if (D < 2 * sw + 40) { b.melding('fout', 'Diepte te klein voor deze staanders.'); b.afbreken(); return; }
   const zTop = H - tp;                                   // bovenste legbord op de top
-  if (p.onderste > zTop - (n > 1 ? 150 : 0)) b.melding('info', 'Onderste legbord begrensd: het ligt hoger dan de stelling toelaat.');
   const onderste = Math.min(p.onderste, n > 1 ? zTop - 150 * (n - 1) : zTop);
+  if (onderste < p.onderste) b.aangepast(`Onderste legbord begrensd op ${Math.round(onderste)} mm: met ${n} legborden en 150 mm ertussen past het niet hoger.`);
   if (onderste < 50) { b.melding('fout', 'Te veel legborden voor deze hoogte.'); b.afbreken(); return; }
   const zs = n === 1 ? [onderste] : Array.from({ length: n }, (_, i) => onderste + (i * (zTop - onderste)) / (n - 1));
   // frames: x-posities (buitenkant staander links)

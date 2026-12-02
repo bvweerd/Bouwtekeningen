@@ -45,7 +45,7 @@ export default {
     const L = p.lengte, B = p.breedte;
     const hb = p.rijen * w;                          // hoogte bak
     const H = p.verhoogd ? Math.max(p.werkhoogte, hb + 250) : hb;
-    if (p.verhoogd && p.werkhoogte < hb + 250) b.melding('info', `Hoogte verhoogd naar ${H} mm (bak ${hb} mm + minimaal 250 mm poot).`);
+    if (p.verhoogd && p.werkhoogte < hb + 250) b.aangepast(`Hoogte verhoogd naar ${H} mm (bak ${hb} mm + minimaal 250 mm poot).`);
     const z0 = H - hb;                                // onderkant bak
     const xi = L / 2 - t, yi = B / 2 - t;             // binnenkant planken
     if (xi - pp < 60 || yi - pp < 60) { b.melding('fout', 'Bak te klein voor deze palen.'); b.afbreken(); return; }
