@@ -99,6 +99,9 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   de bestellijst én gemaat op het onderdeel ("hart op 200 / 1116 / 1832 mm"). `b.artikel` alleen voor
   losse waren zonder vaste plek (ketting, dakleer, lijm); de controle keurt ijzerwaren zonder plaats af
   (ijzerwaren-les).
+- [auto] **Scharnieren van één deur/deksel/raam liggen op één draaias**: zelfde vlak en op één lijn
+  (`draaias`, `pen` bij `b.beslag`). Ligt er één op een ander niveau (bv. op de planken i.p.v. op de klamp),
+  dan een opvulklos eronder van dezelfde dikte (berghokdeur-les).
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames, hoge stellingen, hoogslapers en stapelbedden: korbelen/schoren in beide richtingen

@@ -234,7 +234,7 @@ export const hoekloungebank = {
         b.gat({ pos: P(sw, (a + c) / 2, D - 40, Hz), dir: [0, 0, -1], d: 30, L: tc, label: 'greepgat Ø30' });
         // twee scharnieren bovenop over de naad met de vaste achterste plank
         const vdir = P(sw, 0, 1, 0).map((x, i) => x - P(sw, 0, 0, 0)[i]);
-        for (const u of [a + 100, c - 100]) b.beslag({ id: 'gangjarn75', pos: P(sw, u, vB + 2.5, Hz), n: [0, 0, 1], as: vdir, maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksels kussenopslag aan de vaste achterste zitplank' });
+        for (const u of [a + 100, c - 100]) b.beslag({ id: 'gangjarn75', pos: P(sw, u, vB + 2.5, Hz), n: [0, 0, 1], as: vdir, draaias: P(sw, 1, 0, 0), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksels kussenopslag aan de vaste achterste zitplank' });
         b.eind();
         lids.push([a, c]); nDeksels++;
       }
@@ -379,7 +379,7 @@ export const hoekloungebank = {
         if (hi >= lo) for (const x of kl) for (const y of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) schroef(false, [x + 22.5, y, hK - 70], [0, 0, 1], { door: 70, ontvang: tc, inslag: Math.max(9, tc - 6), type: 'konstruktionsskruv5', label: 'klamp–dekselplank (van onderaf)' });
       }
       b.eind();
-      for (const u of [D / 4, (3 * D) / 4]) b.beslag({ id: 'gangjarn75', pos: P(false, u, -ovC + 40, Hr), n: [0, 0, 1], as: P(false, 0, 1, 0).map((x, i) => x - P(false, 0, 0, 0)[i]), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksel kubus, achter' });
+      for (const u of [D / 4, (3 * D) / 4]) b.beslag({ id: 'gangjarn75', pos: P(false, u, -ovC + 40, Hr), n: [0, 0, 1], as: P(false, 0, 1, 0).map((x, i) => x - P(false, 0, 0, 0)[i]), draaias: P(false, 1, 0, 0), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksel kubus, achter' });
       b.infoRegel('Opslagkubus', `${Math.round(D - 2 * tc)} × ${Math.round(D - 2 * tc)} × ${Math.round(hK - 85 - tl)} mm binnen`);
     } else {
       const C = frame(false, hoekOpslag ? 'Hoekframe (opslag)' : 'Hoekframe', v0, v1, { dwars: hoekOpslag ? [] : 'auto', vSteun: hoekOpslag ? vSteun : null });

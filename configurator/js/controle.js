@@ -157,6 +157,20 @@ export function controleer(res) {
     const voorbeelden = [...new Set(enkel.map(({ kop, ontvanger }) => `${naam(kop)} op ${naam(ontvanger)}`))];
     melding('fout', `Controle: ${enkel.length} kruising(en) met maar 1 schroef bij een plank ≥ 70 mm breed (min. 2, anders draait/splijt de plank): ${voorbeelden.slice(0, 3).join(', ')}${voorbeelden.length > 3 ? ' …' : ''}.`);
   }
+  // 8. scharnieren van één deur/deksel/raam: zelfde vlak en op één draaias (anders draait het niet)
+  {
+    const groepen = new Map();
+    for (const e of res.model.beslagen ?? []) if (e.draaias) (groepen.get(e.groep) ?? groepen.set(e.groep, []).get(e.groep)).push(e);
+    for (const [g, l] of groepen) {
+      if (l.length < 2) continue;
+      const a = l[0].draaias, p0 = l[0].pen, n0 = l[0].n;
+      const fout = l.some((e) => {
+        const d = sub(e.pen, p0), dl = dot(d, a), loodrecht = len(sub(d, mul(a, dl)));
+        return Math.abs(dot(e.n, n0)) < 0.999 || loodrecht > 2;
+      });
+      if (fout) melding('fout', `Controle: scharnieren (${l[0].label}, ${l.length}×, ${g}) liggen niet op één draaias – zelfde vlak en lijn nodig (opvulklos onder het afwijkende scharnier).`);
+    }
+  }
   // 7. elk onderdeel zit ergens aan vast: schroef/bout erdoor, verlijmd, lijmnaad of (muur)gat
   if (!res.model.afgebroken && delen.length > 1) {
     const vast = new Set(delen.filter((d) => d.verlijmd));

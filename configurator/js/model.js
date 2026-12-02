@@ -6,6 +6,8 @@
 
 import { parseMaat } from './catalogus.js';
 
+/** Scharnieren: binnen één groep (deur, deksel, raam) moeten ze op één draaias liggen. */
+const SCHARNIEREN = new Set(['gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn']);
 /** IJzerwaren die altijd een plaats op de tekening moeten hebben (via b.beslag). */
 const PLAATSGEBONDEN = new Set(['vinkel70', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta']);
 
@@ -392,13 +394,16 @@ export class Bouwer {
    *   pos: midden van het contactvlak · n: normaal van dat vlak, naar buiten (het beslag ligt aan die kant)
    *   as: lengterichting van het beslag · maat: [lengte, breedte, dikte] in mm
    */
-  beslag({ id, pos, n, as, maat = [60, 30, 3], label = '', kleur = '#3b3b3b', aantal = 1, toelichting }) {
+  beslag({ id, pos, n, as, maat = [60, 30, 3], label = '', kleur = '#3b3b3b', aantal = 1, toelichting, draaias = null, groep = null, pen = null }) {
     this.artikel(id, aantal, toelichting ?? label, { metPlaats: true });
     const N = norm(n), A = norm(as), B = cross(N, A), [l, w, t] = maat;
     const hoek = (a, c) => add(pos, add(mul(A, a * l / 2), mul(B, c * w / 2)));
     const d = this.bekleding({ naam: label || this.cat.bev.beslag?.[id]?.naam_nl || id, poly: [hoek(-1, -1), hoek(1, -1), hoek(1, 1), hoek(-1, 1)], n: N, as: A, t, kleur, kg: 0 });
     d.beslag = { id, label: label || this.cat.bev.beslag?.[id]?.naam_nl || id };
-    (this.beslagen ??= []).push({ id, pos, n: N, as: A, maat, label: d.beslag.label, deel: d });
+    // scharnieren: draaias + groep (één deur/deksel) voor de controle "alle scharnieren op één as"
+    const sch = SCHARNIEREN.has(id);
+    const grp = groep ?? (this._sam?.length ? `sam${this._sam[this._sam.length - 1].start}` : toelichting ?? label);
+    (this.beslagen ??= []).push({ id, pos, n: N, as: A, maat, label: d.beslag.label, deel: d, ...(sch ? { draaias: norm(draaias ?? as), groep: grp, pen: pen ?? pos } : {}) });
     return d;
   }
 

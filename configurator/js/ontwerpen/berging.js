@@ -267,8 +267,19 @@ export const berghok = { // #26-variant: berging tegen de garage
       }
       // T-scharnieren over de klampen (lang blad op de klamp, kort blad op de stijl), greep aan de slotkant
       const xe = scharnierLinks ? xa : xb, sgn = scharnierLinks ? 1 : -1;
-      for (const z of zK) b.beslag({ id: 'tgangjarn', pos: [xe + sgn * 100, yk, z + 47.5], n: [0, -1, 0], as: [1, 0, 0], maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'over de klampen, op stijl of tussenstijl' });
-      if (zDeurTop - zD0 > 1600) b.beslag({ id: 'tgangjarn', pos: [xe + sgn * 100, yv - 22, (zK[0] + zK[1] + 95) / 2], n: [0, -1, 0], as: [1, 0, 0], maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'midden' });
+      for (const z of zK) b.beslag({ id: 'tgangjarn', pos: [xe + sgn * 100, yk, z + 47.5], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yk, z + 47.5], maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'over de klampen, op stijl of tussenstijl' });
+      if (zDeurTop - zD0 > 1600) {
+        // middelste scharnier op een opvulklos (22 dik, zoals de klampen): alle scharnieren in één vlak en op één draaias
+        const zm2 = (zK[0] + zK[1] + 95) / 2;
+        // de schoor loopt vanaf de scharnierkant omhoog: de klos mag niet verder dan waar de schoor op die hoogte zit
+        const tMax = (zm2 - 47.5 - 5 - z0 - h) / (z1 - z0 - h), Lk = Math.min(260, Math.abs(xl - xe) + Math.max(0, tMax) * Math.abs(xr - xl));
+        if (Lk >= 200) {
+          const xk0 = scharnierLinks ? xa : xb - Lk;
+          b.blok({ naam: 'Opvulklos scharnier', doorsnede: bekl, min: [xk0, yk, zm2 - 47.5], max: [xk0 + Lk, yk + 22, zm2 + 47.5], opmerking: 'zelfde dikte als de klampen: middelste scharnier in hetzelfde vlak' });
+          for (const [x0, x1] of plankjes(xa, xb, 2)) { const lo = Math.max(x0, xk0) + 12, hi = Math.min(x1, xk0 + Lk) - 12; if (hi >= lo) b.schroef({ paar: true, pos: [(lo + hi) / 2, yv, zm2], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurplank–opvulklos (van binnen)' }); }
+          b.beslag({ id: 'tgangjarn', pos: [xe + sgn * Math.min(100, Lk / 2 - 20), yk, zm2], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yk, zm2], maat: [Math.min(300, Lk + 60), 40, 3], label: 'T-scharnier', toelichting: 'midden, op een opvulklos' });
+        } else b.melding('info', 'Hoge, smalle deur: geen ruimte voor een derde scharnier naast de schoor – twee zware T-scharnieren gebruiken.');
+      }
       b.beslag({ id: 'dorrgrepp', pos: [scharnierLinks ? xb - 70 : xa + 70, yv - 22, zD0 + 1000], n: [0, -1, 0], as: [0, 0, 1], maat: [150, 25, 30], label: 'deurgreep' });
       // hangslotbeugel op de slotkant (bij een paar: op de rechterdeur, over de naad); de vaste deur van een paar
       // krijgt binnen twee schuifgrendels (boven en onder)

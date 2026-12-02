@@ -74,7 +74,7 @@ export const wandklaptafel = { // #18
       for (const x of kl) for (const y of ys2) b.schroef({ vanAchter: true, pos: [x + 14, y, H], dir: [0, 0, -1], door: tb, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'bladplank–klamp' });
     }
     for (let i = 0; i < 4; i++) b.gat({ pos: [-L / 2 + 60 + (i * (L - 120)) / 3, -45, H - tb - 35], dir: [0, 1, 0], d: 10, L: 45, label: 'muurplug/keilbout Ø8' });
-    for (const x of [-L / 2 + 150, L / 2 - 150]) b.beslag({ id: 'gangjarn75', pos: [x, -45 - 20, H - tb], n: [0, 0, -1], as: [0, 1, 0], maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'blad aan de muurregel (onderkant blad)' });
+    for (const x of [-L / 2 + 150, L / 2 - 150]) b.beslag({ id: 'gangjarn75', pos: [x, -45 - 20, H - tb], n: [0, 0, -1], as: [0, 1, 0], draaias: [1, 0, 0], maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'blad aan de muurregel (onderkant blad)' });
     const nk = L > 1000 ? 3 : 2;
     for (let i = 0; i < nk; i++) b.beslag({ id: 'klapkonsol', pos: [-L / 2 + (L * (i + 0.5)) / nk + (nk === 3 && i === 1 ? 0 : 0), -45, H - tb - 170], n: [0, -1, 0], as: [0, 0, 1], maat: [300, 30, 30], label: 'klapconsole', toelichting: 'opklapbare console onder het blad, op de muurregel' });
     for (let i = 0; i < nk; i++) {
@@ -202,7 +202,7 @@ export const containerberging = { // #26
         if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurlat–schoor (van binnen)' });
       }
       b.beslag({ id: 'overfallshake', pos: [xb, yv - 22, (zd0 + zd1) / 2], n: [0, -1, 0], as: [1, 0, 0], maat: [160, 35, 4], label: 'overvalsluiting', toelichting: 'deurtjes dicht (of een knevel)' });
-      for (const z of zk) b.beslag({ id: 'tgangjarn', pos: [xa + 100, yk, z + 47.5], n: [0, -1, 0], as: [1, 0, 0], maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'deur aan de voorpaal' });
+      for (const z of zk) b.beslag({ id: 'tgangjarn', pos: [xa + 100, yk, z + 47.5], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'deur aan de voorpaal' });
       b.eind();
       b.begin('Deksel', 'latten op twee klampen, scharnieren achter');
       // deksel: latten dwars in het hellende vlak, op twee klampen
@@ -221,7 +221,7 @@ export const containerberging = { // #26
           for (const [s0, s1] of plankjes(0, Ls, 95, 5)) { const lo = Math.max(s0 + 10, (68 - (ys0 - P0[1])) / ca), hi = Math.min(s1 - 10, (ya - 38 - P0[1]) / ca); if (hi - lo >= 0) for (const sm of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) b.schroef({ vanAchter: true, pos: Q(sm, xk + 11, 22), dir: [0, sa, -ca], door: 22, ontvang: 60, inslag: 20, type: 'trallskruv', label: 'dekselplank–klamp' }); }
         }
       }
-      for (const x of [dx0 + 80, dx1 - 80]) b.beslag({ id: 'tgangjarn', pos: Q(Ls - 60, x, 22), n: nn, as: d.map((v) => -v), maat: [200, 40, 3], label: 'T-scharnier', toelichting: 'deksel achteraan op de achterlat/paal' });
+      for (const x of [dx0 + 80, dx1 - 80]) b.beslag({ id: 'tgangjarn', pos: Q(Ls - 60, x, 22), n: nn, as: d.map((v) => -v), draaias: [1, 0, 0], maat: [200, 40, 3], label: 'T-scharnier', toelichting: 'deksel achteraan op de achterlat/paal' });
       b.eind();
     }
     b.melding('info', `Containers ${bak.label} (${bak.b} × ${bak.d} × ${bak.h} mm) passen met ± 70 mm speling opzij. Zet de palen op tegels; verankeren tegen wind kan met grondpennen. Een dekselketting of -stop voorkomt dat het deksel doorslaat.`);
