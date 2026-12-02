@@ -309,7 +309,8 @@ function gatenInDeel(res, d) {
   const gaten = [];
   for (const b of [...res.model.bevestiging, ...(res.model.gaten ?? [])]) {
     const c = dot(b.dir, d.n);
-    if (Math.abs(c) < 0.98 || b.type === 'snedskruv') continue;
+    // schuin geboorde gaten (bv. halsgaten van een wijnrek, onder 15–30°) ook: op het intreepunt
+    if (Math.abs(c) < (b.soort === 'gat' ? 0.5 : 0.98) || b.type === 'snedskruv') continue;
     const q = sub(b.pos, d.oorsprong);
     const sN = dot(q, d.n), eN = sN + c * b.L;
     const lo = Math.min(sN, eN), hi = Math.max(sN, eN);
@@ -396,10 +397,13 @@ function detail(res, r, x, y, s, breedte) {
     out += txt(hx + 1.5, hy - 1, `Ø${g.d}`, { size: 2, fill: '#1d6b3a' });
     boorgaten.push({ u: u0, v: v0, b: g });
   }
-  if (boorgaten.length) {
-    const g = boorgaten[0];
-    out += txt(ox + Lu * s + 12, oy - 7, `${boorgaten.length}× gat Ø${g.b.d} (${g.b.label}) – hart ${rnd(g.v)} mm van de onderrand`, { size: 2.2, fill: '#1d6b3a' });
-  }
+  // één regel per soort gat (label + diameter)
+  const soorten = new Map();
+  for (const g of boorgaten) { const k = `${g.b.d}|${g.b.label}`; if (!soorten.has(k)) soorten.set(k, []); soorten.get(k).push(g); }
+  [...soorten.values()].forEach((lijst, i) => {
+    const g = lijst[0];
+    out += txt(ox + Lu * s + 12, oy - 7 + i * 3.2, `${lijst.length}× gat Ø${g.b.d} (${g.b.label}) – hart ${rnd(g.v)} mm van de onderrand`, { size: 2.2, fill: '#1d6b3a' });
+  });
   for (const g of bouten) {
     const [gx, gy] = map([g.u, g.v]);
     const rr = Math.max(0.7, (g.b.gat * s) / 2);
