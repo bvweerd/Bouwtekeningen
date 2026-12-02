@@ -4,6 +4,7 @@ import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from '../bouwstenen/blad.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
+import { assen, hoekbalkje, HOEKBALKJE } from '../bouwstenen/basis.js';
 
 export default {
   id: 'werkbank',
@@ -110,12 +111,22 @@ export default {
     // ---- onderplank ----
     if (p.onderplank) {
       const zTop = zb + wr, tsP = 22, wsP = 145;
-      const binnen = 2 * (X - wl);
-      for (const q of verdeelPlanken(-(X - wl), X - wl, wsP, 5)) {
+      // hoekbalkje (grenen 21 × 33) tegen de binnenkant van elke lange onderregel, tussen de korte regels: de
+      // onderplanken van onderaf door het balkje – geen 100 mm door de regel
+      // ook tegen de binnenkant van de korte onderregels, tussen de balkjes van de lange regels
+      const yK = Y - tr - HOEKBALKJE.binnen.b - 2;
+      const hbK = [1, -1].map((sx) => [sx, hoekbalkje(assen(b, { u: [0, 1, 0], v: [1, 0, 0] }), { naam: 'Hoekbalkje onderregel kort', u0: -yK, u1: yK, v: sx * xInner, kant: -sx, z: zTop, buiten: false, ontvang: tr, label: 'hoekbalkje–onderregel (+ lijm)' })]);
+      const hbs = [1, -1].map((sy) => hoekbalkje(assen(b), { naam: 'Hoekbalkje onderregel', u0: -xInner, u1: xInner, v: sy * (Y - tr), kant: -sy, z: zTop, buiten: false, ontvang: tr, label: 'hoekbalkje–onderregel (+ lijm)' }));
+      for (const q of verdeelPlanken(-(X - wl), X - wl, wsP, 5, 80)) {   // geen strook < 80 mm: de buitenste plank ligt dan over het balkje
         const x0 = q.a0, wq = q.a1 - q.a0;
         b.blok({ naam: 'Onderplank', zicht: 'boven', doorsnede: '22x145', rip: q.rip, ripSneden: 1, min: [x0, -Y, zTop], max: [x0 + wq, Y, zTop + tsP] });
-        for (const s of [1, -1]) for (const f of [0.3, 0.7])
-          b.schroef({ vanAchter: true, pos: [x0 + wq * f, s * (Y - tr / 2), zTop + tsP], dir: [0, 0, -1], door: tsP, ontvang: wr, type: 'konstruktionsskruv5', label: 'onderplank–regel' });
+        const a0 = Math.max(x0 + 10, -xInner + 15), a1 = Math.min(x0 + wq - 10, xInner - 15);
+        if (a1 >= a0) for (const hb of hbs) for (const x of a1 - a0 >= 30 ? [a0 + 0.15 * (a1 - a0), a1 - 0.15 * (a1 - a0)] : [(a0 + a1) / 2]) hb.onder(x, { ontvang: tsP, label: 'onderplank–hoekbalkje (van onderaf)' });
+        // buitenste planken (boven de korte onderregel): door het balkje tegen de korte regel
+        for (const [sx, hk] of hbK) {
+          const lo = Math.max(x0 + 4, sx > 0 ? xInner - hk.b + 3 : -xInner + 3), hi = Math.min(x0 + wq - 4, sx > 0 ? xInner - 3 : -xInner + hk.b - 3);
+          if (hi >= lo) for (const y of [-yK / 2, yK / 2]) hk.onder(y, { ontvang: tsP, label: 'onderplank–hoekbalkje (van onderaf)', dv: (lo + hi) / 2 - sx * (xInner - hk.b / 2) });
+        }
       }
       b.buiging({ naam: 'Onderplank (zware machine 50 kg)', L: 2 * Y - tr, t: tsP, w: wsP, n: 1, P: 500 });
     }

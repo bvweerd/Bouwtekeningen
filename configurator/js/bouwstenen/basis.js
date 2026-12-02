@@ -69,7 +69,8 @@ export const HOEKBALKJE = {
  *   A: assen (u langs de regel, v dwars, z omhoog); u0/u1: lengte; v: vlak van de regelzijde; kant: ±1 (het balkje
  *   ligt aan die kant van het vlak); z: bovenkant; buiten: läkt 28 × 45, anders grenen 21 × 33;
  *   ontvang: hoeveel hout de regel achter het vlak heeft (voor de schroeflengte)
- * Geeft { deel, h, b, onder(u, {ontvang, label}) }: onder() zet een schroef van onderaf door het balkje in de plank.
+ * Geeft { deel, h, b, onder(u, {ontvang, label, dv}) }: onder() zet een schroef van onderaf door het balkje in de plank
+ * (dv: verschuiving dwars vanaf het hart van het balkje).
  */
 export function hoekbalkje(A, { naam = 'Hoekbalkje', u0, u1, v, kant = 1, z, buiten = true, ontvang = 45, label = 'hoekbalkje–regel (+ lijm)', opmerking = 'tegen de regel, bovenkant gelijk; lijmen en schroeven' }) {
   const m = buiten ? HOEKBALKJE.buiten : HOEKBALKJE.binnen, { h, b: bb } = m;
@@ -84,9 +85,10 @@ export function hoekbalkje(A, { naam = 'Hoekbalkje', u0, u1, v, kant = 1, z, bui
     A.b.schroef({ pos: A.p(u, v + kant * bb, z - h / 2), dir: A.d(0, -kant, 0), door: bb, ontvang, inslag: ins, type: schroefType(bb + ins, buiten), label });
   }
   A.b.lijmen(1);
-  const onder = (u, { ontvang: tp, label: lb = 'plank–hoekbalkje (van onderaf)' }) => {
+  // dv: verschuiving dwars op het balkje vanaf het hart (bv. een smalle plank die maar half over het balkje ligt)
+  const onder = (u, { ontvang: tp, label: lb = 'plank–hoekbalkje (van onderaf)', dv = 0 }) => {
     const ins2 = Math.max(9, Math.min(tp - 6, 25));
-    A.b.schroef({ pos: A.p(u, v + kant * bb / 2, z - h), dir: A.d(0, 0, 1), door: h, ontvang: tp, inslag: ins2, type: schroefType(h + ins2, buiten), label: lb });
+    A.b.schroef({ pos: A.p(u, v + kant * bb / 2 + dv, z - h), dir: A.d(0, 0, 1), door: h, ontvang: tp, inslag: ins2, type: schroefType(h + ins2, buiten), label: lb });
   };
   return { deel, h, b: bb, onder };
 }

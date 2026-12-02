@@ -2,7 +2,7 @@
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { bladParameters, bouwBlad } from '../bouwstenen/blad.js';
-import { knip } from '../bouwstenen/basis.js';
+import { assen, hoekbalkje, HOEKBALKJE, knip } from '../bouwstenen/basis.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
 const MATERIAAL = {
@@ -73,13 +73,13 @@ export default {
     const frames = [1, -1];
     const xs = xf - 1.5 * tf;                      // hart bankdrager / bladregel
     const midden = 2 * xs > 1600;                  // lange tafel: derde A-frame in het midden
-    const regelX = [];
+    const regelX = [], frameInfo = [];
     // ---- A-frames ----
     for (const f of midden ? [1, -1, 0] : frames) {
       b.begin(f === 0 ? 'A-frame (midden)' : 'A-frame', 'twee poten met bladregel en bankdrager, slotbouten M10');
       const legX0 = f > 0 ? xf - tf : f < 0 ? -xf : -tf;          // poot
       const inX0 = f > 0 ? xf - 2 * tf : f < 0 ? -xf + tf : 0;   // regel + bankdrager (binnen poten)
-      regelX.push(inX0 + tf / 2);
+      regelX.push(inX0 + tf / 2); frameInfo.push({ f, inX0 });
       b.blok({ naam: 'Bladregel', zicht: 'boven', doorsnede: p.frameDoorsnede, afschuin: { richting: [0, 0, -1], maat: wf >= 120 ? 20 : Math.round(wf * 0.35) },  min: [inX0, -Lc / 2, Hc - wf], max: [inX0 + tf, Lc / 2, Hc] });
       b.blok({ naam: 'Bankdrager', doorsnede: p.frameDoorsnede, afschuin: { richting: [0, 0, -1], maat: wf >= 120 ? 20 : Math.round(wf * 0.35) },  min: [inX0, -yo, supBot], max: [inX0 + tf, yo, supTop] });
       for (const s of [1, -1]) {
@@ -113,22 +113,43 @@ export default {
     }
     for (const f of frames) for (const dz of [-0.25, 0.25]) b.schroef({ vanAchter: true, pos: [f * (xb + tf), 0, Hc - wf / 2 + dz * wf], dir: [-f, 0, 0], door: tf, ontvang: 2 * xb, inslag: 80, type: 'konstruktionsskruv6', label: 'bladregel–langsbalk' });
 
+    // ---- hoekbalkjes (läkt 28 × 45): blad en zitting van onderaf met korte schroeven, nooit 100 mm door een regel ----
+    // blad: aan de buitenkant van de bladregels tussen de poten (binnen zitten langsbalk en schoren); middelste frame:
+    // aan de +x-kant, vrij van langsbalk en schoren. Zitting: aan de binnenkant van de bankdragers, onder de zitplanken.
+    const AY = assen(b, { u: [0, 1, 0], v: [1, 0, 0] });      // u = y, v = x
+    const HB = HOEKBALKJE.buiten;
+    const yPoot = Math.min(yT, yc(Hc - HB.h)) - d - 3;       // binnenkant poot ter hoogte van het balkje
+    const bladBalkjes = [], zitBalkjes = [];
+    for (const { f, inX0 } of frameInfo) {
+      // binnenkant (naar het midden): over de lengte, behalve rond de langsbalk en de schoren
+      const [vI, kI] = f > 0 ? [inX0, -1] : [inX0 + tf, 1], yM = tf / 2 + tf + 5;
+      const segI = [[-Lc / 2 + 3, -yM], [yM, Lc / 2 - 3]];
+      // buitenkant (tegen de poten): een kort balkje in het midden, voor de planken boven de langsbalk
+      const [vO, kO] = f > 0 ? [inX0 + tf, 1] : f < 0 ? [inX0, -1] : [0, -1], yO = Math.min(yPoot, yM + 60);
+      const segO = f === 0 ? [] : [[-yO, yO]];
+      for (const [u0, u1, v, kant] of [...segI.map(([a, c]) => [a, c, vI, kI]), ...segO.map(([a, c]) => [a, c, vO, kO])])
+        if (u1 - u0 >= 60) bladBalkjes.push({ u0, u1, hb: hoekbalkje(AY, { naam: 'Hoekbalkje bladregel', u0, u1, v, kant, z: Hc, ontvang: tf, label: 'hoekbalkje–bladregel (+ lijm)' }) });
+      const [vZ, kZ] = f > 0 ? [inX0, -1] : [inX0 + tf, 1];
+      for (const [u0, u1] of [[yi - 10, yo - 3], [-(yo - 3), -(yi - 10)]]) zitBalkjes.push({ u0, u1, hb: hoekbalkje(AY, { naam: 'Hoekbalkje bankdrager', u0, u1, v: vZ, kant: kZ, z: supTop, ontvang: tf, label: 'hoekbalkje–bankdrager (+ lijm)' }) });
+    }
+    // twee schroeven per plank en balkje (binnen plank en balkje)
+    const vastOp = (balkjes, a0, a1, label, tp) => {
+      for (const { u0, u1, hb } of balkjes) {
+        const lo = Math.max(a0 + 8, u0 + 10), hi = Math.min(a1 - 8, u1 - 10);
+        if (hi < lo) continue;
+        const w2 = a1 - a0, ys = [a0 + 0.27 * w2, a0 + 0.73 * w2].map((y) => Math.min(hi, Math.max(lo, y)));
+        for (const y of Math.abs(ys[1] - ys[0]) >= 16 ? ys : [(lo + hi) / 2]) hb.onder(y, { ontvang: tp, label });
+      }
+    };
+
     // ---- blad ----
     const blad = bouwBlad(b, p, { x0: -L / 2, x1: L / 2, y0: -B / 2, y1: B / 2, z: Hc, aantal: n, richting: 'lengte', buiten: true });
-    for (const pl of blad.planken) {
-      const pw = pl.a1 - pl.a0;
-      for (const x of regelX) for (const fy of [0.27, 0.73])
-        b.schroef({ vanAchter: true, pos: [x, pl.a0 + pw * fy, H], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'blad–regel' });
-      // planken boven de langsbalk ook daarop vastzetten
-      const lo = Math.max(pl.a0 + 8, -tf / 2 + 10), hi = Math.min(pl.a1 - 8, tf / 2 - 10);
-      if (hi >= lo) for (const x of [-xb / 2, xb / 2]) for (const dx of [-15, 15]) b.schroef({ vanAchter: true, pos: [x + dx, (lo + hi) / 2, H], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'blad–langsbalk' });
-    }
+    for (const pl of blad.planken) vastOp(bladBalkjes, pl.a0, pl.a1, 'blad–hoekbalkje (van onderaf)', tb);
     // ---- zittingen ----
     for (const s of [1, -1]) for (let j = 0; j < 2; j++) {
       const ya = yi + j * (wb + gapZit), yb = ya + wb;
       b.blok({ naam: 'Zitplank', zicht: 'boven', doorsnede: p.bladDoorsnede, min: [-L / 2, s > 0 ? ya : -yb, supTop], max: [L / 2, s > 0 ? yb : -ya, Hs] });
-      for (const x of regelX) for (const fy of [0.27, 0.73])
-        b.schroef({ vanAchter: true, pos: [x, s * (ya + wb * fy), Hs], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'zitting–bankdrager' });
+      vastOp(zitBalkjes, s > 0 ? ya : -yb, s > 0 ? yb : -ya, 'zitting–hoekbalkje (van onderaf)', tb);
     }
     // ---- schoren: van de bankdrager schuin omhoog naar de langsbalk, naast de balk ----
     // Netjes passend: onderaan een verticale snede over de volle hoogte van de bankdrager (bovenkant schoor = bovenkant
