@@ -13,6 +13,7 @@ import { parseMaat } from '../kern/catalogus.js';
 import { binnen } from '../kern/geo.js';
 import { norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { deksel, greepgat, scharnier } from '../bouwstenen/deksel.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
@@ -226,16 +227,11 @@ export const hoekloungebank = {
         const a = u0 + i * (w + 5), c = a + w;
         b.begin('Deksel kussenopslag', 'zitplanken op klampen; scharnieren aan de vaste achterste plank');
         const kl = [Math.max(a + 60, kMin), Math.min(c - 60, kMax) - 45]; if (c - a > 800) kl.splice(1, 0, (a + c) / 2 - 22.5);
-        for (const uk of kl) blok(sw, 'Dekselklamp', '45x70', [uk, vB + 5, zr1 - 70], [uk + 45, v1 - 50, zr1]);
-        for (const q of vPl.slice(1)) {
-          blok(sw, 'Dekselplank', plank, [a, q.a0, zr1], [c, q.a1, Hz], { rip: q.rip, ripSneden: 1, opmerking: 'randen afronden' });
-          const lo = Math.max(q.a0, vB + 5) + 12, hi = Math.min(q.a1, v1 - 50) - 12;
-          if (hi >= lo) for (const uk of kl) for (const v of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) schroef(sw, [uk + 22.5, v, zr1 - 70], [0, 0, 1], { door: 70, ontvang: tc, inslag: Math.max(9, tc - 6), type: 'konstruktionsskruv5', label: 'klamp–dekselplank (van onderaf)' });
-        }
-        b.gat({ pos: P(sw, (a + c) / 2, D - 40, Hz), dir: [0, 0, -1], d: 30, L: tc, label: 'greepgat Ø30' });
+        deksel(AA(sw), { maat: plank, s: [a, c], planken: vPl.slice(1), vlak: zr1, klampen: kl, kv: [vB + 5, v1 - 50] });
+        greepgat(AA(sw), { pos: [(a + c) / 2, D - 40, Hz], L: tc, dubbel: false });
         // twee scharnieren bovenop over de naad met de vaste achterste plank
         const vdir = P(sw, 0, 1, 0).map((x, i) => x - P(sw, 0, 0, 0)[i]);
-        for (const u of [a + 100, c - 100]) b.beslag({ id: 'gangjarn75', pos: P(sw, u, vB + 2.5, Hz), n: [0, 0, 1], as: vdir, draaias: P(sw, 1, 0, 0), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksels kussenopslag aan de vaste achterste zitplank' });
+        for (const u of [a + 100, c - 100]) scharnier(b, { pos: P(sw, u, vB + 2.5, Hz), n: [0, 0, 1], as: vdir, draaias: P(sw, 1, 0, 0), toelichting: 'deksels kussenopslag aan de vaste achterste zitplank' });
         b.eind();
         lids.push([a, c]); nDeksels++;
       }
@@ -371,17 +367,12 @@ export const hoekloungebank = {
       b.eind();
       b.begin('Deksel kubus', 'planken op twee klampen; scharnieren achter op de buitenwand');
       const kl = [tc + 60, D - tc - 60 - 45];
-      for (const x of kl) blok(false, 'Dekselklamp', '45x70', [x, tc + 50, hK - 70], [x + 45, D - tc - 50, hK]);
       const nL = Math.ceil((D + 2 * ovC + 5) / (wP + 5) - 1e-6), wL = (D + 2 * ovC - (nL - 1) * 5) / nL;   // gelijke planken: ook de buitenste liggen op de klampen
       const lidPl = Array.from({ length: nL }, (_, i) => ({ a0: -ovC + i * (wL + 5), a1: -ovC + i * (wL + 5) + wL, rip: wL < wP - 0.01 ? wL : undefined }));
-      for (const q of lidPl) {
-        blok(false, 'Dekselplank', plank, [-ovC, q.a0, hK], [D + ovC, q.a1, Hr], { rip: q.rip, ripSneden: 1, opmerking: 'randen afronden' });
-        const lo = Math.max(q.a0, tc + 50) + 12, hi = Math.min(q.a1, D - tc - 50) - 12;
-        if (hi >= lo) for (const x of kl) for (const y of hi - lo >= 16 ? [lo, hi] : [(lo + hi) / 2]) schroef(false, [x + 22.5, y, hK - 70], [0, 0, 1], { door: 70, ontvang: tc, inslag: Math.max(9, tc - 6), type: 'konstruktionsskruv5', label: 'klamp–dekselplank (van onderaf)' });
-      }
+      deksel(AA(false), { maat: plank, s: [-ovC, D + ovC], planken: lidPl, vlak: hK, klampen: kl, kv: [tc + 50, D - tc - 50] });
       b.eind();
-      for (const du of [-35, 35]) b.gat({ pos: P(false, D / 2 + du, D + ovC - 45, Hr), dir: [0, 0, -1], d: 30, L: Hr - hK, label: 'greepgat (2× Ø30, ertussen uitzagen)' });
-      for (const u of [D / 4, (3 * D) / 4]) b.beslag({ id: 'gangjarn75', pos: P(false, u, -ovC + 40, Hr), n: [0, 0, 1], as: P(false, 0, 1, 0).map((x, i) => x - P(false, 0, 0, 0)[i]), draaias: P(false, 1, 0, 0), maat: [75, 35, 2], label: 'scharnier 75', toelichting: 'deksel kubus, achter' });
+      greepgat(AA(false), { pos: [D / 2, D + ovC - 45, Hr], L: Hr - hK });
+      for (const u of [D / 4, (3 * D) / 4]) scharnier(b, { pos: P(false, u, -ovC + 40, Hr), n: [0, 0, 1], as: P(false, 0, 1, 0).map((x, i) => x - P(false, 0, 0, 0)[i]), draaias: P(false, 1, 0, 0), toelichting: 'deksel kubus, achter' });
       b.infoRegel('Opslagkubus', `${Math.round(D - 2 * tc)} × ${Math.round(D - 2 * tc)} × ${Math.round(hK - 85 - tl)} mm binnen`);
     } else {
       const C = frame(false, hoekOpslag ? 'Hoekframe (opslag)' : 'Hoekframe', v0, v1, { dwars: hoekOpslag ? [] : 'auto', vSteun: hoekOpslag ? vSteun : null });
