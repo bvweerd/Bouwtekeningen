@@ -11,6 +11,7 @@
 //  8. een schroef loopt niet deels door de lucht
 //     (anders draait hij om de schroef en splijt hij); bouten tellen mee
 //  9. wat open moet heeft een greep; 10. ijzerwaren steken niet buiten het meubel uit
+// 11. een plank zit niet vast met een lange schroef dwars door een hoge regel (hoekbalkje gebruiken)
 
 import { dot, sub, add, mul, len, binnen, omhullende, doordringing } from '../kern/geo.js';
 import { delenVan, houtDelen, overigeVormen } from '../kern/model.js';
@@ -189,7 +190,33 @@ export function controleer(res) {
     const los = delen.filter((d) => !vast.has(d));
     if (los.length) melding('fout', `Controle: ${los.length} onderdeel/onderdelen zitten nergens aan vast (geen schroef, bout, lijm of gat): ${[...new Set(los.map(naam))].slice(0, 4).join(', ')}${los.length > 4 ? ' …' : ''}.`, 'controle.vast');
   }
+  // 11. geen lange schroef dwars door een hoge regel om een plank vast te zetten (hoekbalkje-les in CLAUDE.md)
+  const lang = langeSchroeven(res.model);
+  if (lang.length) {
+    const soorten = [...new Set(lang.map((x) => `${x.kop.naam} → ${x.punt.naam} (${x.schroef.L} mm)`))];
+    melding('let op', `Controle: ${lang.length} schroef/schroeven gaan ${Math.round(Math.min(...lang.map((x) => x.door)))} mm of meer door een regel om een plank vast te zetten: ${soorten.slice(0, 3).join(', ')}${soorten.length > 3 ? ' …' : ''}. Gebruik een hoekbalkje 45 × 45 tegen de regel en korte schroeven.`, 'controle.langeSchroef');
+  }
   return { meldingen: fouten, telling: { delen: delen.length, bouten: nB, schroeven: nS } };
+}
+
+/**
+ * Schroeven die door een hoge regel heen een plank vastzetten: de schroef gaat ≥ minDoor mm door het deel waar de
+ * kop in zit en de punt zit in een plank van ≤ maxPlank mm dik. CLAUDE.md: van onderaf hooguit door ± 70 mm.
+ * @param {any} model
+ * @returns {{ schroef: any, kop: any, punt: any, door: number }[]}
+ */
+export function langeSchroeven(model, { minDoor = 80, maxPlank = 28 } = {}) {
+  const delen = houtDelen(model), uit = [];
+  for (const s of model.bevestiging) {
+    if (s.soort !== 'schroef' || !s.pos || !s.dir) continue;
+    const op = (/** @type {number} */ k) => s.pos.map((/** @type {number} */ v, /** @type {number} */ i) => v + s.dir[i] * k);
+    const kop = delen.find((d) => binnen(d, op(2), 0.3));
+    const punt = kop && delen.find((d) => d !== kop && binnen(d, op(s.L - 3), 0.3));
+    if (!kop || !punt || punt.t > maxPlank) continue;
+    let door = 2; while (door < s.L && binnen(kop, op(door + 1), 0.3)) door += 1;
+    if (door >= minDoor) uit.push({ schroef: s, kop, punt, door });
+  }
+  return uit;
 }
 
 /**
