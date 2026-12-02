@@ -77,7 +77,7 @@ Meld in de samenvatting wat er bij de review is gevonden en aangepast.
 3. **`node tools/review.mjs <id> [--variant "a=1&b=2"]`**: controle + gerichte sweep, 3D vanuit 4
    hoeken, werktekeningen en UI-test (`tools/out/<id>/`). Daarna de beelden zelf bekijken.
 4. **`node tools/check.mjs`** (alle ontwerpen, ± 1 min) moet schoon zijn vóór elke commit.
-5. Commit + push (branch en `main`), artifact bijwerken.
+5. Commit + push (branch en `main`); `main` is de live site via GitHub Pages (geen artifact meer bijwerken).
 
 ## Guards: lessen uit eerdere feedback (bij elk nieuw ontwerp nalopen)
 
