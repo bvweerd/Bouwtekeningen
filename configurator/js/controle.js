@@ -158,7 +158,7 @@ export function controleer(res) {
     }
   }
   // 6. minstens 2 schroeven per kruising bij brede planken
-  const enkel = [...paren.values()].filter(({ kop, n, ruimte }) => n < 2 && ruimte && !kop.verlijmd && kop.soort === 'balk' && kop.t <= 45 && (kop.rip ?? kop.w) >= 70);
+  const enkel = [...paren.values()].filter(({ kop, n, ruimte }) => n < 2 && ruimte && !kop.verlijmd && !kop.werkt && kop.soort === 'balk' && kop.t <= 45 && (kop.rip ?? kop.w) >= 70);
   if (enkel.length) {
     const voorbeelden = [...new Set(enkel.map(({ kop, ontvanger }) => `${naam(kop)} op ${naam(ontvanger)}`))];
     melding('fout', `Controle: ${enkel.length} kruising(en) met maar 1 schroef bij een plank ≥ 70 mm breed (min. 2, anders draait/splijt de plank): ${voorbeelden.slice(0, 3).join(', ')}${voorbeelden.length > 3 ? ' …' : ''}.`);
@@ -245,7 +245,7 @@ export function verdubbelSchroeven(model) {
     const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
     const ontv = kop && delen.find((x) => x !== kop && binnen(x, add(f.pos, mul(f.dir, f.L - 1))));
     if (!kop || !ontv || Math.abs(dot(f.dir, kop.n)) < 0.9) continue;
-    if (kop.soort !== 'balk' || kop.verlijmd || kop.t > 45 || (kop.rip ?? kop.w) < 70) continue;
+    if (kop.soort !== 'balk' || kop.verlijmd || kop.werkt || kop.t > 45 || (kop.rip ?? kop.w) < 70) continue;
     const k = `${delen.indexOf(kop)}|${delen.indexOf(ontv)}`;
     if (!groepen.has(k)) groepen.set(k, []);
     groepen.get(k).push(f);

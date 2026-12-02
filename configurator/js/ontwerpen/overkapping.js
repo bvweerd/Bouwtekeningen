@@ -386,17 +386,19 @@ export const overkapping = {
           b.deel({ naam: 'Boeideel', doorsnede: boei, poly: [[qa[0], qa[1], zBoeiOnder], [qb[0], qb[1], zBoeiOnder], [qb[0], qb[1], zb], [qa[0], qa[1], za]], n: r.out, as: r.dir, lengte: Ls, rip: h < boeiH - 0.5 ? Math.ceil(h) : undefined, ripSneden: h < boeiH - 0.5 ? 1 : 0, opmerking: Math.abs(za - zb) > 1 ? `bovenkant onder het afschot: ${Math.round(za - zBoeiOnder)} → ${Math.round(zb - zBoeiOnder)} mm` : undefined });
           omtrekL += Ls;
           // schroeven: in de balkkoppen (rand langs x) of in de randbalk (rand langs y)
-          const posOp = (s2) => [qa[0] + r.dir[0] * s2 + r.out[0] * 25, qa[1] + r.dir[1] * s2 + r.out[1] * 25, (Math.max(zR, zBoeiOnder) + zt) / 2];
+          // schroeven boven elkaar op het hart van de balk(kop), verdeeld over de hoogte die boeideel en balk delen
+          const zLo = Math.max(zR, zBoeiOnder), zHo = zt, zMid = (zLo + zHo) / 2, zOff = Math.min(45, (zHo - zLo) / 4);
+          const posOp = (s2, dz = 0) => [qa[0] + r.dir[0] * s2 + r.out[0] * 25, qa[1] + r.dir[1] * s2 + r.out[1] * 25, zMid + dz];
           if (langsX) {
             for (const c of balkC) {
               const s2 = (c - qa[0]) * r.dir[0];
-              if (s2 > 20 && s2 < Ls - 20) b.schroef({ paar: true, pos: posOp(s2), dir: r.out.map((u) => -u), door: 25, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'boeideel–balkkop' });
+              if (s2 > 20 && s2 < Ls - 20) for (const dz of [-zOff, zOff]) b.schroef({ pos: posOp(s2, dz), dir: r.out.map((u) => -u), door: 25, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'boeideel–balkkop' });
               else if (s2 > 5 && s2 <= 20) b.schroef({ pos: posOp(s2 + 6), dir: r.out.map((u) => -u), door: 25, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'boeideel–balkkop' });
               else if (s2 >= Ls - 20 && s2 < Ls - 5) b.schroef({ pos: posOp(s2 - 6), dir: r.out.map((u) => -u), door: 25, ontvang: 200, inslag: 50, type: 'konstruktionsskruv5', label: 'boeideel–balkkop' });
             }
           } else {
             const n = Math.max(2, Math.ceil(Ls / 600));
-            for (let j = 0; j < n; j++) b.schroef({ paar: true, pos: posOp(100 + (j * (Ls - 200)) / (n - 1)), dir: r.out.map((u) => -u), door: 25, ontvang: bw, inslag: 40, type: 'konstruktionsskruv5', label: 'boeideel–randbalk' });
+            for (let j = 0; j < n; j++) b.schroef({ pos: posOp(100 + (j * (Ls - 200)) / (n - 1), j % 2 ? zOff : -zOff), dir: r.out.map((u) => -u), door: 25, ontvang: bw, inslag: 40, type: 'konstruktionsskruv5', label: 'boeideel–randbalk (om en om hoog/laag)' });
           }
         }
       });
@@ -419,8 +421,8 @@ export const overkapping = {
           b.deel({ naam: 'Sierlijst', doorsnede: SIER, poly: [[qa[0], qa[1], za - 82], [qb[0], qb[1], zb - 82], [qb[0], qb[1], zb], [qa[0], qa[1], za]], n: r.out, as: norm([qb[0] - qa[0], qb[1] - qa[1], zb - za]), lengte: Ls + Math.max(0, vA) + Math.max(0, vB), hoekA: vA ? 45 : 0, hoekB: vB ? 45 : 0, verschuif: [sch(vA, -1), sch(vB, 1), sch(vB, 1), sch(vA, -1)], opmerking: vA || vB ? 'hoeken in verstek (45°)' : 'stuik op het hart van een balk' });
           const n = Math.max(2, Math.ceil(Ls / 600));
           for (let j = 0; j < n; j++) {
-            const s2 = 60 + (j * (Ls - 120)) / (n - 1), z = za + ((zb - za) * s2) / Ls - 41;
-            b.schroef({ paar: true, pos: [qa[0] + r.dir[0] * s2 + o[0], qa[1] + r.dir[1] * s2 + o[1], z], dir: r.out.map((u) => -u), door: 25, ontvang: 25, inslag: 18, type: 'trallskruv', label: 'sierlijst–boeideel' });
+            const s2 = 60 + (j * (Ls - 120)) / (n - 1), z = za + ((zb - za) * s2) / Ls - 41 + (j % 2 ? 18 : -18);
+            b.schroef({ pos: [qa[0] + r.dir[0] * s2 + o[0], qa[1] + r.dir[1] * s2 + o[1], z], dir: r.out.map((u) => -u), door: 25, ontvang: 25, inslag: 18, type: 'trallskruv', label: 'sierlijst–boeideel (om en om hoog/laag)' });
           }
         }
       }
@@ -569,17 +571,19 @@ export const overkapping = {
       const sch = A.d(0, -kant * wig, 0);
       const d = b.deel({
         naam, doorsnede: RABAT, poly: [A.p(u0, tB, z0), A.p(u1, tB, z0), A.p(u1, tB, z1), A.p(u0, tB, z1)], n: A.d(0, kant, 0), as: norm(A.d(u1 > u0 ? 1 : -1, 0, 0)), lengte: Math.abs(u1 - u0),
-        rip: h < RAB_W - 1 ? Math.ceil(h + 20) : undefined, ripSneden: h < RAB_W - 1 ? 1 : 0, verschuif: [[0, 0, 0], [0, 0, 0], sch, sch],
+        rip: h < RAB_W - 1 ? Math.ceil(h + 20) : undefined, ripSneden: h < RAB_W - 1 ? 1 : 0, verschuif: [[0, 0, 0], [0, 0, 0], sch, sch], werkt: true,
         opmerking: 'Zweeds rabat 25/11 × 195, werkende breedte 175; sponning over de plank eronder',
       });
       return d;
     };
     const rabatSchroeven = (A, u0, u1, z0, binnen, stijlen) => {
-      const zc = z0 + 40, tS = binnen ? 112 + RAB_DIK - (RAB_WIG * 40) / RAB_W : 37 - RAB_DIK + (RAB_WIG * 40) / RAB_W;
+      // Zweeds rabat: één schroef per stijl in de dikke onderkant, ± 25 mm boven de zichtbare onderrand (boven de
+      // sponning, dus alleen door deze plank) – de plank moet kunnen werken; twee schroeven naast elkaar scheuren hem
+      const dz = 25, zc = z0 + dz, dik = RAB_DIK - (RAB_WIG * dz) / RAB_W, tS = binnen ? 112 + dik : 37 - dik;
       for (const s of stijlen) {
         const lo = Math.max(u0, s), hi = Math.min(u1, s + 45);
         if (hi - lo < 30) continue;
-        b.schroef({ paar: true, pos: A.p((lo + hi) / 2, tS, zc), dir: A.d(0, binnen ? -1 : 1, 0), door: RAB_DIK - (RAB_WIG * 40) / RAB_W, ontvang: 75, inslag: 30, type: 'trallskruv', label: 'rabat–stijl' });
+        b.schroef({ pos: A.p((lo + hi) / 2, tS, zc), dir: A.d(0, binnen ? -1 : 1, 0), door: dik, ontvang: 75, inslag: 30, type: 'trallskruv', label: 'rabat–stijl (1 per stijl, dikke kant)' });
       }
     };
     const hoekSchoor = (A, naam, uc, zc, du, dz, r) => {
