@@ -2,7 +2,7 @@
 
 Levende lijst: alleen wat loopt of nog open staat. Bij elk item: eerst de guards (CLAUDE.md), dan opbouwen uit
 bouwstenen, dan `node tools/review.mjs <id>`. Afgerond werk staat in de git-geschiedenis; ideeën voor nieuwe
-ontwerpen in [ideeen.md](ideeen.md).
+ontwerpen staan onder "Nieuwe ontwerpen".
 
 ## Lopend
 
@@ -33,6 +33,13 @@ gedaan (alle families bekeken met `tools/closeup.mjs`, bevindingen hersteld en a
       kraal, schaduwvoeg) waar het past, grepen van hout of zwart beslag in stijl.
 - [ ] **Herstellen per bevinding**, eerst een guard in CLAUDE.md; tuinmeubels → kasten → kisten → overige. Na elke
       familie: check, review-beelden, commit.
+
+## Nieuwe ontwerpen (ideeën)
+
+- [ ] Salontafel met opbergvak/klep (★★, binnen; limfog 18/28 mm).
+- [ ] Wijnrek wandmodel, flessen schuin (★★, binnen; 22×145).
+- [ ] Poppenhuis / speelkeuken (★★★, binnen; 12 mm plywood).
+- [ ] Mobiele zaagbok-set, inklapbaar (★★, werkplaats; 45×95).
 
 ## Wensen
 

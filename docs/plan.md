@@ -84,6 +84,8 @@ catalogus/*.yaml  ──►  ontwerp (parametrisch JS)  ──►  model (onderd
   lagen per product, en verpakkingen.
 - **Configuratie in de URL:** elke instelling staat in de link, zodat je die
   kunt bewaren of delen.
+- **Beheer:** de verkoopprijs (uurtarief, opslag, tijdschatting) is verborgen; aan met `configurator/?beheer=aan`
+  (uit: `?beheer=uit`). Geen echte beveiliging: de site is statisch.
 
 **Tekenregels in de werktekening:**
 - Blad 1: voor-, zij- en bovenaanzicht (Europese projectie, één schaal), maatlijnen, isometrie met positienummers, titelblok.
@@ -99,7 +101,7 @@ Bouwtekeningen/
 ├── index.html                 ← doorverwijzing naar de configurator (GitHub Pages)
 ├── README.md · CLAUDE.md · LICENSE
 ├── catalogus/                 ← virke_se, bevestiging_se, afwerking_se (.yaml): maten, lengtes, prijzen
-├── docs/                      ← plan, open_work, ideeen, architectuur, ergonomie, verbindingen, woordenlijst NL↔SV
+├── docs/                      ← plan, open_work, architectuur, ergonomie, verbindingen, woordenlijst NL↔SV
 ├── galerij/                   ← galerij met een beeld per ontwerp (node tools/galerij.mjs)
 ├── tools/                     ← check, snapshot, lagen, review, handleidingcheck, langeschroeven, … (zie tools/README.md)
 └── configurator/
@@ -154,7 +156,7 @@ Bouwtekeningen/
 
 Gebouwd: catalogus (Byggmax 2026-11-30, aangevuld met Hornbach/Bauhaus), configurator met 3D, werktekeningen,
 handleiding, zaagplan, inkoop, afwerking, kosten, verkoopprijs, galerij, en 101 ontwerpen in 9 categorieën
-(zie README). Lopend werk en de refactor: [open_work.md](open_work.md); backlog: [ideeen.md](ideeen.md).
+(zie de galerij). Lopend werk en de refactor: [open_work.md](open_work.md) (ook ideeën voor nieuwe ontwerpen).
 
 Catalogus, praktisch:
 - Byggmax-hout: lengtes 2,7–5,4 m (stappen van 30 cm, gemengd in de winkel), *kortregel* ≈ 2,5 m.

@@ -2,7 +2,7 @@
 
 Bouwtekeningen en een webconfigurator voor eenvoudige meubels en tuinbouw van vurenhout, met standaardmaten van
 Zweedse bouwmarkten (Byggmax, Bauhaus, Hornbach). Zie README.md en in `docs/`: `plan.md` (aanpak, techniek),
-`open_work.md` (lopend werk), `ideeen.md` (backlog), `architectuur-herontwerp.md` (refactor). Taal van code, UI en
+`open_work.md` (lopend werk en ideeën), `architectuur-herontwerp.md` (refactor). Taal van code, UI en
 documentatie: Nederlands.
 
 ## Voorkeuren voor ontwerpen

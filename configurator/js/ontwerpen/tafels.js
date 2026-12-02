@@ -1,4 +1,4 @@
-// Presets van de tafelfamilie (zie tafel.js). Ideeën-nummers uit docs/ideeen.md tussen haakjes.
+// Presets van de tafelfamilie (zie tafel.js). Nummers (#n) zijn de oude ideeënlijst (in de git-geschiedenis).
 import { maakTafel } from './tafel.js';
 
 const zit = { P: 1000, naam: 'persoon van 100 kg' };
