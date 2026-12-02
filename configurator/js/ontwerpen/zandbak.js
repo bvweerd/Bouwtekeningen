@@ -1,6 +1,6 @@
 // Zandbak met zitrand en deksel in twee helften.
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
-import { assen, hoekbalkje } from '../bouwstenen/basis.js';
+import { assen, hoekbalkje, hoeklatten } from '../bouwstenen/basis.js';
 import { HOUT_BUITEN_PANEL, afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
 import { deksel, greepgat } from '../bouwstenen/deksel.js';
 
@@ -28,9 +28,11 @@ export const zandbak = { // #32
         b.blok({ naam: 'Wandplank lang', doorsnede: pl, min: [-X, y0, z0], max: [X, y0 + t, z0 + w] });
         const x0 = s > 0 ? X - t : -X;
         b.blok({ naam: 'Wandplank kort', doorsnede: pl, min: [x0, -Y + t, z0], max: [x0 + t, Y - t, z0 + w] });
-        for (const sx of [1, -1]) for (const dz of [-35, 35]) {
-          b.schroef({ pos: [sx * (X - t - 22.5), s * Y, zc + dz], dir: [0, -s, 0], door: t, ontvang: 45, type: 'trallskruv', label: 'wand lang–hoekpaal' });
-          b.schroef({ pos: [s * X, sx * (Y - t - 22.5), zc + dz], dir: [-s, 0, 0], door: t, ontvang: 45, type: 'trallskruv', label: 'wand kort–hoekpaal' });
+        // van binnenuit door de hoekpaal in de wand (geen schroefkoppen buiten); lang en kort op verschillende hoogte,
+        // zodat ze in de paal niet kruisen
+        for (const sx of [1, -1]) for (const dz of [-45, 25]) {
+          b.schroef({ pos: [sx * (X - t - 22.5), s * (Y - t - 45), zc + dz], dir: [0, s, 0], door: 45, inslag: t - 8, type: 'konstruktionsskruv5', label: 'hoekpaal–wand lang (van binnenuit)' });
+          b.schroef({ pos: [s * (X - t - 45), sx * (Y - t - 22.5), zc + dz + 20], dir: [s, 0, 0], door: 45, inslag: t - 8, type: 'konstruktionsskruv5', label: 'hoekpaal–wand kort (van binnenuit)' });
         }
       }
     }
@@ -38,8 +40,11 @@ export const zandbak = { // #32
       const x0 = sx > 0 ? X - t - 45 : -X + t, y0 = sy > 0 ? Y - t - 45 : -Y + t;
       b.blok({ naam: 'Hoekpaal', doorsnede: paal, min: [x0, y0, 0], max: [x0 + 45, y0 + 45, Hw] });
     }
-    // zitrand met verstekhoeken (20 mm overstek naar buiten)
-    const ov = 20, Xo = X + ov, Yo = Y + ov, Xi = Xo - w, Yi = Yo - w;
+    // hoeklatten over de kopse kanten van de lange wandplanken (kist-les)
+    const tl = hoeklatten(b, { L: 2 * X, B: 2 * Y, t, pp: 45, z0: 0, z1: Hw, maat: '28x45' });
+    b.lijmen(2);
+    // zitrand met verstekhoeken (20 mm overstek voorbij wanden en hoeklatten)
+    const ov = 20, Xo = X + tl + ov, Yo = Y + ov, Xi = Xo - w, Yi = Yo - w;
     const rand = (naam, pts, as, L) => b.deel({ naam, zicht: 'boven', doorsnede: pl, poly: pts.map(([x, y]) => [x, y, Hw]), n: [0, 0, 1], as, lengte: L, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, randen afronden' });
     rand('Zitrand lang', [[-Xo, -Yo], [Xo, -Yo], [Xi, -Yi], [-Xi, -Yi]], [1, 0, 0], 2 * Xo);
     rand('Zitrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
@@ -86,7 +91,8 @@ export const zandbak = { // #32
     b.maat('zij', [0, -Yo, Hw + t], [0, Yo, Hw + t], 'h', 'boven', 0);
     b.infoRegel('Buitenmaat', `${2 * Xo} × ${2 * Yo} × ${Hw + t + (p.deksel ? t : 0)} mm`);
     b.stap('Zaag wandplanken, hoekpalen en zitrandstukken (verstek 45° op de afkortzaag – zaag een proefhoek).');
-    b.stap('Schroef de lange wandplanken op de hoekpalen, daarna de korte wanden ertussen. Controleer de diagonalen.');
+    b.stap('Schroef de lange wandplanken van binnenuit door de hoekpalen vast, daarna de korte wanden ertussen (2 schroeven per plank per paal). Controleer de diagonalen.');
+    b.stap('Lijm en schroef op elke hoek een hoeklat 28 × 45 op de korte wand, gelijk met de lange wand, van binnenuit door de hoekpaal: geen kopse kanten en geen schroefkoppen aan de buitenkant.');
     b.stap('Graaf de bak 3–5 cm in, leg worteldoek en zet de bak waterpas.');
     b.stap('Schroef de zitrand op wanden en palen (verstekken eerst passen), rond alle randen af en schuur splintervrij.');
     if (p.deksel) b.stap('Bouw de twee dekselhelften: planken op twee klampen (klampen binnen de zitrand), van onderaf door de klampen geschroefd: geen schroefkoppen bovenop. Randen afronden.');
