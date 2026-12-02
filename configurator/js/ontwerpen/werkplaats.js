@@ -24,6 +24,7 @@ export const zaagbok = { // #29 / #83
     const yc = (z) => yF + (yT - yF) * (z / Hk);
     const xf = L / 2 - 120;
     for (const s of [1, -1]) {
+      b.begin('A-frame', '2 poten met kopregel en dwarsregel');
       const x0 = s > 0 ? xf - 45 : -xf;                      // poten (buitenlaag)
       const xr = s > 0 ? xf - 90 : -xf + 45;                 // regels binnen
       for (const sy of [1, -1]) {
@@ -35,6 +36,7 @@ export const zaagbok = { // #29 / #83
         b.blok({ naam, doorsnede: regel, min: [xr, -ext, z0], max: [xr + 45, ext, z0 + 95] });
         for (const sy of [1, -1]) for (const dz of [-22, 22]) b.schroef({ pos: [s * xf, sy * yc(z0 + 47.5 + dz), z0 + 47.5 + dz], dir: [-s, 0, 0], door: 45, ontvang: 45, inslag: 40, type: 'konstruktionsskruv5', label: 'poot–regel' });
       }
+      b.eind();
     }
     b.blok({ naam: 'Balk', doorsnede: balk, afschuin: { richting: [0, 0, -1], maat: 25 },  min: [-L / 2, -22.5, Hk], max: [L / 2, 22.5, H] });
     for (const s of [1, -1]) for (const dy of [0]) b.schroef({ pos: [s * (xf - 67.5), dy, H], dir: [0, 0, -1], door: 95, ontvang: 95, inslag: 45, type: 'konstruktionsskruv6', label: 'balk–kopregel' });
