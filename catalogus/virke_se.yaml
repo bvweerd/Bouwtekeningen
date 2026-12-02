@@ -196,6 +196,10 @@ groepen:
       - {maat: 50x200,  zekerheid: middel, type: balklaag, prijs_per_m: 105}
       - {maat: 50x225,  zekerheid: middel, type: balklaag, prijs_per_m: 119}
       - {maat: 45x75,   zekerheid: middel, type: regelwerk, prijs_per_m: 36}
+      - {maat: 45x45,   zekerheid: middel, type: regel / raamhout, prijs_per_m: 24}
+      - {maat: 45x70,   zekerheid: middel, type: regelwerk / deurhout, prijs_per_m: 34}
+      - {maat: 45x95,   zekerheid: middel, type: regelwerk, prijs_per_m: 44}
+      - {maat: 45x145,  zekerheid: middel, type: kasspant / regelwerk, prijs_per_m: 66}
       - {maat: 25x195,  zekerheid: middel, type: Zweeds rabat 25/11 × 195 (werkende breedte 175), prijs_per_m: 62}
       - {maat: 25x250,  zekerheid: middel, type: boeideel / vogelschot, prijs_per_m: 82}
       - {maat: 25x300,  zekerheid: middel, type: boeideel, prijs_per_m: 99}

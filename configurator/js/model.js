@@ -10,7 +10,7 @@ import { beslagVorm } from './beslagvorm.js';
 /** Scharnieren: binnen één groep (deur, deksel, raam) moeten ze op één draaias liggen. */
 const SCHARNIEREN = new Set(['gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn']);
 /** IJzerwaren die altijd een plaats op de tekening moeten hebben (via b.beslag). */
-const PLAATSGEBONDEN = new Set(['vinkel70', 'stolpsko', 'balksko', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
+const PLAATSGEBONDEN = new Set(['vinkel70', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
 
 // ---------- vectoren ----------
 export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
@@ -251,6 +251,7 @@ export class Bouwer {
     const d = maakDeel({ ...o, soort: 'bekleding', groep: 'bekleding', w: o.w, lengte: o.lengte });
     d.kleur = o.kleur ?? '#333333';
     d.kg = o.kg ?? 0;                               // gewicht expliciet (bv. shingles); 0 = verwaarloosbaar
+    if (o.doorzicht != null) d.doorzicht = o.doorzicht;   // doorzichtig in 3D (glas, kanaalplaat)
     this.delen.push(d);
     return d;
   }

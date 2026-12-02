@@ -143,6 +143,11 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   daktrimhoek:  {naam_nl: "Daktrim hoekstuk (uit- of inwendig)", naam_sv: "Takkantlist hörn", prijs_st: 99, opmerking: "indicatief"}
   stadsuitloop: {naam_nl: "Stadsuitloop EPDM/rubber ø70 (door de daktrim naar de regenpijp)", naam_sv: "Takbrunn / utkastare ø70", prijs_st: 199, opmerking: "indicatief"}
   pirtape:      {naam_nl: "Aluminium nadentape voor PIR, rol 25 m", naam_sv: "Aluminiumtejp för PIR, 25 m", prijs_st: 119, opmerking: "indicatief"}
+  kanaalplaat16: {naam_nl: "Polycarbonaat kanaalplaat 16 mm (helder, UV-zijde buiten), per m²", naam_sv: "Kanalplast polykarbonat 16 mm per m²", prijs_st: 349, opmerking: "indicatief; kanalen verticaal / in de afschotrichting"}
+  kanaalprofiel: {naam_nl: "Aluminium verbindings- en eindprofiel voor kanaalplaat 16 mm, per m", naam_sv: "Profil för kanalplast 16 mm (H/U), per m", prijs_st: 89, opmerking: "indicatief; incl. anti-stoftape aan de boven- en onderkant"}
+  nokprofiel:   {naam_nl: "Aluminium nokprofiel kas, per m", naam_sv: "Nockprofil aluminium växthus, per m", prijs_st: 119, opmerking: "indicatief"}
+  plaatschroef: {naam_nl: "Schroeven voor kanaalplaat met EPDM-ring (100 st)", naam_sv: "Skruv för kanalplast med tätningsbricka 100 st", prijs_st: 199, opmerking: "indicatief; gat 2 mm groter voorboren"}
+  raamopener:   {naam_nl: "Automatische raamopener (wascilinder), tot 7 kg", naam_sv: "Automatisk fönsteröppnare växthus", prijs_st: 449, opmerking: "indicatief; opent vanaf ± 17 °C"}
   pir30:        {naam_nl: "Isolatieplaat PIR 30 mm, per m²", naam_sv: "PIR-isolering 30 mm per m²", prijs_st: 140, opmerking: "indicatief"}
   purlim:       {naam_nl: "Opschuimende PU-lijm voor isolatieplaten (cellplastlim), bus", naam_sv: "Cellplastlim PU-skum, burk", prijs_st: 129, opmerking: "indicatief"}
   raatkarton:   {naam_nl: "Raatvulling (honingraatkarton) voor vlakke deur, per m²", naam_sv: "Wellpappkärna per m²", prijs_st: 40, opmerking: "indicatief"}
