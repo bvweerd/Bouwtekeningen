@@ -1,6 +1,6 @@
 # Architectuur: analyse en herontwerpplan
 
-Status: **fase 0, 1 en spoor B klaar; fase 2 op één stap na** (2 december 2026), op branch `architectuur-fase2`
+Status: **fase 0, 1, 2 en spoor B klaar** (2 december 2026), op branch `architectuur-fase2`
 (afgetakt van `architectuur-fase1`, met spoor B van `architectuur-ui` samengevoegd). **Verder werken: zie §9.**
 
 ## 1. Samenvatting
@@ -226,7 +226,7 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
 |---|---|---|---|
 | 0 | klaar, CI groen | `architectuur-fase0` | De snapshot slaat hashes per groep en per geval op (35 kB), niet per sectie. TypeScript 7 (`tsc`) ondersteunt `/** @type */ this.x;` niet, dus de optionele Bouwer-velden zijn class fields zonder waarde (blijven `undefined`, zoals voorheen). |
 | 1 | klaar | `architectuur-fase1` | `model.js`, `catalogus.js` en `beslagvorm.js` staan nog níet in `kern/`: verplaatsen zou botsen met spoor B (die `app.js` opsplitst en dezelfde importpaden raakt). Dat gebeurt na het samenvoegen van spoor B. `bank.js` blijft in `ontwerpen/`: het is een familie zoals `tafel.js`, geen constructie. Bestanden met één ontwerp houden hun default export; alleen bundels exporteren `ontwerpen`. |
-| 2 | grotendeels klaar; **2.3b open** (beslag uit `delen`, wacht op spoor B vanwege `viewer3d.js`) | `architectuur-fase2` | De samenstelling op een deel is een **pad** van id's (`samenstelling: number[]`, buiten → binnen), niet één id: dan werken geneste samenstellingen zonder ouderkaart. `bouwGroepen` = `{id, naam, toelichting, diepte}`; `samenstellingen` wordt na de correcties afgeleid (`b.leidSamenstellingenAf()`). De snapshot hasht `samenstelling` niet (boekhouding; wat ervan afhangt wel). Het kantelveld heet `kantelgevallen` (snapshot hasht het onder de oude naam). `controle.js` is een doorverwijzing naar `analyse/controle.js` + `analyse/correcties.js`; `doordringing` staat in `kern/geo.js`. Dichtheid uit de catalogus (`dichtheid_kg_m3`, `Catalogus.dichtheid`). `zicht` op het deel valt zonder expliciete waarde terug op de naam (`zichtUitNaam`); de regex is dus nog niet weg (zie hieronder). |
+| 2 | klaar, op één rest na: `zicht` in de bouwstenen zetten (fase 3) | `architectuur-fase2` (met spoor B en `main` samengevoegd) | De samenstelling op een deel is een **pad** van id's (`samenstelling: number[]`, buiten → binnen), niet één id: dan werken geneste samenstellingen zonder ouderkaart. `bouwGroepen` = `{id, naam, toelichting, diepte}`; `samenstellingen` wordt na de correcties afgeleid (`b.leidSamenstellingenAf()`). De snapshot hasht `samenstelling` niet (boekhouding; wat ervan afhangt wel). Het kantelveld heet `kantelgevallen` (snapshot hasht het onder de oude naam). `controle.js` is een doorverwijzing naar `analyse/controle.js` + `analyse/correcties.js`; `doordringing` staat in `kern/geo.js`. Dichtheid uit de catalogus (`dichtheid_kg_m3`, `Catalogus.dichtheid`). `zicht` op het deel valt zonder expliciete waarde terug op de naam (`zichtUitNaam`); de regex is dus nog niet weg (zie hieronder). Beslag en bekleding staan in `beslagVormen`/`overigeVormen`; de volgorde van maken houdt een privé `_volgorde` bij (`alleVormen`), zonder volgnummer op het deel. |
 | 3–5 | open | | |
 
 ## 5a. Verdeling over agents (parallel werk)
@@ -367,28 +367,19 @@ Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, gu
 | 1. Bouwer-API | klaar: `b.kantel()`, `b.afbreken()`, `b.lijmen(n)`; `tools/lagen.mjs` keurt de oude vormen in bouwstenen/ontwerpen af | ombouw, snapshot gelijk |
 | 2. Samenstelling-id | klaar: `b.begin()` geeft een id, `samenstelling` (pad) op delen en bevestigingen, `b.verwijder()`, `delenVan(model, id)`; handleiding en controle regel 9 op id's | ombouw + snapshot (`bouwGroepen` zonder indexbereik) |
 | 3a. Helpers | klaar: `isHout`, `houtDelen`, `beslagDelen`, `overigeVormen` in `model.js`; alle `'bekleding'`-filters buiten `viewer3d.js` (en `tools/closeup.mjs`, spoor B) gaan erlangs | ombouw, snapshot gelijk |
-| 3b. Opslag omzetten | **open** – zie hieronder | |
+| 3b. Opslag omzetten | klaar: `delen` = hout en plaat; `beslagVormen`, `overigeVormen`, `alleVormen(model)` (volgorde van maken), `inVolgorde`, `vormenVan`; samenstellingen met `vormen`; `viewer3d.js`, `tekening2d.js`, `handleiding.js` tekenen uit `alleVormen` | ombouw (tekeningen, handleiding, lijsten, gewicht gelijk) + snapshot |
 | 4. Correcties ≠ controle | klaar: `analyse/correcties.js`, `analyse/controle.js`, `analyse/stabiliteit.js` (gewicht, kantelen) | ombouw; daarna bewust: douglas 530, trall_gran 480, kas uit de catalogus (25 ontwerpen, alleen gewicht) |
 | 5. Meldingen met code | klaar: `b.melding(type, tekst, code = 'ontwerp')`; `isControleFout` op code, regex als terugval (over 1749 meldingen gelijk) | ombouw + snapshot (veld `code`) |
 | 6. Zichtvlakken | half: `zicht` op het deel, `verbergSchroeven` leest alleen `d.zicht`; zonder expliciete waarde geldt de naam. `tools/zichtvlakken.mjs` toont afwijkingen | ombouw + snapshot (veld `zicht`) |
-
-**3b, het omzetten van de opslag**, raakt `viewer3d.js` (spoor B kan dat ook raken: eerst navragen). Plan:
-- `Bouwer.bekleding()` zet de vorm in `this.beslagVormen` (met `d.beslag`) of `this.overigeVormen`, niet in `delen`. Een
-  methode `beslag()` bestaat al; daarom niet `model.beslag` als naam.
-- Elke vorm onthoudt het laatste houtdeel ervóór (`na`), want `handleiding.js` koppelt losse ijzerwaren aan het deel
-  dat er net vóór gemaakt is (`while (j > 0 && !isHout(m.delen[j])) j--`) en kijkt of er tussen twee exemplaren van een
-  samenstelling alleen bekleding zat.
-- `alleVormen(model)` voor wat getekend wordt (`tekening2d.aanzicht`, `modelBBox`, handleiding, 3D). De volgorde
-  telt bij de dieptesortering: voeg een volgnummer toe (en hash het niet), of accepteer een andere volgorde na een
-  visuele controle.
-- `samenstellingen[].delen` krijgt de vormen erbij (`vormen`), zodat de deeltekening van een deur de scharnieren houdt.
-- `isHout`-filters op `delen` worden overbodig: weghalen. Het gewicht telt `kg` van de vormen (`stabiliteit.js`).
 
 **6, de rest**: de bouwstenen (`laag`, `bouwBlad`, `paneel`) en de ontwerpen zetten `zicht` zelf; als
 `tools/zichtvlakken.mjs` 0 delen meldt die het zichtvlak nog aan de naam ontlenen, kan `zichtUitNaam` weg. Dat past
 bij fase 3 (bouwstenen), en elke afwijking van de naam is een gedragsverandering met een eigen commit.
 
 ### Daarna
+
+- `architectuur-fase2` bevat spoor B (`architectuur-ui`) en `main` tot en met het tuinhuis: samenvoegen naar `main` kan
+  in één keer.
 
 - Fase 3 (bouwstenen, monolieten opbreken) volgt §5. Begin met `deur.js` en `schoor.js`: daar horen de meeste
   guards bij.
