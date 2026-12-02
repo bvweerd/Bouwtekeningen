@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, 'ccr-*']
+    branches: [main, 'ccr-*', 'architectuur-*']
   pull_request:
   workflow_dispatch:
 
@@ -21,3 +21,30 @@ jobs:
       # alle ontwerpen × willekeurige instellingen: geen excepties, geen controlefouten,
       # standaardinstelling zonder rode meldingen
       - run: npm run check
+      # elk ontwerp gelijk aan tools/snapshot.json (een bewuste verandering: npm run snapshot -- --bijwerken)
+      - run: npm run snapshot
+      # typecontrole (JSDoc) op de bestanden in tsconfig.typen.json
+      - run: npm run typen
+
+  handleiding:
+    name: Handleiding past op de pagina
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Chromium (cache)
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - if: steps.pw-cache.outputs.cache-hit != 'true'
+        run: npx playwright install --with-deps chromium
+      - if: steps.pw-cache.outputs.cache-hit == 'true'
+        run: npx playwright install-deps chromium
+      - run: npm run handleidingcheck
