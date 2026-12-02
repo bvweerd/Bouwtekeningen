@@ -226,19 +226,27 @@ export class Bouwer {
   lijmen(n = 1) { this.lijm += n; }
 
   /** Instelling automatisch aangepast: melding + zichtbaar boven de 3D-weergave. */
-  aangepast(tekst) { this.melding('let op', tekst); (this.aanpassingen ??= []).push(tekst); }
+  aangepast(tekst) { this.melding('let op', tekst, 'aangepast'); (this.aanpassingen ??= []).push(tekst); }
 
-  melding(type, tekst) { if (!this.meldingen.some((m) => m.tekst === tekst)) this.meldingen.push({ type, tekst }); }
+  /**
+   * Melding voor de gebruiker (eenmaal per tekst). `code` zegt waar hij vandaan komt, zodat tools erop kunnen filteren:
+   * 'ontwerp' (het ontwerp keurt een instelling af of waarschuwt), 'aangepast', 'controle.*', 'materiaal.*',
+   * 'sterkte.*', 'stabiliteit.*', 'opbouw.exceptie' …
+   * @param {'fout' | 'let op' | 'info'} type
+   * @param {string} tekst
+   * @param {string} [code]
+   */
+  melding(type, tekst, code = 'ontwerp') { if (!this.meldingen.some((m) => m.tekst === tekst)) this.meldingen.push({ type, tekst, code }); }
 
   _groep(doorsnede, groepen) {
     const g = groepen ?? this.groepen;
     const r = this.cat.zoekDoorsnede(doorsnede, g);
     if (!r) {
       const alt = this.cat.doorsneden(g).filter((m) => m.split('x')[1] === doorsnede.split('x')[1]);
-      this.melding('fout', `Doorsnede ${doorsnede.replace('x', '×')} is niet standaard verkrijgbaar als ${g.map((x) => this.cat.naamGroep(x).split(/[,(]/)[0].trim()).join(' / ')}.${alt.length ? ` Wel: ${alt.map((m) => m.replace('x', '×')).join(', ')}.` : ''}`);
+      this.melding('fout', `Doorsnede ${doorsnede.replace('x', '×')} is niet standaard verkrijgbaar als ${g.map((x) => this.cat.naamGroep(x).split(/[,(]/)[0].trim()).join(' / ')}.${alt.length ? ` Wel: ${alt.map((m) => m.replace('x', '×')).join(', ')}.` : ''}`, 'materiaal.doorsnede');
       return g[0];
     }
-    if (r.item.zekerheid === 'laag') this.melding('let op', `Doorsnede ${doorsnede} (${this.cat.naamGroep(r.groep)}) is onzeker verkrijgbaar – controleer in de winkel.`);
+    if (r.item.zekerheid === 'laag') this.melding('let op', `Doorsnede ${doorsnede} (${this.cat.naamGroep(r.groep)}) is onzeker verkrijgbaar – controleer in de winkel.`, 'materiaal.onzeker');
     return r.groep;
   }
 
@@ -331,11 +339,11 @@ export class Bouwer {
     const hi = o.max.map((x, i) => Math.max(x, o.min[i]));
     const P = (a, b) => { const p = [...lo]; p[iL] = a ? hi[iL] : lo[iL]; p[iW] = b ? hi[iW] : lo[iW]; return p; };
     const p = this.cat.plaat(o.soort);
-    if (!p) this.melding('fout', `Plaatsoort ${o.soort} onbekend.`);
-    else if (!p.diktes.includes(o.dikte)) this.melding('fout', `${p.naam_nl ?? p.naam_sv}: dikte ${o.dikte} mm niet in catalogus (${p.diktes.join(', ')}).`);
+    if (!p) this.melding('fout', `Plaatsoort ${o.soort} onbekend.`, 'materiaal.plaatsoort');
+    else if (!p.diktes.includes(o.dikte)) this.melding('fout', `${p.naam_nl ?? p.naam_sv}: dikte ${o.dikte} mm niet in catalogus (${p.diktes.join(', ')}).`, 'materiaal.plaatdikte');
     const plaat = { soort: o.soort, dikte: o.dikte, b: m[iW], l: m[iL] };
     const fmt = this.cat.kiesPlaatformaat(o.soort, o.dikte, plaat.b, plaat.l);
-    if (!fmt) this.melding('fout', `${o.naam}: ${Math.round(plaat.b)} × ${Math.round(plaat.l)} mm is groter dan de grootste standaardplaat ${p?.naam_sv ?? o.soort}. Kies planken of een kleinere maat.`);
+    if (!fmt) this.melding('fout', `${o.naam}: ${Math.round(plaat.b)} × ${Math.round(plaat.l)} mm is groter dan de grootste standaardplaat ${p?.naam_sv ?? o.soort}. Kies planken of een kleinere maat.`, 'materiaal.plaatformaat');
     const d = maakDeel({
       ...o, soort: 'plaat', doorsnede: `${o.dikte}`, groep: o.soort, t: o.dikte, w: m[iW],
       poly: [P(0, 0), P(1, 0), P(1, 1), P(0, 1)], n: e(iT), as: e(iL), lengte: m[iL], plaat,
@@ -358,14 +366,14 @@ export class Bouwer {
 
   _checkLengte(d) {
     const max = Math.max(...this.cat.standaardlengtes);
-    if (d.lengte > max) this.melding('fout', `${d.naam} is ${Math.round(d.lengte)} mm – langer dan de langste standaardlengte (${max} mm).`);
+    if (d.lengte > max) this.melding('fout', `${d.naam} is ${Math.round(d.lengte)} mm – langer dan de langste standaardlengte (${max} mm).`, 'materiaal.lengte');
   }
 
   // ---------- bevestiging ----------
   /** Slotbout door `klem` mm hout. pos = kopzijde, dir = richting in het hout. */
   bout({ pos, dir, klem, d = 10, label }) {
     const b = this.cat.kiesBout(d, klem);
-    if (b.te_kort) this.melding('fout', `Geen slotbout M${d} lang genoeg voor ${klem} mm.`);
+    if (b.te_kort) this.melding('fout', `Geen slotbout M${d} lang genoeg voor ${klem} mm.`, 'materiaal.bout');
     this._nieuweBevestiging({ soort: 'bout', d, L: b.L, klem, pos, dir: norm(dir), mat: this.bevMat, label, gat: d + this.cat.bev.bouten.slottbult.gatspeling_mm });
   }
 
@@ -426,7 +434,7 @@ export class Bouwer {
     if (s.L > maxL) {
       const korter = [...s0.lengtes].reverse().find((l) => l <= maxL);
       if (korter) s = { ...s, L: korter };
-      else this.melding('let op', `${label}: geen ${s0.naam_nl} kort genoeg (max ${Math.round(maxL)} mm).`);
+      else this.melding('let op', `${label}: geen ${s0.naam_nl} kort genoeg (max ${Math.round(maxL)} mm).`, 'materiaal.schroef');
     }
     this._nieuweBevestiging({ soort: 'schroef', type, d: s.d, L: s.L, pos, dir: norm(dir), mat: this.bevMat, label, voorboor: s0.voorboren_mm });
   }
@@ -458,9 +466,9 @@ export class Bouwer {
    *  (scharnier, slot, hoekijzer, wiel, haak …) horen via b.beslag/b.hoekijzer/b.muuranker, zodat de positie
    *  op de tekening staat – anders een controlefout. */
   artikel(id, aantal, toelichting = '', { metPlaats = false } = {}) {
-    if (!metPlaats && PLAATSGEBONDEN.has(id)) this.melding('fout', `Controle: ${id} is ijzerwaren met een vaste plek – gebruik b.beslag/b.hoekijzer/b.muuranker (positie op de tekening).`);
+    if (!metPlaats && PLAATSGEBONDEN.has(id)) this.melding('fout', `Controle: ${id} is ijzerwaren met een vaste plek – gebruik b.beslag/b.hoekijzer/b.muuranker (positie op de tekening).`, 'controle.ijzerwarenPlaats');
     const a = this.cat.bev.beslag?.[id] ?? this.cat.bev.overig?.[id];
-    if (!a) { this.melding('fout', `Controle: artikel ${id} staat niet in de catalogus.`); return; }
+    if (!a) { this.melding('fout', `Controle: artikel ${id} staat niet in de catalogus.`, 'controle.artikel'); return; }
     const bestaand = this.overig.find((o) => o.id === id);
     if (bestaand) { bestaand.aantal += aantal; return; }
     this.overig.push({ id, naam: a.naam_nl, sv: a.naam_sv, aantal, prijsSt: a.prijs_st, toelichting: toelichting || a.opmerking || '' });
@@ -526,7 +534,7 @@ export class Bouwer {
         }
         if (gekozen) break;
       }
-      if (!gekozen) { this.melding('let op', `Muuranker bij x = ${Math.round(xw)}: geen deel tegen de muur met plek voor een hoekijzer – zet het meubel met een ophangoog of een strip aan de muur.`); continue; }
+      if (!gekozen) { this.melding('let op', `Muuranker bij x = ${Math.round(xw)}: geen deel tegen de muur met plek voor een hoekijzer – zet het meubel met een ophangoog of een strip aan de muur.`, 'muuranker'); continue; }
       gebruikt.push(gekozen.x);
       this.hoekijzer({ c: [gekozen.x, yW, gekozen.z], nA: [0, 0, 1], nB: [0, -kant, 0], toelichting, id: gekozen.been === 70 ? 'vinkel70' : 'vinkel40', been: gekozen.been, breed: gekozen.breed });
     }
@@ -543,8 +551,8 @@ export class Bouwer {
     const r = { naam, L, soort, P, n, doorbuiging: d, max, sigma, fmd, ok: sigma <= fmd && d <= max };
     (this.sterkte ??= []).push(r);
     const kg = Math.round(P / 10);
-    if (sigma > fmd) this.melding('fout', `Sterkte: ${naam} is te zwak – ${midden ? 'overspanning' : 'uitkraging'} ${Math.round(L)} mm, ${kg} kg geeft ${sigma.toFixed(1).replace('.', ',')} N/mm² (max ${fmd}). Kies dikker hout of een kortere overspanning.`);
-    else if (d > max) this.melding('let op', `Sterkte: ${naam} buigt ${d.toFixed(1).replace('.', ',')} mm door bij ${kg} kg (comfortgrens ${max.toFixed(1).replace('.', ',')} mm) – voelt verend. Dikker hout of kortere ${midden ? 'overspanning' : 'uitkraging'} helpt.`);
+    if (sigma > fmd) this.melding('fout', `Sterkte: ${naam} is te zwak – ${midden ? 'overspanning' : 'uitkraging'} ${Math.round(L)} mm, ${kg} kg geeft ${sigma.toFixed(1).replace('.', ',')} N/mm² (max ${fmd}). Kies dikker hout of een kortere overspanning.`, 'sterkte.breuk');
+    else if (d > max) this.melding('let op', `Sterkte: ${naam} buigt ${d.toFixed(1).replace('.', ',')} mm door bij ${kg} kg (comfortgrens ${max.toFixed(1).replace('.', ',')} mm) – voelt verend. Dikker hout of kortere ${midden ? 'overspanning' : 'uitkraging'} helpt.`, 'sterkte.doorbuiging');
     return r;
   }
   infoRegel(label, waarde) { this.info.push({ label, waarde }); }

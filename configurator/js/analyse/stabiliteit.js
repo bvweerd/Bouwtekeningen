@@ -20,7 +20,7 @@ export function toetsKantelen(model, kg) {
   for (const k of model.kantelgevallen ?? []) {
     const G = (kg + (k.extraKg ?? 0)) * 9.81;
     const veiligheid = (G * k.armGewicht) / (k.P * k.armLast);
-    if (veiligheid < 1) model.melding('fout', `Kantelgevaar bij ${k.naam}: het meubel (${Math.round(kg)} kg) kantelt. ${k.advies ?? 'Kleinere overstek of poten verder naar buiten.'}`);
-    else if (veiligheid < 1.5) model.melding('let op', `Kantelen: ${k.naam} – veiligheid ${veiligheid.toFixed(2).replace('.', ',')} (gewenst ≥ 1,5).`);
+    if (veiligheid < 1) model.melding('fout', `Kantelgevaar bij ${k.naam}: het meubel (${Math.round(kg)} kg) kantelt. ${k.advies ?? 'Kleinere overstek of poten verder naar buiten.'}`, 'stabiliteit.kantelen');
+    else if (veiligheid < 1.5) model.melding('let op', `Kantelen: ${k.naam} – veiligheid ${veiligheid.toFixed(2).replace('.', ',')} (gewenst ≥ 1,5).`, 'stabiliteit.kantelen');
   }
 }

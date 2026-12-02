@@ -169,6 +169,6 @@ export function verbergSchroeven(model) {
     g.verborgen = true;
     if (n.bron?.samenstelling) g.samenstelling = n.bron.samenstelling;   // ook op de deeltekening
   }
-  if (klossen) model.melding('info', `Onzichtbare bevestiging: ${klossen} klos(sen) (${klosMaat.replace('x', '×')}) onder zichtvlakken waar schroeven door de regel heen niet konden.`);
+  if (klossen) model.melding('info', `Onzichtbare bevestiging: ${klossen} klos(sen) (${klosMaat.replace('x', '×')}) onder zichtvlakken waar schroeven door de regel heen niet konden.`, 'correctie.klossen');
   return { omgedraaid, klossen, pockets };
 }

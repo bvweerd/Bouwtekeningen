@@ -118,6 +118,8 @@ export interface Beslag {
 export interface Melding {
   type: 'fout' | 'let op' | 'info';
   tekst: string;
+  /** Herkomst: 'ontwerp', 'aangepast', 'controle.greep', 'materiaal.doorsnede', 'stabiliteit.kantelen' … */
+  code?: string;
 }
 
 export type Aanzicht = 'voor' | 'zij' | 'boven';

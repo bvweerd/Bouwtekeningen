@@ -28,7 +28,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   try {
     ontwerp.bouw(p, b);
   } catch (e) {
-    b.melding('fout', `Ontwerp kon niet worden opgebouwd: ${e.message}`);
+    b.melding('fout', `Ontwerp kon niet worden opgebouwd: ${e.message}`, 'opbouw.exceptie');
     console.error(e);
   }
   b.sluitOpbouw();
@@ -38,7 +38,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   b.lijmnaden = lijmnaden(b);                          // voor de tekeningen
   const stuklijst = maakStuklijst(b.delen);
   const zaagplan = maakZaagplan(stuklijst, cat, parseVoorraad(opties.voorraad));
-  for (const s of zaagplan.secties) for (const pl of s.planken) if (pl.te_lang) b.melding('fout', `Stuk ${s.doorsnede} past niet in een koopbare lengte.`);
+  for (const s of zaagplan.secties) for (const pl of s.planken) if (pl.te_lang) b.melding('fout', `Stuk ${s.doorsnede} past niet in een koopbare lengte.`, 'materiaal.zaaglengte');
   const bevestiging = maakBevestigingslijst(b.bevestiging, cat, { lijm: b.lijm ?? 0, buiten: ontwerp.buiten, overig: b.overig });
   const afwerking = maakAfwerking(b.delen, cat, p.afwerking);
   const kosten = maakKosten({ zaagplan, bevestiging, afwerking });
@@ -47,7 +47,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   if (b.delen.length) b.infoRegel('Gewicht', `ca. ${Math.round(res.gewicht)} kg`);
   toetsKantelen(b, res.gewicht);
   res.controle = controleer(res);
-  for (const m of res.controle.meldingen) b.melding(m.type, m.tekst);
+  for (const m of res.controle.meldingen) b.melding(m.type, m.tekst, m.code);
   res.verkoop = maakVerkoop(res, opties.verkoop);
   return res;
 }

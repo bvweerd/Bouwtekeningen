@@ -53,7 +53,10 @@ export function willekeurig(o, r) {
   return p;
 }
 
+/** Codes van technische fouten: controle, excepties en niet-koopbaar materiaal (zie Bouwer.melding). */
+const TECHNISCH = new Set(['opbouw.exceptie', 'materiaal.doorsnede', 'materiaal.plaatsoort', 'materiaal.plaatdikte', 'materiaal.lengte', 'materiaal.bout', 'materiaal.zaaglengte']);
+/** Terugval voor meldingen zonder code (oude tekstherkenning). */
+const TECHNISCH_TEKST = /^(Controle|Ontwerp kon niet|Doorsnede .* niet standaard|Plaatsoort|.*dikte .* niet in catalogus|.*langer dan de langste standaardlengte|Geen slotbout|Stuk .* past niet)/;
 /** Controle-meldingen die op een fout in het ontwerp wijzen (niet: het ontwerp keurt de instelling zelf af). */
-// technische fouten (geen afkeur door het ontwerp zelf): controle, excepties en niet-koopbaar materiaal
-export const isControleFout = (m) => m.type === 'fout' && /^(Controle|Ontwerp kon niet|Doorsnede .* niet standaard|Plaatsoort|.*dikte .* niet in catalogus|.*langer dan de langste standaardlengte|Geen slotbout|Stuk .* past niet)/.test(m.tekst);
+export const isControleFout = (m) => m.type === 'fout' && (m.code ? m.code.startsWith('controle.') || TECHNISCH.has(m.code) : TECHNISCH_TEKST.test(m.tekst));
 export const sleutel = (t) => t.replace(/\d+([.,]\d+)?/g, '#').replace(/\(pos #\)/g, '').slice(0, 160);

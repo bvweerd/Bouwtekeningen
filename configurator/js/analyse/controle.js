@@ -24,7 +24,7 @@ function bboxOverlap(a, b, marge = 1) {
 export function controleer(res) {
   const delen = houtDelen(res.model);   // dakbedekking, haken, wielen: alleen 3D/tekening
   const fouten = [];
-  const melding = (type, tekst) => { if (!fouten.some((f) => f.tekst === tekst)) fouten.push({ type, tekst }); };
+  const melding = (type, tekst, code) => { if (!fouten.some((f) => f.tekst === tekst)) fouten.push({ type, tekst, code }); };
   const naam = (d) => `${d.naam} (pos ${d.pos})`;
 
   // 1. doordringing + 5. samenhang
@@ -33,7 +33,7 @@ export function controleer(res) {
     const a = delen[i], b = delen[j];
     if (!bboxOverlap(a, b)) continue;
     const d = doordringing(a, b);
-    if (d > 1) melding('fout', `Controle: ${naam(a)} en ${naam(b)} overlappen ${Math.round(d)} mm.`);
+    if (d > 1) melding('fout', `Controle: ${naam(a)} en ${naam(b)} overlappen ${Math.round(d)} mm.`, 'controle.doordringing');
     buren[i].add(j); buren[j].add(i); // raken of overlappen
   }
   // kettingen verbinden de onderdelen bij hun eindpunten (ketting-netwerk als één verbinding)
@@ -58,7 +58,7 @@ export function controleer(res) {
   while (stapel.length) for (const j of buren[stapel.pop()]) if (!gezien.has(j)) { gezien.add(j); stapel.push(j); }
   if (!res.model.afgebroken && delen.length && gezien.size < delen.length) {
     const los = delen.filter((_, i) => !gezien.has(i)).map(naam);
-    melding('fout', `Controle: ${los.length} onderdeel/onderdelen raken de rest niet: ${[...new Set(los)].slice(0, 4).join(', ')}.`);
+    melding('fout', `Controle: ${los.length} onderdeel/onderdelen raken de rest niet: ${[...new Set(los)].slice(0, 4).join(', ')}.`, 'controle.samenhang');
   }
 
   // 2-4. bevestiging
@@ -75,7 +75,7 @@ export function controleer(res) {
         const d = delen.find((x) => binnen(x, p));
         if (d) delenOpPad.add(d); else lucht++;
       }
-      if (lucht > 1 || delenOpPad.size < 2) melding('fout', `Controle: bout (${f.label}) gaat niet volledig door hout.`);
+      if (lucht > 1 || delenOpPad.size < 2) melding('fout', `Controle: bout (${f.label}) gaat niet volledig door hout.`, 'controle.bout');
       // regel 6: een bout telt als verbindingsmiddel tussen elk paar opeenvolgende delen op zijn pad
       const pad = [...delenOpPad];
       for (let i = 0; i + 1 < pad.length; i++) for (const [a, c] of [[pad[i], pad[i + 1]], [pad[i + 1], pad[i]]]) {
@@ -96,8 +96,8 @@ export function controleer(res) {
             const afst = Math.abs((P[0] - a[0]) * e[1] - (P[1] - a[1]) * e[0]) / L;
             if (Math.abs(e[0] / L) > 0.9) zij = Math.min(zij, afst); else kop = Math.min(kop, afst);
           }
-          if (zij < 2 * f.d) melding('let op', `Controle: boutgat in ${naam(d)} ligt ${Math.round(zij)} mm van de zijkant (min. ${2 * f.d}).`);
-          if (kop < 4 * f.d) melding('fout', `Controle: boutgat in ${naam(d)} ligt ${Math.round(kop)} mm van de kopse kant (min. ${4 * f.d}) – splijtgevaar.`);
+          if (zij < 2 * f.d) melding('let op', `Controle: boutgat in ${naam(d)} ligt ${Math.round(zij)} mm van de zijkant (min. ${2 * f.d}).`, 'controle.randafstandZij');
+          if (kop < 4 * f.d) melding('fout', `Controle: boutgat in ${naam(d)} ligt ${Math.round(kop)} mm van de kopse kant (min. ${4 * f.d}) – splijtgevaar.`, 'controle.randafstandKop');
         }
       }
     } else {
@@ -116,11 +116,11 @@ export function controleer(res) {
         paren.set(k, { kop: plank, ontvanger: ander, n: (paren.get(k)?.n ?? 0) + 1, ruimte: (paren.get(k)?.ruimte ?? false) || ruimte });
       }
       // de schacht moet over de hele lengte in hout zitten (geen stuk door de lucht, langs een vlak of door een spleet)
-      if (kop && ontvanger) { let lucht = 0; for (let k = 1; k < f.L - 1; k += 2) if (!delen.some((x) => binnen(x, add(f.pos, mul(f.dir, k))))) lucht++; if (lucht >= 3) melding('fout', `Controle: schroef (${f.label}) loopt deels door de lucht (± ${lucht * 2} mm).`); }
-      if (!kop) melding('fout', `Controle: schroef (${f.label}) begint niet in hout.`);
+      if (kop && ontvanger) { let lucht = 0; for (let k = 1; k < f.L - 1; k += 2) if (!delen.some((x) => binnen(x, add(f.pos, mul(f.dir, k))))) lucht++; if (lucht >= 3) melding('fout', `Controle: schroef (${f.label}) loopt deels door de lucht (± ${lucht * 2} mm).`, 'controle.schroefLucht'); }
+      if (!kop) melding('fout', `Controle: schroef (${f.label}) begint niet in hout.`, 'controle.schroefBegin');
       else if (!ontvanger) {
         const inKop = binnen(kop, punt);
-        melding(inKop ? 'let op' : 'fout', inKop ? `Controle: schroef (${f.label}) komt niet in het tweede onderdeel.` : `Controle: schroef (${f.label}) steekt uit of mist het tweede onderdeel.`);
+        melding(inKop ? 'let op' : 'fout', inKop ? `Controle: schroef (${f.label}) komt niet in het tweede onderdeel.` : `Controle: schroef (${f.label}) steekt uit of mist het tweede onderdeel.`, 'controle.schroefPunt');
       }
     }
   }
@@ -128,7 +128,7 @@ export function controleer(res) {
   const enkel = [...paren.values()].filter(({ kop, n, ruimte }) => n < 2 && ruimte && !kop.verlijmd && !kop.werkt && kop.soort === 'balk' && kop.t <= 45 && (kop.rip ?? kop.w) >= 70);
   if (enkel.length) {
     const voorbeelden = [...new Set(enkel.map(({ kop, ontvanger }) => `${naam(kop)} op ${naam(ontvanger)}`))];
-    melding('fout', `Controle: ${enkel.length} kruising(en) met maar 1 schroef bij een plank ≥ 70 mm breed (min. 2, anders draait/splijt de plank): ${voorbeelden.slice(0, 3).join(', ')}${voorbeelden.length > 3 ? ' …' : ''}.`);
+    melding('fout', `Controle: ${enkel.length} kruising(en) met maar 1 schroef bij een plank ≥ 70 mm breed (min. 2, anders draait/splijt de plank): ${voorbeelden.slice(0, 3).join(', ')}${voorbeelden.length > 3 ? ' …' : ''}.`, 'controle.tweeSchroeven');
   }
   // 8. scharnieren van één deur/deksel/raam: zelfde vlak en op één draaias (anders draait het niet)
   {
@@ -141,7 +141,7 @@ export function controleer(res) {
         const d = sub(e.pen, p0), dl = dot(d, a), loodrecht = len(sub(d, mul(a, dl)));
         return Math.abs(dot(e.n, n0)) < 0.999 || loodrecht > 2;
       });
-      if (fout) melding('fout', `Controle: scharnieren (${l[0].label}, ${l.length}×, ${g}) liggen niet op één draaias – zelfde vlak en lijn nodig (opvulklos onder het afwijkende scharnier).`);
+      if (fout) melding('fout', `Controle: scharnieren (${l[0].label}, ${l.length}×, ${g}) liggen niet op één draaias – zelfde vlak en lijn nodig (opvulklos onder het afwijkende scharnier).`, 'controle.draaias');
     }
   }
   // 9. wat open moet (deur, deksel, klep, la, raam) heeft een greep, kruk, knop of handgat
@@ -154,7 +154,7 @@ export function controleer(res) {
       if (!delenG.length) continue;
       const bij = (p) => delenG.some((d) => binnen(d, p, 6));
       const ok = (res.model.beslagen ?? []).some((e) => GREEP.test(e.label) && bij(e.pos)) || (res.model.gaten ?? []).some((q) => GREEP.test(q.label ?? '') && bij(q.pos));
-      if (!ok) { gezienNaam.add(g.naam); melding('fout', `Controle: ${g.naam} heeft geen greep, knop of handgat (wat open moet, moet je kunnen vastpakken).`); }
+      if (!ok) { gezienNaam.add(g.naam); melding('fout', `Controle: ${g.naam} heeft geen greep, knop of handgat (wat open moet, moet je kunnen vastpakken).`, 'controle.greep'); }
     }
   }
   // 10. ijzerwaren steken niet buiten het meubel uit (een hoekijzer of scharnierblad in de lucht naast het
@@ -170,7 +170,7 @@ export function controleer(res) {
       const ver = Math.max(...[[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].flatMap(([a, c]) => { const p = add(add(e.pos, mul(e.as, a * l)), mul(W, c * w)); return [0, 1, 2].map((i) => Math.max(lo[i] - p[i], p[i] - hi[i])); }));
       if (ver > 3) uit.add(e.label);
     }
-    if (uit.size) melding('fout', `Controle: ijzerwaren steken buiten het meubel uit (${[...uit].slice(0, 3).join(', ')}): verplaats ze naar de binnenkant of naar een onderdeel waar ze op passen.`);
+    if (uit.size) melding('fout', `Controle: ijzerwaren steken buiten het meubel uit (${[...uit].slice(0, 3).join(', ')}): verplaats ze naar de binnenkant of naar een onderdeel waar ze op passen.`, 'controle.uitsteken');
   }
   // 7. elk onderdeel zit ergens aan vast: schroef/bout erdoor, verlijmd, lijmnaad of (muur)gat
   if (!res.model.afgebroken && delen.length > 1) {
@@ -181,7 +181,7 @@ export function controleer(res) {
     for (const g of res.model.gaten ?? []) pad(g.pos, g.dir, g.L ?? 0);
     for (const [p1, p2] of res.model.lijmLijnen ?? []) { const d = sub(p2, p1), L = len(d); for (let k = 0; k <= L; k += 3) markeer(add(p1, mul(d, k / (L || 1))), 3); }
     const los = delen.filter((d) => !vast.has(d));
-    if (los.length) melding('fout', `Controle: ${los.length} onderdeel/onderdelen zitten nergens aan vast (geen schroef, bout, lijm of gat): ${[...new Set(los.map(naam))].slice(0, 4).join(', ')}${los.length > 4 ? ' …' : ''}.`);
+    if (los.length) melding('fout', `Controle: ${los.length} onderdeel/onderdelen zitten nergens aan vast (geen schroef, bout, lijm of gat): ${[...new Set(los.map(naam))].slice(0, 4).join(', ')}${los.length > 4 ? ' …' : ''}.`, 'controle.vast');
   }
   return { meldingen: fouten, telling: { delen: delen.length, bouten: nB, schroeven: nS } };
 }
