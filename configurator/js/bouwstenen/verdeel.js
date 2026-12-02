@@ -1,3 +1,16 @@
+/**
+ * a0..a1 verdelen over n even brede planken van max. w breed met spleet g (alle planken gerept als het niet past).
+ * @param {number} a0 @param {number} a1 @param {number} w @param {number} g
+ * @returns {[number, number][]}
+ */
+export function gelijkePlanken(a0, a1, w, g) {
+  const n = Math.max(1, Math.ceil((a1 - a0 + g) / (w + g) - 1e-6)), b = (a1 - a0 - (n - 1) * g) / n;
+  return Array.from({ length: n }, (_, i) => /** @type {[number, number]} */ ([a0 + i * (b + g), a0 + i * (b + g) + b]));
+}
+
+/** Gerepte breedte als b smaller is dan de handelsmaat w, anders undefined. @param {number} b @param {number} w */
+export const ripMaat = (b, w) => (b < w - 0.01 ? b : undefined);
+
 // Gedeelde hulpfunctie: een vlak vullen met planken.
 // Volle planken met een vaste spleet; de laatste plank wordt in de lengte gerept
 // zodat het vlak helemaal vol is. Is die reststrook < min, dan worden de laatste twee planken gelijk gerept.

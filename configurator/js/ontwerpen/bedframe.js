@@ -1,12 +1,13 @@
+// Bedden: bedframe met lattenbodem en los hoofdeinde (sänggavel).
 // Bedframe met lattenbodem: zijbalken en kopbalken 45×145 tussen vier poten,
 // middenbalk met middenpoten, latregels aan de binnenkant, latten 34×70,
 // optioneel hoofdeinde van verticale planken op verlengde hoofdpoten.
-import { verdeelPlanken } from '../bouwstenen/verdeel.js';
+import { verdeelPlanken, gelijkePlanken, ripMaat } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
-import { afwerkingParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, getal, maatKeuze } from '../bouwstenen/parameters.js';
 
-export default {
+export const bedframe = {
   id: 'bedframe', naam: 'Bedframe met lattenbodem', sv: 'Sängram med ribbotten', categorie: 'Slaapkamer & kinderkamer', buiten: false,
   beschrijving: 'Stevig bedframe van constructiehout voor een matras van 90–180 × 200 cm, met lattenbodem en optioneel hoofdeinde.',
   parameters: [
@@ -116,3 +117,36 @@ export default {
     if (p.hoofdeinde) b.stap('Schroef de regels tussen de hoofdpoten en de planken van het hoofdeinde erop.');
   },
 };
+
+// ===================================================================== hoofdeinde
+export const hoofdeinde = { // #72
+  id: 'hoofdeinde', naam: 'Hoofdeinde (sänggavel)', sv: 'Sänggavel', categorie: 'Slaapkamer & kinderkamer', buiten: false,
+  beschrijving: 'Los hoofdeinde dat tegen de muur achter het bed staat: twee staanders, verticale panelen en een afdekplank.',
+  parameters: [getal('breedte', 'Breedte bed', 800, 2000, 1600, { hint: 'hoofdeinde wordt 100 mm breder' }), getal('hoogte', 'Hoogte', 900, 1400, 1100), maatKeuze('paneel', 'Panelen', '21x95', ['21x95', '21x118']), afwerkingParameter('mobelolja')],
+  groepen: () => ['planhyvlat', 'konstruktionsvirke'],
+  bevMat: () => 'forzinkad',
+  bouw(p, b) {
+    const B = p.breedte + 100, H = p.hoogte, X = B / 2, { w: wp } = parseMaat(p.paneel);
+    for (const s of [1, -1]) b.blok({ naam: 'Staander', doorsnede: '45x70', min: [s > 0 ? X - 45 : -X, -70, 0], max: [s > 0 ? X : -X + 45, 0, H - 21] });
+    const zr = [250, H - 21 - 70];
+    for (const z of zr) {
+      b.blok({ naam: 'Regel', doorsnede: '45x70', min: [-X + 45, -45, z], max: [X - 45, 0, z + 70] });
+      for (const s of [1, -1]) b.schroef({ paar: true, pos: [s * X, -22.5, z + 35], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'staander–regel' });
+    }
+    for (const [x0, x1] of gelijkePlanken(-X + 45, X - 45, wp, 3)) {
+      b.blok({ naam: 'Paneel', doorsnede: p.paneel, min: [x0, -45 - 21, 200], max: [x1, -45, H - 21], rip: ripMaat(x1 - x0, wp), ripSneden: 1, opmerking: 'randen licht afgeschuind' });
+      for (const z of zr) b.schroef({ paar: true, vanAchter: true, pos: [(x0 + x1) / 2, -66, z + 35], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'paneel–regel (verzinken, stoppen)' });
+    }
+    b.blok({ naam: 'Afdekplank', doorsnede: '21x118', min: [-X - 15, -100, H - 21], max: [X + 15, 18, H], opmerking: 'voorkant en hoeken afronden' });
+    { const n = Math.max(2, Math.ceil((2 * X - 90) / 400) + 1); for (let i = 0; i < n; i++) b.schroef({ paar: true, vanAchter: true, pos: [-X + 45 + 25 + (i * (2 * X - 140)) / (n - 1), -22.5, H], dir: [0, 0, -1], door: 21, ontvang: 70, inslag: 15, type: 'traskruv', label: 'afdekplank–regel' }); }
+    b.muuranker({ kant: 1, toelichting: 'hoofdeinde aan de muur (kantelen)' });
+    b.maat('voor', [-X - 15, 0, H], [X + 15, 0, H], 'h', 'boven', 0);
+    b.maat('voor', [-X, 0, 0], [-X, 0, H], 'v', 'links', 0);
+    b.infoRegel('Buitenmaat', `${B + 30} × 118 × ${H} mm`);
+    b.stap('Zaag staanders, regels, panelen en afdekplank. Schuin de randen van de panelen licht af (schaafje of schuurblok) voor een V-groef.');
+    b.stap('Schroef de regels tussen de staanders, controleer haaksheid en schroef de panelen erop (3 mm spleet).');
+    b.stap('Schroef de afdekplank erop, werk af en zet het hoofdeinde met 2 hoekijzers aan de muur.');
+  },
+};
+
+export const ontwerpen = [bedframe, hoofdeinde];

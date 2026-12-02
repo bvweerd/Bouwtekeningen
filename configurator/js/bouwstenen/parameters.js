@@ -7,6 +7,10 @@
 /** Getal in mm (schuifje), standaard in de groep Afmetingen met stap 10. */
 export const getal = (id, label, min, max, standaard, extra = {}) => ({ id, label, groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min, max, stap: 10, standaard, ...extra });
 
+/** Keuze uit doorsneden ('22x95' → label '22 × 95 mm'), standaard in de groep Materiaal. */
+export const maatKeuze = (/** @type {string} */ id, /** @type {string} */ label, /** @type {string} */ standaard, /** @type {string[]} */ opties, groep = 'Materiaal') =>
+  ({ id, label, groep, type: 'keuze', standaard, opties: opties.map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) });
+
 /** Houtsoorten voor buiten: geïmpregneerd of onbehandeld vuren (de groepen in volgorde van voorkeur). */
 export const HOUT_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

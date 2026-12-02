@@ -1,8 +1,9 @@
-// Wandmeubels: wandplank met houten consoles, kruidenrek / wandrek.
-// Muur ligt op y = 0, het meubel steekt uit naar -y.
+// Wandmodellen (muur op y = 0, het meubel steekt uit naar −y): wandplank, kruidenrek, keukenwandrek, kapstok, ski-rek, droogrek, gereedschapswand.
 import { parseMaat } from '../kern/catalogus.js';
 import { korbeel } from '../bouwstenen/schoor.js';
-import { afwerkingParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, getal } from '../bouwstenen/parameters.js';
+import { rad, norm } from '../kern/geo.js';
+import { gelijkePlanken, ripMaat } from '../bouwstenen/verdeel.js';
 
 export const wandplank = { // #47
   id: 'wandplank', naam: 'Wandplank met consoles', sv: 'Vägghylla med konsoler', categorie: 'Woonkamer', buiten: false,
@@ -128,4 +129,170 @@ export const keukenwandrek = maakWandrek({ // #67
 });
 
 /** De ontwerpen in dit bestand (voor het register in index.js). */
-export const ontwerpen = [wandplank, kruidenrek, keukenwandrek];
+// ===================================================================== kapstok
+export const kapstok = { // #55
+  id: 'kapstok', naam: 'Kapstok met hoedenplank', sv: 'Hatthylla med krokar', categorie: 'Opbergen', buiten: false,
+  beschrijving: 'Wandkapstok: hangplank met haken en daarboven een hoedenplank op driehoekige consoles.',
+  parameters: [getal('lengte', 'Lengte', 500, 2000, 1000), { id: 'haken', label: 'Aantal haken', groep: 'Afmetingen', type: 'getal', min: 2, max: 12, stap: 1, standaard: 6 }, afwerkingParameter('mobelolja')],
+  groepen: () => ['planhyvlat'],
+  bevMat: () => 'forzinkad',
+  bouw(p, b) {
+    const L = p.lengte, zh = 1600, hp = 118, t = 21, zt = zh + hp;
+    b.blok({ naam: 'Hangplank', doorsnede: '21x118', min: [-L / 2, -t, zh], max: [L / 2, 0, zt], opmerking: 'randen afronden' });
+    // hoedenplank: twee planken 21×118, over de hangplank heen
+    const D = 2 * 118 + 3;
+    for (const [y0, y1] of [[-D, -D + 118], [-118, 0]]) {
+      b.blok({ naam: 'Hoedenplank', doorsnede: '21x118', min: [-L / 2 - 20, y0, zt], max: [L / 2 + 20, y1, zt + t], opmerking: 'voorkant afronden' });
+    }
+    const nc = L > 1200 ? 3 : 2, k = hp;                 // console even hoog als de hangplank
+    const xs = Array.from({ length: nc }, (_, i) => -L / 2 + 80 + (i * (L - 160)) / (nc - 1));
+    for (const x of xs) {
+      const x0 = x - t / 2;
+      // console reikt tot onder de voorste hoedenplank (anders ligt die los)
+      const kh = D - t - 10, hyp = Math.hypot(kh, k), a1 = Math.atan2(k, kh) * 180 / Math.PI;
+      b.deel({ naam: 'Console', doorsnede: '21x118', poly: [[x0, -t, zt], [x0, -t - kh, zt], [x0, -t, zt - k]], n: [1, 0, 0], as: norm([0, -kh, -k]), lengte: hyp, hoekA: +a1.toFixed(1), hoekB: +(90 - a1).toFixed(1), opmerking: 'driehoek uit 21×118, schuine kant afronden', rip: Math.round(kh * k / hyp) });
+      b.schroef({ paar: true, pos: [x, 0, zt - 40], dir: [0, -1, 0], door: t, ontvang: 100, inslag: 30, type: 'traskruv', label: 'hangplank–console (van achteren, + lijm)' });
+      for (const y of [-t - 25, -t - 60]) b.schroef({ vanAchter: true, pos: [x, y, zt + t], dir: [0, 0, -1], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'hoedenplank–console' });
+      // voorste hoedenplank: van onderaf schuin door de console (dik genoeg: ≥ 25 mm hout)
+      const diep = (y) => k * (1 - (-t - y) / kh);
+      for (const y of [-t - kh * (1 - 28 / k), -D + 118 - 25]) b.schroef({ pos: [x, y, zt - diep(y)], dir: [0, 0, 1], door: diep(y), ontvang: t, inslag: 15, type: 'traskruv', label: 'console–voorste hoedenplank (van onderaf)' });
+      b.lijmen(2);
+    }
+    for (const x of [-L / 2 + 60, 0, L / 2 - 60]) b.schroef({ vanAchter: true, pos: [x, -t / 2, zt + t], dir: [0, 0, -1], door: t, ontvang: hp, inslag: 30, type: 'traskruv', label: 'hoedenplank–hangplank' });
+    for (let i = 0; i < p.haken; i++) {           // haken zichtbaar in 3D (niet in de stuklijst), niet op een console
+      let x = -L / 2 + (L / p.haken) * (i + 0.5);
+      const c = xs.find((q) => Math.abs(q - x) < 30);
+      if (c !== undefined) {
+        const opz = Math.min(30, L / p.haken / 2 - 8);           // niet verder dan halverwege de buurhaak
+        x = c + (x >= c ? opz : -opz);
+      }
+      x = Math.max(-L / 2 + 12, Math.min(L / 2 - 12, x));
+      b.beslag({ id: 'krok', pos: [x, -21, zh + 65], n: [0, -1, 0], as: [0, 0, 1], maat: [50, 14, 3], kleur: '#2a2a2a', label: 'kapstokhaak', toelichting: `om de ${Math.round(L / p.haken)} mm op de hangplank` });
+    }
+    b.buiging({ naam: 'Hoedenplank (tassen, mutsen 10 kg)', L: (L - 160) / (nc - 1), t, w: 118, n: 2, P: 100 });
+    b.melding('info', 'Ophangen: hangplank met 3–4 pluggen en schroeven (6 × 60) in de muur, bovenkant hoedenplank op ± 1,75 m.');
+    b.maat('voor', [-L / 2 - 20, 0, zt + t], [L / 2 + 20, 0, zt + t], 'h', 'boven', 0);
+    b.maat('zij', [0, -D, zt + t], [0, 0, zt + t], 'h', 'boven', 0);
+    b.maat('voor', [-L / 2, 0, zh], [-L / 2, 0, zt + t], 'v', 'links', 0);
+    b.infoRegel('Buitenmaat', `${L + 40} × ${D} × ${hp + t} mm, ${p.haken} haken`);
+    b.stap('Zaag hangplank, hoedenplanken en consoles (driehoek, 45°). Rond de zichtkanten af en schuur (K120 → K180).');
+    b.stap('Lijm en schroef de consoles van achteren door de hangplank; schroef de hoedenplanken erop.');
+    b.stap('Werk af, monteer de haken en hang de kapstok waterpas op.');
+  },
+};
+
+// ===================================================================== ski-/sleerek
+export const skirek = { // #84
+  id: 'skirek', naam: 'Ski- en stokkenrek (wand)', sv: 'Skidställ för vägg', categorie: 'Opbergen', buiten: true,
+  beschrijving: 'Wandrek voor ski\'s: paren pennen waartussen de ski\'s (punt omhoog) hangen, met een stokkenplank eronder. Ook voor de schuur of carport.',
+  parameters: [{ id: 'paren', label: 'Paar ski\'s', groep: 'Afmetingen', type: 'getal', min: 1, max: 8, stap: 1, standaard: 4 }, getal('gleuf', 'Ruimte tussen de pennen', 40, 90, 60, { hint: 'langlauf ± 50, alpine ± 80' }), afwerkingParameter('traolja')],
+  groepen: () => ['tryckimpregnerat', 'konstruktionsvirke'],
+  bevMat: () => 'forzinkad',
+  bouw(p, b) {
+    const n = p.paren, g = p.gleuf, a = g + 45 + 110;      // h.o.h. per paar (pen + gleuf + ruimte voor de binding)
+    const L = n * a + 60, zl = 1500;
+    b.blok({ naam: 'Muurregel', doorsnede: '45x95', afschuin: { richting: [0, 0, -1], maat: 25 },  min: [-L / 2, -45, zl], max: [L / 2, 0, zl + 95], opmerking: 'uiteinden schuin afzagen' });
+    for (let i = 0; i < n; i++) {
+      const xc = -L / 2 + 30 + a / 2 + i * a;
+      for (const s of [1, -1]) {
+        const x0 = s > 0 ? xc + g / 2 : xc - g / 2 - 45;
+        b.blok({ naam: 'Pen', doorsnede: '45x45', min: [x0, -45 - 180, zl + 25], max: [x0 + 45, -45, zl + 70], opmerking: 'voorkant afronden, bovenkant 5° aflopend naar de muur' });
+        b.schroef({ paar: true, pos: [x0 + 22.5, 0, zl + 47.5], dir: [0, -1, 0], door: 45, ontvang: 180, inslag: 80, type: 'konstruktionsskruv6', label: 'muurregel–pen (van achteren, + lijm)' });
+      }
+    }
+    // stokkenplank met gaten, lager
+    const zs = 900;
+    b.blok({ naam: 'Stokkenregel', doorsnede: '45x95', min: [-L / 2, -45, zs], max: [L / 2, 0, zs + 95] });
+    b.blok({ naam: 'Stokkenplank', doorsnede: '28x120', groepen: ['trall', 'tryckimpregnerat'], min: [-L / 2 + 45, -120, zs + 95], max: [L / 2 - 45, 0, zs + 123], opmerking: `${2 * n} gaten Ø 30 voor de stokken` });
+    for (const x of [-L / 2 + 100, 0, L / 2 - 100]) b.schroef({ pos: [x, -22, zs + 123], dir: [0, 0, -1], door: 28, ontvang: 95, inslag: 40, type: 'konstruktionsskruv5', label: 'stokkenplank–regel' });
+    for (let i = 0; i < n; i++) for (const dx of [-20, 20]) b.gat({ pos: [-L / 2 + 30 + a / 2 + i * a + dx, -60, zs + 123], dir: [0, 0, -1], d: 30, L: 28, label: 'skistok' });
+    // staande zijregels verbinden boven- en onderregel (één geheel, makkelijk op te hangen)
+    for (const s of [1, -1]) {
+      const x0 = s > 0 ? L / 2 - 45 : -L / 2;
+      b.blok({ naam: 'Zijregel', doorsnede: '45x45', min: [x0, -90, zs], max: [x0 + 45, -45, zl + 95] });
+      for (const z of [zs + 47.5, zl + 47.5]) b.schroef({ pos: [x0 + 22.5, -90, z], dir: [0, 1, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'zijregel–muurregel' });
+    }
+    { const nh = Math.max(2, Math.ceil(L / 500)); for (let i = 0; i < nh; i++) b.hoekijzer({ c: [-L / 2 + 120 + (i * (L - 240)) / (nh - 1), -45, zs + 95], nA: [0, -1, 0], nB: [0, 0, -1], toelichting: 'stokkenplank ondersteunen' }); }
+    b.buiging({ naam: 'Pen (ski\'s 4 kg)', L: 180, t: 45, w: 45, n: 1, P: 40 * 1.5, soort: 'uitkraging' });
+    b.melding('info', 'Muurregels met pluggen/keilbouten in de muur (of op de stijlen van de schuur), om de ± 500 mm.');
+    b.maat('voor', [-L / 2, 0, zl + 95], [L / 2, 0, zl + 95], 'h', 'boven', 0);
+    b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, zl + 95], 'v', 'links', 0);
+    b.infoRegel('Plaatsen', `${n} paar ski's, ${2 * n} stokken`);
+    b.stap('Zaag muurregels, pennen en stokkenplank. Rond de voorkant van de pennen af; boor de gaten Ø30 in de stokkenplank.');
+    b.stap('Schroef de pennen van achteren door de muurregel (lijm + 2 constructieschroeven), gleuf ' + g + ' mm.');
+    b.stap('Hang de muurregels waterpas op; stokkenplank op de onderste regel met hoekijzers eronder.');
+  },
+};
+
+// ===================================================================== laarzen-/handschoendroogrek
+export const droogrek = { // #85
+  id: 'droogrek', naam: 'Laarzen- en handschoendroogrek', sv: 'Torkställ för stövlar och vantar', categorie: 'Opbergen', buiten: false,
+  beschrijving: 'Wandbord met schuin omhoog wijzende rondhouten pennen: onder voor laarzen (ondersteboven), boven voor wanten en mutsen. Bij de verwarming of in de bijkeuken.',
+  parameters: [getal('lengte', 'Lengte', 400, 1600, 800), { id: 'pennen', label: 'Pennen per rij', groep: 'Afmetingen', type: 'getal', min: 2, max: 10, stap: 1, standaard: 5 }, afwerkingParameter('mobelolja')],
+  groepen: () => ['planhyvlat', 'rundstav'],
+  bevMat: () => 'forzinkad',
+  bouw(p, b) {
+    const L = p.lengte, n = p.pennen, z0 = 400, H = 600, a = rad(20);
+    for (const [y0, y1] of [[-21, 0]]) {
+      for (const [z1, z2] of gelijkePlanken(z0, z0 + H, 118, 3)) b.blok({ naam: 'Achterplank', doorsnede: '21x118', min: [-L / 2, y0, z1], max: [L / 2, y1, z2], rip: ripMaat(z2 - z1, 118), ripSneden: 1 });
+    }
+    // twee draagregels achter (tegen de muur), hier: de planken zijn ermee verbonden
+    for (const x of [-L / 2 + 60, L / 2 - 60]) {
+      b.blok({ naam: 'Draagregel', doorsnede: '21x43', min: [x - 21.5, -21 - 21, z0], max: [x + 21.5, -21, z0 + H], opmerking: 'aan de voorkant, verbindt de planken' });
+      for (const [z1, z2] of gelijkePlanken(z0, z0 + H, 118, 3)) b.schroef({ pos: [x, -42, (z1 + z2) / 2], dir: [0, 1, 0], door: 21, ontvang: 21, inslag: 15, type: 'traskruv', label: 'draagregel–plank' });
+    }
+    const pen = (x, z, len) => {
+      const d = 27, dy = Math.cos(a), dz = Math.sin(a);
+      const y0 = -21, P = (l, h) => [x - d / 2, y0 - l * dy, z + l * dz + h];
+      b.deel({ naam: len > 200 ? 'Pen laarzen (rondhout Ø27)' : 'Pen wanten (rondhout Ø27)', doorsnede: '27x27', groepen: ['rundstav'], poly: [P(0, -d / 2), P(len, -d / 2 - 0), P(len, d / 2), P(0, d / 2)].map((q, i) => (i < 2 ? q : q)), n: [1, 0, 0], as: norm([0, -dy, dz]), lengte: len, hoekA: 20, opmerking: '15 mm diep in een gat Ø27 onder 20° gelijmd; uiteinde afronden' });
+      b.lijmen(1);
+      b.lijmLijn([x - d / 2, y0, z], [x + d / 2, y0, z]);   // pen in het gat gelijmd
+    };
+    const nMax = Math.max(1, Math.floor((L - 240) / 60) + 1);
+    if (n > nMax) b.aangepast(`Maximaal ${nMax} pennen per rij bij ${L} mm (minstens 60 mm ertussen); ${nMax} gebruikt.`);
+    const nP = Math.min(n, nMax);
+    for (let i = 0; i < nP; i++) {
+      const x = nP === 1 ? 0 : -L / 2 + 60 + 60 + (i * (L - 240)) / (nP - 1);
+      pen(x, z0 + 130, 280);
+      pen(x + (n > 1 ? 0 : 0), z0 + 450, 160);
+    }
+    b.melding('info', 'Boor de gaten Ø27 onder 20° (boormal: klosje met schuin gat). Pennen erin lijmen. Ophangen met 4 pluggen door de achterplanken.');
+    b.maat('voor', [-L / 2, 0, z0 + H], [L / 2, 0, z0 + H], 'h', 'boven', 0);
+    b.maat('voor', [-L / 2, 0, z0], [-L / 2, 0, z0 + H], 'v', 'links', 0);
+    b.infoRegel('Pennen', `${nP} voor laarzen (280 mm), ${nP} voor wanten (160 mm), 20° omhoog`);
+    b.stap('Zaag achterplanken, draagregels en pennen (rondhout Ø27). Verbind de planken met de draagregels.');
+    b.stap('Boor de gaten onder 20° en lijm de pennen erin; rond de uiteinden af.');
+    b.stap('Werk af en hang het rek op, liefst boven of naast een radiator.');
+  },
+};
+
+// ===================================================================== gereedschapswand
+export const gereedschapswand = { // #79
+  id: 'gereedschapswand', naam: 'Gereedschapswand (latwand)', sv: 'Verktygstavla av ribbor', categorie: 'Werkplaats', buiten: false,
+  beschrijving: 'Wand van horizontale latten met spleten op staande regels: haken en houders schuif je overal tussen. Eenvoudiger alternatief voor french cleats.',
+  parameters: [getal('breedte', 'Breedte', 600, 2400, 1200), getal('hoogte', 'Hoogte', 400, 1200, 800), getal('spleet', 'Spleet tussen de latten', 10, 25, 15, { hint: 'haken ± 15 mm' }), afwerkingParameter('geen')],
+  groepen: () => ['planhyvlat', 'konstruktionsvirke'],
+  bevMat: () => 'forzinkad',
+  bouw(p, b) {
+    const B = p.breedte, H = p.hoogte, g = p.spleet, z0 = 900;
+    const nR = Math.max(2, Math.ceil((B - 45) / 600) + 1);
+    const xs = Array.from({ length: nR }, (_, i) => -B / 2 + 30 + (i * (B - 105)) / (nR - 1));
+    for (const x0 of xs) b.blok({ naam: 'Staande regel', doorsnede: '45x45', min: [x0, -45, z0], max: [x0 + 45, 0, z0 + H] });
+    const n = Math.max(2, Math.ceil((H + g) / (95 + g) - 1e-6)), w = (H - (n - 1) * g) / n;
+    for (let i = 0; i < n; i++) {
+      const z = z0 + i * (w + g);
+      b.blok({ naam: 'Lat', doorsnede: '21x95', min: [-B / 2, -45 - 21, z], max: [B / 2, -45, z + w], rip: ripMaat(w, 95), ripSneden: 1, opmerking: 'bovenkant licht afschuinen (haken haken beter)' });
+      for (const x0 of xs) b.schroef({ vanAchter: true, pos: [x0 + 22.5, -66, z + w / 2], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'lat–regel' });
+    }
+    b.artikel('verktygskrok', Math.round(B / 100), 'haken om tussen de latten te hangen');
+    b.melding('info', 'Staande regels met pluggen in de muur (om de ± 400 mm). Spleet ' + g + ' mm: gebruik een afstandslatje bij het schroeven.');
+    b.maat('voor', [-B / 2, 0, z0 + H], [B / 2, 0, z0 + H], 'h', 'boven', 0);
+    b.maat('voor', [-B / 2, 0, z0], [-B / 2, 0, z0 + H], 'v', 'links', 0);
+    b.infoRegel('Latten', `${n} × 21 × 95${w < 94.99 ? ` (gerept op ${Math.round(w)})` : ''}, spleet ${g} mm`);
+    b.stap('Zaag regels en latten; schuin de bovenkant van elke lat licht af.');
+    b.stap('Schroef de staande regels waterpas tegen de muur.');
+    b.stap(`Schroef de latten van onder naar boven op de regels, met een afstandslatje van ${g} mm.`);
+  },
+};
+
+export const ontwerpen = [wandplank, kruidenrek, keukenwandrek, kapstok, skirek, droogrek, gereedschapswand];
