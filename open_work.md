@@ -11,7 +11,10 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       CI uitgebreid (branch `architectuur-fase0`).
 - [x] Fase 1 – lagen rechtzetten (`kern/geo.js`, blad/dak/verdeel naar `bouwstenen/`, register, `npm run lagen`)
       (branch `architectuur-fase1`). Verder: overdracht in §9 van het herontwerp.
-- [ ] Fase 2 – model en pijplijn (beslag apart, samenstelling-id, meldingcodes, correcties ≠ controle).
+- [ ] Fase 2 – model en pijplijn (branch `architectuur-fase2`): Bouwer-API, samenstelling-id, correcties ≠ controle,
+      stabiliteit, meldingcodes en `zicht` op het deel zijn klaar. Open: beslag uit `delen` (stap 3b, raakt
+      `viewer3d.js`: eerst nagaan of spoor B is samengevoegd) en `zicht` in de bouwstenen zetten (dan kan de naamregex weg).
+      Stand: §9 "Stand fase 2" van het herontwerp.
 - [ ] Fase 3 – bouwstenen (deur, raam, dak, schoor, deksel, frame) en monolieten opbreken.
 - [ ] Fase 4 – uitvoer en UI; 4.4–4.5 (app.js opsplitsen, tools) als parallel spoor B op `architectuur-ui`.
 - [ ] Fase 5 – CLAUDE.md en PLAN.md bijwerken.
