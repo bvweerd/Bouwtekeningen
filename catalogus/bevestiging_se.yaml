@@ -97,6 +97,7 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   lyftogla:   {naam_nl: "Oogbout M12 met moer, thermisch verzinkt (DIN 580)", naam_sv: "Lyftögla LT varmförzinkad FAST", prijs_st: 45, opmerking: "Byggmax 'från 33 kr' - M12 indicatief"}
   karbinhake: {naam_nl: "Karabijnhaak met schroefsluiting", naam_sv: "Karbinhake Habo 245", prijs_st: 110}
   katting8:   {naam_nl: "Ketting 8 mm verzinkt, 2 m, max 320 kg", naam_sv: "Kätting 8 mm Habo J8LL varmgalv", prijs_st: 319}
+  lina6:      {naam_nl: "Gevlochten polyester lijn 6 mm, 10 m", naam_sv: "Flätad lina polyester 6 mm 10 m", prijs_st: 59, opmerking: "indicatief"}
   vinkel70:   {naam_nl: "Hoekbeslag versterkt 70×70×55", naam_sv: "Vinkelbeslag med förstärkning", prijs_st: 8.95}
   vinkel40:   {naam_nl: "Hoekbeslag 40×40×20 (klein, voor smalle delen)", naam_sv: "Vinkelbeslag 40x40x20", prijs_st: 5.95, opmerking: "indicatief"}
   gangjarn75: {naam_nl: "Scharnier 75 mm verzinkt (binnen)", naam_sv: "Gångjärn elzink 75 mm", prijs_st: 25, opmerking: "Byggmax 2-pack 49,95 kr incl. schroeven"}
