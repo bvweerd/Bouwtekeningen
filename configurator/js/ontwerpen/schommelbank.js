@@ -5,12 +5,9 @@ import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { korbeel } from '../bouwstenen/schoor.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MATERIAAL = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven) – frame niet in de grond', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
+const MATERIAAL = { tryck: HOUT_BUITEN.tryck, gran: { ...HOUT_BUITEN.gran, label: 'Onbehandeld vuren (verven) – frame niet in de grond' } };
 
 export default {
   id: 'schommelbank',

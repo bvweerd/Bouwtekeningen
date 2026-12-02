@@ -17,12 +17,9 @@ import { deksel, greepgat, scharnier } from '../bouwstenen/deksel.js';
 import { lattenbodem, regel } from '../bouwstenen/frame.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
-import { afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, getal, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MAT = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (beitsen/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
+const MAT = { tryck: HOUT_BUITEN.tryck, gran: { ...HOUT_BUITEN.gran, label: 'Onbehandeld vuren (beitsen/oliën)' } };
 
 export const hoekloungebank = {
   id: 'hoekloungebank',

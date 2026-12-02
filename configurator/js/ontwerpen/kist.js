@@ -3,12 +3,9 @@
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, laag, paneel, verdeling } from '../bouwstenen/basis.js';
 import { deksel, greepgat, scharnier } from '../bouwstenen/deksel.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MATERIAAL_BUITEN = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
-  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['panel', 'konstruktionsvirke', 'trall_gran', 'lakt'] },
-};
+const MATERIAAL_BUITEN = { tryck: HOUT_BUITEN.tryck, gran: { ...HOUT_BUITEN.gran, label: 'Onbehandeld vuren (verven)' } };
 const opt = (l) => l.map(([m, n]) => ({ waarde: m, label: `${m.replace('x', ' × ')} ${n}` }));
 
 /** preset: {id,naam,sv,categorie,beschrijving,buiten,std:{lengte,breedte,hoogte,plank},bereik,zitten,veiligheid} */

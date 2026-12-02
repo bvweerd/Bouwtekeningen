@@ -3,12 +3,9 @@
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MATERIAAL = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
-  gran: { label: 'Onbehandeld vuren (gaat ± 5–8 jaar mee)', groepen: ['panel', 'konstruktionsvirke', 'trall_gran', 'lakt'] },
-};
+const MATERIAAL = { tryck: HOUT_BUITEN.tryck, gran: { ...HOUT_BUITEN.gran, label: 'Onbehandeld vuren (gaat ± 5–8 jaar mee)' } };
 
 export default {
   id: 'plantenbak',

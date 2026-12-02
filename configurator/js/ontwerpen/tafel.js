@@ -5,12 +5,9 @@ import { parseMaat } from '../kern/catalogus.js';
 import { binnen } from '../kern/geo.js';
 import { assen, hoekbalkje, hoekklos, HOEKBALKJE } from '../bouwstenen/basis.js';
 import { bladParameters, bladDikte, bouwBlad } from '../bouwstenen/blad.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MATERIAAL_BUITEN = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
+const MATERIAAL_BUITEN = HOUT_BUITEN;
 const BLAD_BINNEN = [['21x118', 'geschaafd grenen'], ['21x95', 'geschaafd grenen'], ['21x69', 'geschaafd grenen'], ['45x95', 'constructiehout'], ['45x145', 'constructiehout'], ['22x145', 'baspanel (ruw)']];
 const BLAD_BUITEN = [['28x145', 'trall'], ['28x120', 'trall'], ['34x145', 'trall'], ['22x95', 'trall'], ['45x95', 'regel'], ['45x145', 'regel']];
 const opt = (lijst) => lijst.map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' }));
