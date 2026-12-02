@@ -21,6 +21,7 @@ export function maakKist(preset) {
       { id: 'breedte', label: 'Diepte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.breedte[0], max: r.breedte[1], stap: 10, standaard: s.breedte },
       { id: 'hoogte', label: 'Hoogte (± ivm plankbreedte)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.hoogte[0], max: r.hoogte[1], stap: 10, standaard: s.hoogte },
       { id: 'deksel', label: 'Deksel met scharnieren', groep: 'Afmetingen', type: 'vink', standaard: true },
+      { id: 'grepen', label: 'Draaggrepen (kopse kanten)', groep: 'Afmetingen', type: 'keuze', standaard: s.grepen ?? 'geen', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'handgat', label: 'handgat in de wand (2× Ø30, uitzagen)' }, { waarde: 'greep', label: 'beugelgreep (beslag)' }] },
       ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
       { id: 'plank', label: 'Planken', groep: 'Materiaal', type: 'keuze', standaard: s.plank, opties: opt(planken) },
       ...(buiten ? [{ id: 'bevMat', label: 'Schroeven', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] }] : []),
@@ -30,6 +31,24 @@ export function maakKist(preset) {
     bevMat: () => 'forzinkad',
     bouw(p, b) { bouwKist(p, b, preset); },
   };
+}
+
+/** Draaggreep op de kopse kant: handgat (2 gaten Ø30 met ertussen uitzagen, in één plank, ± 50 onder de
+ *  bovenkant) of een beugelgreep (beslag, van binnenuit vastgeschroefd). */
+function draaggreep(b, soort, { sx, L, hb, t, wand, buiten }) {
+  if (!soort || soort === 'geen') return;
+  const zr = (d) => { const z = [...d.onder, ...d.boven].map((q) => q[2]); return [Math.min(...z), Math.max(...z)]; };
+  if (soort === 'handgat') {
+    // de hoogste plank die breed genoeg is (≥ 70: gat 30 + 20 hout boven en onder) en niet te laag zit
+    const kand = wand.map((d) => ({ d, z: zr(d) })).filter((x) => x.z[1] - x.z[0] >= 70 && x.z[1] > hb - 160).sort((a, c) => c.z[1] - a.z[1]);
+    if (!kand.length) { b.aangepast('Handgat past niet in de bovenste wandplanken (te smal): beugelgreep gebruikt.'); soort = 'greep'; }
+    else {
+      const zc = Math.max((kand[0].z[0] + kand[0].z[1]) / 2, kand[0].z[1] - 45);
+      for (const dy of [-35, 35]) b.gat({ pos: [sx * L / 2, dy, zc], dir: [-sx, 0, 0], d: 30, L: t, label: 'handgat (2× Ø30, ertussen uitzagen, randen afronden)' });
+      return;
+    }
+  }
+  b.beslag({ id: 'dorrgrepp', pos: [sx * L / 2, 0, hb - 70], n: [sx, 0, 0], as: [0, 1, 0], maat: [160, 22, 4], label: 'draaggreep', toelichting: buiten ? 'draaggreep op de kopse kant (RVS-schroeven)' : 'draaggreep op de kopse kant (van binnenuit met korte bouten of schroeven)' });
 }
 
 function bouwKist(p, b, preset) {
@@ -63,7 +82,10 @@ function bouwKist(p, b, preset) {
   }
   // ---- wanden: lange wanden over de volle lengte, korte wanden ertussen ----
   for (const sy of [1, -1]) paneel(A.sub({ o: [0, sy * yi, 0], u: [1, 0, 0], v: [0, sy, 0] }), { naam: 'Wandplank lang', maat: p.plank, s: [-L / 2, L / 2], r: [0, hb], vlak: 0, kant: 1, spleet: 0, label: 'wandplank–hoekpaal/regel', filter, buiten });
-  for (const sx of [1, -1]) paneel(A.sub({ o: [sx * xi, 0, 0], u: [0, 1, 0], v: [sx, 0, 0] }), { naam: 'Wandplank kort', maat: p.plank, s: [-yi, yi], r: [0, hb], vlak: 0, kant: 1, spleet: 0, label: 'wandplank–hoekpaal', filter, buiten });
+  for (const sx of [1, -1]) {
+    const wand = paneel(A.sub({ o: [sx * xi, 0, 0], u: [0, 1, 0], v: [sx, 0, 0] }), { naam: 'Wandplank kort', maat: p.plank, s: [-yi, yi], r: [0, hb], vlak: 0, kant: 1, spleet: 0, label: 'wandplank–hoekpaal', filter, buiten });
+    draaggreep(b, p.grepen, { sx, L, hb, t, wand, buiten });
+  }
   b.eind();
   // ---- bodem ----
   if (buiten) {

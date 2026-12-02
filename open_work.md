@@ -34,7 +34,9 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] Scharnieren op één draaias (berghokdeur: middelste scharnier op opvulklos) + automatische controle.
 - [x] Insteekslot: slotkast (cassette) in de slotkant, voorplaat, sluitplaat in de karm, cilindergat bij de buitendeur.
 - [x] Vlakke deur: vulling naar keuze ribben, EPS-cellplast 30 mm of PIR 30 mm (bouwmarkt), PU-lijm.
-- [ ] Later: handgrepen om te dragen (kistjes, krukjes), nog fijnere beslagvormen (gaten in hoekijzers, schroefkoppen).
+- [x] Draaggrepen: kisten met keuze geen / handgat in de kopse wand / beugelgreep; krukjes met handgat in de zitting
+      (alleen waar eronder ruimte is voor de hand, anders gele melding).
+- [x] Fijner beslag: schroefkoppen op hoekijzers, scharnieren, grendels, sloten en grepen.
 
 ### Wensen (december 2026)
 - [x] **Prijzen ook in euro**: keuze kr/€ in de kop van de configurator, instelbare koers (`valuta.js`);
@@ -104,4 +106,5 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
    daarna 4 stappen per blad. Geen tekst behalve maten en aantallen.
 5. **UI**: tab "Handleiding" in de configurator, afdrukbaar (print → PDF).
 6. [x] Stappen bundelen (gelijke samenstellingen n×, herhalende losse delen per soort): dressoir 16 → 13 stappen.
-7. [ ] Later: pijlen voor de montagerichting, detail-cirkel van een verbinding, "omdraaien"-icoon.
+7. [x] Pijlen voor de montagerichting (langs de dikte van het deel), detail-cirkel van een verbinding (uitvergroot,
+   schroef in rood), "omdraaien"-icoon bij stappen die van onderaf worden geschroefd.

@@ -39,7 +39,7 @@ export const loungetafel = maakTafel({ // #12
 });
 
 export const badkamerkrukje = maakTafel({ // #87
-  id: 'badkamerkrukje', naam: 'Badkamerkrukje / douchebank', sv: 'Badrumspall', categorie: 'Badkamer & sauna', zitten: true,
+  handgat: true, id: 'badkamerkrukje', naam: 'Badkamerkrukje / douchebank', sv: 'Badrumspall', categorie: 'Badkamer & sauna', zitten: true,
   beschrijving: 'Krukje van latten voor badkamer of sauna; latten met spleet zodat water wegloopt. Afwerken met lak of olie, RVS-schroeven.',
   std: { lengte: 450, breedte: 330, hoogte: 450, overstek: 10, poot: '45x45', zarge: '21x69', bladType: 'planken', bladDoorsnede: '21x95', bladRichting: 'breedte', afwerking: 'lack' },
   bereik: { lengte: [300, 900], breedte: [250, 450], hoogte: [250, 550] }, last: { P: 1000, naam: 'persoon van 100 kg' },

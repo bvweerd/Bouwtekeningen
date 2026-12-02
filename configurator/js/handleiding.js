@@ -89,7 +89,7 @@ export function maakStappen(res) {
   const stapVan = new Map();
   stappen.forEach((s, k) => { if (s.soort !== 'plaats') s.delen.forEach((d) => stapVan.set(d, k)); });
   // bevestiging toewijzen aan de stap van het laatst geplaatste onderdeel waar hij doorheen gaat
-  for (const s of stappen) { s.bev = new Map(); s.lijm = false; }
+  for (const s of stappen) { s.bev = new Map(); s.lijm = false; s.items = []; }
   const sleutel = (b) => b.soort === 'bout' ? { k: `bout M${b.d}×${b.L}`, soort: 'bout', d: b.d, L: b.L }
     : b.soort === 'schroef' ? { k: `schroef ${String(b.d).replace('.', ',')}×${b.L}`, soort: 'schroef', d: b.d, L: b.L }
       : /deuvel/i.test(b.label ?? '') ? { k: `deuvel Ø${b.d}`, soort: 'deuvel', d: b.d, L: Math.min(120, b.L ?? 40) } : null;
@@ -104,7 +104,7 @@ export function maakStappen(res) {
     // verbindt hij de apart gemaakte samenstelling met de rest, dan hoort hij bij het plaatsen
     if (apart && k !== stappen.findIndex((x) => x.apart)) k = stappen.findIndex((x) => x.soort === 'plaats');
     const s = stappen[k], e = s.bev.get(sl.k) ?? { ...sl, n: 0 };
-    e.n++; s.bev.set(sl.k, e);
+    e.n++; s.bev.set(sl.k, e); s.items.push({ ...sl, pos: b.pos, dir: b.dir, Lw: L });
     if (/lijm/i.test(b.label ?? '')) s.lijm = true;
   }
   for (const n of m.lijmnaden ?? []) { const k = Math.max(stapVan.get(n.a) ?? -1, stapVan.get(n.b) ?? -1); if (k >= 0) stappen[k].lijm = true; }
@@ -112,11 +112,12 @@ export function maakStappen(res) {
 }
 
 // ---------- tekenen ----------
-function iso(delen, nieuw, { x, y, w, h }, { ballonnen = true, kleur = '#e6c48c' } = {}) {
+function iso(delen, nieuw, { x, y, w, h }, { ballonnen = true, kleur = '#e6c48c', na = null, schaal = null, centrum = null } = {}) {
   const pts = delen.flatMap((d) => [...d.onder, ...d.boven]).map(proj);
   const a0 = Math.min(...pts.map((p) => p[0])), a1 = Math.max(...pts.map((p) => p[0])), b0 = Math.min(...pts.map((p) => p[1])), b1 = Math.max(...pts.map((p) => p[1]));
-  const s = Math.min((w - 16) / Math.max(1, a1 - a0), (h - 14) / Math.max(1, b1 - b0));
-  const ox = x + w / 2 - ((a0 + a1) / 2) * s, oy = y + h / 2 + ((b0 + b1) / 2) * s;
+  const s = schaal ?? Math.min((w - 16) / Math.max(1, a1 - a0), (h - 14) / Math.max(1, b1 - b0));
+  const [ca, cb] = centrum ? proj(centrum) : [(a0 + a1) / 2, (b0 + b1) / 2];
+  const ox = x + w / 2 - ca * s, oy = y + h / 2 + cb * s;
   const map = (p) => { const [a, b] = proj(p); return [ox + a * s, oy - b * s]; };
   const isNieuw = new Set(nieuw);
   let out = '';
@@ -147,7 +148,52 @@ function iso(delen, nieuw, { x, y, w, h }, { ballonnen = true, kleur = '#e6c48c'
       out += `<circle cx='${f(bx)}' cy='${f(by)}' r='2.6' fill='#fff' stroke='#111' stroke-width='0.3'/>` + txt(bx, by + 1, pos, { size: 2.6, anchor: 'middle', weight: 'bold' });
     }
   }
+  if (na) out += na(map, s);
   return out;
+}
+
+const midden = (ds) => { const p = ds.flatMap((d) => [...d.onder, ...d.boven]); return [0, 1, 2].map((i) => (Math.min(...p.map((q) => q[i])) + Math.max(...p.map((q) => q[i]))) / 2); };
+
+/** Pijlen: de nieuwe delen komen van buitenaf (langs de hoofdas van "weg van wat er al staat") op hun plek. */
+function pijlen(map, oud, nieuw) {
+  if (!oud.length || !nieuw.length) return '';
+  const mo = midden(oud), uit = [], perNaam = new Map();
+  for (const d of nieuw) if (!perNaam.has(d.pos ?? d.naam)) perNaam.set(d.pos ?? d.naam, d);
+  for (const d of [...perNaam.values()].slice(0, 4)) {
+    // langs de dikte van het deel (plank van boven, rugplank van achteren), weg van wat er al staat
+    const r = sub(d.midden, mo);
+    let as = d.n ? [...d.n] : null;
+    if (!as) { const i = [0, 1, 2].reduce((a, c) => (Math.abs(r[c]) > Math.abs(r[a]) ? c : a), 2); as = [0, 0, 0]; as[i] = 1; }
+    if (dot(as, r) < 0 || (Math.abs(as[2]) > 0.7 && as[2] < 0)) as = mul(as, -1);
+    const [px, py] = map(d.midden), [qx, qy] = map(add(d.midden, mul(as, 400)));
+    let dx = qx - px, dy = qy - py; const n = Math.hypot(dx, dy); if (n < 1) continue; dx /= n; dy /= n;
+    const a = [px + dx * 7, py + dy * 7], b = [px + dx * 17, py + dy * 17];
+    uit.push(`<line x1='${f(b[0])}' y1='${f(b[1])}' x2='${f(a[0] + dx * 2)}' y2='${f(a[1] + dy * 2)}' stroke='#111' stroke-width='0.6'/>`
+      + `<polygon points='${f(a[0])},${f(a[1])} ${f(a[0] + dx * 3.2 - dy * 1.5)},${f(a[1] + dy * 3.2 + dx * 1.5)} ${f(a[0] + dx * 3.2 + dy * 1.5)},${f(a[1] + dy * 3.2 - dx * 1.5)}' fill='#111'/>`);
+  }
+  return uit.join('');
+}
+
+/** Detailcirkel: één verbinding van deze stap uitvergroot (delen rond de schroef/bout, middel als lijn). */
+let clipNr = 0;
+function detailCirkel(delen, e, map, { cx, cy, R = 15 }) {
+  const [px, py] = map(e.pos);
+  const dicht = delen.filter((d) => [...d.onder, ...d.boven].some((q) => Math.hypot(...sub(q, e.pos)) < 400) || Math.hypot(...sub(d.midden, e.pos)) < 300);
+  if (!dicht.length) return '';
+  const id = `dc${++clipNr}`, s = (2 * R) / 140;          // 140 mm in de cirkel
+  let o = `<line x1='${f(px)}' y1='${f(py)}' x2='${f(cx)}' y2='${f(cy)}' stroke='#111' stroke-width='0.2' stroke-dasharray='0.8 0.6'/><circle cx='${f(px)}' cy='${f(py)}' r='2.2' fill='none' stroke='#111' stroke-width='0.35'/>`;
+  o += `<defs><clipPath id='${id}'><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}'/></clipPath></defs><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}' fill='#fff'/>`;
+  o += `<g clip-path='url(#${id})'>` + iso(dicht, dicht, { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R }, { ballonnen: false, schaal: s, centrum: e.pos, kleur: '#ead2a6',
+    na: (m) => { const a = m(e.pos), b = m(add(e.pos, mul(e.dir, Math.min(e.Lw || e.L || 40, 120)))); return `<line x1='${f(a[0])}' y1='${f(a[1])}' x2='${f(b[0])}' y2='${f(b[1])}' stroke='#c0392b' stroke-width='0.9' stroke-linecap='round'/><circle cx='${f(a[0])}' cy='${f(a[1])}' r='0.9' fill='#c0392b'/>`; } }) + '</g>';
+  o += `<circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}' fill='none' stroke='#111' stroke-width='0.5'/>`;
+  return o;
+}
+
+/** "Omdraaien"-icoon: blokje met een gebogen pijl eromheen. */
+function omdraaien(x, y) {
+  return `<rect x='${f(x - 4)}' y='${f(y - 2.5)}' width='8' height='5' fill='#eee' stroke='#111' stroke-width='0.3'/>`
+    + `<path d='M${f(x - 6)} ${f(y + 3)} A 7 6 0 1 1 ${f(x + 6.5)} ${f(y + 2)}' fill='none' stroke='#111' stroke-width='0.6'/>`
+    + `<polygon points='${f(x + 6.5)},${f(y + 4.6)} ${f(x + 4.4)},${f(y + 1.2)} ${f(x + 8.4)},${f(y + 1.4)}' fill='#111'/>`;
 }
 
 /** Icoon van een bevestigingsmiddel op halve ware grootte, linksboven op (x, y). */
@@ -255,7 +301,15 @@ export function maakHandleiding(res) {
         o += `<rect x='${f(x + cw * 0.45)}' y='${f(y + chh - 60)}' width='${f(cw * 0.53)}' height='32' rx='1.5' fill='#fafafa' stroke='#ccc' stroke-width='0.25'/>`;
         o += iso(nu, s.delen, { x: x + cw * 0.45, y: y + chh - 60, w: cw * 0.53, h: 32 }, { ballonnen: false });
         o += `<path d='M${f(x + cw * 0.3)} ${f(y + chh - 62)} q 4 10 ${f(cw * 0.13)} 14' fill='none' stroke='#111' stroke-width='0.5'/><polygon points='${f(x + cw * 0.43)},${f(y + chh - 48)} ${f(x + cw * 0.43 - 2.6)},${f(y + chh - 50.2)} ${f(x + cw * 0.43 - 1.2)},${f(y + chh - 46.6)}' fill='#111'/>`;
-      } else o += iso(tekenDelen, s.delen, { x: x + 2, y: y + 18, w: cw - 4, h: chh - 48 });
+      } else {
+        const rep = s.items.find((e) => e.soort === 'bout') ?? s.items[0];
+        o += iso(tekenDelen, s.delen, { x: x + 2, y: y + 18, w: cw - 4, h: chh - 48 }, {
+          na: (map) => pijlen(map, geplaatst, s.delen) + (rep ? detailCirkel(nu, rep, map, { cx: x + cw - 18, cy: y + 33 }) : ''),
+        });
+      }
+      // van onderaf schroeven: eerst omdraaien
+      const omhoog = s.items.filter((e) => e.dir?.[2] > 0.7).length;
+      if (s.items.length && omhoog > s.items.length / 2) o += omdraaien(x + 30, y + 8);
       // bevestiging van deze stap
       let by = y + chh - 26;
       const lijst = [...s.bev.values()].sort((a, c) => c.n - a.n).slice(0, 4);

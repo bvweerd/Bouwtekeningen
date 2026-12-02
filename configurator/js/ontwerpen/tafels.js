@@ -44,14 +44,14 @@ export const tuintafel = maakTafel({ // #4
 });
 
 export const krukBinnen = maakTafel({ // #53
-  id: 'kruk', naam: 'Kruk / opstapje', sv: 'Pall', categorie: 'Woonkamer',
+  handgat: true, id: 'kruk', naam: 'Kruk / opstapje', sv: 'Pall', categorie: 'Woonkamer',
   beschrijving: 'Stevige kruk om op te zitten of te staan (keuken, badkamer).', zitten: true,
   std: { lengte: 400, breedte: 300, hoogte: 450, overstek: 15, poot: '45x45', zarge: '21x69', bladDoorsnede: '21x95' },
   bereik: { lengte: [300, 600], breedte: [250, 450], hoogte: [200, 650] }, last: zit,
 });
 
 export const krukBuiten = maakTafel({ // #19
-  id: 'krukbuiten', naam: 'Kruk / voetenbank buiten', sv: 'Pall utomhus', categorie: 'Tuin & terras', buiten: true, zitten: true,
+  handgat: true, id: 'krukbuiten', naam: 'Kruk / voetenbank buiten', sv: 'Pall utomhus', categorie: 'Tuin & terras', buiten: true, zitten: true,
   beschrijving: 'Krukje of voetenbank voor het terras, van terrasplanken.',
   std: { lengte: 500, breedte: 400, hoogte: 400, overstek: 20, poot: '70x70', zarge: '45x70', bladType: 'planken', bladDoorsnede: '28x120', bladRichting: 'lengte' },
   bereik: { lengte: [350, 800], breedte: [300, 600], hoogte: [250, 480] }, last: zit,

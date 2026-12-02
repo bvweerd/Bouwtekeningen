@@ -27,6 +27,7 @@ export function maakTafel(preset) {
     { id: 'breedte', label: 'Breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: b0.breedte[0], max: b0.breedte[1], stap: 10, standaard: s.breedte },
     { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: b0.hoogte[0], max: b0.hoogte[1], stap: 10, standaard: s.hoogte, hint: preset.hoogteHint },
     ...(preset.extraParameters ?? []),
+    ...(preset.handgat ? [{ id: 'handgat', label: 'Handgat in de zitting (om op te tillen)', groep: 'Opties', type: 'vink', standaard: true }] : []),
     { id: 'overstek', label: preset.overstekLabel ?? 'Overstek blad', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 0, max: preset.maxOverstek ?? 100, stap: 5, standaard: s.overstek ?? 20 },
     ...bladParameters({ binnen: !buiten, standaardType: s.bladType ?? (buiten ? 'planken' : 'verlijmd'), standaardDoorsnede: s.bladDoorsnede ?? (buiten ? '28x145' : '21x118'), doorsneden: buiten ? BLAD_BUITEN : BLAD_BINNEN, groep: preset.zitten ? 'Zitting' : 'Blad' })
       .map((x) => (x.id === 'bladRichting' ? { ...x, standaard: s.bladRichting ?? 'lengte' } : x)),
@@ -198,6 +199,18 @@ function bouwTafel(p, b, preset) {
   }
 
   // ---- sterkte ----
+  if (preset.handgat && p.handgat && blad.type !== 'plaat') {
+    // handgat in de zitting: 2 gaten Ø30 (hart op hart 70), ertussen uitzagen, in één plank, met vrije
+    // ruimte eronder voor de hand (niet boven een zarge of klos)
+    const langsX = blad.richting === 'lengte';
+    const kand = blad.type === 'planken' ? blad.planken.filter((q) => q.a1 - q.a0 >= 70).map((q) => (q.a0 + q.a1) / 2) : [0, -40, 40, -80, 80];
+    kand.sort((q, r) => Math.abs(q) - Math.abs(r));
+    const vrij = (P) => [0, 1, 2].every((t) => { const q = [P[0], P[1], H - tt - 5 - t * 15]; return !b.delen.some((d) => d.soort !== 'bekleding' && d.vlakken.every((v) => (q[0] - v.c[0]) * v.n[0] + (q[1] - v.c[1]) * v.n[1] + (q[2] - v.c[2]) * v.n[2] <= 0)); });
+    const pos = (mid, d) => (langsX ? [d, mid, H] : [mid, d, H]);
+    const mid = kand.find((m) => [-50, 0, 50].every((d) => vrij(pos(m, d))));
+    if (mid === undefined) b.aangepast('Geen handgat: er is onder de zitting geen vrije plek (zarge of te smalle planken).');
+    else for (const d of [-35, 35]) b.gat({ pos: pos(mid, d), dir: [0, 0, -1], d: 30, L: tt, label: 'handgat (2× Ø30, ertussen uitzagen, randen afronden)' });
+  }
   const last = preset.last ?? { P: 500, naam: 'zittend kind / zware pot' };
   // losse planken dragen in hun eigen richting; verlijmd blad/plaat rust op alle vier de zarges → kortste overspanning
   const spanBlad = blad.type === 'planken' ? (blad.richting === 'lengte' ? 2 * xo : 2 * yo) : Math.min(2 * xo, 2 * yo);
