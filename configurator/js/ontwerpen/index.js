@@ -40,7 +40,7 @@ const cat = (o, c) => (o.categorie ? o : { ...o, categorie: c });
 
 export const ontwerpen = [
   cat(werkbank, 'Werkplaats'),
-  cat(picknicktafel, 'Tuin & terras'), klappicknicktafel, cat(tuinbank, 'Tuin & terras'), cat(loungebank, 'Tuin & terras'), cat(hoekloungebank, 'Tuin & terras'), ligbed, boomrondbank, skistandaard, ...Object.values(kozijnen),
+  cat(picknicktafel, 'Tuin & terras'), klappicknicktafel, cat(tuinbank, 'Tuin & terras'), cat(loungebank, 'Tuin & terras'), cat(hoekloungebank, 'Tuin & terras'), ligbed, boomrondbank, skistandaard, ...Object.values(kozijnen).filter((o) => o?.id && o.bouw),
   cat(schommelbank, 'Tuin & terras'), cat(plantenbak, 'Tuin & terras'),
   bijzettafel, cat(tvmeubel, 'Woonkamer'),
   cat(wijnrek, 'Keuken & eetkamer'),
