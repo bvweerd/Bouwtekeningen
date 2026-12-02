@@ -12,6 +12,7 @@ const MATERIAAL = {
 
 export default {
   id: 'schommelbank',
+  categorie: 'Tuin & terras',
   naam: 'Schommelbank',
   sv: 'Hammock / gungställning med bänk',
   buiten: true,

@@ -403,3 +403,6 @@ export const berghokBreed = {
   beschrijving: 'Breed berghok tegen de garage: twee dubbele Z-deuren met een tussenstijl, legplanken achter elke opening, lessenaarsdak met shingles.',
   parameters: berghok.parameters.map((q) => (q.id === 'breedte' ? { ...q, standaard: 3000 } : q.id === 'deuren' ? { ...q, standaard: '4' } : q)),
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [berghok, berghokBreed];

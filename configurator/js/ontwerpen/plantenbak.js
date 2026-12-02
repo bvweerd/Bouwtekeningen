@@ -11,6 +11,7 @@ const MATERIAAL = {
 
 export default {
   id: 'plantenbak',
+  categorie: 'Tuin & terras',
   naam: 'Plantenbak / moestuinbak',
   sv: 'Odlingslåda / pallkrage-stil',
   buiten: true,

@@ -6,6 +6,7 @@ import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from '../bo
 
 export default {
   id: 'werkbank',
+  categorie: 'Werkplaats',
   naam: 'Werkbank',
   sv: 'Arbetsbänk',
   buiten: false,

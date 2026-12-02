@@ -509,3 +509,6 @@ export const kas = {
     b.stap(`Maak de deur${p.deuren === 'beide' ? 'en' : ''}: raamwerk 45 × 70 met Z-schoren, kanaalplaat erop; hang met drie T-scharnieren en zet greep en overvalsluiting erop.`);
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [kas];

@@ -806,3 +806,6 @@ export const overkapping = {
     if (deurInfo) b.stap('Maak de deur: raamwerk 45 × 75 (stijlen, drie regels, Z-schoren van onder aan de scharnierkant naar boven), rabat erop in lijn met de wand. Hang hem met drie T-scharnieren op de deurregels en zet greep en overvalsluiting (hangslot) erop.');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [overkapping];

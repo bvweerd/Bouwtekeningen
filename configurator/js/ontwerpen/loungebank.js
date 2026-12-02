@@ -3,6 +3,7 @@ import { bankParameters, bankGroepen, bouwBank } from './bank.js';
 
 export default {
   id: 'loungebank',
+  categorie: 'Tuin & terras',
   naam: 'Loungebank buiten',
   sv: 'Loungesoffa utomhus',
   buiten: true,

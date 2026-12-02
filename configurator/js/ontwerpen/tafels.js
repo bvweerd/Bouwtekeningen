@@ -130,3 +130,6 @@ export const keukentrolley = maakTafel({ // #64
   bereik: { lengte: [500, 1400], breedte: [400, 700], hoogte: [800, 950] },
   info: () => [['Blad', 'werk af met spijsolie (voedselveilig); niet lakken als je erop snijdt']],
 });
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [salontafel, eettafel, kindertafel, bartafel, tuintafel, krukBinnen, krukBuiten, voetenbank, bankZonderRug, eetbank, halbankje, plantentafel, pottafel, skiwasbank, grilltafel, steigerbank, keukentrolley];

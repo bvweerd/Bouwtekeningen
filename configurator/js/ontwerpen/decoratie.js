@@ -85,3 +85,6 @@ export const kerstboom = { // #91
     b.stap('Schroef de latten om en om (voor, rechts, achter, links) op de paal, van groot naar klein.');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [fotolijst, kerstboom];

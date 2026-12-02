@@ -49,3 +49,6 @@ export const zaagbok = { // #29 / #83
     b.stap('Zet de balk op de kopregels en schroef hem van bovenaf vast (constructieschroef 6×140, verzonken zodat de zaag hem niet raakt).');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [zaagbok];

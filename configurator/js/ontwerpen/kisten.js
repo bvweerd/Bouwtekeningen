@@ -36,3 +36,6 @@ export const opbergkistje = maakKist({ // #68
   std: { lengte: 450, breedte: 320, hoogte: 240, plank: '21x118', grepen: 'handgat' },
   bereik: { lengte: [360, 700], breedte: [300, 450], hoogte: [200, 400] },
 });
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [kussenkist, speelgoedkist, houtkist, opbergbank, opbergkistje];

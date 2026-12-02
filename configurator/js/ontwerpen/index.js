@@ -1,6 +1,9 @@
-// Register van alle ontwerpen. Nieuw ontwerp: maak een bestand in deze map,
-// of voeg een preset toe aan een familie (tafels.js, kasten.js, ...), en registreer het hier.
-// `categorie` bepaalt de groep in de keuzelijst.
+// Register van alle ontwerpen.
+//
+// Nieuw ontwerp: een bestand met één ontwerp exporteert het als default; een bestand met meer ontwerpen (een
+// familie of bundel) exporteert `ontwerpen`, een lijst. Registreer het bestand hieronder. `categorie` staat
+// altijd op het ontwerp zelf en bepaalt de groep in de keuzelijst (de lijst sorteert binnen een groep op naam).
+// Hulpfuncties die een bestand ook exporteert, komen zo nooit per ongeluk in het register.
 import picknicktafel from './picknicktafel.js';
 import bijzettafel from './bijzettafel.js';
 import werkbank from './werkbank.js';
@@ -11,47 +14,65 @@ import loungebank from './loungebank.js';
 import { hoekloungebank } from './hoekbank.js';
 import tvmeubel from './tvmeubel.js';
 import schommelbank from './schommelbank.js';
-import * as tafels from './tafels.js';
-import * as stoelen from './stoelen.js';
 import ligbed from './ligbed.js';
 import stapelbed from './stapelbed.js';
 import boomrondbank from './boomrondbank.js';
 import skistandaard from './skistandaard.js';
-import * as kozijnen from './kozijn.js';
 import klappicknicktafel from './klappicknick.js';
-import * as kasten from './kasten.js';
-import * as kisten from './kisten.js';
-import * as rekken from './rekken.js';
 import kledingrek from './kledingrek.js';
 import bedframe from './bedframe.js';
-import * as vlonders from './vlonder.js';
-import * as werkplaats from './werkplaats.js';
-import * as wand from './wand.js';
-import * as tuin from './tuin.js';
-import * as tuin2 from './tuin2.js';
-import * as berging from './berging.js';
-import * as overkapping from './overkapping.js';
-import * as kas from './kas.js';
-import * as klein from './klein.js';
-import * as meubels2 from './meubels2.js';
-import * as sauna from './sauna.js';
-import * as decoratie from './decoratie.js';
-import * as varianten from './varianten.js';
-
-const cat = (o, c) => (o.categorie ? o : { ...o, categorie: c });
-
-export const ontwerpen = [
-  cat(werkbank, 'Werkplaats'),
-  cat(picknicktafel, 'Tuin & terras'), klappicknicktafel, cat(tuinbank, 'Tuin & terras'), cat(loungebank, 'Tuin & terras'), cat(hoekloungebank, 'Tuin & terras'), ligbed, boomrondbank, skistandaard, ...Object.values(kozijnen).filter((o) => o?.id && o.bouw),
-  cat(schommelbank, 'Tuin & terras'), cat(plantenbak, 'Tuin & terras'),
-  bijzettafel, cat(tvmeubel, 'Woonkamer'),
-  cat(wijnrek, 'Keuken & eetkamer'),
-  ...Object.values(tafels), ...Object.values(stoelen),
-  ...Object.values(kasten),
-  ...Object.values(kisten),
-  ...Object.values(rekken), kledingrek,
-  bedframe, stapelbed, ...Object.values(vlonders), ...Object.values(werkplaats), ...Object.values(wand),
-  ...Object.values(tuin), ...Object.values(tuin2), ...Object.values(berging), ...Object.values(overkapping), ...Object.values(kas), ...Object.values(klein), ...Object.values(meubels2), ...Object.values(sauna), ...Object.values(decoratie), ...Object.values(varianten),
-];
+import { ontwerpen as tafels } from './tafels.js';
+import { ontwerpen as stoelen } from './stoelen.js';
+import { ontwerpen as kozijnen } from './kozijn.js';
+import { ontwerpen as kasten } from './kasten.js';
+import { ontwerpen as kisten } from './kisten.js';
+import { ontwerpen as rekken } from './rekken.js';
+import { ontwerpen as vlonders } from './vlonder.js';
+import { ontwerpen as werkplaats } from './werkplaats.js';
+import { ontwerpen as wand } from './wand.js';
+import { ontwerpen as tuin } from './tuin.js';
+import { ontwerpen as tuin2 } from './tuin2.js';
+import { ontwerpen as berging } from './berging.js';
+import { ontwerpen as overkapping } from './overkapping.js';
+import { ontwerpen as kas } from './kas.js';
+import { ontwerpen as klein } from './klein.js';
+import { ontwerpen as meubels2 } from './meubels2.js';
+import { ontwerpen as sauna } from './sauna.js';
+import { ontwerpen as decoratie } from './decoratie.js';
+import { ontwerpen as varianten } from './varianten.js';
 
 export const CATEGORIEEN = ['Tuin & terras', 'Woonkamer', 'Keuken & eetkamer', 'Slaapkamer & kinderkamer', 'Opbergen', 'Werkplaats', 'Badkamer & sauna', 'Deuren & ramen', 'Seizoen & decoratie'];
+
+/** @type {import('../typen').Ontwerp[]} */
+export const ontwerpen = [
+  werkbank,
+  picknicktafel, klappicknicktafel, tuinbank, loungebank, hoekloungebank, ligbed, boomrondbank, skistandaard, ...kozijnen,
+  schommelbank, plantenbak,
+  bijzettafel, tvmeubel,
+  wijnrek,
+  ...tafels, ...stoelen,
+  ...kasten,
+  ...kisten,
+  ...rekken, kledingrek,
+  bedframe, stapelbed, ...vlonders, ...werkplaats, ...wand,
+  ...tuin, ...tuin2, ...berging, ...overkapping, ...kas, ...klein, ...meubels2, ...sauna, ...decoratie, ...varianten,
+];
+
+/** Controleert bij het laden of elk ontwerp de velden heeft die de rest van de app verwacht. */
+export function controleerRegister(lijst) {
+  const fouten = [], gezien = new Set();
+  for (const [i, o] of lijst.entries()) {
+    const wie = o?.id ?? `#${i}`;
+    if (!o || typeof o.id !== 'string' || !o.id) { fouten.push(`${wie}: geen id`); continue; }
+    if (gezien.has(o.id)) fouten.push(`${wie}: id komt twee keer voor`);
+    gezien.add(o.id);
+    if (typeof o.naam !== 'string') fouten.push(`${wie}: geen naam`);
+    if (!CATEGORIEEN.includes(o.categorie)) fouten.push(`${wie}: onbekende categorie ${JSON.stringify(o.categorie)}`);
+    if (!Array.isArray(o.parameters)) fouten.push(`${wie}: geen parameters`);
+    if (typeof o.bouw !== 'function') fouten.push(`${wie}: geen bouw(p, b)`);
+    if (typeof o.groepen !== 'function') fouten.push(`${wie}: geen groepen(p)`);
+    for (const q of o.parameters ?? []) if (!q.id || !q.type || q.standaard === undefined) fouten.push(`${wie}: parameter ${q.id ?? '?'} mist id, type of standaard`);
+  }
+  if (fouten.length) throw new Error(`Register van ontwerpen klopt niet:\n${fouten.join('\n')}`);
+}
+controleerRegister(ontwerpen);

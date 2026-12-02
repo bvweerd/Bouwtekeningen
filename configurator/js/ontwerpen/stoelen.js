@@ -76,3 +76,6 @@ export const loungestoel = { // #11
   parameters: lounge, groepen: bankGroepen,
   bouw(p, b) { bouwBank(b, p); b.infoRegel('Stijl', 'Adirondack-achtig: lage zitting, schuine rug, brede armen; zitting horizontaal i.p.v. naar achter aflopend (stabieler en eenvoudiger te bouwen)'); },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [stoel, loungestoel];

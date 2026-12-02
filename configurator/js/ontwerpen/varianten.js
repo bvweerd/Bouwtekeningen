@@ -58,3 +58,6 @@ export const saunaverandatafel = maakTafel({ // #38
   std: { lengte: 800, breedte: 600, hoogte: 720, overstek: 30, poot: '70x70', zarge: '45x70', bladType: 'planken', bladDoorsnede: '28x120', bladRichting: 'lengte' },
   bereik: { lengte: [500, 1400], breedte: [400, 800], hoogte: [650, 760] },
 });
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [kinderpicknicktafel, kraftskivatafel, hangschommel, loungetafel, badkamerkrukje, vuurplaatsbank, saunaverandatafel];

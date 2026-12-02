@@ -343,3 +343,6 @@ export const vogelhuisje = { // #33
     b.stap('Schroef de dakplanken erop en leg er een strook dakleer over (naad afdekken, omvouwen en vastnieten). Schroef de ophanglat op de achterkant.');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [fietsenrek, houtopslag, pergola, vogelhuisje];

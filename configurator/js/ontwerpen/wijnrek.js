@@ -7,6 +7,7 @@ const FLES = { d: 82, lengte: 300, kg: 1.5 };
 
 export default {
   id: 'wijnrek',
+  categorie: 'Keuken & eetkamer',
   naam: 'Wijnrek',
   sv: 'Vinställ',
   buiten: false,

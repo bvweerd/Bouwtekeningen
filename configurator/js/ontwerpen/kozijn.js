@@ -495,3 +495,6 @@ export const raam = {
     b.stap(type === 'vast' ? 'Glas plaatsen op glasblokjes, met kit; glaslatten nagelen. Raam met 4 verzonken schroeven in de karm vastzetten.' : 'Glas plaatsen op glasblokjes, met kit tussen glas en glaslatten; latten nagelen. Ramen hangen, sluiting en ' + (type === 'uitzet' ? 'uitzetter' : 'stormhaak') + ' monteren' + (stolp ? '; stolplat op de rechter vleugel, kantschuiven op de linker.' : '.'));
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [binnendeur, buitendeur, raam];

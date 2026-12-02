@@ -393,3 +393,6 @@ export const midzomerstang = { // #93
     b.stap('Bekleed paal, dwarsbalk en ringen met berkentakken en bloemen (op midzomerafton), hang de ringen op en zet de paal samen rechtop.');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [kapstok, snijplankrek, dienblad, hoofdeinde, skirek, droogrek, gereedschapswand, adventskandelaar, kerststal, midzomerstang];

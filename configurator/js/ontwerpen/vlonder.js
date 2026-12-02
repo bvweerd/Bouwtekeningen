@@ -62,3 +62,6 @@ export const vlonder = maakVlonder({ // terrasvlonder klein
   beschrijving: 'Losse vlonder of tegel van terrasplanken op onderregels, voor op tegels, balkon of gras.', std: { lengte: 1000, breedte: 1000, lat: '28x120', spleet: 6 },
   bereik: { lengte: [400, 2400], breedte: [400, 1800] },
 });
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [douchemat, vlonder];

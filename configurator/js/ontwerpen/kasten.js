@@ -51,3 +51,6 @@ export const dressoir = maakKast({ // #46
   bereik: { breedte: [800, 2400], hoogte: [500, 1000], diepte: [300, 550], kolommen: 5, rijen: 3 },
   lastPerM: 0.3, lastNaam: 'servies (30 kg/m)',
 });
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [boekenkast, vakkenkast, nachtkastje, platenkast, schoenenkast, dressoir];

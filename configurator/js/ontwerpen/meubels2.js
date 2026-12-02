@@ -326,3 +326,6 @@ export const afkortzaagtafel = { // #81
     b.stap('Zet de zaag vast, controleer met een rei dat zaagtafel en vleugels gelijk liggen (onderleggen indien nodig).');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [cBijzettafel, wandklaptafel, palletbank, containerberging, afkortzaagtafel];

@@ -24,6 +24,7 @@ const getal = (id, label, min, max, std, extra = {}) => ({ id, label, groep: 'Af
 
 export const hoekloungebank = {
   id: 'hoekloungebank',
+  categorie: 'Tuin & terras',
   naam: 'Hoek-loungebank buiten',
   sv: 'Loungehörna / hörnsoffa utomhus',
   buiten: true,

@@ -124,3 +124,6 @@ export const keukenwandrek = maakWandrek({ // #67
   beschrijving: 'Open wandrek voor de keuken; haken onder de onderste plank voor kopjes, pannenlappen of snijplanken.',
   std: { breedte: 800, hoogte: 350, planken: 2, diepte: '21x118', rand: false },
 });
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [wandplank, kruidenrek, keukenwandrek];

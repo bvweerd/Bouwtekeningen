@@ -385,3 +385,6 @@ export const kanorek = { // #40
     b.stap('Schroef de stopklossen op de armen en bekleed de armen.');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [zandbak, spalje, insectenhotel, kanorek];

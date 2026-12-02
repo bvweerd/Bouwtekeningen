@@ -11,6 +11,7 @@ const MATERIAAL = {
 
 export default {
   id: 'picknicktafel',
+  categorie: 'Tuin & terras',
   naam: 'Picknicktafel',
   sv: 'Picknickbord',
   buiten: true,

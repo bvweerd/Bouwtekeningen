@@ -50,3 +50,6 @@ export const plantentrap = maakLadder({ // #23
   std: { hoogte: 1200, breedte: 800, hoek: 22, treden: 4, stijl: '45x95', plank: '28x120' },
   bereik: { hoogte: [800, 1800], breedte: [500, 1400], treden: 6 },
 });
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [voorraadstelling, schoenenrekBuiten, haardhoutrek, houtrek, ladderrek, handdoekenladder, plantentrap];

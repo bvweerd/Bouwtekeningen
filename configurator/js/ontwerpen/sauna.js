@@ -91,3 +91,6 @@ export const saunabank = { // #86
     if (p.rug) b.stap('Schroef de ruglatten van achteren op de rugregels en zet het geheel op de wand.');
   },
 };
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [saunabank];

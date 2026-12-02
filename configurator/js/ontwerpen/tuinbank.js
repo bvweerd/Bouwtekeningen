@@ -3,6 +3,7 @@ import { bankParameters, bankGroepen, bouwBank } from './bank.js';
 
 export default {
   id: 'tuinbank',
+  categorie: 'Tuin & terras',
   naam: 'Tuinbank met rugleuning',
   sv: 'Trädgårdsbänk med ryggstöd',
   buiten: true,
