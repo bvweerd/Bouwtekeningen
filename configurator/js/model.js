@@ -94,11 +94,11 @@ export class Bouwer {
   /** @type {import('./typen').Beslag[] | undefined} */ beslagen;
   /** @type {import('./typen').BouwGroep[] | undefined} */ bouwGroepen;
   /** @type {import('./typen').Sterkte[] | undefined} */ sterkte;
-  /** @type {import('./typen').Kantel[] | undefined} gezet door ontwerpen, getoetst in bereken.js */ kantel;
+  /** @type {import('./typen').Kantel[] | undefined} via kantel(), getoetst in bereken.js */ kantelgevallen;
   /** @type {string[] | undefined} */ aanpassingen;
   /** @type {import('./typen').Vec3[][] | undefined} */ kettingen;
   /** @type {[import('./typen').Vec3, import('./typen').Vec3][] | undefined} */ lijmLijnen;
-  /** @type {boolean | undefined} ontwerp heeft de opbouw afgebroken (de controle slaat dan regels over) */ afgebroken;
+  /** @type {boolean | undefined} via afbreken(): de opbouw is gestopt (de controle slaat dan regels over) */ afgebroken;
   /** @type {{naam: string, toelichting: string, start: number, bstart: number}[] | undefined} */ _sam;
   /** @type {number[] | undefined} */ _eenheidVanaf;
   // gezet door bereken.js na de opbouw
@@ -161,6 +161,19 @@ export class Bouwer {
 
   /** Lijmnaad als lijn (verstek, pen in een gat): komt op de tekeningen. */
   lijmLijn(p1, p2) { (this.lijmLijnen ??= []).push([p1, p2]); }
+
+  /**
+   * Kantelgeval: een last P (N) op arm `armLast` om de kantellijn, tegen het eigen gewicht (+ extraKg) op arm
+   * `armGewicht`. bereken.js toetst het na de opbouw (veiligheid ≥ 1,5).
+   * @param {import('./typen').Kantel} geval
+   */
+  kantel(geval) { (this.kantelgevallen ??= []).push(geval); }
+
+  /** Opbouw afgebroken (ongeldige combinatie, met een melding): de controle slaat de samenhangregels over. */
+  afbreken() { this.afgebroken = true; }
+
+  /** Lijmverbindingen tellen (à 5 ml; de lijmnaad zelf komt via `verlijmd`, het schroeflabel of lijmLijn). */
+  lijmen(n = 1) { this.lijm += n; }
 
   /** Instelling automatisch aangepast: melding + zichtbaar boven de 3D-weergave. */
   aangepast(tekst) { this.melding('let op', tekst); (this.aanpassingen ??= []).push(tekst); }

@@ -55,7 +55,7 @@ function bouwLadder(p, b, preset) {
   b.blok({ naam: 'Bovenregel', doorsnede: br, groepen: buiten ? ['tryckimpregnerat', 'trall', 'planhyvlat'] : ['planhyvlat'], min: [-xi, yBR - tbr, zBR], max: [xi, yBR, zBR + wbr] });
   // twee deuvels Ø8 per uiteinde + lijm (geen schroefkoppen in de zijkant van de stijlen)
   for (const s of [1, -1]) for (const dz of [-0.25, 0.25]) b.gat({ pos: [s * (xi - 25), yBR - tbr / 2, zBR + wbr / 2 + dz * wbr], dir: [s, 0, 0], d: 8, L: 25 + Math.min(25, ts - 8), label: 'deuvel Ø8 + lijm (bovenregel–stijl)' });
-  b.lijm += 2;
+  b.lijmen(2);
   b.artikel('houtdeuvel', 4, 'bovenregel in de stijlen');
 
   const z0 = sport ? 300 : 250, zN = H - (sport ? 150 : 250);
@@ -74,7 +74,7 @@ function bouwLadder(p, b, preset) {
       // sport 15 mm in een geboord gat in elke stijl (pen-in-gat) + lijm: niets zichtbaar aan de buitenkant
       sportDeel.lengte += 2 * Math.min(15, ts - 10); sportDeel.opmerking = `${2 * Math.min(15, ts - 10)} mm langer: ${Math.min(15, ts - 10)} mm in elke stijl (gat Ø27)`;
       for (const s of [1, -1]) b.gat({ pos: [s * (xi - 10), yc, z], dir: [s, 0, 0], d: 27, L: 10 + Math.min(15, ts - 10), label: 'gat Ø27 voor de sport (+ lijm)' });
-      b.lijm += 2;
+      b.lijmen(2);
     }
     b.buiging({ naam: 'Sport (natte handdoeken, 5 kg)', L: 2 * xi, t: 27, w: 27, n: 1, P: 50 });
   } else {
@@ -89,7 +89,7 @@ function bouwLadder(p, b, preset) {
         const x0 = s > 0 ? xi - tk : -xi;
         b.blok({ naam: 'Klosje', doorsnede: kl, groepen: buiten ? ['tryckimpregnerat', 'trall', 'planhyvlat'] : ['planhyvlat'], min: [x0, ya0, za], max: [x0 + tk, ya1, z] });
         b.schroef({ pos: [s > 0 ? x0 : x0 + tk, yStijl, za + wk / 2], dir: [s, 0, 0], door: tk, ontvang: ts, type: buiten ? 'konstruktionsskruv5' : 'traskruv', label: 'klosje–stijl (+ lijm)' });
-        b.lijm += 1;
+        b.lijmen(1);
       }
       // legplanken van voorkant stijl tot tegen de muur
       const D = -5 - yV(z);

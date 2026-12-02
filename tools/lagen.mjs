@@ -1,4 +1,5 @@
-// Lagencheck: importeert elke module alleen uit dezelfde of een lagere laag, en zijn er geen cycli?
+// Lagencheck: importeert elke module alleen uit dezelfde of een lagere laag, en zijn er geen cycli? En gebruiken
+// bouwstenen en ontwerpen de Bouwer-API (b.kantel, b.afbreken, b.lijmen) in plaats van velden te zetten?
 // Zie docs/architectuur-herontwerp.md §3 (lagen met één richting).
 //
 //   node tools/lagen.mjs        exitcode 1 bij een import tegen de richting in of een cyclus
@@ -43,6 +44,13 @@ const bestanden = [];
   }
 })(JS);
 
+/** Oude ad-hoc vormen die via de Bouwer-API moeten (fase 2): patroon → vervanging. */
+const VEROUDERD = [
+  [/\.kantel\s*\?\?=|\.kantel\.push\(/, 'b.kantel({...})'],
+  [/\.afgebroken\s*=(?!=)/, 'b.afbreken()'],
+  [/\.lijm\s*(\+=|=(?!=)|\+\+)/, 'b.lijmen(n)'],
+];
+
 const rel = (p) => path.relative(JS, p).split(path.sep).join('/');
 const fouten = [], graaf = new Map();
 for (const f of bestanden) {
@@ -51,6 +59,9 @@ for (const f of bestanden) {
   const bron = fs.readFileSync(f, 'utf8');
   const doelen = [...bron.matchAll(/^\s*(?:import|export)\s[^'"]*?from\s*['"](\.{1,2}\/[^'"]+)['"]/gm), ...bron.matchAll(/^\s*import\s*['"](\.{1,2}\/[^'"]+)['"]/gm)].map((m) => m[1]);
   graaf.set(r, []);
+  if (van[1] === 3 || van[1] === 4) bron.split('\n').forEach((regel, i) => {
+    for (const [re, nieuw] of VEROUDERD) if (re.test(regel)) fouten.push(`${r}:${i + 1}: gebruik ${nieuw} in plaats van een veld te zetten`);
+  });
   for (const d of doelen) {
     const doel = rel(path.resolve(path.dirname(f), d));
     graaf.get(r).push(doel);

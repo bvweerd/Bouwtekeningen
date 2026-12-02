@@ -188,7 +188,7 @@ export const kas = {
         for (const [r0, r1] of regels) {
           A.blok('Deurregel', D, [ua + 70, 0, r0], [ub - 70, 45, r1], { opmerking: 'tussen de deurstijlen' });
           for (const [u, d] of [[ua, 1], [ub, -1]]) b.schroef({ paar: true, pos: A.p(u, 22.5, (r0 + r1) / 2), dir: A.d(d, 0, 0), door: 70, ontvang: deurBlad - 140, inslag: 60, type: 'konstruktionsskruv6', label: 'deurstijl–deurregel (+ lijm)' });
-          b.lijm += 2;
+          b.lijmen(2);
         }
         for (let j = 0; j + 1 < regels.length; j++) {
           schoor(A, { naam: 'Deurschoor', maat: D, u0: ua + 70, v0: regels[j][1], u1: ub - 70, v1: regels[j + 1][0], vlak: 0 });
@@ -311,7 +311,7 @@ export const kas = {
       for (const [naam, s0] of [['Raamregel boven', sT], ['Raamregel onder', sB - 45]]) {
         b.deel({ naam, doorsnede: '45x45', poly: [P(rechts, xa + 45, s0, 0), P(rechts, xb - 45, s0, 0), P(rechts, xb - 45, s0 + 45, 0), P(rechts, xa + 45, s0 + 45, 0)], n: nD(rechts), as: [1, 0, 0], lengte: xb - xa - 90 });
         for (const [xf, d] of [[xa, 1], [xb, -1]]) b.schroef({ pos: P(rechts, xf, s0 + 22.5, 22.5), dir: [d, 0, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'raamstijl–raamregel (+ lijm)' });
-        b.lijm += 2;
+        b.lijmen(2);
       }
       b.bekleding({ naam: 'Kanaalplaat uitzetraam', poly: [P(rechts, xa, sT, 45), P(rechts, xb, sT, 45), P(rechts, xb, sB + 10, 45), P(rechts, xa, sB + 10, 45)], n: nD(rechts), as: [1, 0, 0], t: PLAAT, kleur: '#d9ecf2', doorzicht: 0.35, kg: 0 });
       for (const xh of [xa + 120, xb - 120]) b.beslag({ id: 'fonstergangjarn', pos: P(rechts, xh, sT + 25, 45), n: nD(rechts), as: dS(rechts), draaias: [1, 0, 0], pen: P(rechts, xh, sT - 1.5, 45), maat: [90, 30, 2], label: 'raamscharnier', toelichting: 'kort blad op de vaste kopregel' });

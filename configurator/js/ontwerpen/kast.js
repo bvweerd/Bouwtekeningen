@@ -51,7 +51,7 @@ function bouwKast(p, b, preset) {
   const hr = (Hi - (R - 1) * t) / R;
   const Wi = B - 2 * t;
   const wc = (Wi - (k - 1) * t) / k;
-  if (hr < 120 || wc < 120) { b.melding('fout', `Vakken te klein (${Math.round(wc)} × ${Math.round(hr)} mm): minder rijen/kolommen of een grotere kast.`); b.afgebroken = true; return; }
+  if (hr < 120 || wc < 120) { b.melding('fout', `Vakken te klein (${Math.round(wc)} × ${Math.round(hr)} mm): minder rijen/kolommen of een grotere kast.`); b.afbreken(); return; }
   const plaat = (naam, min, max) => b.plaat({ naam, soort: pl.soort, dikte: t, min, max });
   const nP = Math.max(2, Math.round(Dk / 150));
   const ysP = Array.from({ length: nP }, (_, i) => y0 + (Dk * (i + 0.5)) / nP);
@@ -62,7 +62,7 @@ function bouwKast(p, b, preset) {
     doelen: [{ dir: dirWand, dikte: t, label }, { dir: [0, 0, 1], dikte: t, label: label.replace(/–.*/, '') + '–plaat erboven' }],
   });
   // van onderaf door de plaat in de kopse kant van de wand (onderkant is geen zichtvlak)
-  const vanOnder = (x, zOnder, label) => { for (const y of ysP) b.schroef({ pos: [x, y, zOnder], dir: [0, 0, 1], door: t, ontvang: 60, inslag: 35, type: 'traskruv', label }); b.lijm += 1; };
+  const vanOnder = (x, zOnder, label) => { for (const y of ysP) b.schroef({ pos: [x, y, zOnder], dir: [0, 0, 1], door: t, ontvang: 60, inslag: 35, type: 'traskruv', label }); b.lijmen(1); };
   const zb = hs;                                         // onderkant bodem
 
   plaat('Bodem', [-B / 2, y0, zb], [B / 2, y1, zb + t]);
@@ -164,7 +164,7 @@ function bouwMassief(p, b, preset) {
   const zTop = H - tp;                                  // onderkant bovenblad
   const cw = (B - 2 * ps - (k - 1) * tD) / k;           // breedte vak
   const hr = (zTop - zbot - R * tp) / R;                // vrije hoogte per vak
-  if (cw < 150 || hr < 120) { b.melding('fout', `Vakken te klein (${Math.round(cw)} × ${Math.round(hr)} mm): minder rijen/kolommen of een grotere kast.`); b.afgebroken = true; return; }
+  if (cw < 150 || hr < 120) { b.melding('fout', `Vakken te klein (${Math.round(cw)} × ${Math.round(hr)} mm): minder rijen/kolommen of een grotere kast.`); b.afbreken(); return; }
   const xL = (j) => -X + ps + j * (cw + tD);            // linkerkant vak j
   const zPlank = (i) => zbot + i * (tp + hr);           // onderkant plank i (0 = bodem)
   const yv = -D / 2, ya = D / 2, yA = p.achterwand ? ya - 21 : ya;   // draaglatten stoppen vóór de achterregels
@@ -221,7 +221,7 @@ function bouwMassief(p, b, preset) {
       const d = A.blok('Tussenwand', wand, [x0, q.a0, za], [x0 + tD, q.a1, zb], { rip: q.rip, ripSneden: q.rip ? 1 : 0 });
       d.verlijmd = true;                                // planken van de wand onderling verlijmd
     }
-    b.lijm += 2;
+    b.lijmen(2);
     // onderkant: van onderaf door de dwarsregel en de bodem in de tussenwand (geen balkjes op de bodem)
     const yO = bod.verdeling.map((q) => (q.a0 + q.a1) / 2).filter((y) => y > yv + 30 && y < ya - 30);   // midden op een bodemplank, niet in een spleet
     for (const y of yO.length >= 2 ? yO : [yv + 50, ya - 50]) {
@@ -236,7 +236,7 @@ function bouwMassief(p, b, preset) {
         A.schroef([d > 0 ? x1 : x1 + 45, y, z0 + 22.5], [d, 0, 0], { door: 45, ontvang: tD, inslag: 35, type: 'traskruv', label: 'hoekbalkje–tussenwand (+ lijm)' });
         A.schroef([x1 + 22.5, y + 12, dz > 0 ? z0 + 45 : z0], [0, 0, -dz], { door: 45, ontvang: tp, inslag: Math.max(9, tp - 6), type: 'konstruktionsskruv5', label: dz > 0 ? 'hoekbalkje–bodem' : 'hoekbalkje–bovenblad (van onderaf)' });
       }
-      b.lijm += 1;
+      b.lijmen(1);
     }
     if (p.onderkant === 'poten' && B > 1200) for (const [y0, yr] of [[yv, yv + 10.5], [ya - 45, ya - 10.5]]) {   // tussenpoot onder de onderregel
       A.blok('Tussenpoot', '45x45', [x0, y0, 0], [x0 + 45, y0 + 45, zr0]);
@@ -252,7 +252,7 @@ function bouwMassief(p, b, preset) {
     for (const [x0, sx, aanStaander] of [[a, -1, j === 0], [c - 21, 1, j === k - 1]]) if (aanStaander) {
       A.blok('Draaglat', '21x43', [x0, yv + 5, zTop - 43], [x0 + 21, yA, zTop]);
       for (const y of [yv + pd / 2, ya - pd / 2].filter((y) => y > yv + 13 && y < yA - 8)) A.schroef([sx > 0 ? x0 : x0 + 21, y, zTop - 21.5], [sx, 0, 0], { door: 21, ontvang: ps, inslag: 25, type: 'traskruv', label: 'draaglat–staander (+ lijm)' });
-      b.lijm += 1;
+      b.lijmen(1);
     }
     if (p.achterwand) {                                 // achterregel boven (onder het bovenblad) per vak
       A.blok('Achterregel', '21x69', [a + (j === 0 ? 21 : 45), ya - 21, zTop - rH], [c - (j === k - 1 ? 21 : 45), ya, zTop], { opmerking: 'van onderaf in het bovenblad geschroefd' });
@@ -265,7 +265,7 @@ function bouwMassief(p, b, preset) {
         const sx = x0 === a ? -1 : 1;
         const ys = buren === 'staander' ? [yv + pd / 2, ya - pd / 2].filter((y) => y > yv + 5 + 8 && y < yA - 8) : [yv + 60, (yv + yA) / 2, yA - 40];
         for (const y of ys) A.schroef([sx > 0 ? x0 : x0 + 21, y, z - 21.5], [sx, 0, 0], { door: 21, ontvang: buren === 'staander' ? ps : tD, inslag: 25, type: 'traskruv', label: `draaglat–${buren} (+ lijm)` });
-        b.lijm += 1;
+        b.lijmen(1);
       }
       if (p.achterwand) {                               // achterregel onder de plank, voor de achterwand
         A.blok('Achterregel', '21x43', [a + 21, ya - 21, z - 43], [c - 21, ya, z], { opmerking: 'van onderaf in de legplank geschroefd' });
@@ -297,7 +297,7 @@ function bouwMassief(p, b, preset) {
   const yTv = yv - ov - (p.deuren ? 21 : 0);              // overstek ook vóór de opdekdeuren (21 mm)
   laag(A, { naam: 'Bovenblad', maat: p.legplank, s: [-xT, xT], r: [yTv, yTa], vlak: zTop, verdeling: 'gelijk', verlijmd: p.verlijmd, spleet: gap, label: 'bovenblad–staander/regel', filter: filterRomp, extra: { opmerking: 'randen afronden' } });
   if (p.verlijmd) {
-    b.lijm += Math.ceil(((D / wp) * tp * B * 1e-6 * 200 * (R * k + 1)) / 5);
+    b.lijmen(Math.ceil(((D / wp) * tp * B * 1e-6 * 200 * (R * k + 1)) / 5));
     b.stap('Verlijm bodem, legplanken en bovenblad elk tot een paneel (rip de randen recht), laat 24 uur drogen en schuur vlak.');
   }
 
@@ -324,7 +324,7 @@ function bouwMassief(p, b, preset) {
       if (zk.length) paneel(Ad, { naam: 'Deurplank', maat: '21x95', s: [zd0, zd1], r: [xa, xb], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', spleet: 2, label: 'klamp–deurplank', filter: /Deurklamp/, extra: { opmerking: 'randen licht afschuinen (V-groef)' } });
       else {                                            // geen plek voor een klamp: deur als verlijmd paneel
         for (const d of paneel(Ad, { naam: 'Deurplank', maat: '21x95', s: [zd0, zd1], r: [xa, xb], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', spleet: 0, bevestiging: null })) d.verlijmd = true;
-        b.lijm += 1;
+        b.lijmen(1);
       }
       b.eind();
       // scharnieren op de binnenkant van de deur, 100 mm van boven en onder; greep aan de andere kant

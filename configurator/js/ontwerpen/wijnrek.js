@@ -35,7 +35,7 @@ export default {
     const zak = Math.sqrt((FLES.d / 2) ** 2 - (spleet / 2) ** 2);   // hart fles boven de liggers
     const pitchZ = Math.ceil(lw + lig.t + zak + FLES.d / 2 + 15);
     const z0 = 60;
-    if (D - 2 * pw - 2 * lt < 100) { b.melding('fout', `Diepte ${D} mm te klein voor deze staanders en regels.`); b.afgebroken = true; return; }
+    if (D - 2 * pw - 2 * lt < 100) { b.melding('fout', `Diepte ${D} mm te klein voor deze staanders en regels.`); b.afbreken(); return; }
     const Hp = z0 + (R - 1) * pitchZ + lw + lig.t + zak + FLES.d / 2 + 25;   // ruimte voor de bovenste fles
     const Htot = Math.round(Hp);
 
@@ -59,7 +59,7 @@ export default {
         b.blok({ naam: 'Ligger', doorsnede: lig.maat, min: [x - lig.w / 2, yV, zr + lw], max: [x + lig.w / 2, yA, zr + lw + lig.t], opmerking: 'voorkant afronden' });
         for (const y of [yV + lt / 2, yA - lt / 2]) b.schroef({ pos: [x, y, zr + lw + lig.t], dir: [0, 0, -1], door: lig.t, ontvang: lw, inslag: 20, type: 'traskruv', label: 'ligger–regel (voorboren)' });
       }
-      b.lijm += 4;
+      b.lijmen(4);
     }
     // ---- zijlatten (stijfheid in de diepte); bovenste gelijk met de bovenkant ----
     const zZij = [20, Htot - lw];
@@ -68,7 +68,7 @@ export default {
       const x0 = sx > 0 ? X : -X - lt;
       b.blok({ naam: 'Zijlat', doorsnede: p.lat, min: [x0, -D / 2, z], max: [x0 + lt, D / 2, z + lw] });
       for (const sy of [1, -1]) b.schroef({ pos: [sx * (X + lt), sy * (D / 2 - pw / 2), z + lw / 2], dir: [-sx, 0, 0], door: lt, ontvang: pt, type: 'traskruv', label: 'zijlat–staander (+ lijm)' });
-      b.lijm += 2;
+      b.lijmen(2);
     }
     // ---- bovenblad van planken (dwars, 10 mm overstek rondom) ----
     const Lt = 2 * (X + lt) + 20, Dt = D + 20, nb = Math.ceil((Dt + 3) / (95 + 3)), bw = Math.floor((Dt - (nb - 1) * 3) / nb);

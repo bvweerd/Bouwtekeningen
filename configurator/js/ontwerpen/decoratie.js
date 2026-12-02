@@ -23,7 +23,7 @@ export const fotolijst = { // #57
     stuk('Zijlat', [[-Bo / 2, 0], [-B / 2, w], [-B / 2, Ho - w], [-Bo / 2, Ho]], [0, 0, 1], Ho);
     stuk('Zijlat', [[Bo / 2, 0], [Bo / 2, Ho], [B / 2, Ho - w], [B / 2, w]], [0, 0, 1], Ho);
     for (const [sx, sz] of [[-1, 0], [1, 0], [-1, 1], [1, 1]]) b.lijmLijn([sx * B / 2, 0, sz ? Ho - w : w], [sx * Bo / 2, 0, sz ? Ho : 0]);   // verstekken
-    b.lijm += 4;
+    b.lijmen(4);
     b.melding('info', `Frees aan de achterkant een sponning van 8 × ${Math.min(10, t - 6)} mm (bovenfrees, sponningfrees). Glas/spiegel en achterplaat (bv. multiplex 4 mm) op maat ${B + 16} × ${H + 16} mm laten snijden.`);
     b.maat('voor', [-Bo / 2, 0, Ho], [Bo / 2, 0, Ho], 'h', 'boven', 0);
     b.maat('voor', [-B / 2, 0, 0], [B / 2, 0, 0], 'h', 'onder', 0);
@@ -60,7 +60,7 @@ export const kerstboom = { // #91
     for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [12, -s * 22.5, 22.5], dir: [0, s, 0], door: 45, ontvang: 100, inslag: 40, type: 'konstruktionsskruv5', label: 'voet lang–voet half' });
     for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) b.hoekijzer({ c: [d[0] * 22.5, d[1] * 22.5, 45], nA: [0, 0, 1], nB: d, toelichting: 'paal op de kruisvoet' });
     const z0 = 250, z1 = H - 80;
-    if ((z1 - z0) / Math.max(1, n - 1) < 50) { b.melding('fout', `Te veel latten voor deze hoogte (min. 50 mm tussen de latten): max. ${Math.floor((z1 - z0) / 50) + 1}.`); b.afgebroken = true; return; }
+    if ((z1 - z0) / Math.max(1, n - 1) < 50) { b.melding('fout', `Te veel latten voor deze hoogte (min. 50 mm tussen de latten): max. ${Math.floor((z1 - z0) / 50) + 1}.`); b.afbreken(); return; }
     const vlakken = [[0, -1], [1, 0], [0, 1], [-1, 0]];     // lat tegen voorkant, rechts, achter, links van de paal
     for (let i = 0; i < n; i++) {
       const z = z0 + (i * (z1 - z0)) / Math.max(1, n - 1);

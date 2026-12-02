@@ -64,8 +64,8 @@ export const berghok = { // #26-variant: berging tegen de garage
     const hDb = [145, 170, 195, 220].find((h) => sig(h) <= 11.5) ?? 220;
     const lat = `45x${hDb}`;
     const zDb = zF - hDb;                               // onderkant deurbalk
-    if (zDb - zV < 1400) { b.melding('fout', `Deuropening te laag (${Math.round(zDb - zV)} mm): verhoog de voorkant.`); b.afgebroken = true; return; }
-    if (D < 400) { b.melding('fout', 'Te ondiep.'); b.afgebroken = true; return; }
+    if (zDb - zV < 1400) { b.melding('fout', `Deuropening te laag (${Math.round(zDb - zV)} mm): verhoog de voorkant.`); b.afbreken(); return; }
+    if (D < 400) { b.melding('fout', 'Te ondiep.'); b.afbreken(); return; }
     // x-posities van spanten, vloerbalken en achterstijlen: max. 600 h.o.h.
     const nV = Math.max(1, Math.ceil((B - 45) / 600));
     const xs = Array.from({ length: nV + 1 }, (_, i) => -X + (i * (B - 45)) / nV);   // linkerkant van elke regel
@@ -161,7 +161,7 @@ export const berghok = { // #26-variant: berging tegen de garage
       for (const [naam, za] of [['Raamkarm onder', kz0], ['Raamkarm boven', kz1 - 45]]) {
         b.blok({ naam, doorsnede: '45x70', groepen: ['snickeri'], min: [xk0, y0 + 45, za], max: [xk1, y1 - 45, za + 45], opmerking: naam.endsWith('onder') ? 'bovenkant 5° afschot naar buiten' : '' });
         for (const [y, d] of [[y0, 1], [y1, -1]]) b.schroef({ pos: [xk0 + 35, y, za + 22.5], dir: [0, d, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'karmstijl–dorpel (+ lijm)' });
-        b.lijm += 2;
+        b.lijmen(2);
         b.gat({ pos: [(xk0 + xk1) / 2 - s * 12, (y0 + y1) / 2, naam.endsWith('onder') ? za + 45 : za], dir: [0, 0, naam.endsWith('onder') ? -1 : 1], d: 5, L: 45 + 50, label: 'karmskruv 5 × 100 (in zijregel / raamregel)' });
       }
       b.artikel('karmskruv', 2, 'raam in de zijwand');
@@ -272,7 +272,7 @@ export const berghok = { // #26-variant: berging tegen de garage
         for (const z of [zV + 200, (zV + zDb) / 2, zDb - 120]) b.schroef({ paar: true, pos: [(l0 + l1) / 2 + (l0 < a2.xs ? 10 : -10), yv + 22, z], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deuraanslag–aanslagstijl (van binnen)' });
       }
     }
-    b.lijm += aanslagen.length;
+    b.lijmen(aanslagen.length);
     const latEind = aanslagen.flatMap((a2) => a2.lat);
     for (const [xa, xb, scharnierLinks, paar, k] of bladen) {
       b.begin(`Deur (scharnier ${scharnierLinks ? 'links' : 'rechts'}, ${Math.round(xb - xa)} breed)`, `kaderdeur: planken met stijlen, regels en schoren aan de ${kBinnen ? 'binnenkant' : 'buitenkant'}`);

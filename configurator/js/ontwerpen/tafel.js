@@ -80,10 +80,10 @@ function bouwTafel(p, b, preset) {
   const [px, py] = tp === wp ? [tp, tp] : [wp, tp];
   if (xo * 2 < 2 * px + 100 || yo * 2 < 2 * py + 100) {
     b.melding('fout', 'Te klein voor deze poten en overstek: verklein de overstek of kies dunnere poten.');
-    b.afgebroken = true; return;
+    b.afbreken(); return;
   }
   const hp = H - tt;
-  if (hp - wz < 100) { b.melding('fout', 'Te laag voor deze zarge.'); b.afgebroken = true; return; }
+  if (hp - wz < 100) { b.melding('fout', 'Te laag voor deze zarge.'); b.afbreken(); return; }
 
   const zW = preset.wielen ? 75 : 0;                   // zwenkwielen Ø50: ± 75 mm bouwhoogte
   for (const sx of [1, -1]) for (const sy of [1, -1]) {
@@ -217,7 +217,7 @@ function bouwTafel(p, b, preset) {
   b.buiging({ naam: `${blad.type === 'planken' ? (preset.zitten ? 'Zitplank' : 'Bladplank') : preset.zitten ? 'Zitting' : 'Blad'} (${last.naam})`, L: spanBlad, t: tt, w: blad.wSterkte ?? 300, n: blad.type === 'planken' ? 2 : 1, P: last.P });
   b.buiging({ naam: `Zarge lang (${last.naam})`, L: lx, t: wz, w: tz, n: 2, P: last.P });
   // zwaartepunt van iemand die op het uiteinde zit ligt ± 150 mm binnen de rand
-  if (preset.zitten) (b.kantel ??= []).push({ naam: 'op het uiteinde zitten', P: 1000, armLast: Math.max(0, L / 2 - 150 - xo), armGewicht: xo, advies: 'Kleinere overstek aan de korte kanten.' });
+  if (preset.zitten) b.kantel({ naam: 'op het uiteinde zitten', P: 1000, armLast: Math.max(0, L / 2 - 150 - xo), armGewicht: xo, advies: 'Kleinere overstek aan de korte kanten.' });
 
   preset.na?.(p, b, { xo, yo, px, py, hp, H, tt, L, B, buiten });
 

@@ -57,7 +57,7 @@ export const zandbak = { // #32
       for (let i = 0; i <= nx; i++) b.schroef({ vanAchter: true, pos: [-X + 120 + (i * (2 * X - 240)) / nx, s * (Y - t / 2), Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
       for (let i = 0; i <= ny; i++) b.schroef({ vanAchter: true, pos: [s * (X - t / 2), -Y + 120 + (i * (2 * Y - 240)) / ny, Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
     }
-    b.lijm += 4;
+    b.lijmen(4);
     // deksel: twee helften, planken over de breedte op twee klampen
     if (p.deksel) {
       const lp = '34x145', tl = 34, g = 5, zD = Hw + t;
@@ -217,7 +217,7 @@ export const spalje = { // #36
         for (let i = 0; i <= n; i++) b.gat({ pos: [x0 + (i * (x1 - x0)) / n, yl, z0 + (i * (z1 - z0)) / n], dir: [0, 1, 0], d: 2, L: 28 + 28, label: 'RVS-nagel + buitenlijm (afdeklijst op het latwerk)' });
         b.lijmLijn([x0, yl + 28, z0], [x1, yl + 28, z1]);
       }
-      b.lijm += 1;
+      b.lijmen(1);
       for (const z of [zOnder + 22.5, zBoven + 22.5]) { const n = Math.max(2, Math.round((xb - xa) / 400)); for (let i = 0; i <= n; i++) { const q = zoekPlek(xa + 80 + (i * (xb - xa - 160)) / n, z, 'x'); if (q) b.schroef({ pos: [q[0], yl, q[1]], dir: [0, 1, 0], door: 84, ontvang: 70, inslag: 25, type: 'trallskruv', label: 'afdeklijst–regel (RVS, verzonken)' }); } }
     }
     for (const s2 of [1, -1]) b.beslag({ id: 'fotplatta', pos: [s2 * (X - pw / 2), 0, 0], n: [0, 0, -1], as: [1, 0, 0], maat: [120, 120, 6], kleur: '#555', label: 'voetplaat', toelichting: 'palen verankeren (of paalpunt/stolpsko, of 60 cm in de grond met grind)' });
@@ -254,7 +254,7 @@ export const insectenhotel = { // #34
     const Hb = zTop(ya);
     const zBodem = 0;
     const R = p.rijen, hr = (Hb - t - (R - 1) * t - 20) / R; // vrije hoogte per rij (onder de schuine kant 20 mm extra)
-    if (hr < 90) { b.melding('fout', 'Te veel rijen voor deze hoogte (min. 90 mm per vak).'); b.afgebroken = true; return; }
+    if (hr < 90) { b.melding('fout', 'Te veel rijen voor deze hoogte (min. 90 mm per vak).'); b.afbreken(); return; }
     // zijwanden (trapezium)
     for (const s of [1, -1]) {
       const x0 = s > 0 ? W / 2 - t : -W / 2;
@@ -335,7 +335,7 @@ export const kanorek = { // #40
     const d = 95 / (2 * ca), yT = d, yF = yT + H * ta;
     const yc = (z) => yF + (yT - yF) * (z / H);
     const zArm = Array.from({ length: p.niveaus }, (_, i) => H - 300 - i * 450);
-    if (zArm[zArm.length - 1] < 350) { b.melding('fout', 'Te veel niveaus voor deze hoogte (450 mm tussen de armen).'); b.afgebroken = true; return; }
+    if (zArm[zArm.length - 1] < 350) { b.melding('fout', 'Te veel niveaus voor deze hoogte (450 mm tussen de armen).'); b.afbreken(); return; }
     for (const s of [1, -1]) {
       const x0 = s > 0 ? Lr / 2 - 45 : -Lr / 2;            // poten
       const xa = s > 0 ? Lr / 2 : -Lr / 2 - 45;            // armen aan de buitenkant
@@ -369,7 +369,7 @@ export const kanorek = { // #40
     }
     b.buiging({ naam: 'Draagarm (boot 30 kg per kant)', L: p.uitsteek + d, t: 95, w: 45, n: 1, P: 1.5 * 150, soort: 'uitkraging' });
     const armLast = yc(zArm[0]) + d + p.uitsteek / 2 - (yF + d);   // boot buiten de voet?
-    if (armLast > 0) (b.kantel ??= []).push({ naam: 'boot aan één kant op het bovenste niveau', P: 300, armLast, armGewicht: yF + d, extraKg: 0, advies: 'Grotere spreiding, kortere armen of het rek verankeren.' });
+    if (armLast > 0) b.kantel({ naam: 'boot aan één kant op het bovenste niveau', P: 300, armLast, armGewicht: yF + d, extraKg: 0, advies: 'Grotere spreiding, kortere armen of het rek verankeren.' });
     b.melding('info', 'Bekleed de armen met oude vloerbedekking, pijpisolatie of schuim zodat de boot niet beschadigt. Leg kajaks met de romp naar boven of op hun zij.');
     b.maat('voor', [-Xn, 0, H + 145], [Xn, 0, H + 145], 'h', 'boven', 0);
     b.maat('voor', [-Lr / 2, 0, 0], [Lr / 2, 0, 0], 'h', 'onder', 0);

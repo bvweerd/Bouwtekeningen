@@ -31,7 +31,7 @@ function stoelRug(p, b, { xo, yo, py, px, hp, H, buiten }) {
       const y0 = Math.max(voorvlak(z), yo - py) + 10, y1 = Math.min(voorvlak(z) + wh, yo) - 10;
       b.schroef({ pos: [s * (xo - px), (y0 + y1) / 2, z], dir: [s, 0, 0], door: px, ontvang: ts, inslag: 35, type: 'konstruktionsskruv5', label: 'achterpoot–rugstijl (van binnenuit + lijm)' });
     }
-    b.lijm += 1;
+    b.lijmen(1);
     b.eind();
   }
   const d = [0, sb, cb], nV = [0, -cb, sb];
@@ -47,7 +47,7 @@ function stoelRug(p, b, { xo, yo, py, px, hp, H, buiten }) {
     }
   }
   b.buiging({ naam: 'Rugplank (achterover leunen)', L: 2 * (xo + ts / 2), t: tr, w: wr, n: 2, P: 400 });
-  (b.kantel ??= []).push({ naam: 'achterover leunen (20 kg horizontaal tegen de rug, met persoon van 80 kg)', P: 200, armLast: rugTop, armGewicht: Math.max(1, yo), extraKg: 80, advies: 'Kleinere rughoek of lagere rug.' });
+  b.kantel({ naam: 'achterover leunen (20 kg horizontaal tegen de rug, met persoon van 80 kg)', P: 200, armLast: rugTop, armGewicht: Math.max(1, yo), extraKg: 80, advies: 'Kleinere rughoek of lagere rug.' });
   b.maat('zij', [0, yo + 200, 0], [0, yo + 200, rugTop], 'v', 'rechts', 0);
   b.tekst('zij', [0, voorvlak(H) + 60, H + 90], `${p.rughoek}°`);
   b.infoRegel('Rug', `${nr} planken ${rp.replace('x', ' × ')}, ${p.rughoek}° t.o.v. de zitting, bovenkant ${Math.round(rugTop)} mm`);

@@ -41,7 +41,7 @@ export const kapstok = { // #55
       // voorste hoedenplank: van onderaf schuin door de console (dik genoeg: ≥ 25 mm hout)
       const diep = (y) => k * (1 - (-t - y) / kh);
       for (const y of [-t - kh * (1 - 28 / k), -D + 118 - 25]) b.schroef({ pos: [x, y, zt - diep(y)], dir: [0, 0, 1], door: diep(y), ontvang: t, inslag: 15, type: 'traskruv', label: 'console–voorste hoedenplank (van onderaf)' });
-      b.lijm += 2;
+      b.lijmen(2);
     }
     for (const x of [-L / 2 + 60, 0, L / 2 - 60]) b.schroef({ vanAchter: true, pos: [x, -t / 2, zt + t], dir: [0, 0, -1], door: t, ontvang: hp, inslag: 30, type: 'traskruv', label: 'hoedenplank–hangplank' });
     for (let i = 0; i < p.haken; i++) {           // haken zichtbaar in 3D (niet in de stuklijst), niet op een console
@@ -82,7 +82,7 @@ export const snijplankrek = { // #66
       const hoog = i === 0 || i === n;
       b.blok({ naam: hoog ? 'Eindschot' : 'Schot', doorsnede: '15x95', min: [x0, -47.5, 21], max: [x0 + ts, 47.5, 21 + (hoog ? 160 : 120)], opmerking: 'bovenhoeken afronden' });
       b.schroef({ paar: true, pos: [x0 + ts / 2, 0, 0], dir: [0, 0, 1], door: 21, ontvang: 95, inslag: 20, type: 'traskruv', label: 'voetplank–schot (van onderaf, + lijm)' });
-      b.lijm += 1;
+      b.lijmen(1);
     }
     b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
     b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, 181], 'v', 'links', 0);
@@ -116,7 +116,7 @@ export const dienblad = { // #69
       b.blok({ naam: 'Bodemlat', doorsnede: '15x69', verlijmd: true, min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y1, 15], rip: rip(y1 - y0, 69), ripSneden: 1 });
       for (const s of [1, -1]) b.gat({ pos: [s * (L / 2 - 4), (y0 + y1) / 2, 7.5], dir: [-s, 0, 0], d: 6, L: tk - 4 + 18, label: 'blinde deuvel Ø6 + lijm (kopstuk–bodem)' });
     }
-    b.lijm += 6;
+    b.lijmen(6);
     b.maat('voor', [-L / 2, 0, 95], [L / 2, 0, 95], 'h', 'boven', 0);
     b.maat('zij', [0, -W / 2, 95], [0, W / 2, 95], 'h', 'boven', 0);
     b.infoRegel('Buitenmaat', `${L} × ${W} × 95 mm`);
@@ -222,7 +222,7 @@ export const droogrek = { // #85
       const d = 27, dy = Math.cos(a), dz = Math.sin(a);
       const y0 = -21, P = (l, h) => [x - d / 2, y0 - l * dy, z + l * dz + h];
       b.deel({ naam: len > 200 ? 'Pen laarzen (rondhout Ø27)' : 'Pen wanten (rondhout Ø27)', doorsnede: '27x27', groepen: ['rundstav'], poly: [P(0, -d / 2), P(len, -d / 2 - 0), P(len, d / 2), P(0, d / 2)].map((q, i) => (i < 2 ? q : q)), n: [1, 0, 0], as: norm([0, -dy, dz]), lengte: len, hoekA: 20, opmerking: '15 mm diep in een gat Ø27 onder 20° gelijmd; uiteinde afronden' });
-      b.lijm += 1;
+      b.lijmen(1);
       b.lijmLijn([x - d / 2, y0, z], [x + d / 2, y0, z]);   // pen in het gat gelijmd
     };
     const nMax = Math.max(1, Math.floor((L - 240) / 60) + 1);
@@ -349,7 +349,7 @@ export const kerststal = { // #90
         }
       }
     }
-    b.lijm += 10;
+    b.lijmen(10);
     b.melding('info', 'Lijm en schroefjes 4×30 (voorboren 2,5 mm); het stalletje is decoratief. Strooi wat stro of mos op de bodem.');
     b.maat('voor', [-X - 20, 0, 0], [X + 20, 0, 0], 'h', 'onder', 0);
     b.maat('voor', [-X - 20, 0, 0], [-X - 20, 0, hn], 'v', 'links', 0);

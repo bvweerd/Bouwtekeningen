@@ -22,7 +22,7 @@ function karm(b, { B, Hk, D, z0 = 0, onderdorpel = null, stopY, post = false, fo
   b.blok({ naam: 'Bovendorpel', doorsnede: maat, min: [-xi, -D / 2, z0 + Hk - 45], max: [xi, D / 2, z0 + Hk] });
   // stijl–dorpel: van buitenaf door de stijl (zit na montage tegen de muur)
   for (const s of [1, -1]) for (const dy of [-D / 4, D / 4]) b.schroef({ pos: [s * B / 2, dy, z0 + Hk - 22.5], dir: [-s, 0, 0], door: 45, ontvang: 400, inslag: 70, type: 'konstruktionsskruv6', label: 'karm–bovendorpel (buitenkant, tegen de muur) + lijm' });
-  b.lijm += 2;
+  b.lijmen(2);
   let zBin = z0;
   if (onderdorpel) {
     const { h, afschot } = onderdorpel, ya = -D / 2 + 45;     // voorste deel loopt af naar buiten
@@ -30,7 +30,7 @@ function karm(b, { B, Hk, D, z0 = 0, onderdorpel = null, stopY, post = false, fo
     b.deel({ naam: onderdorpel.naam, doorsnede: maat, poly: [P(-D / 2, 0), P(D / 2, 0), P(D / 2, h), P(ya, h), P(-D / 2, h - afschot)], n: [1, 0, 0], as: [0, 1, 0], verschuif: Array(5).fill([2 * xi - 45, 0, 0]), lengte: 2 * xi, opmerking: `uit ${maat.replace('x', ' × ')} geschaafd tot ${h} mm hoog; bovenkant voor ${Math.round(afschot)} mm afschot naar buiten; waterhol (groef 6 × 6) aan de onderkant, 15 mm achter de voorkant` });
     // dorpel als langsdeel: lengte is de breedte – doorsnede en lengte via deel; schroeven door de stijlen
     for (const s of [1, -1]) for (const dy of [-D / 4, D / 4]) b.schroef({ pos: [s * B / 2, dy, z0 + h / 2], dir: [-s, 0, 0], door: 45, ontvang: 400, inslag: 70, type: 'konstruktionsskruv6', label: 'karm–onderdorpel (buitenkant, tegen de muur) + lijm' });
-    b.lijm += 2;
+    b.lijmen(2);
     zBin = z0 + h;
   }
   const zTop = z0 + Hk - 45;
@@ -38,7 +38,7 @@ function karm(b, { B, Hk, D, z0 = 0, onderdorpel = null, stopY, post = false, fo
   if (post) {
     b.blok({ naam: 'Karmpost', doorsnede: maat, min: [-22.5, -D / 2, zBin], max: [22.5, D / 2, zTop] });
     for (const z of [zBin - 5, zTop + 5]) for (const dy of [-D / 4, D / 4]) b.gat({ pos: [0, dy, z < zTop ? z - 40 : z + 40], dir: [0, 0, z < zTop ? 1 : -1], d: 10, L: 80, label: 'deuvel Ø10 + lijm (karmpost)' });
-    b.lijm += 2;
+    b.lijmen(2);
   }
   // stoplat 15 × 27 rondom (achter het blad / raam), met afwerknagels + lijm
   const stops = [];
@@ -57,7 +57,7 @@ function karm(b, { B, Hk, D, z0 = 0, onderdorpel = null, stopY, post = false, fo
     lat([xa, stopY, zTop - 15], [xc, stopY + 27, zTop], { pos: [(xa + xc) / 2, stopY + 13.5, zTop - 15], dir: [0, 0, 1], d: 1.6, L: 40, label: 'afwerknagel + lijm (stoplat)' });
     if (onderdorpel) lat([xa, stopY, zBin], [xc, stopY + 27, zBin + 15], { pos: [(xa + xc) / 2, stopY + 13.5, zBin + 15], dir: [0, 0, -1], d: 1.6, L: 40, label: 'afwerknagel + lijm (stoplat)' });
   }
-  b.lijm += stops.length;
+  b.lijmen(stops.length);
   // karmskruv achter de stoplat, telkens direct naast een kilpaar (een kil van binnen, een van buiten), zodat
   // de karm niet scheef getrokken wordt; posities per kant (schroefZ: {'-1': [z…], '1': [z…]}) of standaard
   const hoog = Hk > 1200 ? [0.12, 0.5, 0.88] : [0.2, 0.8];
@@ -141,7 +141,7 @@ function deurblad(b, { x0, x1, z0, z1, y0, glas, buiten }) {
     b.blok({ naam, doorsnede: m, groepen: ['snickeri'], min: [xs0, y0, za], max: [xs1, y0 + 45, zc] });
     // 2 blinde deuvels Ø10 per uiteinde (50 in de regel, 40 in de stijl)
     for (const [xe, dir] of [[xs0 + 50, -1], [xs1 - 50, 1]]) for (const f of [0.3, 0.7]) b.gat({ pos: [xe, y0 + 22.5, za + f * (zc - za)], dir: [dir, 0, 0], d: 10, L: 90, label: 'deuvel Ø10 × 90 + lijm' });
-    b.lijm += 2;
+    b.lijmen(2);
   }
   b.artikel('houtdeuvel', 12, 'deurblad');
   // vullingen: verlijmde planken 15 × 95 (staand) in het midden, latten 15 × 27 aan beide kanten
@@ -159,7 +159,7 @@ function deurblad(b, { x0, x1, z0, z1, y0, glas, buiten }) {
       L('Vullinglat', [xs0 + 27, yl, za], [xs1 - 27, yl + 15, za + 27], { pos: [(xs0 + xs1) / 2, yl + 7.5, za + 27], dir: [0, 0, -1], d: 1.6, L: 45, label: 'afwerknagel + lijm (lat aan regel)' });
       L('Vullinglat', [xs0 + 27, yl, zc - 27], [xs1 - 27, yl + 15, zc], { pos: [(xs0 + xs1) / 2, yl + 7.5, zc - 27], dir: [0, 0, 1], d: 1.6, L: 45, label: 'afwerknagel + lijm (lat aan regel)' });
     }
-    b.lijm += 4;
+    b.lijmen(4);
   }
   b.eind();
   return { zMid };
@@ -227,7 +227,7 @@ function deurVlak(b, { x0, x1, z0, z1, y0, slotKant, vulling = 'ribben' }) {
   }
   for (const yb of [y0, y0 + 37]) { const d = b.plaat({ naam: 'Deurbeplating', soort: 'hardfiber', dikte: 3, min: [x0, yb, z0], max: [x1, yb + 3, z1] }); if (d) d.verlijmd = true; }
   b.lijmLijn([x0, y0 + 3, z0], [x0, y0 + 3, z1]); b.lijmLijn([x1, y0 + 37, z0], [x1, y0 + 37, z1]);
-  b.lijm += 6;
+  b.lijmen(6);
   b.artikel('houtdeuvel', 8, 'raamwerk vlakke deur');
   b.eind();
   return { zMid };
@@ -246,7 +246,7 @@ function deurGeisoleerd(b, { x0, x1, z0, z1, y0, glas }) {
   for (const [za, zc, naam] of regels) {
     L(naam, xs0, xs1, za, zc);
     for (const [xe, dir] of [[xs0 + 40, -1], [xs1 - 40, 1]]) for (const f of [0.3, 0.7]) b.gat({ pos: [xe, yf + 22.5, za + f * (zc - za)], dir: [dir, 0, 0], d: 10, L: 85, label: 'deuvel Ø10 + lijm' });
-    b.lijm += 2;
+    b.lijmen(2);
   }
   // opening voor glas (bovenvak) of isolatie
   const met = glas && glas !== 'geen', ox0 = xs0, ox1 = xs1, oz0 = zMid[1], oz1 = z1 - 95;
@@ -273,7 +273,7 @@ function deurGeisoleerd(b, { x0, x1, z0, z1, y0, glas }) {
   const ply = (a, c, za, zc) => { const d = b.plaat({ naam: 'Binnenbeplating', soort: 'plywood', dikte: 12, min: [a, yb, za], max: [c, yb + 12, zc] }); if (d) d.verlijmd = true; b.lijmLijn([a, yb, za], [c, yb, za]); };
   if (!met) ply(x0, x1, z0, z1);
   else { ply(x0, x1, z0, oz0); ply(x0, x1, oz1, z1); ply(x0, ox0, oz0, oz1); ply(ox1, x1, oz0, oz1); }
-  b.lijm += 2;
+  b.lijmen(2);
   if (met) b.artikel(GLAS[glas].artikel, Math.ceil(((ox1 - ox0) * (oz1 - oz0)) / 1e5) / 10, 'glas in het bovenvak van de deur');
   if (met) glazing(b, { gx0: ox0, gx1: ox1, gz0: oz0, gz1: oz1, y0, diep: 79, glas });
   b.artikel('houtdeuvel', 12, 'raamwerk buitendeur');
@@ -443,12 +443,12 @@ export const raam = {
       const naamR = type === 'vast' ? 'Vast raam' : type === 'uitzet' ? 'Uitzetraam' : stolp ? `Stolpvleugel ${k === 0 ? 'links (vast)' : 'rechts (loopt)'}` : 'Openslaand raam';
       b.begin(naamR, `stijlen en regels ${G.ram.replace('x', ' × ')} met deuvels + lijm, ${G.naam} tussen glaslatten 12 × 44`);
       const x0 = xa + (stolp && k === 1 ? 0 : 3), x1 = xc - (stolp && k === 0 ? 0 : 3), za = zBin + 3, zc = zTop - 3, y0 = -D / 2;
-      if (x1 - x0 < 300 || zc - za < 300) { b.melding('fout', 'Raamvak te klein.'); b.afgebroken = true; b.eind(); return; }
+      if (x1 - x0 < 300 || zc - za < 300) { b.melding('fout', 'Raamvak te klein.'); b.afbreken(); b.eind(); return; }
       for (const [a, c] of [[x0, x0 + 70], [x1 - 70, x1]]) b.blok({ naam: 'Raamstijl', doorsnede: G.ram, groepen: ['snickeri'], min: [a, y0, za], max: [c, y0 + diep, zc] });
       for (const [naam, zr0] of [['Raamregel onder', za], ['Raamregel boven', zc - 70]]) {
         b.blok({ naam, doorsnede: G.ram, groepen: ['snickeri'], min: [x0 + 70, y0, zr0], max: [x1 - 70, y0 + diep, zr0 + 70] });
         for (const [xe, dir] of [[x0 + 70 + 40, -1], [x1 - 70 - 40, 1]]) b.gat({ pos: [xe, y0 + diep / 2, zr0 + 35], dir: [dir, 0, 0], d: 10, L: 80, label: 'deuvel Ø10 × 80 + lijm' });
-        b.lijm += 2;
+        b.lijmen(2);
       }
       glasM2 += glazing(b, { gx0: x0 + 70, gx1: x1 - 70, gz0: za + 70, gz1: zc - 70, y0, diep, glas: p.glas ?? 'dubbel' });
       const xm = (x0 + x1) / 2, grp = `raam ${k + 1}`;

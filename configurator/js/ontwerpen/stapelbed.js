@@ -166,7 +166,7 @@ export default {
       b.deel({ naam: 'Korbeel', doorsnede: '45x70', poly: [[X(0), y0, zb - k], [X(0), y0, zb - k + w], [X(k - w), y0, zb], [X(k), y0, zb]], n: [0, 1, 0], as: [-e * Math.SQRT1_2, 0, Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
       b.schroef({ pos: [X(45), s * (ym + 47.5), zb - k + 45 + 10], dir: [e, 0, 0], door: 45, ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
       b.schroef({ pos: [X(k - 45 - 10), s * (ym + 47.5), zb - 45], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–zijbalk' });
-      b.lijm += 1; nK++;
+      b.lijmen(1); nK++;
     }
     if (!stapel) for (const e of [1, -1]) for (const s of [1, -1]) {
       const x0 = e > 0 ? xm + 25 : -xm - 70;
@@ -174,7 +174,7 @@ export default {
       b.deel({ naam: 'Korbeel kopeinde', doorsnede: '45x70', poly: [[x0, Y(0), zb - k], [x0, Y(0), zb - k + w], [x0, Y(k - w), zb], [x0, Y(k), zb]], n: [1, 0, 0], as: [0, -s * Math.SQRT1_2, Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
       b.schroef({ pos: [x0 + 22.5, Y(45), zb - k + 55], dir: [0, s, 0], door: 45, ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
       b.schroef({ pos: [x0 + 22.5, Y(k - 55), zb - 45], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–kopbalk' });
-      b.lijm += 1; nK++;
+      b.lijmen(1); nK++;
     }
     b.infoRegel('Schoren', `${nK} korbelen onder het bovenbed${stapel ? ' (in de breedte maken de kopschotten van beide bedden het frame stijf)' : ' (in lengte én breedte)'}; bed met 2 hoekijzers aan de muur`);
 

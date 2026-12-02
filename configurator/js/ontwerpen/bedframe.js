@@ -31,7 +31,7 @@ export default {
     const zLat = p.hoogte;                                 // bovenkant latten
     const zBalkTop = zLat + 40, zBalkBot = zBalkTop - wb;   // balk steekt 40 mm boven de latten uit (matras blijft liggen)
     const zRegelTop = zLat - tl, zRegelBot = zRegelTop - 45;
-    if (zBalkBot < 60) { b.melding('fout', 'Bed te laag voor balken van 145 mm.'); b.afgebroken = true; return; }
+    if (zBalkBot < 60) { b.melding('fout', 'Bed te laag voor balken van 145 mm.'); b.afbreken(); return; }
     const hHoofd = p.hoofdeinde ? p.hoofdHoogte : zBalkTop;
     // poten in de hoeken, binnen de balken
     for (const sx of [1, -1]) for (const sy of [1, -1]) {

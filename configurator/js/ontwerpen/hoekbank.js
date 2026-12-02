@@ -83,7 +83,7 @@ export const hoekloungebank = {
     const eindZ = (L) => (arm ? L - wA : L - tc);          // einde zitframe / zitting
     const uStart = kubus ? D : D - tc;
     if (eindZ(La) - uStart < 350 || eindZ(Lb) - uStart < 350) fout.push(`Te kort voor deze diepte${arm ? ' en armleuningen' : ''}: minstens ${Math.ceil(uStart + 350 + (arm ? wA : tc))} mm per kant.`);
-    if (fout.length) { for (const f of fout) b.melding('fout', f); b.afgebroken = true; return; }
+    if (fout.length) { for (const f of fout) b.melding('fout', f); b.afbreken(); return; }
 
     // ---- hulpfuncties ----
     const P = (sw, u, v, z) => (sw ? [-v, -u, z] : [-u, -v, z]);
@@ -271,7 +271,7 @@ export const hoekloungebank = {
           const h = 150;
           b.deel({ naam: 'Vulklos', doorsnede: '45x45', poly: [[u, tc + 45, hTop], [u, tc + 45, hTop - h], [u, tc + 45 + h * tA, hTop - h]].map((q) => P(sw, ...q)), n: P(sw, 1, 0, 0), as: [0, 0, 1], lengte: h, opmerking: `wig ${p.rughoek ?? 12}°, lijmen` });
           schroef(sw, [u + 22.5, tc + 45 + 30, hTop], norm([0, -0.45, -0.89]), { door: 67, ontvang: 45, inslag: 33, type: 'konstruktionsskruv5', label: 'rugstijl–vulklos–hoeklat (schuin, + lijm, onder de afdekplank)' });
-          b.lijm += 1;
+          b.lijmen(1);
         }
       }
       // rugplanken in het schuine vlak; onderkant net boven de zitting

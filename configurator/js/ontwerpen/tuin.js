@@ -101,7 +101,7 @@ export const houtopslag = { // #27
     const y0 = -D / 2, y1 = D / 2;
     const zBV = Hv - 95 / ct - 22;                          // bovenkant voorste bovenbalk (onder spoor + dakbeschot)
     const zBA = zBV - (D - 45) * tt;                         // bovenkant achterste bovenbalk
-    if (zBA - 145 < 600) { b.melding('fout', 'Te laag voor deze diepte en dakhelling.'); b.afgebroken = true; return; }
+    if (zBA - 145 < 600) { b.melding('fout', 'Te laag voor deze diepte en dakhelling.'); b.afbreken(); return; }
     const nVeld = Math.max(1, Math.ceil((L - 2 * pw) / 1600));
     const xs = Array.from({ length: nVeld + 1 }, (_, i) => -L / 2 + (i * (L - pw)) / nVeld); // linkerkant palen
     // palen

@@ -185,7 +185,7 @@ export function hoekklos(A, { van, tot, doelen, naam = 'Hoekklos', maat = '45x45
       A.schroef(pos, dir, { door, ontvang: dikte, inslag, type: door + inslag <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: `${label} (hoekklos + lijm)` });
     }
   }
-  A.b.lijm += 1;
+  A.b.lijmen(1);
   return k;
 }
 

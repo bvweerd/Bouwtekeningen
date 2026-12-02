@@ -41,7 +41,7 @@ export default {
     const zr = H - 60;
     b.blok({ naam: 'Roede (rondhout ø27)', doorsnede: '27x27', groepen: ['rundstav'], min: [-(B / 2 - st), -13.5, zr - 13.5], max: [B / 2 - st, 13.5, zr + 13.5] });
     for (const s of [1, -1]) b.schroef({ paar: true, pos: [s * B / 2, 0, zr], dir: [-s, 0, 0], door: st, ontvang: 60, inslag: 30, type: 'traskruv', label: 'staander–roede (+ lijm)' });
-    b.lijm += 2;
+    b.lijmen(2);
     // langsregel tussen de staanders (stijfheid) + onderplank op de voetbalken
     const zl = wv + 150;
     b.blok({ naam: 'Langsregel', doorsnede: '45x45', min: [-(B / 2 - st), -22.5, zl], max: [B / 2 - st, 22.5, zl + 45] });

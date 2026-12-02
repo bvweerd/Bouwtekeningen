@@ -68,6 +68,8 @@ const GROEPEN = {
   tekeningen: ['tekeningen'],
   handleiding: ['handleiding'],
 };
+/** Velden die alleen van naam veranderden (fase 2): onder de oude naam gehasht, zodat de snapshot gelijk blijft. */
+const OUDE_NAAM = { kantelgevallen: 'kantel' };
 const groepVan = (k) => Object.keys(GROEPEN).find((g) => GROEPEN[g].includes(k)) ?? 'overig';
 
 /**
@@ -93,7 +95,7 @@ function secties(x, tekenen) {
   for (const k of Object.keys(r.model).sort()) {
     if (k === 'cat' || k.startsWith('_')) continue;
     const v = normaliseer(r.model[k]);
-    if (v !== undefined) s[`model.${k}`] = v;
+    if (v !== undefined) s[`model.${OUDE_NAAM[k] ?? k}`] = v;
   }
   for (const k of ['params', 'stuklijst', 'zaagplan', 'bevestiging', 'afwerking', 'kosten', 'grenzen', 'gewicht', 'controle', 'verkoop']) {
     if (r[k] !== undefined) s[k] = normaliseer(r[k]);

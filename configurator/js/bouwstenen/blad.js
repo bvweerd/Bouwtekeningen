@@ -118,7 +118,7 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
   if (verlijmd && breedtes.length > 1) {
     const naden = breedtes.length - 1;
     // lijm ± 200 g/m² lijmvlak, in eenheden van 5 ml
-    b.lijm += Math.ceil((naden * t * L * 1e-6 * 200) / 5);
+    b.lijmen(Math.ceil((naden * t * L * 1e-6 * 200) / 5));
     const klemmen = Math.max(2, Math.ceil(L / 300) + 1);
     b.infoRegel('Verlijmen', `${naden} naden · ${klemmen} lijmklemmen ≥ ${r0(S + 100)} mm`);
     b.extraTijd.push({ label: `Blad verlijmen (${naden} naden) + vlak schuren`, min: 15 + naden * 6 + (S * L * 1e-6) * 25 });

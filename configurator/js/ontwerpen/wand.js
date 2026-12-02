@@ -22,7 +22,7 @@ export const wandplank = { // #47
     const armL = D - 10;
     const reach = armL - wc - 10;                          // horizontale reikwijdte schoor
     const bs = Math.min(40, Math.floor((reach - 8) * Math.SQRT1_2));   // breedte schoor (gerept)
-    if (bs < 20) { b.melding('fout', 'Plank te smal voor een console met schoor.'); b.afgebroken = true; return; }
+    if (bs < 20) { b.melding('fout', 'Plank te smal voor een console met schoor.'); b.afbreken(); return; }
     const hMuur = wc + reach + 20;                         // muurdeel loopt 20 mm onder de schoor door
     for (const xc of xs) {
       const x0 = xc - tc / 2;
@@ -39,7 +39,7 @@ export const wandplank = { // #47
       const u = 0.7 * h45, ins = Math.max(10, Math.min(30, Math.floor(u - 4))), ty = wc + ins <= 60 ? 'traskruv' : 'konstruktionsskruv5';
       b.schroef({ pos: [xc, -wc - reach + u, zs], dir: [0, 0, -1], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'arm–schoor (+ lijm)' });
       b.schroef({ pos: [xc, 0, s0 + u], dir: [0, -1, 0], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'muurdeel–schoor (+ lijm)' });
-      b.lijm += 3;
+      b.lijmen(3);
       b.schroef({ vanAchter: true, pos: [xc, -armL / 2 - wc / 2, zs + tp], dir: [0, 0, -1], door: tp, ontvang: wc, type: 'traskruv', label: 'plank–arm' });
     }
     b.blok({ naam: 'Plank', doorsnede: p.plank, min: [-L / 2, -D, zs], max: [L / 2, 0, zs + tp] });
@@ -77,22 +77,22 @@ function maakWandrek(preset) {
         b.blok({ naam: 'Zijkant', doorsnede: p.diepte, min: [x0, -D, z0], max: [x0 + t, 0, z0 + H] });
       }
       const zs = Array.from({ length: n }, (_, i) => (n === 1 ? 0 : (i * (H - t)) / (n - 1)));
-      if (n > 1 && (H - t) / (n - 1) < 90) { b.melding('fout', 'Te veel planken voor deze hoogte.'); b.afgebroken = true; return; }
+      if (n > 1 && (H - t) / (n - 1) < 90) { b.melding('fout', 'Te veel planken voor deze hoogte.'); b.afbreken(); return; }
       for (const z of zs) {
         b.blok({ naam: 'Legplank', doorsnede: p.diepte, min: [-B / 2 + t, -D, z], max: [B / 2 - t, 0, z + t] });
         for (const sx of [1, -1]) for (const f of [0.3, 0.7]) b.gat({ pos: [sx * (B / 2 - 4), -D * f, z + t / 2], dir: [-sx, 0, 0], d: 6, L: t - 4 + 25, label: 'blinde deuvel Ø6 + lijm (zijkant–legplank)' });
-        b.lijm += 2;
+        b.lijmen(2);
         if (p.rand && z < H - t - 40) {
           b.blok({ naam: 'Randje', doorsnede: '15x27', min: [-B / 2 + t, -D, z + t], max: [B / 2 - t, -D + 15, z + t + 27] });
           for (const sx of [1, -1]) b.gat({ pos: [sx * (B / 2 - 4), -D + 7.5, z + t + 13.5], dir: [-sx, 0, 0], d: 6, L: t - 4 + 20, label: 'blinde deuvel Ø6 + lijm (zijkant–randje)' });
-          b.lijm += 2;
+          b.lijmen(2);
         }
       }
       // ophanglat achter, onder de bovenste plank
       const zl = H - t - 43;
       b.blok({ naam: 'Ophanglat', doorsnede: '21x43', min: [-B / 2 + t, -21, zl], max: [B / 2 - t, 0, zl + 43] });
       for (const sx of [1, -1]) for (const dz of [-10, 10]) b.gat({ pos: [sx * (B / 2 - 4), -10.5, zl + 21.5 + dz], dir: [-sx, 0, 0], d: 6, L: t - 4 + 25, label: 'blinde deuvel Ø6 + lijm (zijkant–ophanglat)' });
-      b.lijm += 2;
+      b.lijmen(2);
       b.buiging({ naam: 'Legplank (potjes/flessen 5 kg)', L: B - 2 * t, t, w: D, n: 1, P: 50 });
       if (preset.haken) {
         const nh = Math.max(3, Math.round(B / 120));

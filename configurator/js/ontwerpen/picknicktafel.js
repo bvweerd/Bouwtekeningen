@@ -66,8 +66,8 @@ export default {
     if (p.overstek > 0.22 * L + 60) b.melding('let op', 'Grote overstek: tafel kan kantelen als iemand op het uiteinde leunt.');
     if (yo - (yF + d) > 160) b.melding('let op', `Zitting steekt ${Math.round(yo - (yF + d))} mm buiten de voet uit – kantelgevaar. Vergroot de pootHoek.`);
     if (yi > B / 2 + 140) b.melding('let op', 'Zitting ligt ver van het blad; vergroot de pootHoek niet verder of verlaag de zithoogte.');
-    if (geoFout) { b.afgebroken = true; return; }
-    if (2 * (xf - 1.5 * tf) > 1600 && yT - d < tf / 2 + 5) { b.melding('fout', `Blad te smal (${Math.round(B)} mm) voor het middelste A-frame: de poten raken de langsbalk. Kies meer of bredere bladplanken.`); b.afgebroken = true; return; }   // geometrie klopt niet: niet verder opbouwen
+    if (geoFout) { b.afbreken(); return; }
+    if (2 * (xf - 1.5 * tf) > 1600 && yT - d < tf / 2 + 5) { b.melding('fout', `Blad te smal (${Math.round(B)} mm) voor het middelste A-frame: de poten raken de langsbalk. Kies meer of bredere bladplanken.`); b.afbreken(); return; }   // geometrie klopt niet: niet verder opbouwen
 
     const frames = [1, -1];
     const xs = xf - 1.5 * tf;                      // hart bankdrager / bladregel
@@ -139,7 +139,7 @@ export default {
     for (let i = 0; i < 30; i++) { h = wf / Math.cos(beta); beta = Math.atan((Hc - wf - supTop + h) / U); }
     h = wf / Math.cos(beta);
     const zb = supMid;
-    if (beta * 180 / Math.PI > 60) { b.melding('fout', `Schoor te steil (${Math.round(beta * 180 / Math.PI)}°): de tafel is te hoog t.o.v. de zitting of te kort. Lagere tafel, hogere zitting of kleinere overstek.`); b.afgebroken = true; return; }
+    if (beta * 180 / Math.PI > 60) { b.melding('fout', `Schoor te steil (${Math.round(beta * 180 / Math.PI)}°): de tafel is te hoog t.o.v. de zitting of te kort. Lagere tafel, hogere zitting of kleinere overstek.`); b.afbreken(); return; }
     // (u, z): u = afstand van de bankdrager naar binnen; onderrand z = supTop - h + u·tanβ, bovenrand + h
     const tb2 = Math.tan(beta), A0 = supTop - h, E = 3 * wf;
     let band = [[-E, A0 - E * tb2], [U + E, A0 + (U + E) * tb2], [U + E, A0 + h + (U + E) * tb2], [-E, A0 + h - E * tb2]];
@@ -173,8 +173,8 @@ export default {
     b.buiging({ naam: 'Zitplanken (iemand op het uiteinde)', L: uitk, t: tb, w: wb, n: 2, P: Pp, soort: 'uitkraging' });
     b.buiging({ naam: verlijmd ? 'Blad (leunen/zitten op blad)' : 'Bladplank (leunen/zitten op blad)', L: Lv, t: tb, w: blad.wSterkte, n: 1, P: Pp });
     b.buiging({ naam: verlijmd ? 'Blad uiteinde (leunen)' : 'Bladplank uiteinde (leunen)', L: uitk, t: tb, w: blad.wSterkte, n: 1, P: 0.6 * Pp, soort: 'uitkraging' });
-    (b.kantel ??= []).push({ naam: 'zitten op het uiteinde van de bank', P: Pp, armLast: L / 2 - xf, armGewicht: xf });
-    (b.kantel ??= []).push({ naam: 'zitten op de buitenrand van de bank (dwars)', P: Pp, armLast: Math.max(0, yo - (yF + d)), armGewicht: yF + d });
+    b.kantel({ naam: 'zitten op het uiteinde van de bank', P: Pp, armLast: L / 2 - xf, armGewicht: xf });
+    b.kantel({ naam: 'zitten op de buitenrand van de bank (dwars)', P: Pp, armLast: Math.max(0, yo - (yF + d)), armGewicht: yF + d });
 
     // ---- maatvoering ----
     b.maat('voor', [-L / 2, 0, H], [L / 2, 0, H], 'h', 'boven', 0);

@@ -66,7 +66,7 @@ function bouwKist(p, b, preset) {
   const groepPaal = buiten ? ['tryckimpregnerat', 'konstruktionsvirke'] : ['konstruktionsvirke'];
   const L = p.lengte, B = p.breedte, hb = p.hoogte;
   const xi = L / 2 - t, yi = B / 2 - t;
-  if (xi - pp < 80 || yi - pp < 80) { b.melding('fout', 'Kist te klein.'); b.afgebroken = true; return; }
+  if (xi - pp < 80 || yi - pp < 80) { b.melding('fout', 'Kist te klein.'); b.afbreken(); return; }
   const filter = /Hoekpaal|Bodemregel/;
 
   // ---- hoekpalen + bodemregels (eerst: de wanden worden erop geschroefd) ----

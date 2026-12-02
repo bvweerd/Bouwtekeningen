@@ -44,7 +44,7 @@ export default {
       if (blad.richting === 'breedte' && ov > max) { ovX = max; b.melding('info', `Overstek aan de korte kanten begrensd op ${max} mm (buitenste plank moet op de regel rusten).`); }
     }
     const X = L / 2 - ovX, Y = B / 2 - ovY;                // buitenkant regels
-    if (X - wl - tr < 150 || Y - tr - tl < 40) { b.melding('fout', 'Werkbank te klein voor deze poten en regels.'); b.afgebroken = true; return; }
+    if (X - wl - tr < 150 || Y - tr - tl < 40) { b.melding('fout', 'Werkbank te klein voor deze poten en regels.'); b.afbreken(); return; }
 
     // ---- poten ----
     for (const sx of [1, -1]) for (const sy of [1, -1]) {

@@ -33,7 +33,7 @@ export default {
     const { t: tz, w: wz } = parseMaat(p.plank);
     const Hs = p.zithoogte, t30 = Math.tan(rad(30)), c30 = Math.cos(rad(30));
     const zRt = Hs - tz, zRb = zRt - 145;
-    if (zRb < 150) { b.melding('fout', 'Zithoogte te laag.'); b.afgebroken = true; return; }
+    if (zRb < 150) { b.melding('fout', 'Zithoogte te laag.'); b.afbreken(); return; }
     const V = (r, phi, z) => [r * Math.cos(phi), r * Math.sin(phi), z];
     const add = (a, c, f = 1) => a.map((v, i) => v + f * c[i]);
 
@@ -123,7 +123,7 @@ export default {
               b.gat({ pos: add(eind, inPlank, 25), dir: inPlank.map((x) => -x), d: 10, L: 50, label: 'deuvel Ø10 × 50 + lijm (rugplank–rugstijl)' });
             }
           }
-          b.lijm += 2;
+          b.lijmen(2);
         }
       }
       b.artikel('houtdeuvel', 6 * nR * 4, 'rugplanken in de rugstijlen');

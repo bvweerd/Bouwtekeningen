@@ -40,11 +40,11 @@ function bouwStelling(p, b, preset) {
   const B = p.breedte, D = p.diepte, H = p.hoogte, n = p.legborden;
   const gap = 8;
   const schroef = buiten ? (tp <= 28 ? 'trallskruv' : 'konstruktionsskruv5') : 'konstruktionsskruv5';
-  if (D < 2 * sw + 40) { b.melding('fout', 'Diepte te klein voor deze staanders.'); b.afgebroken = true; return; }
+  if (D < 2 * sw + 40) { b.melding('fout', 'Diepte te klein voor deze staanders.'); b.afbreken(); return; }
   const zTop = H - tp;                                   // bovenste legbord op de top
   if (p.onderste > zTop - (n > 1 ? 150 : 0)) b.melding('info', 'Onderste legbord begrensd: het ligt hoger dan de stelling toelaat.');
   const onderste = Math.min(p.onderste, n > 1 ? zTop - 150 * (n - 1) : zTop);
-  if (onderste < 50) { b.melding('fout', 'Te veel legborden voor deze hoogte.'); b.afgebroken = true; return; }
+  if (onderste < 50) { b.melding('fout', 'Te veel legborden voor deze hoogte.'); b.afbreken(); return; }
   const zs = n === 1 ? [onderste] : Array.from({ length: n }, (_, i) => onderste + (i * (zTop - onderste)) / (n - 1));
   // frames: x-posities (buitenkant staander links)
   const nVelden = Math.max(1, Math.ceil((B - 2 * st) / (preset.maxVeld ?? 1000)));
@@ -71,7 +71,7 @@ function bouwStelling(p, b, preset) {
         const kant = fi === 0 ? -1 : 1;                  // schroef vanaf de binnenkant door de regel
         for (const sy of [1, -1]) b.schroef({ pos: [fi === 0 ? xr + tr : xr, sy * (D / 2 - sw / 2), za + wr / 2], dir: [kant, 0, 0], door: tr, ontvang: st, type: 'konstruktionsskruv5', label: 'dwarsregel–staander (+ lijm)' });
       }
-      b.lijm += 2;
+      b.lijmen(2);
     }
     // tussenregels in de zijkanten (bv. haardhout valt er niet uit)
     if (preset.zijRegels && !midden) {

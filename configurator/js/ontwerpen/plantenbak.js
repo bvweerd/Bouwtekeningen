@@ -47,7 +47,7 @@ export default {
     if (p.verhoogd && p.werkhoogte < hb + 250) b.melding('info', `Hoogte verhoogd naar ${H} mm (bak ${hb} mm + minimaal 250 mm poot).`);
     const z0 = H - hb;                                // onderkant bak
     const xi = L / 2 - t, yi = B / 2 - t;             // binnenkant planken
-    if (xi - pp < 60 || yi - pp < 60) { b.melding('fout', 'Bak te klein voor deze palen.'); b.afgebroken = true; return; }
+    if (xi - pp < 60 || yi - pp < 60) { b.melding('fout', 'Bak te klein voor deze palen.'); b.afbreken(); return; }
     const schroefType = t <= 28 ? 'trallskruv' : 'konstruktionsskruv5';
 
     // ---- palen: hoeken + tussenpalen ----
@@ -110,7 +110,7 @@ export default {
         const xk = sx > 0 ? xi - 45 : -xi;
         klos([xk, yk, H - 70], [xk + 45, yk + 45, H], [0, -naar, 0]);
       }
-      b.lijm += 4;
+      b.lijmen(4);
     }
 
     // ---- bodem (verhoogd) ----

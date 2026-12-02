@@ -44,7 +44,7 @@ function bouw(p, b) {
       b.deel({ naam: 'Korbeel voet', doorsnede: '45x70', poly: [[xc - 22.5, Y(0), zV + k], [xc - 22.5, Y(0), zV + k - w], [xc - 22.5, Y(k - w), zV], [xc - 22.5, Y(k), zV]], n: [1, 0, 0], as: [0, e * Math.SQRT1_2, -Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
       b.schroef({ pos: [xc, Y(45), zV + k - 55], dir: [0, -e, 0], door: 45, ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
       b.schroef({ pos: [xc, Y(k - 55), zV + 45], dir: [0, 0, -1], door: 45, ontvang: 145, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–voetbalk' });
-      b.lijm += 1;
+      b.lijmen(1);
     }
     b.eind();
   }
@@ -58,7 +58,7 @@ function bouw(p, b) {
     b.deel({ naam: 'Korbeel boven', doorsnede: '45x70', poly: [[Xk(0), -22.5, zR - k], [Xk(0), -22.5, zR - k + w], [Xk(k - w), -22.5, zR], [Xk(k), -22.5, zR]], n: [0, 1, 0], as: [-s * Math.SQRT1_2, 0, Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
     b.schroef({ pos: [Xk(45), 0, zR - k + 55], dir: [s, 0, 0], door: 45, ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
     b.schroef({ pos: [Xk(k - 55), 0, zR - 45], dir: [0, 0, 1], door: 45, ontvang: 95, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–bovenregel' });
-    b.lijm += 1;
+    b.lijmen(1);
   }
   b.blok({ naam: 'Afdekplank', doorsnede: '28x120', groepen: ['trall'], min: [-X - 30, -60, H], max: [X + 30, 60, H + 28], afschuin: { richting: [0, 0, 1], maat: 6 } });
   const nA = Math.max(3, Math.round((2 * X) / 400));
@@ -74,7 +74,7 @@ function bouw(p, b) {
         const xp = e > 0 ? xc + g / 2 : xc - g / 2 - 45;
         b.blok({ naam: 'Pen', doorsnede: '45x45', min: [xp, kant > 0 ? 22.5 : -22.5 - 120, H - 45], max: [xp + 45, kant > 0 ? 22.5 + 120 : -22.5, H], afschuin: { richting: [0, kant, 0], maat: 8 }, opmerking: 'voorkant afgeschuind' });
         b.schroef({ paar: true, pos: [xp + 22.5, -kant * 22.5, H - 22.5], dir: [0, kant, 0], door: 45, ontvang: 120, inslag: 60, type: 'konstruktionsskruv5', label: 'bovenregel–pen (van de andere kant, + lijm)' });
-        b.lijm += 1;
+        b.lijmen(1);
       }
     }
   }
@@ -93,7 +93,7 @@ function bouw(p, b) {
   // ---- sterkte & stabiliteit ----
   b.buiging({ naam: 'Bovenregel (ski\'s leunen ertegen)', L: 2 * X - 140, t: 95, w: 45, n: 1, P: kanten.length * n * 2 * 40 });
   b.buiging({ naam: 'Pen (paar ski\'s)', L: 120, t: 45, w: 45, n: 1, P: 80, soort: 'uitkraging' });
-  (b.kantel ??= []).push({ naam: 'ski\'s aan één kant + 6 kg duw tegen de bovenregel', P: 60, armLast: H, armGewicht: D / 2, advies: 'Langere voetbalken of het rek verankeren.' });
+  b.kantel({ naam: 'ski\'s aan één kant + 6 kg duw tegen de bovenregel', P: 60, armLast: H, armGewicht: D / 2, advies: 'Langere voetbalken of het rek verankeren.' });
 
   b.maat('voor', [-X, 0, H + 28], [X, 0, H + 28], 'h', 'boven', 0);
   b.maat('voor', [-X, 0, 0], [-X, 0, H], 'v', 'links', 0);

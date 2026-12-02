@@ -33,7 +33,7 @@ export default {
     const L = p.lengte, Yo = p.breedte / 2, Yi = Yo - 45, zL = p.hoogte, Lr = p.rugLengte;
     const lat = p.materiaal === 'tryck' ? '28x120' : '34x70', { t: tl, w: wl } = parseMaat(lat);   // 22×95 is te slap over ± 550 mm
     const zR = zL - tl - 70;                            // onderkant rugregels (plat): bovenkant hoofdpoten en kopbalk
-    if (zR - 95 < 80) { b.melding('fout', 'Ligvlak te laag voor dit frame.'); b.afgebroken = true; return; }
+    if (zR - 95 < 80) { b.melding('fout', 'Ligvlak te laag voor dit frame.'); b.afbreken(); return; }
     const xK = -L / 2;                                  // hoofdeinde
     const xh = xK + 70 + 5 + Lr - 40;                   // scharnier rug (rug begint 5 mm na de hoofdpoten)
     const zh = zL - tl - 35;                            // hart rugregel als de rug plat ligt
@@ -109,7 +109,7 @@ export default {
         b.deel({ naam: 'Nokklos', doorsnede: p.materiaal === 'tryck' ? '28x45' : '21x43', groepen: p.materiaal === 'tryck' ? ['tryckimpregnerat'] : ['planhyvlat'], poly: [W(a + 23.5, -35, y0), W(a + 23.5, -35, y0 + 43), W(a + 23.5, -75, y0 + 43), W(a + 23.5, -75, y0)], n: u, as: nn, lengte: 40, opmerking: `stand ${st}°` });
         b.schroef({ pos: W(a + 34, -75, s * (yR - 22.5)), dir: nn, door: 40, ontvang: 70, inslag: 30, type: 'konstruktionsskruv5', label: 'nokklos–rugregel (+ lijm)' });
       }
-      b.lijm += 2;
+      b.lijmen(2);
     }
     b.eind();
     // scharnier: vulklos tegen de zijbalk, slotbout door zijbalk + vulklos + rugregel
@@ -117,7 +117,7 @@ export default {
       const y0 = s > 0 ? yR : -Yi;
       b.blok({ naam: 'Vulklos scharnier', doorsnede: '45x70', min: [xh - 50, y0, zh - 35], max: [xh + 50, y0 + 45, zh + 35] });
       for (const dx of [-30, 30]) b.schroef({ pos: [xh + dx, s * yR, zh], dir: [0, s, 0], door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'vulklos–zijbalk (+ lijm)' });
-      b.lijm += 1;
+      b.lijmen(1);
       b.bout({ pos: [xh, s * Yo, zh], dir: [0, -s, 0], klem: 135, d: 10, label: 'scharnier rug (slotbout, sluitring tussen vulklos en rugregel)' });
     }
 
@@ -146,7 +146,7 @@ export default {
       const Pd = (a2, y) => D(C[0] + a2 * du[0] - 22.5 * dn[0], y, C[1] + a2 * du[2] - 22.5 * dn[2]);
       b.deel({ naam: 'Dwarsregel steun', doorsnede: '45x45', poly: [Pd(-22.5, -yR), Pd(22.5, -yR), Pd(22.5, yR), Pd(-22.5, yR)], n: dn, as: [0, 1, 0], lengte: 2 * yR });
     }
-    b.lijm += 2;
+    b.lijmen(2);
     b.eind();
 
     // ---- sterkte ----

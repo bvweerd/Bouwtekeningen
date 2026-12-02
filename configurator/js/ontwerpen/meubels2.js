@@ -41,7 +41,7 @@ export const cBijzettafel = { // #42
       b.schroef({ pos: [L / 2 - t / 2, y, 0], dir: [0, 0, 1], door: t, ontvang: H - 2 * t, inslag: 35, type: 'traskruv', label: 'voet–staander (van onderaf) + 2 deuvels' });
     }
     const n = ys.length;
-    b.lijm += Math.ceil((3 * (n - 1) * t * L * 1e-6 * 200) / 5) + 4;
+    b.lijmen(Math.ceil((3 * (n - 1) * t * L * 1e-6 * 200) / 5) + 4);
     b.extraTijd.push({ label: '3 panelen verlijmen + vlak schuren', min: 3 * (15 + (n - 1) * 6) });
     b.buiging({ naam: 'Blad (uitkragend, laptop 5 kg)', L: L - t, t, w: W, n: 1, P: 50, soort: 'uitkraging' });
     b.melding('info', 'Verbind de hoeken met lijm + deuvels Ø8 (of een paar verzonken schroeven met houten stopjes). Het tafeltje is stabiel zolang de voet onder de bank staat.');
@@ -191,7 +191,7 @@ export const containerberging = { // #26
     const zA1 = zB(yv) - 5;
     AS.forEach(([a0, a1], i) => {
       for (const [y0, naam] of [[yv - 22, 'Aanslagstijl'], [yv - 44, 'Aanslagstijl voor']]) b.blok({ naam, doorsnede: lat, min: [a0, y0, 60], max: [a1, y0 + 22, zA1], opmerking: 'op de voorpaal: kort blad van de T-scharnieren' });
-      b.lijmLijn([a0, yv - 22, 60], [a0, yv - 22, zA1]); b.lijm += 1;
+      b.lijmLijn([a0, yv - 22, 60], [a0, yv - 22, zA1]); b.lijmen(1);
       for (const z of [150, (60 + zA1) / 2, zA1 - 120]) b.schroef({ pos: [xf[i] + 22.5, yv - 44, z], dir: [0, 1, 0], door: 44, ontvang: 70, inslag: 40, type: 'trallskruv', label: 'aanslagstijl–voorpaal' });
       if (i > 0) {
         const l1 = a0 + 25;
@@ -274,7 +274,7 @@ export const afkortzaagtafel = { // #81
   bouw(p, b) {
     const L = p.lengte, D = p.diepte, H = p.hoogte, Wz = p.zaagBreedte, X = L / 2, xm = Wz / 2;
     const tb = 45, zp = H - p.zaagHoogte;                  // bovenkant platform
-    if ((X - xm) < 400) { b.melding('fout', 'Vleugels te kort: maak de tafel langer of het zaagvak smaller.'); b.afgebroken = true; return; }
+    if ((X - xm) < 400) { b.melding('fout', 'Vleugels te kort: maak de tafel langer of het zaagvak smaller.'); b.afbreken(); return; }
     const poot = '45x70', reg = '45x95', pl = '45x145';
     const yv = -D / 2, ya = D / 2;
     const potenX = [-X, -xm - 45, xm, X - 45];             // linkerkant van elke poot

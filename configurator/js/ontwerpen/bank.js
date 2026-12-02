@@ -48,7 +48,7 @@ export function bouwBank(b, p) {
   const X = L / 2;                                   // buitenkant poten
   const xPoot = X - tf, xRegel = X - 2 * tf;         // x-lagen: poot | zitregel
   const zRegelTop = Hs - tz, zRegelBot = zRegelTop - wf;
-  if (zRegelBot < 150) { b.melding('fout', 'Zithoogte te laag voor deze planken en regels.'); b.afgebroken = true; return; }
+  if (zRegelBot < 150) { b.melding('fout', 'Zithoogte te laag voor deze planken en regels.'); b.afbreken(); return; }
 
   // ---- zitting (planken over de volle lengte) ----
   const nz = Math.max(2, Math.round((p.zitdiepte + sp) / (wz + sp)));
@@ -200,7 +200,7 @@ export function bouwBank(b, p) {
   if (!p.armleuning) b.buiging({ naam: 'Zitplank uiteinde (persoon op rand)', L: X - xRegel - tf / 2, t: tz, w: wz, n: 2, P: 1000, soort: 'uitkraging' });
   b.buiging({ naam: 'Rugplank (achterover leunen)', L: 2 * (xStijl + tf / 2), t: tz, w: wz, n: 2, P: 400 });
   const yVoet = yEind;                               // achterkant achterpoot op de vloer
-  (b.kantel ??= []).push({ naam: 'achterover leunen (20 kg horizontaal tegen de rug, met persoon van 80 kg)', P: 200, armLast: rugTop, armGewicht: Math.max(1, yVoet), extraKg: 80, advies: 'Kleinere rughoek, lagere rug of diepere zitting (achterpoten verder naar achter).' });
+  b.kantel({ naam: 'achterover leunen (20 kg horizontaal tegen de rug, met persoon van 80 kg)', P: 200, armLast: rugTop, armGewicht: Math.max(1, yVoet), extraKg: 80, advies: 'Kleinere rughoek, lagere rug of diepere zitting (achterpoten verder naar achter).' });
 
   // ---- maten ----
   const yMin = Math.min(yV, yPootV, p.armleuning ? yPootV - 40 : yV), yMax = Math.max(voorvlak(rugTop) + wf * cb, yEind + (p.armleuning ? 30 : 0));

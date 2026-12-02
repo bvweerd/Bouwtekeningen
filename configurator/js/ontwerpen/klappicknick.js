@@ -68,7 +68,7 @@ export default {
         for (const [naam, y, h] of [['Aanslag tafelstand', yV, hV], ['Aanslag bankstand', yA, hA]]) {
           blok(naam, '45x95', [xo, y - 22.5, h - 160], [xo + 45, y + 22.5, h], { rip: 45, ripSneden: 1, opmerking: 'bovenkant afschuinen evenwijdig aan de arm' });
           for (const dz of [-120, -40]) b.schroef({ pos: W(sx > 0 ? X + 45 : -X - 45, y, h + dz), dir: dirW([-sx, 0, 0]), door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'aanslagklos–poot (+ lijm)' });
-          b.lijm += 1;
+          b.lijmen(1);
         }
         b.eind();
       }

@@ -46,7 +46,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
     return t + volume(d) * 1e-9 * dichtheid(d.groep);
   }, 0);
   if (b.delen.length) b.infoRegel('Gewicht', `ca. ${Math.round(res.gewicht)} kg`);
-  for (const k of b.kantel ?? []) {
+  for (const k of b.kantelgevallen ?? []) {
     const G = (res.gewicht + (k.extraKg ?? 0)) * 9.81;
     const veiligheid = (G * k.armGewicht) / (k.P * k.armLast);
     if (veiligheid < 1) b.melding('fout', `Kantelgevaar bij ${k.naam}: het meubel (${Math.round(res.gewicht)} kg) kantelt. ${k.advies ?? 'Kleinere overstek of poten verder naar buiten.'}`);
