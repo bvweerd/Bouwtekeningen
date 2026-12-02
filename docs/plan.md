@@ -40,23 +40,20 @@ zaaglijst, de bevestigingsmiddelen en de kosten direct opnieuw berekend.
    - Schroeven en bouten van RVS (A2/A4) of thermisch verzinkt.
 5. **Binnen:** hyvlat furu/gran, limfogskiva (verlijmd paneel) of plywood.
 6. **Verbindingen passend bij het gereedschap.** Beschikbaar: accuboor,
-   afkort-/verstekzaag, cirkel-/tafelzaag, pocket-hole mal en bovenfrees.
-   Gebruik schroeven, slotbouten (*slottbult* M8/M10), pocket holes
-   (*snedskruv*) en deuvels. Rippen (in de lengte zagen), sponningen en sleuven
-   mogen. Pen-gat alleen bij gevorderde ontwerpen.
-7. **Ergonomische standaardmaten** staan in `docs/ergonomie.md`: zithoogte
-   430–450 mm, tafelhoogte 720–750 mm, loungezit 350–400 mm, enzovoort.
+   afkort-/verstekzaag, cirkel-/tafelzaag en bovenfrees. Gebruik schroeven (van
+   binnenuit of van onderaf, met hoekbalkjes), slotbouten (*slottbult* M8/M10),
+   hoekijzers en deuvels; geen pocket holes. Rippen (in de lengte zagen),
+   sponningen en sleuven mogen. Pen-gat alleen bij gevorderde ontwerpen.
+   Vuistregels: [verbindingen.md](verbindingen.md); ontwerpregels: CLAUDE.md.
+7. **Ergonomische standaardmaten** staan in [ergonomie.md](ergonomie.md):
+   zithoogte 430–450 mm, tafelhoogte 720–750 mm, loungezit 350–400 mm, enzovoort.
 
 ## 3. Gereedschap (software): webconfigurator
 
 **Keuze: een webconfigurator in de browser** (HTML + JavaScript, three.js voor
-3D). Geen installatie, werkt op laptop, tablet en telefoon in de werkplaats, en
-is gratis te hosten via GitHub Pages.
-
-> Eerder plan: Python + build123d. Omdat je de afmetingen in een configurator
-> wilt instellen, is gekozen voor CAD die volledig in de browser draait.
-> STEP-export (voor FreeCAD/Fusion) kan later nog worden toegevoegd met
-> OpenCascade.js. GLB/OBJ werken al.
+3D, geen build-stap). Geen installatie, werkt op laptop, tablet en telefoon in de
+werkplaats, en is gratis te hosten via GitHub Pages. STEP-export (FreeCAD/Fusion)
+kan later met OpenCascade.js; GLB/OBJ werken al.
 
 **Hoe het werkt:**
 
@@ -95,14 +92,15 @@ catalogus/*.yaml  ──►  ontwerp (parametrisch JS)  ──►  model (onderd
 
 ## 4. Mappenstructuur
 
-Analyse, lagen en stand van de refactor: [docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md).
+Analyse, lagen en stand van de refactor: [architectuur-herontwerp.md](architectuur-herontwerp.md).
 
 ```
 Bouwtekeningen/
 ├── index.html                 ← doorverwijzing naar de configurator (GitHub Pages)
-├── PLAN.md · IDEEEN.md · README.md · CLAUDE.md · open_work.md
+├── README.md · CLAUDE.md · LICENSE
 ├── catalogus/                 ← virke_se, bevestiging_se, afwerking_se (.yaml): maten, lengtes, prijzen
-├── docs/                      ← architectuur, ergonomie, verbindingen, woordenlijst NL↔SV
+├── docs/                      ← plan, open_work, ideeen, architectuur, ergonomie, verbindingen, woordenlijst NL↔SV
+├── galerij/                   ← galerij met een beeld per ontwerp (node tools/galerij.mjs)
 ├── tools/                     ← check, snapshot, lagen, review, handleidingcheck, langeschroeven, … (zie tools/README.md)
 └── configurator/
     ├── index.html · css/
@@ -152,71 +150,35 @@ Bouwtekeningen/
 - **Lijntypen:** zichtbaar = doorgetrokken, verborgen = gestreept,
   hartlijnen = streep-punt.
 
-## 7. Fasering
+## 7. Stand en open punten
 
-### Fase 0: Catalogus en kennis
-- [x] `catalogus/virke_se.yaml`: Zweedse maten (deels gecontroleerd bij Bauhaus).
-- [x] `catalogus/bevestiging_se.yaml` en `afwerking_se.yaml`.
-- [x] Woordenlijst NL↔SV, ergonomie, verbindingen.
-- [x] Prijzen en maten nagelopen bij **Byggmax** (2026-11-30), met Hornbach/Bauhaus als aanvulling:
-  - Byggmax-hout: lengtes 2,7–5,4 m (stappen van 30 cm, gemengd in de winkel), *kortregel* ≈ 2,5 m.
-  - Geschaafd grenen (*planhyvlad furu*) is **21 mm** (en 15), niet 22 mm, en relatief duur (21×95 = 68 kr/m).
-  - Geïmpregneerd 45×145 (44,95 kr/m) is goedkoper dan onbehandeld C24 (51,65 kr/m).
-  - Byggmax verkoopt geen limfog; prijzen daarvan komen van Bauhaus.
+Gebouwd: catalogus (Byggmax 2026-11-30, aangevuld met Hornbach/Bauhaus), configurator met 3D, werktekeningen,
+handleiding, zaagplan, inkoop, afwerking, kosten, verkoopprijs, galerij, en 101 ontwerpen in 9 categorieën
+(zie README). Lopend werk en de refactor: [open_work.md](open_work.md); backlog: [ideeen.md](ideeen.md).
+
+Catalogus, praktisch:
+- Byggmax-hout: lengtes 2,7–5,4 m (stappen van 30 cm, gemengd in de winkel), *kortregel* ≈ 2,5 m.
+- Geschaafd grenen (*planhyvlad furu*) is **21 mm** (en 15), niet 22 mm, en relatief duur (21×95 = 68 kr/m).
+- Geïmpregneerd 45×145 (44,95 kr/m) is goedkoper dan onbehandeld C24 (51,65 kr/m).
+- Byggmax verkoopt geen limfog; prijzen daarvan komen van Bauhaus.
+
+Nog open:
 - [ ] Bij verhuizing: de lokale winkel controleren (assortiment en prijzen verschillen per vestiging).
-
-### Fase 1: Webconfigurator (proof of concept)
-- [x] Geometriemodel, catalogus-controle, 3D-viewer met explosie en GLB/OBJ.
-- [x] Werktekening A3: aanzichten, maten, isometrie, onderdelendetails met boorgaten, stuklijst.
-- [x] Zaagplan-optimalisatie, inkooplijst, bevestigingsmiddelen, afwerking, kosten, CSV.
-- [x] Afdrukken/PDF via de browser, configuratie in de URL.
-- [x] Ontwerpen: **picknicktafel** en **bijzettafel/salontafel**.
-- [ ] GitHub Pages aanzetten (Settings → Pages → branch, map `/`).
-
-### Fase 2: Meer ontwerpen – klaar ✅
-Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
-1. Werkbank (#78)
-2. Plantenbak / moestuinbak (#21/#22)
-3. Wijnrek (#58): inkepingen. Nieuw in het model: niet-convexe contouren.
-4. Tuinbank met rugleuning (#6)
-5. **Loungebank buiten** (#9)
-6. **TV-meubel** (#45): plaatmateriaal en 2D-nesting van platen.
-7. **Schommelbank** (#7): sterkteberekening en ophangpunten.
-
-### Fase 3: Uitbreidingen configurator
-- [x] Volgende ontwerpen uit IDEEEN.md: 87 ontwerpen in 8 categorieën, via families (tafel, kast, kist, stelling, ladder) en losse ontwerpen.
-- [x] Adirondack-achtige loungestoel, ligbed, stoel, stapelbed/hoogslaper, boomrondbank (zie open_work.md voor de klap-picknicktafel).
+- [ ] Winkelkeuze: prijzen per winkel in de catalogus.
 - [ ] Uitsparingen, inkepingen en halfhoutse verbindingen (niet-convexe contouren).
 - [ ] 2D-nesting voor plaatmateriaal (meerdere delen uit één plaat).
 - [ ] STEP-export (OpenCascade.js).
-- [ ] Montagestappen met een 3D-afbeelding per stap (delen opbouwend tonen).
-- [x] Eenvoudige sterktecontrole: doorbuiging en buigspanning van zit- en bladplanken, kantelen.
-- [x] Automatische controle bij elke wijziging (zie §10).
-- [x] Snijverlies, nesting van verstekstukken, reststukken (bewaren of afval) en eigen reststukken gebruiken.
-- [x] Blad als gedeeld onderdeel met drie soorten:
-  - plaat (limfog, multiplex);
-  - losse planken met een instelbare spleet;
-  - zelf verlijmde planken, met rippen tot de exacte maat, deuvels, en berekening van lijm, klemmen en werktijd.
-- [x] Platen indelen: limfog per breedte, multiplex in stroken naast elkaar op één plaat.
-- [x] Beslag in de catalogus (oogbouten, kettingen, karabijnhaken, hoekbeslag) en kettingen in 3D en op de tekening.
-- [x] Verkoopprijs-suggestie (hobby): tijdschatting, uurtarief, opslag, slijtage, marktvergelijking.
-- [ ] Winkelkeuze: prijzen per winkel in de catalogus.
 - [ ] Na het bouwen: foto's en lessen bij elk ontwerp.
 
 ## 8. Checklist per ontwerp (Definition of Done)
 
-- [ ] Alle doorsneden en plaatmaten komen uit de catalogus.
-- [ ] Elk onderdeel past in een verkrijgbare standaardlengte (inclusief
-      zaagverlies).
-- [ ] 3D-model en viewer gecontroleerd: geen botsingen, alles is verbonden.
-- [ ] Werktekening met alle maten die nodig zijn om te bouwen.
-- [ ] Zaaglijst, inkooplijst en lijst met bevestigingsmiddelen.
-- [ ] Montagevolgorde in maximaal ~10 stappen.
-- [ ] Buiten: houtklasse, afwerking en roestvrije bevestiging gespecificeerd.
-- [ ] Dragend/zittend: stabiliteit gecontroleerd (niet kiepen, schoren
-      aanwezig).
+De review en de ontwerpregels staan in CLAUDE.md. In het kort:
+- Alle doorsneden en plaatmaten uit de catalogus; elk onderdeel past in een verkrijgbare standaardlengte.
+- Geen botsingen, alles verbonden; stabiliteit en sterkte gecontroleerd (niet kiepen, schoren aanwezig).
+- Werktekening met alle maten, deeltekeningen per samenstelling, handleiding, zaag-, inkoop- en bevestigingslijst.
+- Buiten: houtklasse, afwerking en roestvrije bevestiging gespecificeerd.
 
-## 9. Risico's en open punten
+## 9. Risico's
 
 | Punt | Aanpak |
 |---|---|
@@ -225,23 +187,22 @@ Van makkelijk naar moeilijk. Elk nieuw ontwerp voegt één nieuwe techniek toe:
 | Tryckimpregnerat hout krimpt en trekt krom | Spleet tussen planken (5–8 mm), hout laten drogen voor afwerking |
 | Schommelbank/hangende meubels: veiligheid | Ophangpunten en kettingen met een veilige werklast, berekening op de tekening |
 | Prijzen zijn schattingen | Duidelijk "indicatief", eenvoudig bij te werken in YAML |
-| Schilders-algoritme in 2D kan bij complexe vormen fout gaan | Sortering met scheidingsvlakken; bij twijfel 3D-viewer raadplegen |
 
-## 10. Kwaliteitscontrole van de tekeningen
+## 10. Kwaliteitscontrole
 
-Elke configuratie wordt automatisch gecontroleerd. De meldingen staan in de
-configurator onder *Montage & controle*.
+Elke configuratie wordt automatisch gecontroleerd (`configurator/js/analyse/`); de meldingen staan in de
+configurator onder *Montage & controle*, met een `code` per soort.
 
-| Controle | Wat | Gevonden en opgelost tijdens de ontwikkeling |
-|---|---|---|
-| Botsing | 3D-scheidende-as-test tussen alle onderdelen | Poot stak 3 mm in de zitplank (de poot staat schuin, dus de onderkant van de plank is maatgevend) |
-| Bouten | Hele klemlengte in hout, ≥ 2·d van de zijkant, ≥ 4·d van de kopse kant | Bout 26–33 mm van de kopse kant van de poot en de bladregel; nu 1 bout bij een regel van 95 mm, poot verder naar binnen |
-| Schroeven | Begint in hout, eindigt in het tweede onderdeel, steekt niet uit | Schoorschroeven kwamen bij steile schoren naar buiten; pocket-schroeven vielen in de spleet tussen bladplanken |
-| Samenhang | Alle onderdelen raken elkaar of zijn verbonden | — |
-| Sterkte | Doorbuiging ≤ L/200 (L/100 bij uitkraging), buigspanning ≤ 12 N/mm² bij 100 kg × 1,5 | 28 mm terrasplanken over 2 m: te zwak (wordt gemeld) |
-| Kantelen | 100 kg op het uiteinde van de bank, tegen het eigen gewicht | — |
-| Tekening | Tekenvolgorde (wat ligt voor wat) zonder kringen; exacte 2D-overlaptest | Poot werd in de isometrie door het blad heen getekend |
+| Controle | Wat |
+|---|---|
+| Botsing | 3D-scheidende-as-test: onderdelen dringen elkaar niet in (`controle.doordringing`) |
+| Bouten | Hele klemlengte in hout, ≥ 2·d van de zijkant, ≥ 4·d van de kopse kant (langs de vezel) |
+| Schroeven | Beginnen in hout, eindigen in het tweede onderdeel, steken niet uit, niet deels door de lucht; 2 per kruising bij planken ≥ 70 mm; niet dwars door een hoge regel (`controle.langeSchroef`) |
+| Samenhang | Alle onderdelen raken elkaar of zijn verbonden, en elk onderdeel zit ergens aan vast |
+| IJzerwaren | Op hout, niet buiten het meubel; scharnieren op één draaias; wat open moet heeft een greep |
+| Sterkte | Doorbuiging ≤ L/200 (L/100 bij uitkraging), buigspanning ≤ 12 N/mm² bij 100 kg × 1,5 |
+| Kantelen | Last op het uiteinde of tegen de rug, tegen het eigen gewicht (`analyse/stabiliteit.js`) |
+| Tekening | Tekenvolgorde met scheidingsvlakken, zichtbaarheid per aanzicht (`uitvoer/aanzicht.js`) |
 
-Daarnaast draait een test met 800 willekeurige configuraties per keer (geen
-crashes, geen ongeldige waarden in de tekeningen), en worden de werktekeningen
-per blad visueel gecontroleerd.
+Daarnaast: `npm run check` (alle ontwerpen × 40 willekeurige instellingen), `npm run snapshot` (gedrag ongewijzigd),
+`node tools/review.mjs <id>` (300 instellingen, 3D, tekeningen, UI) en `node tools/handleidingcheck.mjs`.

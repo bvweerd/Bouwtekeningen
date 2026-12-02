@@ -1,8 +1,9 @@
 # Werkafspraken voor dit project
 
 Bouwtekeningen en een webconfigurator voor eenvoudige meubels en tuinbouw van vurenhout, met standaardmaten van
-Zweedse bouwmarkten (Byggmax, Bauhaus, Hornbach). Zie README.md, PLAN.md, IDEEEN.md en open_work.md. Taal van code,
-UI en documentatie: Nederlands.
+Zweedse bouwmarkten (Byggmax, Bauhaus, Hornbach). Zie README.md en in `docs/`: `plan.md` (aanpak, techniek),
+`open_work.md` (lopend werk), `ideeen.md` (backlog), `architectuur-herontwerp.md` (refactor). Taal van code, UI en
+documentatie: Nederlands.
 
 ## Voorkeuren voor ontwerpen
 
@@ -79,7 +80,7 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   van hooguit ± 70 mm (schroef ± 100 mm). Bij een hogere regel (45 × 145 onder een zitting) een doorlopend hoekbalkje
   45 × 45 tegen de regel, bovenkant gelijk, korte schroeven van onderaf door het balkje; boven een poot schuin vanuit
   de poot. Nooit 160 mm door een balk om een plank vast te zetten (boomrondbank-hoekbalkje-les). Lijst:
-  `node tools/langeschroeven.mjs`; nog open werk in open_work.md (de controle is een `let op` tot de lijst leeg is).
+  `node tools/langeschroeven.mjs`; nog open werk in `docs/open_work.md` (de controle is een `let op` tot de lijst leeg is).
 - [auto] **Geen schroefkoppen in zichtvlakken** (bovenkant blad/zitting/armleuning/legplank, voorkant rugleuning):
   schroef vanaf de niet-zichtzijde, punt ≥ 5 mm onder het zichtvlak. Zichtdelen krijgen `zicht: 'boven' | 'voor'`
   op `b.blok`/`b.deel` (`bouwBlad` doet dat zelf; zonder waarde geldt voorlopig de naam, `zichtUitNaam`).

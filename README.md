@@ -30,35 +30,38 @@ python3 -m http.server 8000     # in de hoofdmap van deze repository
 (Een webserver is nodig omdat de configurator de catalogus-YAML inleest.
 Online: GitHub Pages publiceert automatisch vanaf de branch `main` (Settings → Pages → Deploy from branch, map `/`): https://bvweerd.github.io/Bouwtekeningen/ )
 
-### Ontwerpen (89)
+### Ontwerpen (101)
 
 Alle afmetingen zijn instelbaar, net als (afhankelijk van het ontwerp) de houtmaten, het soort blad (losse planken, zelf verlijmd of plaat), de bevestiging en de afwerking.
 
 | Categorie | Ontwerpen |
 |---|---|
-| Tuin & terras | Overkapping douglas (carport / berging, L-vorm), Kas met uitzetramen, Picknicktafel, Tuinbank met rugleuning, Loungebank buiten, Schommelbank, Plantenbak / moestuinbak, Tuinbank zonder leuning, Bar-/statafel buiten, Grilltafel / buitenkeuken-werkblad, Kruk / voetenbank buiten, Pottafel / planteringsbord, Steigerbankje (brygga), Tuintafel, Kussenkist / tuinkist, Bank met opbergruimte, Plantentrap / etagère, Laarzen-/schoenenrek buiten, Vlonder / tegelvlonder, Fietsenrek, Houtopslag (vedförråd), Pergola, Vogelhuisje / nestkast, Insectenhotel, Kano-/kajakrek, Spaljé / plantenscherm, Zandbak met zitrand en deksel, Containerberging, Palletbank (pallet-stijl), Opklapbare wandtafel (balkon), Hangende schommelbank (zonder frame), Picknicktafel voor kinderen, Loungetafel buiten, Bankje voor de vuurplaats |
-| Woonkamer | Bijzettafel, TV-meubel, Kruk / opstapje, Plantentafel binnen, Salontafel, Voetenbank, Boekenkast, Dressoir / lage kast met deuren, Platenkast (LP's), Haardhoutrek binnen, Ladderrek, Wandplank met consoles, Bijzettafel C-vorm |
-| Keuken & eetkamer | Wijnrek, Eetbank, Eettafel, Keukentrolley / kookeiland op wielen, Opbergkistje / broodtrommel, Keukenwandrek met haken, Kruidenrek, Dienblad met handgrepen, Snijplank-/pannendekselrek |
-| Slaapkamer & kinderkamer | Kindertafel, Nachtkastje, Speelgoedkist, Kledingrek (open garderobe), Bedframe met lattenbodem, Hoofdeinde (sänggavel) |
-| Opbergen | Halbankje met schoenenrek, Schoenenkast (open), Vakkenkast / kubuskast, Opbergkist (schuur/terras), Berghok tegen de muur, Berghok breed (4 deuren), Laarzen- en handschoendroogrek, Kapstok met hoedenplank, Ski- en stokkenrek (wand) |
-| Werkplaats | Werkbank, Skiwas-werkbankje, Rek voor restmateriaal, Voorraadstelling (schuur/kelder), Zaagbok / schraag, Gereedschapswand (latwand), Afkortzaagtafel met verlenging |
+| Tuin & terras | Picknicktafel, Klap-picknicktafel (2 banken ↔ tafel), Tuinbank met rugleuning, Loungebank buiten, Hoek-loungebank buiten, Ligbed met verstelbare rug, Boomrondbank (zeshoekig), Schommelbank, Plantenbak / moestuinbak, Bar-/statafel buiten, Tuintafel, Kruk / voetenbank buiten, Tuinbank zonder leuning, Pottafel / planteringsbord, Grilltafel / buitenkeuken-werkblad, Steigerbankje (brygga), Loungestoel (Adirondack-stijl), Kussenkist / tuinkist, Bank met opbergruimte, Laarzen-/schoenenrek buiten, Plantentrap / etagère, Vlonder / tegelvlonder, Fietsenrek, Houtopslag (vedförråd), Pergola, Vogelhuisje / nestkast, Zandbak met zitrand en deksel, Spaljé / plantenscherm, Insectenhotel, Kano-/kajakrek, Tuinhuis (friggebod), Overkapping douglas (carport / berging), Kas (tuinkas) met uitzetramen, Opklapbare wandtafel (balkon), Palletbank (pallet-stijl), Containerberging, Picknicktafel voor kinderen, Hangende schommelbank (zonder frame), Loungetafel buiten, Bankje voor de vuurplaats |
+| Woonkamer | Bijzettafel, TV-meubel, Salontafel, Kruk / opstapje, Voetenbank, Plantentafel binnen, Boekenkast, Platenkast (LP's), Dressoir / lage kast met deuren, Haardhoutrek binnen, Ladderrek, Wandplank met consoles, Bijzettafel C-vorm |
+| Keuken & eetkamer | Wijnrek, Eettafel, Eetbank, Keukentrolley / kookeiland op wielen, Stoel, Opbergkistje / broodtrommel, Kruidenrek, Keukenwandrek met haken, Snijplank-/pannendekselrek, Dienblad met handgrepen |
+| Slaapkamer & kinderkamer | Kindertafel, Nachtkastje, Speelgoedkist, Kledingrek (open garderobe), Bedframe met lattenbodem, Hoofdeinde (sänggavel), Stapelbed / hoogslaper |
+| Opbergen | Skirek (vrijstaand), Halbankje met schoenenrek, Vakkenkast / kubuskast, Schoenenkast (open), Opbergkist (schuur/terras), Kapstok met hoedenplank, Ski- en stokkenrek (wand), Laarzen- en handschoendroogrek, Berghok tegen de muur, Berghok breed (4 deuren) |
+| Werkplaats | Werkbank, Skiwas-werkbankje, Voorraadstelling (schuur/kelder), Rek voor restmateriaal, Zaagbok / schraag, Gereedschapswand (latwand), Afkortzaagtafel met verlenging |
 | Badkamer & sauna | Handdoekenladder, Douchemat / badmat van latten, Saunabank (bovenbank + opstap), Badkamerkrukje / douchebank, Tafel voor de sauna-veranda |
-| Seizoen & decoratie | Adventskandelaar, Kerststal, Midzomerstang (majstång), Fotolijst / spiegellijst, Houten kerstboom, Kräftskiva-tafel (extra lang) |
+| Deuren & ramen | Binnendeur met kozijn, Buitendeur met kozijn (schuur/berging), Raam met kozijn |
+| Seizoen & decoratie | Fotolijst / spiegellijst, Houten kerstboom, Adventskandelaar, Kerststal, Midzomerstang (majstång), Kräftskiva-tafel (extra lang) |
 
-Ontwerpen die op elkaar lijken delen een familie: tafel (`tafel.js`), kast (`kast.js`), kist (`kist.js`), stelling (`stelling.js`) en ladder (`ladder.js`). Varianten met andere standaardmaten staan in `varianten.js`.
+Ontwerpen die op elkaar lijken, delen een familie (bv. tafel, kast, kist, bank, stelling, ladder); varianten met andere standaardmaten staan in `varianten.js`. Gedeelde constructies (blad, deur, raam, dak, deksel, schoor, …) zijn bouwstenen in `configurator/js/bouwstenen/`.
 
-Het blad is een gedeeld onderdeel (`configurator/js/ontwerpen/blad.js`) dat elk nieuw ontwerp kan gebruiken.
-
-Een nieuw ontwerp toevoegen: zie [PLAN.md §5](PLAN.md#5-een-nieuw-ontwerp-toevoegen).
+Een nieuw ontwerp toevoegen: zie [docs/plan.md §5](docs/plan.md#5-een-nieuw-ontwerp-toevoegen).
 
 ## Documenten
 
-- [PLAN.md](PLAN.md): aanpak, techniek, fasering
-- [IDEEEN.md](IDEEEN.md): ideeënlijst met 96 meubels, waarvan 85 in de configurator
-- [catalogus/](catalogus/): Zweedse houtmaten, bevestigingsmiddelen, afwerkingen (+ prijzen)
+- [docs/plan.md](docs/plan.md): aanpak, techniek, mappenstructuur, nieuw ontwerp toevoegen
+- [docs/open_work.md](docs/open_work.md): lopend en open werk
+- [docs/ideeen.md](docs/ideeen.md): ideeënlijst (backlog)
+- [docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md): architectuur, refactor en overdracht
 - [docs/ergonomie.md](docs/ergonomie.md): standaard zit- en tafelhoogtes
-- [docs/verbindingen.md](docs/verbindingen.md): schroeven, bouten, pocket holes, voorboren
+- [docs/verbindingen.md](docs/verbindingen.md): schroeven, bouten, voorboren
 - [docs/woordenlijst.md](docs/woordenlijst.md): Nederlands ↔ Zweeds
+- [catalogus/](catalogus/): Zweedse houtmaten, bevestigingsmiddelen, afwerkingen (+ prijzen)
+- [tools/README.md](tools/README.md): controles en review-gereedschap
+- [CLAUDE.md](CLAUDE.md): werkafspraken en ontwerpregels (ook voor AI-agents)
 
 ## Galerij en beheer
 

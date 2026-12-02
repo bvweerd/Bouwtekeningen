@@ -1,5 +1,7 @@
 # Ideeënlijst (backlog)
 
+96 ideeën, waarvan 92 in de configurator; de configurator heeft er 101 (met varianten en de ontwerpen onderaan).
+
 **Moeilijkheid:** ★ beginner (alleen afkorten en schroeven) · ★★ gemiddeld
 (verstek, schuine delen, slotbouten) · ★★★ gevorderd (pen-gat, laden, dragend
 of hangend).
@@ -17,19 +19,19 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 |---|---|---|---|---|---|
 | 1 | **Picknicktafel** (klassiek, banken vast) | ★★ | U | 45×145 blad/zitting, 45×95 poten/regels | ✅ |
 | 2 | Picknicktafel voor kinderen | ★★ | U | 28×120 trall, 45×70 | ✅ |
-| 3 | Picknicktafel die je omklapt tot twee banken | ★★★ | U | 45×95, 28×120 | 💡 |
+| 3 | Picknicktafel die je omklapt tot twee banken | ★★★ | U | 45×95, 28×120 | ✅ |
 | 4 | Losse tuintafel met X-poten | ★★ | U | 45×95, 28×145 | ✅ |
 | 5 | Tuinbank zonder leuning (*bänk*) | ★ | U | 45×145, 45×95 | ✅ |
 | 6 | Tuinbank met rugleuning | ★★ | U | 45×95, 28×95 | ✅ |
 | 7 | **Schommelbank** met A-frame (*hammockgunga*) | ★★★ | U | 95×95 stolpe, 45×145, 45×95 | ✅ |
 | 8 | Hangende schommelbank (aan pergola/veranda) | ★★ | U | 45×95, 28×95, kettingen | ✅ |
 | 9 | **Loungebank** (laag, breed, met kussens) | ★★ | U | 45×95 frame, 28×120 trall | ✅ |
-| 10 | Lounge-hoekbank (modulair: hoek + rechte delen) | ★★ | U | 45×95, 28×120 | 💡 |
-| 11 | Loungestoel / "Adirondack"-achtige stoel | ★★★ | U | 22×95, 45×70 | 💡 |
+| 10 | Lounge-hoekbank (modulair: hoek + rechte delen) | ★★ | U | 45×95, 28×120 | ✅ |
+| 11 | Loungestoel / "Adirondack"-achtige stoel | ★★★ | U | 22×95, 45×70 | ✅ |
 | 12 | Loungetafel / lage salontafel buiten | ★ | U | 45×95, 28×120 | ✅ |
-| 13 | Ligbed / *solsäng* met verstelbare rug | ★★★ | U | 45×95, 22×95 | 💡 |
+| 13 | Ligbed / *solsäng* met verstelbare rug | ★★★ | U | 45×95, 22×95 | ✅ |
 | 14 | Pallet-stijl bank uit constructiehout | ★ | U | 45×95, 22×95 | ✅ |
-| 15 | Boomrondbank (zeshoekig om een boom) | ★★★ | U | 45×95, 28×95 | 💡 |
+| 15 | Boomrondbank (zeshoekig om een boom) | ★★★ | U | 45×95, 28×95 | ✅ |
 | 16 | Bank met opbergruimte voor kussens | ★★ | U | 45×45, 22×95 panel | ✅ |
 | 17 | Bar/statafel buiten + barkrukken | ★★ | U | 45×95, 45×145 | ✅ |
 | 18 | Uitklapbare wandtafel (balkon) | ★★ | U | 22×95, 45×45 | ✅ |
@@ -93,7 +95,7 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 | 60 | Wijnrek-kast (grid, ~30 flessen) | ★★ | B | 22×95 met inkepingen | ✅ |
 | 61 | Eettafel (vurenhout, robuust) | ★★ | B | 45×95, 45×145 | ✅ |
 | 62 | Eetbank (bij de eettafel) | ★ | B | 45×95, 45×145 | ✅ |
-| 63 | Eenvoudige stoel | ★★★ | B | 45×45, 22×95 | 💡 |
+| 63 | Eenvoudige stoel | ★★★ | B | 45×45, 22×95 | ✅ |
 | 64 | Keukentrolley / kookeiland op wieltjes | ★★ | B | 45×45, limfog 28 mm | ✅ |
 | 65 | Kruidenrek | ★ | B | 22×45, 22×95 | ✅ |
 | 66 | Snijplank-/pannendekselrek | ★ | B | 22×95 | ✅ |
@@ -108,7 +110,7 @@ Status: 💡 idee · 📐 in ontwerp · ✅ in de configurator · 🔨 gebouwd
 | 70 | Nachtkastje | ★★ | B | limfog 18 mm, 45×45 | ✅ |
 | 71 | Bedframe (140/160/180) met lattenbodem | ★★ | B | 45×145, 45×70, 22×70 | ✅ |
 | 72 | Hoofdeinde (*sänggavel*) van panelen | ★ | B | 22×95 panel | ✅ |
-| 73 | Hoogslaper / stapelbed (kinderen) | ★★★ | B | 45×95, 45×145 | 💡 |
+| 73 | Hoogslaper / stapelbed (kinderen) | ★★★ | B | 45×95, 45×145 | ✅ |
 | 74 | Kledingrek (open garderobe) | ★ | B | 45×45, rondhout | ✅ |
 | 75 | Speelgoedkist met deksel | ★★ | B | 22×95, limfog | ✅ |
 | 76 | Kindertafel + krukjes | ★ | B | 45×45, limfog | ✅ |
@@ -150,13 +152,15 @@ espen (*asp*) of els (*al*) gebruikelijk.
 | 94 | Sneeuwschuiver-/skiwas-werkbankje | ★ | B | 45×70 | ✅ |
 | 95 | Kreeftenfeesttafel (*kräftskiva*): extra lange klaptafel | ★★ | U | 45×95, 28×120 | ✅ |
 
-## Eerste selectie (fase 2 uit het plan) – klaar ✅
+## Gebouwd buiten deze lijst
 
-1. #78 Werkbank: het nuttigste eerste project.
-2. #21 Plantenbak
-3. #41 Bijzettafel
-4. #58 Wijnrek
-5. #1 Picknicktafel
-6. #9 Loungebank
-7. #45 TV-meubel
-8. #7 Schommelbank
+| Ontwerp | Waar | Status |
+|---|---|---|
+| Tuinhuis (*friggebod*): houtskelet op poeren, zadeldak, deur en ramen | U | ✅ |
+| Overkapping douglas (carport/berging, L-vorm) | U | ✅ |
+| Kas met uitzetramen | U | ✅ |
+| Berghok breed (4 deuren) | U | ✅ |
+| Binnendeur, buitendeur en raam met kozijn | B/U | ✅ |
+| Vrijstaand skirek (*skistandaard*) | U | ✅ |
+
+Nog open uit de lijst: #44, #59, #77, #83 (💡). Wensen en lopend werk: [open_work.md](open_work.md).

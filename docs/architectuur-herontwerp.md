@@ -215,7 +215,7 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
 
 ### Fase 5: borgen
 
-- De regels in CLAUDE.md (paragraaf Techniek en Werkvolgorde) aanpassen aan de nieuwe structuur, en PLAN.md §4/§5
+- De regels in CLAUDE.md (paragraaf Techniek en Werkvolgorde) aanpassen aan de nieuwe structuur, en plan.md §4/§5
   bijwerken (die beschrijven nog de oude mappenstructuur).
 - Waar het kan, de guards als controle met een `code` (bv. een bouwsteen gebruiken in plaats van een schoor met de
   hand: dat is te herkennen aan `rol: 'schoor'` zonder `knip`).
@@ -229,7 +229,7 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
 | 2 | klaar, op één rest na: `zicht` in de bouwstenen zetten (fase 3) | `architectuur-fase2` (met spoor B en `main` samengevoegd) | De samenstelling op een deel is een **pad** van id's (`samenstelling: number[]`, buiten → binnen), niet één id: dan werken geneste samenstellingen zonder ouderkaart. `bouwGroepen` = `{id, naam, toelichting, diepte}`; `samenstellingen` wordt na de correcties afgeleid (`b.leidSamenstellingenAf()`). De snapshot hasht `samenstelling` niet (boekhouding; wat ervan afhangt wel). Het kantelveld heet `kantelgevallen` (snapshot hasht het onder de oude naam). `controle.js` is een doorverwijzing naar `analyse/controle.js` + `analyse/correcties.js`; `doordringing` staat in `kern/geo.js`. Dichtheid uit de catalogus (`dichtheid_kg_m3`, `Catalogus.dichtheid`). `zicht` op het deel valt zonder expliciete waarde terug op de naam (`zichtUitNaam`); de regex is dus nog niet weg (zie hieronder). Beslag en bekleding staan in `beslagVormen`/`overigeVormen`; de volgorde van maken houdt een privé `_volgorde` bij (`alleVormen`), zonder volgnummer op het deel. |
 | 3 | grotendeels: stap 1–4, 6–9 klaar, 5 en 10 half; zie §9 | `architectuur-fase3-dak` | Uitgesteld uit fase 1: `model.js`, `catalogus.js` en `beslagvorm.js` staan nu in `kern/` (eigen laag per bestand in `LAGEN`). `assen.schuin` werd `schuinVlak(o, d, n)` in `basis.js` (alleen dakvlakken met de nok langs x). De korbeel-bevestiging is nog niet geüniformeerd (zie §9). Gevonden en hersteld: kas-dakraam zakte in de dwarsverbinding. |
 | 4 | 4.1–4.3 klaar (§9, "Stand fase 4"); 4.4–4.5 eerder via spoor B | `architectuur-fase3-dak` | |
-| 5 | half: CLAUDE.md, PLAN.md en tools/README bijgewerkt; guards als controles deels (controle 11) | `architectuur-fase3-dak` | |
+| 5 | half: CLAUDE.md, plan.md en tools/README bijgewerkt; guards als controles deels (controle 11) | `architectuur-fase3-dak` | |
 
 ## 5a. Verdeling over agents (parallel werk)
 
@@ -364,8 +364,8 @@ review). Gebruik dezelfde rekenvolgorde als het origineel als de snapshot gelijk
 
 ### Daarna
 
-- Fase 3 afmaken volgens de tabel hierboven (eerst de lange schroeven, zie open_work.md).
-- Fase 5: CLAUDE.md, PLAN.md §4/§5 en tools/README zijn bijgewerkt (december 2026). Open: de guards die nog geen
+- Fase 3 afmaken volgens de tabel hierboven (eerst de lange schroeven, zie open_work.md hiernaast).
+- Fase 5: CLAUDE.md, plan.md §4/§5 en tools/README zijn bijgewerkt (december 2026). Open: de guards die nog geen
   controle hebben waar het kan als controle met een `code` (bv. een schoor met de hand: `rol: 'schoor'` zonder `knip`),
   en `controle.langeSchroef` naar `fout` zodra de lijst leeg is.
 - `architectuur-fase3-dak` bevat `architectuur-fase3`, die weer `architectuur-fase2` (met spoor B) en `main` bevat:
