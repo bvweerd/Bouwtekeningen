@@ -104,6 +104,9 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   dan een opvulklos eronder van dezelfde dikte (berghokdeur-les).
 - [auto] **Wat open moet, kun je vastpakken**: elke deur, deksel, klep, la of draaiend raam heeft een greep,
   kruk, knop, sluiting of een handgat (greepgat 2× Ø30, ertussen uitzagen) – controle regel 9 (handvat-les).
+- **Thuis te maken**: alleen materialen en technieken die een doe-het-zelver in een Zweedse bouwmarkt
+  kan kopen en met gewoon gereedschap kan verwerken – geen fabrieksvullingen (honingraat), geen frees-
+  of persmallen. Vlakke deur: raamwerk + ribben om de ≤ 200 mm onder het hardboard (vlakke-deur-les).
 - Elk plaatsdeel dat een gat nodig heeft (oogbout, kettingdoorvoer, kabelgat)
   krijgt een `b.gat(...)`, zodat het op de tekeningen staat.
 - A-frames, hoge stellingen, hoogslapers en stapelbedden: korbelen/schoren in beide richtingen

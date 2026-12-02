@@ -127,17 +127,29 @@ function deurblad(b, { x0, x1, z0, z1, y0, glas, buiten }) {
   return { zMid };
 }
 
-/** Vlakke (stompe) binnendeur 40 mm: raamwerk 34 × 70 + slotklos, hardboard 3 mm aan beide kanten gelijmd. */
+/** Vlakke (stompe) binnendeur 40 mm: raamwerk 34 × 70, ribben 34 × 35 om de ≤ 200 mm (geen honingraat nodig),
+ *  slotklos, hardboard 3 mm aan beide kanten gelijmd. */
 function deurVlak(b, { x0, x1, z0, z1, y0, slotKant }) {
-  b.begin('Deurblad (vlak)', 'raamwerk 34 × 70 met slotklos, raatvulling, hardboard 3 mm aan beide kanten verlijmd');
+  b.begin('Deurblad (vlak)', 'raamwerk 34 × 70 met ribben (max. 200 mm uit elkaar) en slotklos, hardboard 3 mm aan beide kanten verlijmd');
   const yf = y0 + 3;                                       // raamwerk tussen de beplatingen
   const L = (naam, a, c, za, zc, extra = {}) => b.blok({ naam, doorsnede: '34x70', groepen: ['konstruktionsvirke'], min: [a, yf, za], max: [c, yf + 34, zc], ...extra });
   L('Deurstijl', x0, x0 + 70, z0, z1); L('Deurstijl', x1 - 70, x1, z0, z1);
-  const regels = [z0, z0 + (z1 - z0) / 3 - 35, z0 + (2 * (z1 - z0)) / 3 - 35, z1 - 70];
-  for (const z of regels) {
-    L(z === z0 ? 'Onderregel' : z === z1 - 70 ? 'Bovenregel' : 'Tussenregel', x0 + 70, x1 - 70, z, z + 70);
-    for (const [xe, dir] of [[x0 + 70 + 30, -1], [x1 - 70 - 30, 1]]) b.gat({ pos: [xe, yf + 17, z + 35], dir: [dir, 0, 0], d: 8, L: 60, label: 'deuvel Ø8 + lijm' });
+  // onder- en bovenregel 34 × 70; daartussen ribben 34 × 35 (34 × 70 doormidden gezaagd) met hooguit 200 mm
+  // tussenruimte, zodat het hardboard nergens indeukt – zonder honingraatvulling
+  const slotZone = [930 - 150, 1050 + 150];
+  L('Onderregel', x0 + 70, x1 - 70, z0, z0 + 70); L('Bovenregel', x0 + 70, x1 - 70, z1 - 70, z1);
+  for (const [z, dir] of [[z0, 0], [z1 - 70, 0]]) for (const [xe, d] of [[x0 + 70 + 30, -1], [x1 - 70 - 30, 1]]) b.gat({ pos: [xe, yf + 17, z + 35 + dir], dir: [d, 0, 0], d: 8, L: 60, label: 'deuvel Ø8 + lijm' });
+  const vrij0 = z0 + 70, vrij1 = z1 - 70, nR = Math.ceil((vrij1 - vrij0 - 200) / (200 + 35));
+  const tus = (vrij1 - vrij0 - nR * 35) / (nR + 1);
+  for (let i = 0; i < nR; i++) {
+    const z = vrij0 + tus + i * (tus + 35);
+    // ter hoogte van het slot stopt de rib tegen de slotklos (70 breed naast de slotstijl)
+    const bijSlot = z + 35 > slotZone[0] && z < slotZone[1];
+    const ra = x0 + 70 + (bijSlot && slotKant < 0 ? 70 : 0), rc = x1 - 70 - (bijSlot && slotKant > 0 ? 70 : 0);
+    L('Rib', ra, rc, z, z + 35, { rip: 35, ripSneden: 1, opmerking: '34 × 70 in de lengte doormidden gezaagd' });
+    for (const [xe, d] of [[ra + 25, -1], [rc - 25, 1]]) b.gat({ pos: [xe, yf + 17, z + 17.5], dir: [d, 0, 0], d: 3, L: 25 + 35, label: 'rib: 1 schroef 3,5 × 60 door de stijl + lijm' });
   }
+  void slotZone;
   // slotklos naast de slotstijl (voor het inkrozen van het slot)
   const xs = slotKant > 0 ? x1 - 70 - 70 : x0 + 70, zMid = [930, 1050];
   L('Slotklos', xs, xs + 70, zMid[0] - 150, zMid[1] + 150, { opmerking: 'slot hier inkrozen' });
@@ -145,8 +157,7 @@ function deurVlak(b, { x0, x1, z0, z1, y0, slotKant }) {
   for (const yb of [y0, y0 + 37]) { const d = b.plaat({ naam: 'Deurbeplating', soort: 'hardfiber', dikte: 3, min: [x0, yb, z0], max: [x1, yb + 3, z1] }); if (d) d.verlijmd = true; }
   b.lijmLijn([x0, y0 + 3, z0], [x0, y0 + 3, z1]); b.lijmLijn([x1, y0 + 37, z0], [x1, y0 + 37, z1]);
   b.lijm += 6;
-  b.artikel('raatkarton', Math.ceil(((x1 - x0) * (z1 - z0)) / 1e5) / 10, 'vulling tussen de regels');
-  b.artikel('houtdeuvel', 16, 'raamwerk vlakke deur');
+  b.artikel('houtdeuvel', 8, 'raamwerk vlakke deur');
   b.eind();
   return { zMid };
 }

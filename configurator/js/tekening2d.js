@@ -337,9 +337,13 @@ function bladSamenstelling(res, sam, blad) {
   const bbP = (b, [ox, oy]) => ({ x0: ox + b.a0 * s, x1: ox + b.a1 * s, y0: oy - b.b1 * s, y1: oy - b.b0 * s });
   const bbs = { voor: bbP(bv, pos.voor), zij: bbP(bz, pos.zij), boven: bbP(bt, pos.boven) };
   let out = kader();
+  // samenstelling met beplating (vlakke deur, geïsoleerde deur): vooraanzicht zonder beplating, zodat het
+  // raamwerk (stijlen, regels, ribben, slotklos) te zien is
+  const beplat = delen.filter((d) => /beplating/i.test(d.naam));
   for (const v of ['voor', 'zij', 'boven']) {
-    out += aanzicht(res, VIEWS[v], s, ...pos[v], opt);
-    out += txt((bbs[v].x0 + bbs[v].x1) / 2, bbs[v].y1 + 20, VIEWS[v].titel, { anchor: 'middle', size: 2.6, weight: 'bold' });
+    const zonder = v === 'voor' && beplat.length;
+    out += aanzicht(res, VIEWS[v], s, ...pos[v], zonder ? { ...opt, delen: delen.filter((d) => !beplat.includes(d)) } : opt);
+    out += txt((bbs[v].x0 + bbs[v].x1) / 2, bbs[v].y1 + 20, zonder ? `${VIEWS[v].titel} (ZONDER BEPLATING)` : VIEWS[v].titel, { anchor: 'middle', size: 2.6, weight: 'bold' });
   }
   // hoofdmaten van de samenstelling (omhullende in 3D)
   const pts = delen.flatMap((d) => d.vlakken.flatMap((v) => v.pts));
