@@ -164,6 +164,10 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   zijkant, wand, deur) worden van binnenuit door een hoekbalkje, regel of paal geschroefd
   (`paneel`, `hoekklos`). Pocket holes niet meer gebruiken. Balkjes niet zichtbaar op een bodem of
   legplank laten liggen: onderaan liever van onderaf door de regel vastzetten (dressoir-les).
+- **Geen schroeven dwars door een hoge regel**: een plank van onderaf vastzetten gaat door een regel van hooguit
+  ± 70 mm (schroef ± 100 mm). Bij een hogere regel (45 × 145 onder een zitting) een doorlopend hoekbalkje 45 × 45
+  tegen de regel, bovenkant gelijk, en korte schroeven van onderaf door het balkje; boven een poot schuin vanuit de
+  poot. Nooit schroeven van 160 mm door een balk om een plank vast te zetten (boomrondbank-hoekbalkje-les).
 - **Open kast**: bovenin een voorregel tussen de staanders, gelijk met de voorkant (verstijft het bovenblad, dekt de
   draaglatten af); draaglatten onder legplanken 8 mm terug en voor-onder afgeschuind – nachtkastje-les.
 - **Kasten als romp**: zijkant begint even laag als de voorkant (onderregel); bodem en bovenblad
