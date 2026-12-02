@@ -95,37 +95,33 @@ catalogus/*.yaml  ──►  ontwerp (parametrisch JS)  ──►  model (onderd
 
 ## 4. Mappenstructuur
 
-> De architectuur wordt herzien: zie [docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md) voor de
-> analyse, de doelstructuur en de fasering. Deze paragraaf beschrijft de huidige stand tot fase 5 hem bijwerkt.
+Analyse, lagen en stand van de refactor: [docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md).
 
 ```
 Bouwtekeningen/
 ├── index.html                 ← doorverwijzing naar de configurator (GitHub Pages)
-├── PLAN.md · IDEEEN.md · README.md
-├── catalogus/
-│   ├── virke_se.yaml          ← hout + plaatmateriaal, standaardlengtes, prijzen
-│   ├── bevestiging_se.yaml    ← schroeven, slotbouten, ringen, lijm + prijzen
-│   └── afwerking_se.yaml      ← olie/verf/lak: dekking, lagen, prijs
-├── docs/                      ← ergonomie, verbindingen, woordenlijst NL↔SV
+├── PLAN.md · IDEEEN.md · README.md · CLAUDE.md · open_work.md
+├── catalogus/                 ← virke_se, bevestiging_se, afwerking_se (.yaml): maten, lengtes, prijzen
+├── docs/                      ← architectuur, ergonomie, verbindingen, woordenlijst NL↔SV
+├── tools/                     ← check, snapshot, lagen, review, handleidingcheck, langeschroeven, … (zie tools/README.md)
 └── configurator/
-    ├── index.html · css/style.css
+    ├── index.html · css/
     └── js/
-        ├── app.js             ← interface, tabs, downloads
-        ├── catalogus.js       ← opzoeken maten/prijzen/schroeven
-        ├── model.js           ← geometrie + Bouwer-API voor ontwerpen
-        ├── bereken.js         ← ontwerp → model → lijsten
+        ├── kern/              ← geo (vectoren, binnen, knip), catalogus, model (Bouwer-API), beslagvorm
+        ├── bouwstenen/        ← basis, parameters, blad, verdeel, schoor, deur, raam, dak, deksel, frame, …
+        ├── ontwerpen/         ← index.js (register), één bestand per ontwerp of familie, mappen voor grote ontwerpen
+        ├── analyse/           ← correcties, controle, stabiliteit
         ├── lijsten.js         ← stuklijst, zaagplan, bevestiging, afwerking, kosten
-        ├── tekening2d.js      ← A3-werktekeningen (SVG)
-        ├── viewer3d.js        ← three.js-viewer + GLB/OBJ-export
-        └── ontwerpen/
-            ├── index.js       ← register
-            ├── picknicktafel.js
-            └── bijzettafel.js
+        ├── bereken.js         ← ontwerp → model → correcties → controle → lijsten
+        ├── uitvoer/           ← svg, aanzicht, tekening2d (A3/A4-werktekeningen), handleiding, viewer3d
+        ├── app/               ← start, staat, formulier, downloads, tabs/*.js
+        └── typen.d.ts         ← vorm van het model (Deel, Bevestiging, Ontwerp, …)
 ```
 
 ## 5. Een nieuw ontwerp toevoegen
 
-1. Kopieer `configurator/js/ontwerpen/bijzettafel.js` naar een nieuw bestand.
+1. Kopieer een vergelijkbaar ontwerp (bv. `configurator/js/ontwerpen/bijzettafel.js`) of voeg het toe aan het
+   familiebestand waar het in de galerij bij hoort. Bouw zoveel mogelijk uit `bouwstenen/` (CLAUDE.md, Werkvolgorde).
 2. Pas `parameters` aan. Dat zijn de schuifjes en keuzes in de configurator,
    met min, max en stap.
 3. Schrijf `bouw(p, b)` met de Bouwer-API:
@@ -136,8 +132,10 @@ Bouwtekeningen/
    - `b.blok({..., rip: 87})` maakt een plank die in de lengte op breedte gezaagd (geript) wordt.
    - `b.bout({pos, dir, klem})` en `b.schroef({pos, dir, door, ontvang, type})` plaatsen bevestigingsmiddelen.
    - `b.maat('voor'|'zij'|'boven', p1, p2, 'h'|'v', zijde, niveau)` zet een maatlijn op de tekening.
-   - `b.melding('fout'|'let op'|'info', tekst)`, `b.infoRegel(label, waarde)` en `b.stap(tekst)` zorgen voor meldingen, informatie en montagestappen.
-4. Voeg het ontwerp toe aan `ontwerpen/index.js`.
+   - `b.melding('fout'|'let op'|'info', tekst, code)`, `b.aangepast(tekst)`, `b.infoRegel(label, waarde)` en `b.stap(tekst)` zorgen voor meldingen, informatie en montagestappen.
+   - `b.begin(naam, toelichting)` … `b.eind()` markeert een samenstelling (deeltekening, eigen stap in de handleiding).
+4. Registreer het ontwerp in `ontwerpen/index.js` en draai de controles (`npm run check`, `npm run snapshot -- --bijwerken`
+   in een eigen commit, `npm run typen`, `npm run lagen`) en `node tools/review.mjs <id>`.
 
 ## 6. Normen voor de tekeningen
 
