@@ -1,0 +1,23 @@
+name: CI
+
+on:
+  push:
+    branches: [main, 'ccr-*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Controle alle ontwerpen
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # alle ontwerpen × willekeurige instellingen: geen excepties, geen controlefouten,
+      # standaardinstelling zonder rode meldingen
+      - run: npm run check

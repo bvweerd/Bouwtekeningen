@@ -1,5 +1,7 @@
 # Bouwtekeningen
 
+[![CI](https://github.com/bvweerd/Bouwtekeningen/actions/workflows/ci.yml/badge.svg)](https://github.com/bvweerd/Bouwtekeningen/actions/workflows/ci.yml) [![Ko-fi](https://img.shields.io/badge/Ko--fi-steunen-ff5e5b?logo=ko-fi&logoColor=white)](https://ko-fi.com/bvweerd)
+
 Parametrische bouwtekeningen (2D + 3D) voor eenvoudige houten meubels van
 vurenhout (*gran*), ontworpen met de standaardmaten van Zweedse bouwmarkten.
 
@@ -64,3 +66,13 @@ Een nieuw ontwerp toevoegen: zie [PLAN.md §5](PLAN.md#5-een-nieuw-ontwerp-toevo
   Beelden vernieuwen: `node tools/galerij.mjs` (of `node tools/galerij.mjs <id>` voor één ontwerp).
 - **Verkoopprijs** (uurtarief, opslag, tijdschatting) is verborgen. Zet hem in je eigen browser aan met
   `configurator/?beheer=aan` (uit: `?beheer=uit`). Dit is geen echte beveiliging: de site is statisch.
+
+## Steunen
+
+Vind je de configurator nuttig? Trakteer op een kop koffie via [Ko-fi](https://ko-fi.com/bvweerd).
+
+## Licentie
+
+© 2026 bvweerd – alle rechten voorbehouden. Gebruik van de configurator en het bouwen van de tekeningen
+voor eigen, niet-commercieel gebruik is toegestaan; overnemen, verspreiden of commercieel gebruik niet
+zonder schriftelijke toestemming. Zie [LICENSE](LICENSE).
