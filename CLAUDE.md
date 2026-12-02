@@ -119,6 +119,12 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   blad, bij buitendeuren een cilindergat 72 mm onder de kruk, en een sluitplaat in de karm met uitsparing
   voor schoot/nachtslot. De slotstijl (of slotklos) is breed genoeg voor de kast (slot-les). Schuren en
   bergingen zonder kozijnslot: overval + hangslot of grendel.
+- **Kozijnen zoals in de praktijk** (Nordiska Fönster, Bauhaus ytterdörr, Hus AMA): karm 20 mm kleiner dan het
+  gat (± 10 mm voeg, max. 20); kilparen (één van binnen, één van buiten) met de karmskruv er direct naast –
+  scharnierkant bij de scharnieren, slotkant ook bij de sluitplaat, > 1200 breed ook boven in het midden; raam op
+  bärklossar 75 mm van de hoeken (en onder een middenpost); voeg met drevremsa, binnen dampdicht afkitten (geen
+  fogskum); foder dekt karm + voeg; waterslag ≥ 14° afschot en 40 mm voorbij het foder; droppbleck boven
+  buitendeur/raam (kozijn-les).
 - **Thuis te maken**: alleen materialen en technieken die een doe-het-zelver in een Zweedse bouwmarkt
   kan kopen en met gewoon gereedschap kan verwerken – geen fabrieksvullingen (honingraat), geen frees-
   of persmallen. Vlakke deur: raamwerk + ribben om de ≤ 200 mm onder het hardboard, of bouwmarkt-isolatie

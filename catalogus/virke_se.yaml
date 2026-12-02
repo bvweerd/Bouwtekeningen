@@ -164,6 +164,10 @@ groepen:
       - {maat: 56x70,  zekerheid: laag, type: fönsterbågvirke (2-glas), prijs_per_m: 89}
       - {maat: 70x70,  zekerheid: laag, type: fönsterbågvirke (3-glas), prijs_per_m: 109}
       - {maat: 12x56,  zekerheid: hoog, type: foderlist, prijs_per_m: 24}
+      - {maat: 12x70,  zekerheid: hoog, type: foderlist bred, prijs_per_m: 29}
+      - {maat: 22x145, zekerheid: middel, type: fönsterbänk (furu), prijs_per_m: 89}
+      - {maat: 22x195, zekerheid: middel, type: fönsterbänk (furu), prijs_per_m: 119}
+      - {maat: 22x245, zekerheid: middel, type: fönsterbänk (furu), prijs_per_m: 149}
       - {maat: 12x44,  zekerheid: hoog, type: foderlist smal, prijs_per_m: 19}
 
   bastu:

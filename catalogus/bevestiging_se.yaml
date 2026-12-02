@@ -124,6 +124,12 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   innerlas:     {naam_nl: "Binnendeurslot (låshus) + deurkruk", naam_sv: "Låshus innerdörr + trycke", prijs_st: 349, opmerking: "indicatief"}
   ytterlas:     {naam_nl: "Buitendeurslot: låskista, cilinder en kruk (inbraakklasse)", naam_sv: "Låskista + cylinder + trycke ytterdörr", prijs_st: 1290, opmerking: "indicatief"}
   tatningslist: {naam_nl: "Tochtstrip (tätningslist) EPDM, rol 6 m", naam_sv: "Tätningslist EPDM 6 m", prijs_st: 89, opmerking: "indicatief"}
+  drevremsa:    {naam_nl: "Drevremsa (mineraalwol) voor kozijnen, rol 10 m", naam_sv: "Drevremsa mineralull 10 m", prijs_st: 79, opmerking: "indicatief; voeg max. 20 mm"}
+  fogmassa:     {naam_nl: "Diffusiedichte kit / fogmassa (binnenzijde voeg), koker", naam_sv: "Fogmassa diffusionstät, patron", prijs_st: 89, opmerking: "indicatief"}
+  kilar:        {naam_nl: "Stelwiggen (kilar) hardhout/plast, zakje 20 st", naam_sv: "Kilar 20 st", prijs_st: 49, opmerking: "indicatief; parvis, één van binnen en één van buiten"}
+  barkloss:     {naam_nl: "Stelblokjes (bärklossar) kunststof onder de raamkarm, set", naam_sv: "Bärklossar plast, sats", prijs_st: 39, opmerking: "indicatief"}
+  glasklossar:  {naam_nl: "Glasblokjes (klotsning) voor het glas in het raam, set", naam_sv: "Klotsar för glas, sats", prijs_st: 39, opmerking: "indicatief"}
+  droppbleck:   {naam_nl: "Droppbleck (afdekprofiel met druiprand) boven kozijn, per m", naam_sv: "Droppbleck ovan fönster/dörr per m", prijs_st: 99, opmerking: "indicatief, op maat zetten"}
   karmskruv:    {naam_nl: "Kozijnschroef (karmskruv) 5 × 100, met stelschroef", naam_sv: "Karmskruv 5x100", prijs_st: 6, opmerking: "indicatief"}
   dyckert:      {naam_nl: "Afwerknagels (dyckert) 1,6 × 40, doosje", naam_sv: "Dyckert 1,6x40", prijs_st: 39, opmerking: "indicatief"}
   fonstergangjarn: {naam_nl: "Raamscharnier (fönstergångjärn), paar", naam_sv: "Fönstergångjärn par", prijs_st: 129, opmerking: "indicatief"}
