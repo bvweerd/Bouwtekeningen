@@ -309,7 +309,7 @@ export const hoekloungebank = {
       liggend(true, 'Kubuswand', tc, D, tc, -1, 50, hK, 'kubusplank–hoekbalkje');
       liggend(true, 'Kubuswand', tc, D, D - tc, 1, 50, hK, 'kubusplank–hoekbalkje');
       liggend(false, 'Kubuswand', tc, D - tc, D - tc, 1, 50, hK, 'kubusplank–hoekbalkje');
-      lattenbodem(AA(false), { maat: lat, u: [tc + 45, D - tc - 45], v: [tc, D - tc], z: 85, regels: [tc + 22.5, D - tc - 22.5], perRegel: 1, label: 'bodemlat–kubusregel' });
+      lattenbodem(AA(false), { maat: lat, u: [tc + 45, D - tc - 45], v: [tc, D - tc], z: 85, regels: [tc + 22.5, D - tc - 22.5], label: 'bodemlat–kubusregel' });
       b.eind();
       b.begin('Deksel kubus', 'planken op twee klampen; scharnieren achter op de buitenwand');
       const kl = [tc + 60, D - tc - 60 - 45];
