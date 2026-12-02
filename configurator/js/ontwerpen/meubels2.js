@@ -1,6 +1,7 @@
 // Groep 2: C-bijzettafel, wandklaptafel (balkon), palletbank, containerberging,
 // afkortzaagtafel.
-import { assen, hoekklos, schoor } from '../bouwstenen/basis.js';
+import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { schoor } from '../bouwstenen/schoor.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { rad, norm } from '../kern/geo.js';
 

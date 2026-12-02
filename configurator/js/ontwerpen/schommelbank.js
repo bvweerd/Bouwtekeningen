@@ -4,6 +4,7 @@ import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
+import { korbeel } from '../bouwstenen/schoor.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
@@ -74,7 +75,7 @@ export default {
       const kant = -s, xFace = s > 0 ? xk : xk + 45;
       const R = Math.min(400, Math.abs(xFace) - xKett - 40), h45 = 95 * Math.SQRT2;
       const P = (dx, z) => [xFace + kant * dx, -22.5, z];
-      b.deel({ naam: 'Korbeel', doorsnede: fr, poly: [P(0, Hb - R), P(0, Hb - R + h45), P(R - h45, Hb), P(R, Hb)], n: [0, 1, 0], as: norm([kant, 0, 1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
+      korbeel(b, { maat: fr, hoek: P(0, Hb), paal: [0, 0, -1], balk: [kant, 0, 0], r: R, n: [0, 1, 0], opmerking: 'één uiteinde verticaal, één horizontaal' });
       b.schroef({ paar: true, pos: [s > 0 ? xk + 45 : xk, 0, Hb - R + h45 / 2], dir: [kant, 0, 0], door: 45, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'middenstijl–korbeel' });
       for (const sy of [1, -1]) b.hoekijzer({ c: [xr + 22.5, sy * 45, Hb], nA: [0, 0, 1], nB: [0, sy, 0], toelichting: 'bovenbalk aan de kopregel' });
       for (const sy of [1, -1]) b.hoekijzer({ c: [xFace + kant * (R - 30), sy * 22.5, Hb], nA: [0, sy, 0], nB: [0, 0, -1], been: [60, 20], toelichting: 'korbeel aan de balk' });

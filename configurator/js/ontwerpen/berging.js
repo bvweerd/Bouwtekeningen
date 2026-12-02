@@ -4,7 +4,8 @@
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
 import { druiprand } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
-import { assen, schoor } from '../bouwstenen/basis.js';
+import { assen } from '../bouwstenen/basis.js';
+import { schoor } from '../bouwstenen/schoor.js';
 
 const GROEPEN = ['tryckimpregnerat', 'panel', 'trall', 'snickeri'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall
 

@@ -1,7 +1,7 @@
 // Wandmeubels: wandplank met houten consoles, kruidenrek / wandrek.
 // Muur ligt op y = 0, het meubel steekt uit naar -y.
 import { parseMaat } from '../kern/catalogus.js';
-import { norm } from '../kern/geo.js';
+import { korbeel } from '../bouwstenen/schoor.js';
 
 export const wandplank = { // #47
   id: 'wandplank', naam: 'Wandplank met consoles', sv: 'Vägghylla med konsoler', categorie: 'Woonkamer', buiten: false,
@@ -31,8 +31,7 @@ export const wandplank = { // #47
       // schoor 45°: van muurdeel (voorvlak y=-wc) naar onderkant arm (z = zs - wc)
       const s0 = zs - wc - reach;                          // onderkant schoor op het muurdeel (45°)
       const h45 = Math.SQRT2 * bs;                         // schoor gerept uit 21×43
-      const poly = [[x0, -wc, s0], [x0, -wc, s0 + h45], [x0, -wc - reach + h45, zs - wc], [x0, -wc - reach, zs - wc]];
-      b.deel({ naam: 'Console schoor', doorsnede: '21x43', poly, n: [1, 0, 0], as: norm([0, -1, 1]), lengte: Math.SQRT2 * reach + 0, hoekA: 45, hoekB: 45, opmerking: 'uiteinden 45°, één verticaal, één horizontaal', rip: bs, ripSneden: 1 });
+      korbeel(b, { naam: 'Console schoor', maat: '21x43', breedte: bs, hoek: [x0, -wc, zs - wc], paal: [0, 0, -1], balk: [0, -1, 0], r: reach, n: [1, 0, 0], opmerking: 'uiteinden 45°, één verticaal, één horizontaal', extra: { rip: bs, ripSneden: 1 } });
       b.schroef({ pos: [xc, 0, zs - wc / 2], dir: [0, -1, 0], door: wc, ontvang: armL - wc, inslag: Math.min(40, armL - wc - 12), type: wc > 50 ? 'konstruktionsskruv5' : 'traskruv', label: 'muurdeel–arm (+ lijm)' });
       // schoor: lijm + een schroef door de arm (van boven, onder de plank) en door het muurdeel (van achteren)
       // op 70 % van de snede: daar is de schoor (45°) diep genoeg voor de schroefpunt

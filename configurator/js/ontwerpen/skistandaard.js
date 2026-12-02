@@ -4,6 +4,7 @@
 //  - pennen 45x45 aan beide kanten van de bovenregel (paren met een gleuf voor een paar ski's),
 //    van de andere kant door de regel geschroefd; kanten verspringen zodat de schroeven vrij zijn
 //  - staartlatten met opstaande rand op de voetbalken: de skistaarten staan erop
+import { korbeel } from '../bouwstenen/schoor.js';
 
 export default {
   id: 'skistandaard', naam: 'Skirek (vrijstaand)', sv: 'Fristående skidställ', categorie: 'Opbergen', buiten: true,
@@ -29,7 +30,6 @@ function bouw(p, b) {
   const ys = Math.max(22.5 + (H - zV - 45) * Math.tan(hoek), 35 + 220 + 15 + 47.5);   // hart staartlat, vrij van de korbelen
   const D = 2 * (ys + 47.5 + 60);                      // lengte voetbalk
   const k = 220;                                        // korbeel: 220 mm langs beide benen, 45°
-  const w = 70 * Math.SQRT2;
   const xs = (s) => s * (X - 35);                       // hart staander
 
   for (const s of [1, -1]) {
@@ -41,7 +41,7 @@ function bouw(p, b) {
     b.lijmLijn([xc - 35, 0, zV], [xc + 35, 0, zV]);
     for (const e of [1, -1]) {
       const Y = (d) => e * (35 + d);
-      b.deel({ naam: 'Korbeel voet', doorsnede: '45x70', poly: [[xc - 22.5, Y(0), zV + k], [xc - 22.5, Y(0), zV + k - w], [xc - 22.5, Y(k - w), zV], [xc - 22.5, Y(k), zV]], n: [1, 0, 0], as: [0, e * Math.SQRT1_2, -Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
+      korbeel(b, { naam: 'Korbeel voet', maat: '45x70', hoek: [xc - 22.5, Y(0), zV], paal: [0, 0, 1], balk: [0, e, 0], r: k, n: [1, 0, 0] });
       b.schroef({ pos: [xc, Y(45), zV + k - 55], dir: [0, -e, 0], door: 45, ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
       b.schroef({ pos: [xc, Y(k - 55), zV + 45], dir: [0, 0, -1], door: 45, ontvang: 145, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–voetbalk' });
       b.lijmen(1);
@@ -55,7 +55,7 @@ function bouw(p, b) {
     b.gat({ pos: [xs(s), 0, zR + 60], dir: [0, 0, -1], d: 16, L: 120, label: 'deuvel Ø16 × 120 + lijm (bovenregel–staander)' });
     b.lijmLijn([xs(s) - 35, 0, zR], [xs(s) + 35, 0, zR]);
     const Xk = (d) => s * (X - 70 - d), k = Math.min(220, X - 70 - 25);
-    b.deel({ naam: 'Korbeel boven', doorsnede: '45x70', poly: [[Xk(0), -22.5, zR - k], [Xk(0), -22.5, zR - k + w], [Xk(k - w), -22.5, zR], [Xk(k), -22.5, zR]], n: [0, 1, 0], as: [-s * Math.SQRT1_2, 0, Math.SQRT1_2], lengte: k * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°' });
+    korbeel(b, { naam: 'Korbeel boven', maat: '45x70', hoek: [Xk(0), -22.5, zR], paal: [0, 0, -1], balk: [-s, 0, 0], r: k, n: [0, 1, 0] });
     b.schroef({ pos: [Xk(45), 0, zR - k + 55], dir: [s, 0, 0], door: 45, ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
     b.schroef({ pos: [Xk(k - 55), 0, zR - 45], dir: [0, 0, 1], door: 45, ontvang: 95, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–bovenregel' });
     b.lijmen(1);

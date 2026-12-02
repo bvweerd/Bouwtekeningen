@@ -7,7 +7,8 @@
 // 25/11 × 195), en een L-vorm (vleugel naar voren).
 // Assen: x = lengte (0 … L), y = diepte (voorkant 0, achterkant D; L-vleugel bij y < 0), z = hoogte.
 import { norm } from '../kern/geo.js';
-import { assen, schoor } from '../bouwstenen/basis.js';
+import { assen } from '../bouwstenen/basis.js';
+import { schoor, korbeel } from '../bouwstenen/schoor.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 
 const GROEPEN = ['douglas'];
@@ -588,8 +589,7 @@ export const overkapping = {
     };
     const hoekSchoor = (A, naam, uc, zc, du, dz, r) => {
       const h45 = 75 * Math.SQRT2;
-      const pts = [[uc, zc + dz * r], [uc, zc + dz * (r - h45)], [uc + du * (r - h45), zc], [uc + du * r, zc]];
-      b.deel({ naam, doorsnede: REGEL, poly: pts.map(([u, z]) => A.p(u, 37, z)), n: A.d(0, 1, 0), as: norm(A.d(du, 0, -dz)), lengte: r * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°: vlak tegen stijl en regel' });
+      korbeel(b, { naam, maat: REGEL, hoek: A.p(uc, 37, zc), paal: A.d(0, 0, dz), balk: A.d(du, 0, 0), r, n: A.d(0, 1, 0), opmerking: 'beide uiteinden 45°: vlak tegen stijl en regel' });
       b.schroef({ paar: true, pos: A.p(uc - du * 45, 59.5, zc + dz * (r - h45 + 30)), dir: A.d(du, 0, 0), door: 45, ontvang: 75, inslag: 40, type: 'konstruktionsskruv5', label: 'stijl–schoor' });
       b.schroef({ paar: true, pos: A.p(uc + du * (r - h45 + 30), 59.5, zc - dz * 45), dir: A.d(0, 0, dz), door: 45, ontvang: 75, inslag: 40, type: 'konstruktionsskruv5', label: 'regel–schoor' });
     };
@@ -730,9 +730,8 @@ export const overkapping = {
         for (const [face, kant] of [[a, 1], [c, -1]]) {
           const h45 = 150 * Math.SQRT2, zt2 = hP;
           const Q = (dd, z) => (langs === 'x' ? [face + kant * dd, vlak, z] : [vlak, face + kant * dd, z]);
-          const poly = [Q(0, zt2 - r), Q(0, zt2 - r + h45), Q(r - h45, zt2), Q(r, zt2)];
           const nrm = langs === 'x' ? [0, 1, 0] : [1, 0, 0];
-          b.deel({ naam: 'Korbeel', doorsnede: KORBEEL, poly, n: nrm, as: norm(langs === 'x' ? [kant, 0, 1] : [0, kant, 1]), lengte: r * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'haaks op staander en ringbalk afgezaagd (45°), onderkant afgeschuind' });
+          korbeel(b, { maat: KORBEEL, hoek: Q(0, zt2), paal: [0, 0, -1], balk: langs === 'x' ? [kant, 0, 0] : [0, kant, 0], r, n: nrm, opmerking: 'haaks op staander en ringbalk afgezaagd (45°), onderkant afgeschuind' });
           const mid = vlak + 25;
           // door de korbeel heen (haaks op paal en balk), niet in de kopse kant: twee schroeven per eind
           const Pk = (dd, z, dy) => (langs === 'x' ? [face + kant * dd, mid + dy, z] : [mid + dy, face + kant * dd, z]);

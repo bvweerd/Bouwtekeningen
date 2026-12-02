@@ -5,7 +5,8 @@
 // twee spanten op raveelregels, opgehangen aan een vaste kopregel, met automatische opener of stormhaak.
 // Assen: x = lengte (0 … L), y = breedte (0 … B), z = hoogte; nok in het midden langs x.
 import { norm, rad, volume } from '../kern/geo.js';
-import { assen, schoor } from '../bouwstenen/basis.js';
+import { assen } from '../bouwstenen/basis.js';
+import { schoor, korbeel } from '../bouwstenen/schoor.js';
 
 const MAT = {
   douglas: { label: 'Douglas (onbehandeld)', groepen: ['douglas'] },
@@ -121,8 +122,7 @@ export const kas = {
         if (r < 300) continue;
         for (const [zc, dz] of [[45, 1], [H - 45, -1]]) {
           const P2 = (dd, z) => [xF + du * dd, yb, z];
-          const poly = [P2(0, zc + dz * r), P2(0, zc + dz * (r - h45)), P2(r - h45, zc), P2(r, zc)];
-          b.deel({ naam: 'Windschoor', doorsnede: '45x95', poly, n: [0, 1, 0], as: norm([du, 0, -dz]), lengte: r * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'beide uiteinden 45°: vlak tegen stijl en regel' });
+          korbeel(b, { naam: 'Windschoor', maat: '45x95', hoek: P2(0, zc), paal: [0, 0, dz], balk: [du, 0, 0], r, n: [0, 1, 0], opmerking: 'beide uiteinden 45°: vlak tegen stijl en regel' });
           b.schroef({ paar: true, pos: [xF - du * 45, yb + 22.5, zc + dz * (r - h45 + 30)], dir: [du, 0, 0], door: 45, ontvang: 95, inslag: 40, type: 'konstruktionsskruv5', label: 'stijl–windschoor' });
           b.schroef({ paar: true, pos: [xF + du * (r - h45 + 30), yb + 22.5, zc - dz * 45], dir: [0, 0, dz], door: 45, ontvang: 95, inslag: 40, type: 'konstruktionsskruv5', label: 'regel–windschoor' });
         }

@@ -1,7 +1,7 @@
 // Kledingrek (open garderobe): twee T-vormige zijframes (staander + voetbalk),
 // rondhouten roede bovenaan, onderplank voor schoenen/manden op twee langsregels.
 import { parseMaat } from '../kern/catalogus.js';
-import { norm } from '../kern/geo.js';
+import { korbeel } from '../bouwstenen/schoor.js';
 
 export default {
   id: 'kledingrek', naam: 'Kledingrek (open garderobe)', sv: 'Klädställning', categorie: 'Slaapkamer & kinderkamer', buiten: false,
@@ -32,7 +32,7 @@ export default {
       const xb = s > 0 ? B / 2 : -B / 2 - 21;
       for (const sy of [1, -1]) {
         const P = (dy, z) => [xb, sy * (y0s + dy), z];
-        b.deel({ naam: 'Schoor voet', doorsnede: '21x69', poly: [P(0, R), P(0, R - h45), P(R - h45, 0), P(R, 0)], n: [1, 0, 0], as: norm([0, sy, -1]), lengte: R * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking: 'één uiteinde verticaal, één horizontaal' });
+        korbeel(b, { naam: 'Schoor voet', maat: '21x69', hoek: P(0, 0), paal: [0, 0, 1], balk: [0, sy, 0], r: R, n: [1, 0, 0], opmerking: 'één uiteinde verticaal, één horizontaal' });
         b.schroef({ vanAchter: true, paar: true, pos: [s * (B / 2 + 21), sy * (y0s + 12), R - h45 / 2 - 12], dir: [-s, 0, 0], door: 21, ontvang: st, type: 'traskruv', label: 'schoor–staander (van binnenuit)' });
         b.schroef({ vanAchter: true, paar: true, pos: [s * (B / 2 + 21), sy * (y0s + R - wv / 2 - h45 / 2), wv / 2], dir: [-s, 0, 0], door: 21, ontvang: tv, type: 'traskruv', label: 'schoor–voetbalk (van binnenuit)' });
       }
