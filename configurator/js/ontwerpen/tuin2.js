@@ -134,9 +134,9 @@ export const spalje = { // #36
       for (const s of [1, -1]) for (const dy of [15, 55]) b.schroef({ pos: [s * X, pf + dy, z0 + 22.5], dir: [-s, 0, 0], door: pw, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'paal–regel' });
     }
     // afdekregel op de palen (dekt ook het latwerk af)
-    const yAf0 = pf - 56 - 10, yAf1 = yAf0 + 145;
+    const yAf0 = pf - 84 - 10, yAf1 = yAf0 + 145;                // steekt 10 mm voor de afdeklijst uit
     b.blok({ naam: 'Afdekregel', doorsnede: '45x145', min: [-X - 30, yAf0, H], max: [X + 30, yAf1, H + 45], opmerking: 'kopse kanten schuin afzagen, bovenkant afronden' });
-    for (const s of [1, -1]) for (const dy of [-20, 20]) b.schroef({ pos: [s * (X - pw / 2), dy, H + 45], dir: [0, 0, -1], door: 45, ontvang: 200, inslag: 70, type: 'konstruktionsskruv6', label: 'afdekregel–paal' });
+    for (const s of [1, -1]) for (const dy of [-35, -8]) b.schroef({ pos: [s * (X - pw / 2), dy, H + 45], dir: [0, 0, -1], door: 45, ontvang: 200, inslag: 70, type: 'konstruktionsskruv6', label: 'afdekregel–paal' });
     // latwerk: twee lagen diagonale latten vóór het frame; latten lopen 25 mm over palen en regels door
     const xa = -X + pw - 25, xb = X - pw + 25, za = zOnder + 20, zb = zBoven + 25;
     const rechthoek = [[xa, za], [xb, za], [xb, zb], [xa, zb]];
@@ -200,6 +200,38 @@ export const spalje = { // #36
       if (p1) b.schroef({ vanAchter: true, pos: [p1[0], pf - 56, p1[1]], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (hoekstukje)' });
       else b.delen.splice(b.delen.indexOf(deel), 1);   // ligt nergens op: weglaten (klein hoekje blijft open)
     }
+    // afdeklijst rondom over de latuiteinden (verstek op de hoeken): een strakke rand zoals bij een gekocht spalier
+    {
+      const yl = pf - 84, o0 = [xa - 10, za - 10, xb + 10, zb + 10], i0 = [xa + 35, za + 35, xb - 35, zb - 35];
+      const stuk = (naam, pts, as, L) => b.deel({ naam, doorsnede: lat, poly: pts.map(([x, z]) => [x, yl, z]), n: [0, 1, 0], as, lengte: L, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, dekt de latuiteinden af' });
+      stuk('Afdeklijst onder', [[o0[0], o0[1]], [o0[2], o0[1]], [i0[2], i0[1]], [i0[0], i0[1]]], [1, 0, 0], o0[2] - o0[0]);
+      stuk('Afdeklijst boven', [[i0[0], i0[3]], [i0[2], i0[3]], [o0[2], o0[3]], [o0[0], o0[3]]], [1, 0, 0], o0[2] - o0[0]);
+      stuk('Afdeklijst zijkant', [[o0[0], o0[1]], [i0[0], i0[1]], [i0[0], i0[3]], [o0[0], o0[3]]], [0, 0, 1], o0[3] - o0[1]);
+      stuk('Afdeklijst zijkant', [[o0[2], o0[1]], [o0[2], o0[3]], [i0[2], i0[3]], [i0[2], i0[1]]], [0, 0, 1], o0[3] - o0[1]);
+      // RVS-schroeven verzonken door lijst en beide latlagen in palen en regels (om de ± 400 mm)
+      // schroefplek: waar beide latlagen onder de lijst liggen (niet in een ruitopening)
+      const latten = b.delen.filter((e) => e.naam === 'Lat latwerk');
+      const opLat = (x, z) => [pf - 42, pf - 14].every((y) => latten.some((e) => binnenDeel(e, [x, y, z], -4)));
+      // zoek in de strook onder de lijst (2D) een plek boven een kruispunt van beide lagen, dicht bij het doel
+      const zoekPlek = (x, z, as) => {
+        const band = as === 'x' ? (z < (za + zb) / 2 ? [za - 2, za + 27, zOnder + 4, zOnder + 41] : [zb - 27, zb + 2, zBoven + 4, zBoven + 41]) : [0, 0, 0, 0];
+        for (let k = 0; k < 260; k += 3) for (const sg of [1, -1]) for (let t = -10; t <= 10; t += 2) {
+          const q = as === 'x' ? [x + sg * k, z + t] : [x + t, z + sg * k];
+          if (as === 'x' && (q[1] < Math.max(band[0], band[2]) || q[1] > Math.min(band[1], band[3]))) continue;
+          if (opLat(...q)) return q;
+        }
+        return null;
+      };
+      for (const s2 of [1, -1]) { const n = Math.max(2, Math.round((zb - za) / 400)); for (let i = 0; i <= n; i++) { const q = zoekPlek(s2 * (X - pw + 2), za + 40 + (i * (zb - za - 80)) / n, 'z'); if (q) b.schroef({ pos: [q[0], yl, q[1]], dir: [0, 1, 0], door: 84, ontvang: pw, inslag: 25, type: 'trallskruv', label: 'afdeklijst–paal (RVS, verzonken)' }); } }
+      // plus RVS-nagels + buitenlijm op het latwerk, om de ± 250 mm (houdt de lijst ook tussen de schroeven strak)
+      for (const [x0, z0, x1, z1] of [[xa + 12, za + 12, xb - 12, za + 12], [xa + 12, zb - 12, xb - 12, zb - 12], [xa + 12, za + 12, xa + 12, zb - 12], [xb - 12, za + 12, xb - 12, zb - 12]]) {
+        const n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 250));
+        for (let i = 0; i <= n; i++) b.gat({ pos: [x0 + (i * (x1 - x0)) / n, yl, z0 + (i * (z1 - z0)) / n], dir: [0, 1, 0], d: 2, L: 28 + 28, label: 'RVS-nagel + buitenlijm (afdeklijst op het latwerk)' });
+        b.lijmLijn([x0, yl + 28, z0], [x1, yl + 28, z1]);
+      }
+      b.lijm += 1;
+      for (const z of [zOnder + 22.5, zBoven + 22.5]) { const n = Math.max(2, Math.round((xb - xa) / 400)); for (let i = 0; i <= n; i++) { const q = zoekPlek(xa + 80 + (i * (xb - xa - 160)) / n, z, 'x'); if (q) b.schroef({ pos: [q[0], yl, q[1]], dir: [0, 1, 0], door: 84, ontvang: 70, inslag: 25, type: 'trallskruv', label: 'afdeklijst–regel (RVS, verzonken)' }); } }
+    }
     for (const s2 of [1, -1]) b.beslag({ id: 'fotplatta', pos: [s2 * (X - pw / 2), 0, 0], n: [0, 0, -1], as: [1, 0, 0], maat: [120, 120, 6], kleur: '#555', label: 'voetplaat', toelichting: 'palen verankeren (of paalpunt/stolpsko, of 60 cm in de grond met grind)' });
     b.buiging({ naam: 'Paal (wind op het scherm)', L: H, t: pw, w: pw, n: 1, P: 0.5 * (2 * X) * H * 1e-6 * 300, soort: 'uitkraging' });
     b.maat('voor', [-X - 30, 0, H + 45], [X + 30, 0, H + 45], 'h', 'boven', 0);
@@ -210,7 +242,7 @@ export const spalje = { // #36
     b.stap('Zaag palen, regels en afdekregel. Maak het frame plat op de grond: regels tussen de palen (2 constructieschroeven per eind).');
     b.stap('Leg de eerste laag latten onder 45° over het frame (begin met een lat door een hoek, gebruik een afstandsklos), zaag de uiteinden af gelijk met de rand en schroef ze op het frame.');
     b.stap('Leg de tweede laag haaks op de eerste en zet elk kruispunt vast (schroefje of RVS-niet + buitenlijm).');
-    b.stap('Schroef de afdekregel op de palen, zet het scherm overeind en veranker de palen.');
+    b.stap('Afdeklijst: zaag vier latten met verstek en schroef ze rondom over de latuiteinden (RVS, verzonken). Schroef de afdekregel op de palen, zet het scherm overeind en veranker de palen.');
   },
 };
 

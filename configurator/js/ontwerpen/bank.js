@@ -64,7 +64,7 @@ export function bouwBank(b, p) {
   const yPootV = yV + 30;                            // voorpoot 30 mm terug
   const yEind = voorvlak(zRegelTop) + wh;            // achterkant achterpoot = einde zitregel
   const yPootA = yEind - wf;                         // achterpoot staat verticaal, achter de zitting
-  const zStijl = zRegelBot - 50;                     // rugstijl loopt 50 mm onder de zitregel door
+  const zStijl = zRegelBot;                          // rugstijl eindigt gelijk met de onderkant van de zitregel (geen stomp)
   const xStijl = X - 3 * tf;                         // binnenkant zitregel
 
   for (const s of [1, -1]) {
@@ -85,9 +85,14 @@ export function bouwBank(b, p) {
     const xKop = s > 0 ? X : -X;
     const zMid = (zRegelTop + zRegelBot) / 2;
     b.bout({ pos: [xKop, yPootV + wf / 2, zMid], dir: [-s, 0, 0], klem: 2 * tf, label: 'voorpoot–zitregel' });
-    for (const z of [zRegelBot + 28, zRegelTop - 28]) {
-      const yb = Math.min(yEind - 22, Math.max(yPootA + 22, voorvlak(z) + wh / 2));
-      b.bout({ pos: [xKop, yb, z], dir: [-s, 0, 0], klem: 3 * tf, label: 'achterpoot–zitregel–rugstijl' });
+    // één slotbout midden door achterpoot, zitregel en rugstijl; daarbij twee constructieschroeven van binnenuit
+    // door de rugstijl in de zitregel (de rugstijl eindigt gelijk met de onderkant van de regel)
+    {
+      // twee slotbouten naast elkaar (zelfde hoogte), binnen de overlap van stijl en poot
+      const lo = Math.max(yPootA, voorvlak(zMid)) + 24, hi = Math.min(yEind - 42, voorvlak(zMid) + wh - 24);   // 42: ≥ 4·d van het eind van de zitregel
+      for (const yb of hi - lo >= 30 ? [lo, hi] : [(lo + hi) / 2]) b.bout({ pos: [xKop, yb, zMid], dir: [-s, 0, 0], klem: 3 * tf, label: 'achterpoot–zitregel–rugstijl' });
+      const xIn = s > 0 ? xStijl : -xStijl;
+      for (const [z, dy] of [[zRegelBot + 22, -1], [zRegelTop - 22, 1]]) b.schroef({ pos: [xIn, voorvlak(z) + wh / 2 + dy * wh * 0.2, z], dir: [s, 0, 0], door: tf, ontvang: tf, inslag: 35, type: 'konstruktionsskruv6', label: 'rugstijl–zitregel (van binnenuit)' });
     }
     b.eind();
   }

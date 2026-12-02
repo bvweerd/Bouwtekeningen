@@ -13,7 +13,8 @@ function stoelRug(p, b, { xo, yo, py, px, hp, H, buiten }) {
   const beta = rad(p.rughoek - 90), tb = Math.tan(beta), cb = Math.cos(beta), sb = Math.sin(beta);
   const stijl = '45x70', ts = 45, ws = 70, wh = ws / cb;
   const rp = buiten ? '22x95' : '21x95', { t: tr, w: wr } = parseMaat(rp), sp = 10;
-  const zStijl = Math.max(60, hp - 160), zc = (zStijl + hp) / 2;
+  // rugstijl eindigt gelijk met de onderkant van de zarge (geen stomp onder de zitting)
+  const wzS = parseMaat(p.zarge ?? '21x69').w, zStijl = Math.max(60, hp - wzS), zc = (zStijl + hp) / 2;
   const yC = yo - py / 2;
   const voorvlak = (z) => yC - wh / 2 + (z - zc) * tb;       // y van het voorvlak van de rugstijl
   const nr = Math.max(2, Math.floor((p.rughoogte - 60 + sp) / (wr + sp)));
@@ -25,8 +26,8 @@ function stoelRug(p, b, { xo, yo, py, px, hp, H, buiten }) {
     const xs = s > 0 ? xo : -xo - ts;
     const poly = [[xs, voorvlak(zStijl), zStijl], [xs, voorvlak(zStijl) + wh, zStijl], [xs, voorvlak(rugTop) + ws * cb, rugTop - ws * sb], [xs, voorvlak(rugTop), rugTop]];
     b.deel({ naam: 'Rugstijl', doorsnede: stijl, poly, n: [1, 0, 0], as: norm([0, tb, 1]), lengte: (rugTop - zStijl) / cb, hoekA: +(p.rughoek - 90).toFixed(1), hoekB: 0, opmerking: 'onderkant schuin (horizontaal in het werk), bovenkant haaks; aan de buitenkant van de achterpoot' });
-    // 3 schroeven van binnenuit door de achterpoot in de rugstijl (+ lijm)
-    for (const z of [zStijl + 25, zStijl + 70, hp - 30]) {
+    // 2 schroeven van binnenuit door de achterpoot in de rugstijl (+ lijm)
+    for (const z of [zStijl + 18, hp - 18]) {
       const y0 = Math.max(voorvlak(z), yo - py) + 10, y1 = Math.min(voorvlak(z) + wh, yo) - 10;
       b.schroef({ pos: [s * (xo - px), (y0 + y1) / 2, z], dir: [s, 0, 0], door: px, ontvang: ts, inslag: 35, type: 'konstruktionsskruv5', label: 'achterpoot–rugstijl (van binnenuit + lijm)' });
     }
