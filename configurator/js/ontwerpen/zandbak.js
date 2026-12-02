@@ -40,7 +40,7 @@ export const zandbak = { // #32
     }
     // zitrand met verstekhoeken (20 mm overstek naar buiten)
     const ov = 20, Xo = X + ov, Yo = Y + ov, Xi = Xo - w, Yi = Yo - w;
-    const rand = (naam, pts, as, L) => b.deel({ naam, doorsnede: pl, poly: pts.map(([x, y]) => [x, y, Hw]), n: [0, 0, 1], as, lengte: L, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, randen afronden' });
+    const rand = (naam, pts, as, L) => b.deel({ naam, zicht: 'boven', doorsnede: pl, poly: pts.map(([x, y]) => [x, y, Hw]), n: [0, 0, 1], as, lengte: L, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, randen afronden' });
     rand('Zitrand lang', [[-Xo, -Yo], [Xo, -Yo], [Xi, -Yi], [-Xi, -Yi]], [1, 0, 0], 2 * Xo);
     rand('Zitrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
     rand('Zitrand kort', [[-Xo, -Yo], [-Xi, -Yi], [-Xi, Yi], [-Xo, Yo]], [0, 1, 0], 2 * Yo);

@@ -11,7 +11,7 @@ export function langswanden(c) {
     const zijde = kant < 0 ? 'voor' : 'achter';
     b.begin(`Langswand ${zijde}`, 'voetregel en bovenregel plat, stijlen 45 × 145 op elk spant, windschoren in de eindvakken');
     const voet = delen(0, L), boven = delen(0, L, 1000);
-    for (const [a2, c2] of voet) b.blok({ naam: 'Voetregel', doorsnede: S, min: [a2, y0, 0], max: [c2, y0 + SD, 45], opmerking: voet.length > 1 ? 'stuik op het hart van een stijl' : undefined });
+    for (const [a2, c2] of voet) b.blok({ naam: 'Voetregel', zicht: 'boven', doorsnede: S, min: [a2, y0, 0], max: [c2, y0 + SD, 45], opmerking: voet.length > 1 ? 'stuik op het hart van een stijl' : undefined });
     for (const [a2, c2] of boven) b.blok({ naam: 'Bovenregel', doorsnede: S, min: [a2, y0, H - 45], max: [c2, y0 + SD, H], opmerking: boven.length > 1 ? 'stuik op het hart van een stijl' : undefined });
     for (const x of xs) {
       b.blok({ naam: 'Stijl', doorsnede: S, min: [x, y0, 45], max: [x + 45, y0 + SD, H - 45] });
@@ -45,7 +45,7 @@ function gevelRegelwerk(c, g, metDeur) {
   const { b, p, B, H, S, SD, xs, Ztop, zu, dl, dr } = c;
   const xg = g.x0;
   b.begin(g.naam, `voet- en bovenregel, stijlen 45 × 145 om de ≤ 500 mm${metDeur ? ', deurstijlen' : ''}, korte stijlen tot onder de spant`);
-  b.blok({ naam: 'Voetregel kopgevel', doorsnede: S, min: [xg, SD, 0], max: [xg + SD, B - SD, 45] });
+  b.blok({ naam: 'Voetregel kopgevel', zicht: 'boven', doorsnede: S, min: [xg, SD, 0], max: [xg + SD, B - SD, 45] });
   b.blok({ naam: 'Bovenregel kopgevel', doorsnede: S, min: [xg, SD, H - 45], max: [xg + SD, B - SD, H] });
   // stijlen (y = linkerkant)
   // deuropening: dubbele stijl aan elke kant (houtskeletbouw); de gevelplaat rust op de buitenste, de deurstijl blijft vrij hout

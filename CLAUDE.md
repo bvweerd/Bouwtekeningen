@@ -85,7 +85,8 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   `node tools/langeschroeven.mjs`; nog open werk in `docs/open_work.md` (de controle is een `let op` tot de lijst leeg is).
 - [auto] **Geen schroefkoppen in zichtvlakken** (bovenkant blad/zitting/armleuning/legplank, voorkant rugleuning):
   schroef vanaf de niet-zichtzijde, punt ≥ 5 mm onder het zichtvlak. Zichtdelen krijgen `zicht: 'boven' | 'voor'`
-  op `b.blok`/`b.deel` (`bouwBlad` doet dat zelf; zonder waarde geldt voorlopig de naam, `zichtUitNaam`).
+  op `b.blok`/`b.deel`/`b.plaat` (`bouwBlad` en `deksel` doen dat zelf, `laag`/`paneel` geven het door); zonder `zicht`
+  geen zichtvlak.
   `verbergSchroeven` draait schroeven om of zet een klos naast de regel.
 - **Hoekbalkjes i.p.v. zichtbare schroeven of pocket holes**: planken van een zichtzijde (voorkant, zijkant, wand,
   deur) van binnenuit door een hoekbalkje, regel of paal (`paneel`, `hoekklos`). Geen pocket holes. Balkjes niet

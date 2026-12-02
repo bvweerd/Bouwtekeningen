@@ -38,7 +38,7 @@ function stoelRug(p, b, { xo, yo, py, px, hp, H, buiten }) {
   for (let i = 0; i < nr; i++) {
     const sa = sStart + i * (wr + sp), se = sa + wr;
     const P = (s2, x) => [x, voorvlak(H) + s2 * d[1] + nV[1] * tr, H + s2 * d[2] + nV[2] * tr];
-    b.deel({ naam: 'Rugplank', doorsnede: rp, poly: [P(sa, -XR), P(sa, XR), P(se, XR), P(se, -XR)], n: [0, -nV[1], -nV[2]], as: [1, 0, 0], lengte: 2 * XR });
+    b.deel({ naam: 'Rugplank', zicht: 'voor', doorsnede: rp, poly: [P(sa, -XR), P(sa, XR), P(se, XR), P(se, -XR)], n: [0, -nV[1], -nV[2]], as: [1, 0, 0], lengte: 2 * XR });
     const sm = (sa + se) / 2;
     for (const s of [1, -1]) for (const f of [-0.22, 0.22]) {
       const ss = sm + f * wr;

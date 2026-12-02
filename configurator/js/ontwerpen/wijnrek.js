@@ -75,7 +75,7 @@ export default {
     const Lt = 2 * (X + lt) + 20, Dt = D + 20, nb = Math.ceil((Dt + 3) / (95 + 3)), bw = Math.floor((Dt - (nb - 1) * 3) / nb);
     for (let i = 0; i < nb; i++) {
       const y0 = -Dt / 2 + i * (bw + 3);
-      b.blok({ naam: 'Bovenplank', doorsnede: '21x95', rip: bw < 94.5 ? bw : undefined, min: [-Lt / 2, y0, Htot], max: [Lt / 2, y0 + bw, Htot + 21] });
+      b.blok({ naam: 'Bovenplank', zicht: 'boven', doorsnede: '21x95', rip: bw < 94.5 ? bw : undefined, min: [-Lt / 2, y0, Htot], max: [Lt / 2, y0 + bw, Htot + 21] });
       for (const sx of [1, -1]) b.schroef({ vanAchter: true, pos: [sx * (X + lt / 2), y0 + bw / 2, Htot + 21], dir: [0, 0, -1], door: 21, ontvang: lw, inslag: 25, type: 'traskruv', label: 'bovenplank–zijlat' });
     }
 

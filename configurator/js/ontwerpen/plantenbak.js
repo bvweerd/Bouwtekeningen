@@ -80,10 +80,10 @@ export default {
       const z = z0 + r * w;
       for (const s of [1, -1]) {
         const y0 = s > 0 ? yi : -B / 2;
-        b.blok({ naam: 'Zijplank lang', doorsnede: p.plank, min: [-L / 2, y0, z], max: [L / 2, y0 + t, z + w] });
+        b.blok({ naam: 'Zijplank lang', zicht: 'voor', doorsnede: p.plank, min: [-L / 2, y0, z], max: [L / 2, y0 + t, z + w] });
         for (const x of paalXlang) for (const f of nSchroef) b.schroef({ vanAchter: true, pos: [x, s * B / 2, z + f * w], dir: [0, -s, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
         const x0 = s > 0 ? xi : -L / 2;
-        b.blok({ naam: 'Zijplank kort', doorsnede: p.plank, min: [x0, -yi, z], max: [x0 + t, yi, z + w] });
+        b.blok({ naam: 'Zijplank kort', zicht: 'voor', doorsnede: p.plank, min: [x0, -yi, z], max: [x0 + t, yi, z + w] });
         for (const y of paalYkort) for (const f of nSchroef) b.schroef({ vanAchter: true, pos: [s * L / 2, y, z + f * w], dir: [-s, 0, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
       }
     }
@@ -91,7 +91,7 @@ export default {
     // ---- afdekrand met verstekhoeken (20 mm overstek naar buiten) ----
     if (p.afdekrand) {
       const ra = '28x120', ov = 20, wr = 120, Xo = L / 2 + ov, Yo = B / 2 + ov, Xi = Xo - wr, Yi = Yo - wr;
-      const rand = (naam, pts, as, Lr) => b.deel({ naam, doorsnede: ra, groepen: ['trall', 'tryckimpregnerat', 'konstruktionsvirke'], poly: pts.map(([x, y]) => [x, y, H]), n: [0, 0, 1], as, lengte: Lr, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, randen afronden' });
+      const rand = (naam, pts, as, Lr) => b.deel({ naam, zicht: 'boven', doorsnede: ra, groepen: ['trall', 'tryckimpregnerat', 'konstruktionsvirke'], poly: pts.map(([x, y]) => [x, y, H]), n: [0, 0, 1], as, lengte: Lr, hoekA: 45, hoekB: 45, opmerking: 'verstek 45°, randen afronden' });
       rand('Afdekrand lang', [[-Xo, -Yo], [Xo, -Yo], [Xi, -Yi], [-Xi, -Yi]], [1, 0, 0], 2 * Xo);
       rand('Afdekrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
       rand('Afdekrand kort', [[-Xo, -Yo], [-Xi, -Yi], [-Xi, Yi], [-Xo, Yo]], [0, 1, 0], 2 * Yo);

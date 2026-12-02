@@ -45,7 +45,7 @@ export const wandplank = { // #47
       b.eind();
       b.schroef({ vanAchter: true, pos: [xc, -armL / 2 - wc / 2, zs + tp], dir: [0, 0, -1], door: tp, ontvang: wc, type: 'traskruv', label: 'plank–arm' });
     }
-    b.blok({ naam: 'Plank', doorsnede: p.plank, min: [-L / 2, -D, zs], max: [L / 2, 0, zs + tp] });
+    b.blok({ naam: 'Plank', zicht: 'boven', doorsnede: p.plank, min: [-L / 2, -D, zs], max: [L / 2, 0, zs + tp] });
     b.buiging({ naam: 'Plank (boeken 25 kg/m)', L: (L - 200) / (n - 1), t: tp, w: D, n: 1, P: 0.625 * 0.25 * ((L - 200) / (n - 1)) * 1.5 });
     b.melding('info', `Muurdeel van elke console met 2 pluggen + schroeven (5×60) aan de muur; gebruik een waterpas. Consoles om de ${Math.round((L - 200) / (n - 1))} mm.`);
     b.maat('voor', [-L / 2, 0, zs + tp], [L / 2, 0, zs + tp], 'h', 'boven', 0);
@@ -82,7 +82,7 @@ function maakWandrek(preset) {
       const zs = Array.from({ length: n }, (_, i) => (n === 1 ? 0 : (i * (H - t)) / (n - 1)));
       if (n > 1 && (H - t) / (n - 1) < 90) { b.melding('fout', 'Te veel planken voor deze hoogte.'); b.afbreken(); return; }
       for (const z of zs) {
-        b.blok({ naam: 'Legplank', doorsnede: p.diepte, min: [-B / 2 + t, -D, z], max: [B / 2 - t, 0, z + t] });
+        b.blok({ naam: 'Legplank', zicht: 'boven', doorsnede: p.diepte, min: [-B / 2 + t, -D, z], max: [B / 2 - t, 0, z + t] });
         for (const sx of [1, -1]) for (const f of [0.3, 0.7]) b.gat({ pos: [sx * (B / 2 - 4), -D * f, z + t / 2], dir: [-sx, 0, 0], d: 6, L: t - 4 + 25, label: 'blinde deuvel Ø6 + lijm (zijkant–legplank)' });
         b.lijmen(2);
         if (p.rand && z < H - t - 40) {
@@ -142,7 +142,7 @@ export const kapstok = { // #55
     // hoedenplank: twee planken 21×118, over de hangplank heen
     const D = 2 * 118 + 3;
     for (const [y0, y1] of [[-D, -D + 118], [-118, 0]]) {
-      b.blok({ naam: 'Hoedenplank', doorsnede: '21x118', min: [-L / 2 - 20, y0, zt], max: [L / 2 + 20, y1, zt + t], opmerking: 'voorkant afronden' });
+      b.blok({ naam: 'Hoedenplank', zicht: 'boven', doorsnede: '21x118', min: [-L / 2 - 20, y0, zt], max: [L / 2 + 20, y1, zt + t], opmerking: 'voorkant afronden' });
     }
     const nc = L > 1200 ? 3 : 2, k = hp;                 // console even hoog als de hangplank
     const xs = Array.from({ length: nc }, (_, i) => -L / 2 + 80 + (i * (L - 160)) / (nc - 1));

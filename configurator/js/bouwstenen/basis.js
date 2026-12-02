@@ -153,7 +153,8 @@ export function verdeling(a0, a1, w, gap, soort = 'vol') {
  *   richting 'staand' : planken lang langs z (s = z), naast elkaar langs u (r = u)
  * bevestiging 'binnen' (standaard): van achteren door de ondergrond in de plank; 'buiten': door de plank.
  */
-export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1, richting = 'liggend', verdeling: soort = 'vol', spleet = 3, bevestiging = 'binnen', label, filter = null, extra = {}, buiten = false }) {
+export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1, richting = 'liggend', verdeling: soort = 'vol', spleet = 3, bevestiging = 'binnen', label, filter = null, extra = {}, buiten = false, zicht = undefined }) {
+  if (zicht !== undefined) extra = { ...extra, zicht };
   const { t, w } = parseMaat(maat);
   const [va, vc] = kant > 0 ? [vlak, vlak + t] : [vlak - t, vlak];
   const pl = verdeling(r0, r1, w, spleet, soort).map((q) => ({
@@ -188,7 +189,8 @@ export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1
  * langs u, naast elkaar langs v; kant +1 = de planken liggen bovenop het vlak.
  * bevestiging 'binnen': van onderaf door de ondergrond (regel, lat, balkje) omhoog in de plank.
  */
-export function laag(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1, verdeling: soort = 'vol', spleet = 3, bevestiging = 'binnen', label, filter = null, extra = {}, verlijmd = false, buiten = false }) {
+export function laag(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1, verdeling: soort = 'vol', spleet = 3, bevestiging = 'binnen', label, filter = null, extra = {}, verlijmd = false, buiten = false, zicht = undefined }) {
+  if (zicht !== undefined) extra = { ...extra, zicht };
   const { t, w } = parseMaat(maat);
   const [za, zc] = kant > 0 ? [vlak, vlak + t] : [vlak - t, vlak];
   const pl = verdeling(r0, r1, w, verlijmd ? 0 : spleet, soort).map((q) => {

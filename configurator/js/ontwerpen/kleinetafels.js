@@ -13,12 +13,12 @@ export const cBijzettafel = { // #42
   bouw(p, b) {
     const L = p.lengte, W = p.breedte, H = p.hoogte, t = 21, pl = '21x118';
     const xs = L / 2 - t;                                  // staander aan de +x-kant
-    const paneel = (naam, x0, x1, z0, z1, langsX) => {
-      for (const [y0, y1] of gelijkePlanken(-W / 2, W / 2, 118, 0)) b.blok({ naam, doorsnede: pl, verlijmd: true, min: [x0, y0, z0], max: [x1, y1, z1], rip: ripMaat(y1 - y0, 118), ripSneden: 2, opmerking: langsX ? 'verlijmd paneel' : 'verlijmd paneel, nerf verticaal' });
+    const paneel = (naam, x0, x1, z0, z1, langsX, zicht = undefined) => {
+      for (const [y0, y1] of gelijkePlanken(-W / 2, W / 2, 118, 0)) b.blok({ naam, zicht, doorsnede: pl, verlijmd: true, min: [x0, y0, z0], max: [x1, y1, z1], rip: ripMaat(y1 - y0, 118), ripSneden: 2, opmerking: langsX ? 'verlijmd paneel' : 'verlijmd paneel, nerf verticaal' });
     };
-    paneel('Blad', -L / 2, L / 2, H - t, H, true);
+    paneel('Blad', -L / 2, L / 2, H - t, H, true, 'boven');
     paneel('Staander', xs, L / 2, t, H - t, false);
-    paneel('Voet', -L / 2, L / 2, 0, t, true);
+    paneel('Voet', -L / 2, L / 2, 0, t, true, 'boven');
     const ys = gelijkePlanken(-W / 2, W / 2, 118, 0).map(([a, c]) => (a + c) / 2);
     // blad aan de staander: hoekklos in de binnenhoek (van binnenuit, geen schroef door het blad)
     hoekklos(assen(b), { van: [L / 2 - t - 21, -W / 2 + 20, H - t - 43], tot: [L / 2 - t, W / 2 - 20, H - t], maat: '21x43', doelen: [{ dir: [1, 0, 0], dikte: t, label: 'klos–staander' }, { dir: [0, 0, 1], dikte: t, label: 'klos–blad' }] });
@@ -52,7 +52,7 @@ export const wandklaptafel = { // #18
     const kl = [-L / 2 + 60, L / 2 - 60 - 28];
     for (const x of kl) b.blok({ naam: 'Klamp', doorsnede: '28x70', min: [x, -D + 20, H - tb - 70], max: [x + 28, -45, H - tb] });
     for (const [y0, y1] of gelijkePlanken(-D, 0, 120, 5)) {
-      b.blok({ naam: 'Bladplank', doorsnede: '28x120', min: [-L / 2, y0, H - tb], max: [L / 2, y1, H], rip: ripMaat(y1 - y0, 120), ripSneden: 1, opmerking: 'randen afronden' });
+      b.blok({ naam: 'Bladplank', zicht: 'boven', doorsnede: '28x120', min: [-L / 2, y0, H - tb], max: [L / 2, y1, H], rip: ripMaat(y1 - y0, 120), ripSneden: 1, opmerking: 'randen afronden' });
       const lo = Math.max(y0 + 8, -D + 28), hi = Math.min(y1 - 8, -53);   // deel van de plank boven de klamp
       const ys2 = hi - lo >= 16 ? [lo + (hi - lo) * 0.2, lo + (hi - lo) * 0.8].map((v, k2, a) => (k2 === 1 && a[1] - a[0] < 16 ? Math.min(hi, a[0] + 16) : v)) : hi >= lo ? [(lo + hi) / 2] : [];
       for (const x of kl) for (const y of ys2) b.schroef({ vanAchter: true, pos: [x + 14, y, H], dir: [0, 0, -1], door: tb, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'bladplank–klamp' });

@@ -55,7 +55,7 @@ export const saunabank = { // #86
     // zitlatten: van voor naar achter, 10 mm spleet, 10 mm van de wand; geschroefd van onderaf
     const latten = (y0, y1, z, naam, liggerX) => {
       for (const q of verdeelPlanken(y0, y1, 90, 10)) {
-        b.blok({ naam, doorsnede: lat, groepen: ['bastu'], rip: q.rip, ripSneden: 1, min: [-X, q.a0, z], max: [X, q.a1, z + tl], opmerking: 'randen en kopse kanten afronden' });
+        b.blok({ naam, zicht: 'boven', doorsnede: lat, groepen: ['bastu'], rip: q.rip, ripSneden: 1, min: [-X, q.a0, z], max: [X, q.a1, z + tl], opmerking: 'randen en kopse kanten afronden' });
         for (const x of liggerX) b.schroef({ pos: [x, (q.a0 + q.a1) / 2, z - 70], dir: [0, 0, 1], door: 70, ontvang: tl, inslag: 20, type: 'konstruktionsskruv5', label: 'zitlat van onderaf (geen hete schroefkop)' });
       }
     };
@@ -72,7 +72,7 @@ export const saunabank = { // #86
         b.hoekijzer({ c: [laatste ? x0 : x0 + 45, -22.5, zLb], nA: [0, 0, 1], nB: [laatste ? -1 : 1, 0, 0], been: [70, 70], breed: 30, toelichting: 'rugregel op de ligger' });
       }
       for (const q of verdeelPlanken(z0 + 40, z1, 90, 30)) {
-        b.blok({ naam: 'Ruglat', doorsnede: lat, groepen: ['bastu'], rip: q.rip, ripSneden: 1, min: [-X, -45 - tl, q.a0], max: [X, -45, q.a1], opmerking: 'randen afronden' });
+        b.blok({ naam: 'Ruglat', zicht: 'voor', doorsnede: lat, groepen: ['bastu'], rip: q.rip, ripSneden: 1, min: [-X, -45 - tl, q.a0], max: [X, -45, q.a1], opmerking: 'randen afronden' });
         for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, 0, (q.a0 + q.a1) / 2], dir: [0, -1, 0], door: 45, ontvang: tl, inslag: 18, type: 'konstruktionsskruv5', label: 'ruglat van achteren (vóór montage op de wand)' });
       }
     }

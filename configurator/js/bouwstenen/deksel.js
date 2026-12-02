@@ -21,14 +21,14 @@ import { schroefType } from './parameters.js';
 export function deksel(A, {
   naam = 'Dekselplank', maat, s: [s0, s1], planken, vlak,
   klampen, kv: [k0, k1], klampNaam = 'Dekselklamp', klampMaat = '45x70', plat = false, klampExtra = {},
-  label = 'klamp–dekselplank (van onderaf)', buiten = false, extra = { opmerking: 'randen afronden' },
+  label = 'klamp–dekselplank (van onderaf)', buiten = false, extra = { opmerking: 'randen afronden' }, zicht = 'boven',
 }) {
   const { t } = parseMaat(maat), km = parseMaat(klampMaat);
   const [kb, kh] = plat ? [km.w, km.t] : [km.t, km.w];
   const kl = klampen.map((u) => A.blok(klampNaam, klampMaat, [u, k0, vlak - kh], [u + kb, k1, vlak], klampExtra));
   const pl = [];
   for (const q of planken) {
-    pl.push(A.blok(naam, maat, [s0, q.a0, vlak], [s1, q.a1, vlak + t], { rip: q.rip, ripSneden: 1, ...extra }));
+    pl.push(A.blok(naam, maat, [s0, q.a0, vlak], [s1, q.a1, vlak + t], { rip: q.rip, ripSneden: 1, zicht, ...extra }));
     const lo = Math.max(q.a0, k0) + 12, hi = Math.min(q.a1, k1) - 12;
     const inslag = Math.max(9, t - 6);
     // twee rijen over de breedte van de plank; past er maar één, dan twee schroeven naast elkaar als de klamp breed genoeg is

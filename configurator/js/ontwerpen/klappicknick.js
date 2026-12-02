@@ -81,7 +81,7 @@ export default {
       // zitplanken, van onderaf door de zitregels
       for (let i = 0; i < 3; i++) {
         const y0 = -Ds + i * (wz + sp);
-        blok('Zitplank', plank, [-(X - 45), y0, zr1], [X - 45, y0 + wz, Hs], { opmerking: 'randen afronden' });
+        blok('Zitplank', plank, [-(X - 45), y0, zr1], [X - 45, y0 + wz, Hs], { zicht: 'boven', opmerking: 'randen afronden' });
         for (const sx of [1, -1]) for (const f of [0.28, 0.72]) b.schroef({ pos: W(sx * (X - 67.5), y0 + f * wz, zr0), dir: [0, 0, 1], door: 95, ontvang: tz, inslag: 22, type: 'konstruktionsskruv5', label: 'zitregel–zitplank (van onderaf)' });
       }
 
@@ -101,14 +101,14 @@ export default {
         const P4 = [[y0, zT - tz], [y0 + wz, zT - tz], [y0 + wz, zT], [y0, zT]].map(([y, z]) => Q(y, z));
         const nW = (() => { const a2 = Q(y0, zT), o2 = Q(y0, zT - tz); const L = Math.hypot(a2[0] - o2[0], a2[1] - o2[1]); return dirW([0, (a2[0] - o2[0]) / L, (a2[1] - o2[1]) / L]); })();
         const onder = [W(-X, ...P4[0]), W(X, ...P4[0]), W(X, ...P4[1]), W(-X, ...P4[1])];
-        b.deel({ naam: 'Bladplank', doorsnede: plank, poly: onder, n: nW, as: dirW([1, 0, 0]), lengte: 2 * X, opmerking: 'randen afronden; in bankstand de rugleuning' });
+        b.deel({ naam: 'Bladplank', zicht: 'boven', doorsnede: plank, poly: onder, n: nW, as: dirW([1, 0, 0]), lengte: 2 * X, opmerking: 'randen afronden; in bankstand de rugleuning' });
         for (const xk of [X - 22.5, -(X - 22.5), ...(X >= 600 ? [0] : [])]) for (const f of [0.28, 0.72]) {
           const q = Q(y0 + f * wz, zT - tz - 70), r2 = Q(y0 + f * wz, zT - tz);
           b.schroef({ pos: W(xk, ...q), dir: dirW([0, (r2[0] - q[0]) / 70, (r2[1] - q[1]) / 70]), door: 70, ontvang: tz, inslag: 22, type: 'konstruktionsskruv5', label: 'klamp–bladplank (van onderaf)' });
         }
       }
       for (const xk of [X - 45, -X, ...(X >= 600 ? [-22.5] : [])]) {
-        deel('Bladklamp', '45x70', xk, xk + 45, [[Ty0 + 20, zT - tz - 70], [Ty0 + Bp - 20, zT - tz - 70], [Ty0 + Bp - 20, zT - tz], [Ty0 + 20, zT - tz]], [1, 0], Bp - 40);
+        deel('Bladklamp', '45x70', xk, xk + 45, [[Ty0 + 20, zT - tz - 70], [Ty0 + Bp - 20, zT - tz - 70], [Ty0 + Bp - 20, zT - tz], [Ty0 + 20, zT - tz]], [1, 0], Bp - 40, { zicht: 'boven' });
       }
       // klaparmen aan de buitenkant, van draaipunt tot de klamp
       const { u, L } = armAs(0);

@@ -26,7 +26,7 @@ export default {
       b.begin('Zijframe', 'voetbalk, staander met 2 hoekijzers en schoren aan de voet');
       const x0 = s > 0 ? B / 2 - st : -B / 2;
       // voetbalk (staand, 70 hoog) onder de staander
-      b.blok({ naam: 'Voetbalk', doorsnede: voet, afschuin: { richting: [0, 0, 1], maat: 25 },  min: [x0 + (st - tv) / 2, -D / 2, 0], max: [x0 + (st + tv) / 2, D / 2, wv] });
+      b.blok({ naam: 'Voetbalk', zicht: 'boven', doorsnede: voet, afschuin: { richting: [0, 0, 1], maat: 25 },  min: [x0 + (st - tv) / 2, -D / 2, 0], max: [x0 + (st + tv) / 2, D / 2, wv] });
       b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, -sw / 2, wv], max: [x0 + st, sw / 2, H] });
       for (const dy of [-sw / 4, sw / 4]) b.schroef({ pos: [x0 + st / 2, dy, 0], dir: [0, 0, 1], door: wv, ontvang: 200, inslag: 70, type: 'konstruktionsskruv6', label: 'voetbalk–staander (van onderaf)' });
       for (const sy of [1, -1]) b.hoekijzer({ c: [x0 + st / 2, sy * sw / 2, wv], nA: [0, 0, 1], nB: [0, sy, 0], toelichting: 'staander op voetbalk (voor + achter)' });
@@ -55,7 +55,7 @@ export default {
       for (const sy of [1, -1]) {
         const y0 = sy > 0 ? sw / 2 + 5 : -sw / 2 - 5 - wpl;
         if (Math.max(Math.abs(y0), Math.abs(y0 + wpl)) > D / 2 - 10) { b.melding('let op', 'Voet te ondiep voor de onderplank.'); break; }
-        b.blok({ naam: 'Onderplank', doorsnede: pl, min: [xa, y0, wv], max: [xb, y0 + wpl, wv + 22] });
+        b.blok({ naam: 'Onderplank', zicht: 'boven', doorsnede: pl, min: [xa, y0, wv], max: [xb, y0 + wpl, wv + 22] });
         for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [s * (B / 2 - st / 2), y0 + wpl / 2, wv + 22], dir: [0, 0, -1], door: 22, ontvang: wv, type: 'traskruv', label: 'onderplank–voetbalk' });
       }
     }

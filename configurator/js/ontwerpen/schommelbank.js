@@ -125,7 +125,7 @@ export default {
       // armleuning: op de armpost, tegen de buitenkant van de rugsteun
       const xl = s > 0 ? X - 45 : -X - 50;
       const yL1 = voorvlak(zArm + 45) + wh;
-      b.blok({ naam: 'Armleuning', doorsnede: arm, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [xl, yR0 - 10, zArm], max: [xl + 95, yL1, zArm + 45] });
+      b.blok({ naam: 'Armleuning', zicht: 'boven', doorsnede: arm, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [xl, yR0 - 10, zArm], max: [xl + 95, yL1, zArm + 45] });
       // armleuning op de armpost: hoekklos onder de armleuning, tegen de binnenkant van de armpost
       { const xk = s > 0 ? X - 45 : -X; hoekklos(assen(b), { van: [xk, yV + 10, zArm - 70], tot: [xk + 45, yV + 55, zArm], maat: '45x45', doelen: [{ dir: [s, 0, 0], dikte: 45, label: 'klos–armpost' }, { dir: [0, 0, 1], dikte: 45, label: 'klos–armleuning' }] }); }
       b.schroef({ paar: true, vanAchter: true, pos: [s * (X + 50), voorvlak(zArm + 22.5) + wh / 2, zArm + 22.5], dir: [-s, 0, 0], door: 95, ontvang: 45, inslag: 35, type: 'konstruktionsskruv6', label: 'armleuning–rugsteun' });
@@ -145,7 +145,7 @@ export default {
     // zitplanken over de volle breedte
     for (let i = 0; i < nz; i++) {
       const y0 = yV + i * (wz + 8);
-      b.blok({ naam: 'Zitplank', doorsnede: p.plank, min: [-X, y0, zRt], max: [X, y0 + wz, Hs] });
+      b.blok({ naam: 'Zitplank', zicht: 'boven', doorsnede: p.plank, min: [-X, y0, zRt], max: [X, y0 + wz, Hs] });
       for (const x of [xKett, -xKett]) for (const f of wz >= 95 ? [0.28, 0.72] : [0.5]) {
         b.schroef({ vanAchter: true, pos: [x, y0 + wz * f, Hs], dir: [0, 0, -1], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'zitplank–regel' });
       }
@@ -159,7 +159,7 @@ export default {
     for (let i = 0; i < nr; i++) {
       const sa = 40 / cb + i * (wz + 8), se = sa + wz;
       const P = (s2, x) => [x, voorvlak(Hs) + s2 * dR[1] + nV[1] * tz, Hs + s2 * dR[2] + nV[2] * tz];
-      b.deel({ naam: 'Rugplank', doorsnede: p.plank, poly: [P(sa, -xi), P(sa, xi), P(se, xi), P(se, -xi)], n: [0, -nV[1], -nV[2]], as: [1, 0, 0], lengte: 2 * xi });
+      b.deel({ naam: 'Rugplank', zicht: 'voor', doorsnede: p.plank, poly: [P(sa, -xi), P(sa, xi), P(se, xi), P(se, -xi)], n: [0, -nV[1], -nV[2]], as: [1, 0, 0], lengte: 2 * xi });
       for (const s of [1, -1]) {
         const sm = (sa + se) / 2;
         b.schroef({ vanAchter: true, pos: [s * (X - 67.5), voorvlak(Hs) + sm * dR[1] + nV[1] * tz, Hs + sm * dR[2] + nV[2] * tz], dir: [0, -nV[1], -nV[2]], door: tz, ontvang: 95, type: tz <= 28 ? 'trallskruv' : 'konstruktionsskruv5', label: 'rugplank–rugsteun' });

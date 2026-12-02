@@ -36,7 +36,7 @@ function bouw(p, b) {
   for (const s of [1, -1]) {
     b.begin('Eindframe', 'voetbalk, staander en twee korbelen');
     const xc = xs(s);
-    b.blok({ naam: 'Voetbalk', doorsnede: '45x145', min: [xc - 22.5, -D / 2, 0], max: [xc + 22.5, D / 2, zV], afschuin: { richting: [0, 0, 1], maat: 40 } });
+    b.blok({ naam: 'Voetbalk', zicht: 'boven', doorsnede: '45x145', min: [xc - 22.5, -D / 2, 0], max: [xc + 22.5, D / 2, zV], afschuin: { richting: [0, 0, 1], maat: 40 } });
     b.blok({ naam: 'Staander', doorsnede: '70x70', min: [xc - 35, -35, zV], max: [xc + 35, 35, zR] });
     b.gat({ pos: [xc, 0, zV + 60], dir: [0, 0, -1], d: 16, L: 120, label: 'deuvel Ø16 × 120 + lijm (staander–voetbalk)' });
     b.lijmLijn([xc - 35, 0, zV], [xc + 35, 0, zV]);
@@ -61,7 +61,7 @@ function bouw(p, b) {
     b.schroef({ pos: [Xk(k - 55), 0, zR - 45], dir: [0, 0, 1], door: 45, ontvang: 95, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–bovenregel' });
     b.lijmen(1);
   }
-  b.blok({ naam: 'Afdekplank', doorsnede: '28x120', groepen: ['trall'], min: [-X - 30, -60, H], max: [X + 30, 60, H + 28], afschuin: { richting: [0, 0, 1], maat: 6 } });
+  b.blok({ naam: 'Afdekplank', zicht: 'boven', doorsnede: '28x120', groepen: ['trall'], min: [-X - 30, -60, H], max: [X + 30, 60, H + 28], afschuin: { richting: [0, 0, 1], maat: 6 } });
   const nA = Math.max(3, Math.round((2 * X) / 400));
   for (let i = 0; i < nA; i++) b.schroef({ vanAchter: true, pos: [-X + 60 + (i * (2 * X - 120)) / (nA - 1), 0, H + 28], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'afdekplank–bovenregel (van onderaf)' });
 

@@ -58,7 +58,7 @@ export const krukBuiten = maakTafel({ // #19
 });
 
 export const voetenbank = maakTafel({ // #54
-  id: 'voetenbank', naam: 'Voetenbank', sv: 'Fotpall', categorie: 'Woonkamer', zitten: true,
+  id: 'voetenbank', naam: 'Voetenbank', zicht: 'boven', sv: 'Fotpall', categorie: 'Woonkamer', zitten: true,
   beschrijving: 'Lage voetenbank; eventueel met een los zitkussen erop.',
   std: { lengte: 550, breedte: 380, hoogte: 380, overstek: 15, poot: '45x45', zarge: '21x69', bladType: 'verlijmd', bladDoorsnede: '21x118', bladRichting: 'lengte' },
   bereik: { lengte: [350, 900], breedte: [300, 600], hoogte: [250, 450] }, last: zit,

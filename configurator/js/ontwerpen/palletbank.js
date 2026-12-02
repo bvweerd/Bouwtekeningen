@@ -21,7 +21,7 @@ export const palletbank = { // #14
       }
       // bovendek: planken met spleet
       for (const [y0, y1] of gelijkePlanken(-D / 2, D / 2, 95, 25)) {
-        b.blok({ naam: 'Dekplank', doorsnede: ld, min: [-X, y0, z0 + 117], max: [X, y1, z0 + 139], rip: ripMaat(y1 - y0, 95), ripSneden: 1, opmerking: 'randen afronden' });
+        b.blok({ naam: 'Dekplank', zicht: 'boven', doorsnede: ld, min: [-X, y0, z0 + 117], max: [X, y1, z0 + 139], rip: ripMaat(y1 - y0, 95), ripSneden: 1, opmerking: 'randen afronden' });
         for (const x0 of xs) b.schroef({ vanAchter: true, pos: [x0 + 22.5, (y0 + y1) / 2, z0 + 139], dir: [0, 0, -1], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: `dekplank–ligger (${label})` });
       }
     };
@@ -34,7 +34,7 @@ export const palletbank = { // #14
       const xr = xs;
       for (const x0 of xr) b.blok({ naam: 'Rugligger', doorsnede: reg, min: [x0, ya + 22, 0], max: [x0 + 45, ya + 117, Hr], opmerking: 'bovenkant afronden' });
       for (const [z0, z1] of gelijkePlanken(0, Hr, 95, 25)) {
-        b.blok({ naam: 'Rugplank', doorsnede: ld, min: [-X, ya, z0], max: [X, ya + 22, z1], rip: ripMaat(z1 - z0, 95), ripSneden: 1, opmerking: 'randen afronden' });
+        b.blok({ naam: 'Rugplank', zicht: 'voor', doorsnede: ld, min: [-X, ya, z0], max: [X, ya + 22, z1], rip: ripMaat(z1 - z0, 95), ripSneden: 1, opmerking: 'randen afronden' });
         for (const x0 of xr) b.schroef({ vanAchter: true, pos: [x0 + 22.5, ya, (z0 + z1) / 2], dir: [0, 1, 0], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: 'rugplank–rugligger' });
       }
       for (const x of [-X + 150, -X / 3, X / 3, X - 150]) b.hoekijzer({ c: [x, ya, Hs], nA: [0, 0, 1], nB: [0, -1, 0], toelichting: 'rug aan de zitting' });

@@ -113,7 +113,7 @@ export default {
       const binnen = 2 * (X - wl);
       for (const q of verdeelPlanken(-(X - wl), X - wl, wsP, 5)) {
         const x0 = q.a0, wq = q.a1 - q.a0;
-        b.blok({ naam: 'Onderplank', doorsnede: '22x145', rip: q.rip, ripSneden: 1, min: [x0, -Y, zTop], max: [x0 + wq, Y, zTop + tsP] });
+        b.blok({ naam: 'Onderplank', zicht: 'boven', doorsnede: '22x145', rip: q.rip, ripSneden: 1, min: [x0, -Y, zTop], max: [x0 + wq, Y, zTop + tsP] });
         for (const s of [1, -1]) for (const f of [0.3, 0.7])
           b.schroef({ vanAchter: true, pos: [x0 + wq * f, s * (Y - tr / 2), zTop + tsP], dir: [0, 0, -1], door: tsP, ontvang: wr, type: 'konstruktionsskruv5', label: 'onderplank–regel' });
       }

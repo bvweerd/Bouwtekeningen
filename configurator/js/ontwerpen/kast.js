@@ -53,7 +53,7 @@ function bouwKast(p, b, preset) {
   const Wi = B - 2 * t;
   const wc = (Wi - (k - 1) * t) / k;
   if (hr < 120 || wc < 120) { b.melding('fout', `Vakken te klein (${Math.round(wc)} × ${Math.round(hr)} mm): minder rijen/kolommen of een grotere kast.`); b.afbreken(); return; }
-  const plaat = (naam, min, max) => b.plaat({ naam, soort: pl.soort, dikte: t, min, max });
+  const plaat = (naam, min, max, zicht = undefined) => b.plaat({ naam, zicht, soort: pl.soort, dikte: t, min, max });
   const nP = Math.max(2, Math.round(Dk / 150));
   const ysP = Array.from({ length: nP }, (_, i) => y0 + (Dk * (i + 0.5)) / nP);
   const A = assen(b, {});
@@ -67,7 +67,7 @@ function bouwKast(p, b, preset) {
   const zb = hs;                                         // onderkant bodem
 
   plaat('Bodem', [-B / 2, y0, zb], [B / 2, y1, zb + t]);
-  plaat('Bovenblad', [-B / 2, y0, H - t], [B / 2, y1, H]);
+  plaat('Bovenblad', [-B / 2, y0, H - t], [B / 2, y1, H], 'boven');
   for (const s of [1, -1]) {
     const x0 = s > 0 ? B / 2 - t : -B / 2, xi = s > 0 ? x0 : x0 + t;
     plaat('Zijwand', [x0, y0, zb + t], [x0 + t, y1, H - t]);
@@ -78,7 +78,7 @@ function bouwKast(p, b, preset) {
   const zRij = (i) => zb + t + i * (hr + t);           // onderkant vak i (= bovenkant plank eronder)
   for (let i = 1; i < R; i++) {
     const z = zRij(i) - t;
-    plaat('Legplank', [-B / 2 + t, y0, z], [B / 2 - t, y1, z + t]);
+    plaat('Legplank', [-B / 2 + t, y0, z], [B / 2 - t, y1, z + t], 'boven');
     for (const s of [1, -1]) { const xi = s * (B / 2 - t); klos(xi - s * 21, xi, z - 43, z, [s, 0, 0], 'klos–zijwand'); }
   }
   // tussenwanden per rij: boven een hoekklos onder de plaat, onder van onderaf door de plaat eronder
@@ -307,7 +307,7 @@ function massiefLegplanken(c) {
       if (p.achterwand) {                               // achterregel onder de plank, voor de achterwand
         A.blok('Achterregel', '21x43', [a + 21, ya - 21, z - 43], [c2 - 21, ya, z], { opmerking: 'van onderaf in de legplank geschroefd' });
       }
-      laag(A, { naam: 'Legplank', maat: p.legplank, s: [a, c2], r: [yv, yA], vlak: z, verlijmd: p.verlijmd, spleet: gap, label: 'legplank–draaglat', filter: /Draaglat|Achterregel/ });
+      laag(A, { naam: 'Legplank', zicht: 'boven', maat: p.legplank, s: [a, c2], r: [yv, yA], vlak: z, verlijmd: p.verlijmd, spleet: gap, label: 'legplank–draaglat', filter: /Draaglat|Achterregel/ });
       b.eind();
     }
   }
@@ -329,7 +329,7 @@ function massiefAchterEnZijkanten(c) {
   if (p.zijkant === 'dicht') for (const sx of [1, -1]) {
     b.begin(`Zijkant ${sx > 0 ? 'rechts' : 'links'}`, 'staande planken 15 × 95 op de zijregels, van binnenuit');
     const As = A.sub({ o: [sx * X, 0, 0], u: [0, 1, 0], v: [sx, 0, 0] });
-    paneel(As, { naam: 'Zijplank', maat: rd, s: [zr0, zTop], r: [yv, ya + (p.achterwand ? tb : 0)], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', label: 'zijplank–zijregel/staander', filter: filterRomp });
+    paneel(As, { naam: 'Zijplank', zicht: 'voor', maat: rd, s: [zr0, zTop], r: [yv, ya + (p.achterwand ? tb : 0)], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', label: 'zijplank–zijregel/staander', filter: filterRomp });
     b.eind();
   }
 }
@@ -339,7 +339,7 @@ function massiefBovenblad(c) {
   const { p, b, A, B, D, R, k, X, tb, tp, wp, ov, zTop, yv, ya, gap, filterRomp } = c;
   const yTa = ya + (p.achterwand ? tb : 0), xT = X + (p.zijkant === 'dicht' ? tb : 0) + ov;
   const yTv = yv - ov - (p.deuren ? 21 : 0);              // overstek ook vóór de opdekdeuren (21 mm)
-  laag(A, { naam: 'Bovenblad', maat: p.legplank, s: [-xT, xT], r: [yTv, yTa], vlak: zTop, verdeling: 'gelijk', verlijmd: p.verlijmd, spleet: gap, label: 'bovenblad–staander/regel', filter: filterRomp, extra: { opmerking: 'randen afronden' } });
+  laag(A, { naam: 'Bovenblad', zicht: 'boven', maat: p.legplank, s: [-xT, xT], r: [yTv, yTa], vlak: zTop, verdeling: 'gelijk', verlijmd: p.verlijmd, spleet: gap, label: 'bovenblad–staander/regel', filter: filterRomp, extra: { opmerking: 'randen afronden' } });
   if (p.verlijmd) {
     b.lijmen(Math.ceil(((D / wp) * tp * B * 1e-6 * 200 * (R * k + 1)) / 5));
     b.stap('Verlijm bodem, legplanken en bovenblad elk tot een paneel (rip de randen recht), laat 24 uur drogen en schuur vlak.');

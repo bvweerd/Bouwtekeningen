@@ -80,7 +80,7 @@ export default {
       const legX0 = f > 0 ? xf - tf : f < 0 ? -xf : -tf;          // poot
       const inX0 = f > 0 ? xf - 2 * tf : f < 0 ? -xf + tf : 0;   // regel + bankdrager (binnen poten)
       regelX.push(inX0 + tf / 2);
-      b.blok({ naam: 'Bladregel', doorsnede: p.frameDoorsnede, afschuin: { richting: [0, 0, -1], maat: wf >= 120 ? 20 : Math.round(wf * 0.35) },  min: [inX0, -Lc / 2, Hc - wf], max: [inX0 + tf, Lc / 2, Hc] });
+      b.blok({ naam: 'Bladregel', zicht: 'boven', doorsnede: p.frameDoorsnede, afschuin: { richting: [0, 0, -1], maat: wf >= 120 ? 20 : Math.round(wf * 0.35) },  min: [inX0, -Lc / 2, Hc - wf], max: [inX0 + tf, Lc / 2, Hc] });
       b.blok({ naam: 'Bankdrager', doorsnede: p.frameDoorsnede, afschuin: { richting: [0, 0, -1], maat: wf >= 120 ? 20 : Math.round(wf * 0.35) },  min: [inX0, -yo, supBot], max: [inX0 + tf, yo, supTop] });
       for (const s of [1, -1]) {
         const poly = [
@@ -126,7 +126,7 @@ export default {
     // ---- zittingen ----
     for (const s of [1, -1]) for (let j = 0; j < 2; j++) {
       const ya = yi + j * (wb + gapZit), yb = ya + wb;
-      b.blok({ naam: 'Zitplank', doorsnede: p.bladDoorsnede, min: [-L / 2, s > 0 ? ya : -yb, supTop], max: [L / 2, s > 0 ? yb : -ya, Hs] });
+      b.blok({ naam: 'Zitplank', zicht: 'boven', doorsnede: p.bladDoorsnede, min: [-L / 2, s > 0 ? ya : -yb, supTop], max: [L / 2, s > 0 ? yb : -ya, Hs] });
       for (const x of regelX) for (const fy of [0.27, 0.73])
         b.schroef({ vanAchter: true, pos: [x, s * (ya + wb * fy), Hs], dir: [0, 0, -1], door: tb, ontvang: wf, type: 'konstruktionsskruv5', label: 'zitting–bankdrager' });
     }

@@ -90,7 +90,7 @@ export const afkortzaagtafel = { // #81
     // bladen: vleugels en verlaagd platform, planken 45×145 in de lengte
     for (const [a, c, z, naam] of [[-X, -xm, H - tb, 'Vleugelplank'], [xm, X, H - tb, 'Vleugelplank'], [-xm, xm, zp - tb, 'Platformplank']]) {
       for (const [y0, y1] of gelijkePlanken(yv, ya, 145, 3)) {
-        b.blok({ naam, doorsnede: pl, min: [a, y0, z], max: [c, y1, z + tb], rip: ripMaat(y1 - y0, 145), ripSneden: 1 });
+        b.blok({ naam, zicht: 'boven', doorsnede: pl, min: [a, y0, z], max: [c, y1, z + tb], rip: ripMaat(y1 - y0, 145), ripSneden: 1 });
         const xsch = naam === 'Platformplank' ? [a + 22.5, c - 22.5] : a < 0 ? [-X + 22.5, -xm - 22.5] : [xm + 22.5, X - 22.5];
         for (const x of xsch) for (const dx of [-11, 11]) b.schroef({ vanAchter: true, pos: [x + dx, Math.min(Math.max((y0 + y1) / 2, yv + 70 + 12), ya - 70 - 12), z + tb], dir: [0, 0, -1], door: tb, ontvang: 95, inslag: 50, type: 'konstruktionsskruv5', label: 'plank–dwarsregel' });
       }
@@ -99,7 +99,7 @@ export const afkortzaagtafel = { // #81
     for (const [y0, y1] of gelijkePlanken(yv + 70, ya - 70, 145, 10)) {
       // onderplanken liggen op de onderste dwarsregels (tot over de regels heen)
       for (const [a, c] of [[-X, -xm], [xm, X]]) {
-        b.blok({ naam: 'Onderplank', doorsnede: pl, min: [a, y0, 245], max: [c, y1, 290], rip: ripMaat(y1 - y0, 145), ripSneden: 1 });
+        b.blok({ naam: 'Onderplank', zicht: 'boven', doorsnede: pl, min: [a, y0, 245], max: [c, y1, 290], rip: ripMaat(y1 - y0, 145), ripSneden: 1 });
         for (const x of [a + 22.5, c - 22.5]) for (const dy of (y1 - y0 >= 70 ? [-0.25, 0.25] : [0])) b.schroef({ vanAchter: true, pos: [x, (y0 + y1) / 2 + dy * (y1 - y0), 290], dir: [0, 0, -1], door: 45, ontvang: 95, inslag: 50, type: 'konstruktionsskruv5', label: 'onderplank–dwarsregel' });
       }
     }

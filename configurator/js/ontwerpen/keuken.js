@@ -12,7 +12,7 @@ export const snijplankrek = { // #66
   bouw(p, b) {
     const n = p.vakken, v = p.vak, ts = 15, D = 118;
     const L = n * v + (n + 1) * ts;
-    b.blok({ naam: 'Voetplank', doorsnede: '21x118', min: [-L / 2, -D / 2, 0], max: [L / 2, D / 2, 21], opmerking: 'randen afronden, viltjes eronder' });
+    b.blok({ naam: 'Voetplank', zicht: 'boven', doorsnede: '21x118', min: [-L / 2, -D / 2, 0], max: [L / 2, D / 2, 21], opmerking: 'randen afronden, viltjes eronder' });
     for (let i = 0; i <= n; i++) {
       const x0 = -L / 2 + i * (v + ts);
       const hoog = i === 0 || i === n;

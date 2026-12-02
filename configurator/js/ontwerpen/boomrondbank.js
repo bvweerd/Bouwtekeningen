@@ -108,7 +108,7 @@ export default {
       for (const qq of pl) {
         const P = (a, t2) => add(add([0, 0, zRt], nrm, a), tg, t2);
         const poly = [P(qq.a0, -qq.a0 * t30), P(qq.a0, qq.a0 * t30), P(qq.a1, qq.a1 * t30), P(qq.a1, -qq.a1 * t30)];
-        b.deel({ naam: 'Zitplank', doorsnede: p.plank, rip: qq.rip, ripSneden: qq.rip ? 1 : 0, poly, n: [0, 0, 1], as: tg, lengte: 2 * qq.a1 * t30, hoekA: 30, hoekB: 30, opmerking: 'beide uiteinden 30° verstek' });
+        b.deel({ naam: 'Zitplank', zicht: 'boven', doorsnede: p.plank, rip: qq.rip, ripSneden: qq.rip ? 1 : 0, poly, n: [0, 0, 1], as: tg, lengte: 2 * qq.a1 * t30, hoekA: 30, hoekB: 30, opmerking: 'beide uiteinden 30° verstek' });
         // elk uiteinde van onderaf door het hoekbalkje aan zijn kant van de hoekregel (2 schroeven); boven een poot
         // schuin vanuit de buitenkant van de poot omhoog in de plank
         for (const e of [-1, 1]) {
@@ -150,7 +150,7 @@ export default {
         for (let i = 0; i < nR; i++) {
           const s0 = sR(i), s1 = s0 + wz;
           const poly = [Pe(s0, -1, 0), Pe(s0, 1, 0), Pe(s1, 1, 0), Pe(s1, -1, 0)];
-          b.deel({ naam: 'Rugplank', doorsnede: p.plank, poly, n: nB, as: tg, verschuif: [vEind(-1, tz), vEind(1, tz), vEind(1, tz), vEind(-1, tz)], lengte: 2 * aF(Hs + s0 * cb) * t30, hoekA: 30, hoekB: 30, opmerking: 'beide uiteinden 30° verstek (verticaal, op de hoeklijn)' });
+          b.deel({ naam: 'Rugplank', zicht: 'voor', doorsnede: p.plank, poly, n: nB, as: tg, verschuif: [vEind(-1, tz), vEind(1, tz), vEind(1, tz), vEind(-1, tz)], lengte: 2 * aF(Hs + s0 * cb) * t30, hoekA: 30, hoekB: 30, opmerking: 'beide uiteinden 30° verstek (verticaal, op de hoeklijn)' });
           // van achteren door de rugklamp (naast de stijl), 2 schroeven per uiteinde
           for (const f of [0.3, 0.7]) for (const e of [-1, 1]) b.schroef({ pos: inw(Pe(s0 + f * wz, e, tz + KL), e, 85), dir: nB.map((v) => -v), door: KL, ontvang: tz, inslag: tz - 8, type: 'konstruktionsskruv5', label: 'rugplank–rugklamp (van achteren)' });
         }

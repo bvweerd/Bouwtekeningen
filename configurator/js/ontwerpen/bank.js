@@ -122,7 +122,7 @@ export function bouwBank(b, p) {
   const steunen = [[xRegel + tf / 2, yPootV, null], [-(xRegel + tf / 2), yPootV, null], ...(midden ? [[0, yLV + tf, yLA]] : [])];   // middenregel loopt tussen de langsregels
   for (let i = 0; i < nz; i++) {
     const y0 = yV + i * (wz + sp);
-    b.blok({ naam: 'Zitplank', doorsnede: p.zitplank, min: [-Xz, y0, zRegelTop], max: [Xz, y0 + wz, Hs] });
+    b.blok({ naam: 'Zitplank', zicht: 'boven', doorsnede: p.zitplank, min: [-Xz, y0, zRegelTop], max: [Xz, y0 + wz, Hs] });
     for (const [x, ya, yb] of steunen) {
       // 2 schroeven per kruising; valt er maar één binnen de regel, dan 2 naast elkaar in x (binnen de regel)
       const yy = (wz >= 95 ? [0.28, 0.72] : [0.5]).map((f) => y0 + wz * f).filter((y) => y > ya + 8 && y < (yb ?? yRegelEind()) - 8);
@@ -144,7 +144,7 @@ export function bouwBank(b, p) {
     const poly = [P(sa, -Xr), P(sa, Xr), P(sbE, Xr), P(sbE, -Xr)].map((q) => [q[0], q[1] - tz * nVoor[1] * 0, q[2]]);
     // plank ligt vóór het vlak: verschuif de onderkant van het profiel naar voren met de dikte
     const polyV = poly.map((q) => [q[0], q[1] + nVoor[1] * tz, q[2] + nVoor[2] * tz]);
-    b.deel({ naam: 'Rugplank', doorsnede: p.zitplank, poly: polyV, n: [0, -nVoor[1], -nVoor[2]], as: [1, 0, 0], lengte: 2 * Xr });
+    b.deel({ naam: 'Rugplank', zicht: 'voor', doorsnede: p.zitplank, poly: polyV, n: [0, -nVoor[1], -nVoor[2]], as: [1, 0, 0], lengte: 2 * Xr });
     const sm = (sa + sbE) / 2;
     for (const s of [1, -1]) for (const f of wz >= 95 ? [-0.22, 0.22] : [0]) {
       const ss = sm + f * wz;
@@ -164,7 +164,7 @@ export function bouwBank(b, p) {
     for (const s of [1, -1]) {
       // binnenkant armleuning gelijk met de binnenkant van de poten; steekt naar buiten uit
       const x0 = s > 0 ? X - tf : -X + tf - wa;
-      b.blok({ naam: 'Armleuning', doorsnede: p.armplank, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [x0, yA0, zArm], max: [x0 + wa, yA1, zArm + ta] });
+      b.blok({ naam: 'Armleuning', zicht: 'boven', doorsnede: p.armplank, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [x0, yA0, zArm], max: [x0 + wa, yA1, zArm + ta] });
       // van onderaf: hoekklos onder de overstekende armleuning, tegen de buitenkant van de poot
       for (const y0 of [yPootV, yPootA]) {
         const xk = s > 0 ? X : -X - 45;

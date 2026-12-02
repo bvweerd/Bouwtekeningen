@@ -28,7 +28,6 @@ Webserver, browserstart en het lezen van URL-parameters (`a=1&b=2` → instellin
   staan met reden in `TOEGESTAAN`).
 - `node tools/langeschroeven.mjs [id …]` – schroeven die dwars door een hoge regel een plank vastzetten (controle 11,
   `controle.langeSchroef`; doel 0, zie CLAUDE.md "Geen schroeven dwars door een hoge regel").
-- `node tools/zichtvlakken.mjs` – delen die hun zichtvlak nog aan de naam ontlenen in plaats van `zicht`.
 - `node tools/handleiding.mjs <id> ["a=1&b=2"]` – montagehandleiding als PNG's + stappenlijst.
 - `node tools/galerij.mjs [id …]` – galerijbeelden en `galerij/index.html` opnieuw maken.
 - `node tools/handleidingcheck.mjs [id …]` – rendert alle montagehandleidingen en meldt elementen buiten de pagina of buiten het kader van een stap.

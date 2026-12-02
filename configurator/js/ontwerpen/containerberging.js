@@ -86,7 +86,7 @@ export const containerberging = { // #26
       const dx0 = xf[k] + 25, dx1 = xf[k + 1] + 20;
       const Q = schuinVlak(P0, d, nn);
       for (const [s0, s1] of gelijkePlanken(0, LsD, 95, 5)) {
-        b.deel({ naam: 'Dekselplank', doorsnede: lat, poly: [Q(s0, dx0), Q(s0, dx1), Q(s1, dx1), Q(s1, dx0)], n: nn, as: [1, 0, 0], lengte: dx1 - dx0, rip: ripMaat(s1 - s0, 95), ripSneden: 1, opmerking: 'voorkant afronden' });
+        b.deel({ naam: 'Dekselplank', zicht: 'boven', doorsnede: lat, poly: [Q(s0, dx0), Q(s0, dx1), Q(s1, dx1), Q(s1, dx0)], n: nn, as: [1, 0, 0], lengte: dx1 - dx0, rip: ripMaat(s1 - s0, 95), ripSneden: 1, opmerking: 'voorkant afronden' });
       }
       for (const xk of [xf[k] + 45 + 10, xf[k + 1] - 10 - 22]) {
         const pk = [[xk, ys0 + 60, zT(ys0 + 60)], [xk, yKl, zT(yKl)], [xk, yKl, zT(yKl) - 70 / ca], [xk, ys0 + 60, zT(ys0 + 60) - 70 / ca]];

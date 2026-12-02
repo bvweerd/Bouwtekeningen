@@ -168,7 +168,7 @@ export const hoekloungebank = {
     const vStrip = vPl[0].a1;                               // vaste achterste plank (scharnierlijn)
     const vSteun = vStrip - 45;
     const vasteZit = (sw, u0, u1, planken = vPl) => {
-      const alle = planken.map((q) => blok(sw, 'Zitplank', plank, [u0, q.a0, zr1], [u1, q.a1, Hz], { rip: q.rip, ripSneden: 1, opmerking: 'randen afronden' }));
+      const alle = planken.map((q) => blok(sw, 'Zitplank', plank, [u0, q.a0, zr1], [u1, q.a1, Hz], { zicht: 'boven', rip: q.rip, ripSneden: 1, opmerking: 'randen afronden' }));
       for (const q of planken) vastzetten(b, { r0: q.a0, r1: q.a1, s0: u0, s1: u1, achter: (x, v) => P(sw, x, v, zr1 - 6), rOf: AA(sw).vOf, plaats: (x, v, d) => vanOnder(sw, x, v, Hz, tc, d, 'zitplank–frame'), behalve: alle });
       return alle;
     };
@@ -232,7 +232,7 @@ export const hoekloungebank = {
         const [va, za] = F(q.a0), [vc, zc] = F(q.a1);
         const ua = typeof uRug0 === 'function' ? uRug0(za) : uRug0, uc = typeof uRug0 === 'function' ? uRug0(zc) : uRug0;
         const poly = [[ua, va, za], [uEind - tc, va, za], [uEind - tc, vc, zc], [uc, vc, zc]];
-        b.deel({ naam: 'Rugplank', doorsnede: plank, poly: poly.map((x) => P(sw, ...x)), n: P(sw, ...nB), as: P(sw, 1, 0, 0), lengte: uEind - tc - Math.min(ua, uc), rip: q.rip, ripSneden: q.rip ? 1 : 0, opmerking: 'randen afronden' });
+        b.deel({ naam: 'Rugplank', zicht: 'voor', doorsnede: plank, poly: poly.map((x) => P(sw, ...x)), n: P(sw, ...nB), as: P(sw, 1, 0, 0), lengte: uEind - tc - Math.min(ua, uc), rip: q.rip, ripSneden: q.rip ? 1 : 0, opmerking: 'randen afronden' });
         const sm = (q.a0 + q.a1) / 2, ds = q.a1 - q.a0 >= 70 ? [-(q.a1 - q.a0) / 4, (q.a1 - q.a0) / 4] : [0];
         for (const u of us) for (const d of ds) {
           const [vm, zm] = F(sm + d);
@@ -262,7 +262,7 @@ export const hoekloungebank = {
           for (const [vv, zz] of (afst >= 20 ? best : [alle[0]])) { const [a] = ext(sw, d, 'u'); schroef(sw, [a, vv, zz], [1, 0, 0], { door: uK - a, ontvang: tc, inslag: tc - 6, type: 'konstruktionsskruv5', label: 'kopschot–hoeklat/stijl (van binnenuit)' }); } }
       }
       // afdekplank
-      blok(sw, 'Afdekplank', kap.maat, [uKap0, -ovC, hTop], [uKap1, vTop + ovC, Hr], { rip: kap.rip, ripSneden: kap.rip ? 1 : 0, opmerking: 'randen afronden, kopse kant schuin' });
+      blok(sw, 'Afdekplank', kap.maat, [uKap0, -ovC, hTop], [uKap1, vTop + ovC, Hr], { zicht: 'boven', rip: kap.rip, ripSneden: kap.rip ? 1 : 0, opmerking: 'randen afronden, kopse kant schuin' });
       // afdekplank van onderaf: een hoekklos naast elke hoeklat, in de hoeklat en omhoog in de afdekplank
       for (const u of lat) {
         const naar = u + 90 <= uEind - tc - 2 && !lat.some((x) => x > u && x < u + 95) ? 1 : -1;
@@ -288,7 +288,7 @@ export const hoekloungebank = {
         const pl = blok(sw, naam, plank, [u0, dv > 0 ? vv : vv - tc, 50], [L - tc, dv > 0 ? vv + tc : vv, hA], { rip: wA - tc < wP - 0.01 ? wA - tc : undefined, ripSneden: 1 });
         for (const uu of [ui, uo]) for (const z of [140, hA - 100]) { const ver = dv > 0 ? vv - 45 : vv + 45; void pl; schroef(sw, [uu + 22.5, ver, z], [0, dv, 0], { door: 45, ontvang: tc, inslag: tc - 6, type: 'traskruv', label: `${naam.toLowerCase()}–hoekbalkje (van binnenuit)` }); }
       }
-      blok(sw, 'Armleuning', kapA.maat, [u0, -10, hA], [L + 10, D + 15, Ha], { rip: kapA.rip, ripSneden: kapA.rip ? 1 : 0, afschuin: { richting: R(sw, 0, 1, 0), maat: 15 }, opmerking: 'bovenkant afronden; voorkant 15 mm afgeschuind' });
+      blok(sw, 'Armleuning', kapA.maat, [u0, -10, hA], [L + 10, D + 15, Ha], { zicht: 'boven', rip: kapA.rip, ripSneden: kapA.rip ? 1 : 0, afschuin: { richting: R(sw, 0, 1, 0), maat: 15 }, opmerking: 'bovenkant afronden; voorkant 15 mm afgeschuind' });
       for (const uu of [ui, uo]) for (const f of [0.15, 0.5, 0.85]) schroef(sw, [uu + 22.5, tc + 45 + f * (D - 2 * tc - 90), hA - 45], [0, 0, 1], { door: 45, ontvang: kapA.t, inslag: Math.max(9, kapA.t - 6), type: 'konstruktionsskruv5', label: 'armregel–armleuning (van onderaf)' });
       b.eind();
       // zitframe aan de armkast: door de eindpaal en de binnenplank in hoekbalkje / armregel

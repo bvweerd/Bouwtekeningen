@@ -94,7 +94,7 @@ export const bedframe = {
       for (const q of verdeelPlanken(-(Yi - pt), Yi - pt, wp, gap)) {
         const y0 = q.a0, wq = q.a1 - q.a0;
         // planken aan de buitenkant (muurzijde); binnen ligt de matras
-        b.blok({ naam: 'Plank hoofdeinde', doorsnede: pl, rip: q.rip, ripSneden: 1, min: [x0 - tp, y0, zBalkTop + 20], max: [x0, y0 + wq, hHoofd - 20] });
+        b.blok({ naam: 'Plank hoofdeinde', zicht: 'voor', doorsnede: pl, rip: q.rip, ripSneden: 1, min: [x0 - tp, y0, zBalkTop + 20], max: [x0, y0 + wq, hHoofd - 20] });
         for (const z of zr) for (const fy of wq >= 40 ? [0.25, 0.75] : wq >= 30 ? [10 / wq, 1 - 10 / wq] : [0.5]) b.schroef({ vanAchter: true, pos: [x0 - tp, y0 + wq * fy, z + 35], dir: [1, 0, 0], door: tp, ontvang: 45, type: 'traskruv', label: 'plank–regel' });
       }
     }
@@ -134,10 +134,10 @@ export const hoofdeinde = { // #72
       for (const s of [1, -1]) b.schroef({ paar: true, pos: [s * X, -22.5, z + 35], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'staander–regel' });
     }
     for (const [x0, x1] of gelijkePlanken(-X + 45, X - 45, wp, 3)) {
-      b.blok({ naam: 'Paneel', doorsnede: p.paneel, min: [x0, -45 - 21, 200], max: [x1, -45, H - 21], rip: ripMaat(x1 - x0, wp), ripSneden: 1, opmerking: 'randen licht afgeschuind' });
+      b.blok({ naam: 'Paneel', zicht: 'voor', doorsnede: p.paneel, min: [x0, -45 - 21, 200], max: [x1, -45, H - 21], rip: ripMaat(x1 - x0, wp), ripSneden: 1, opmerking: 'randen licht afgeschuind' });
       for (const z of zr) b.schroef({ paar: true, vanAchter: true, pos: [(x0 + x1) / 2, -66, z + 35], dir: [0, 1, 0], door: 21, ontvang: 45, inslag: 25, type: 'traskruv', label: 'paneel–regel (verzinken, stoppen)' });
     }
-    b.blok({ naam: 'Afdekplank', doorsnede: '21x118', min: [-X - 15, -100, H - 21], max: [X + 15, 18, H], opmerking: 'voorkant en hoeken afronden' });
+    b.blok({ naam: 'Afdekplank', zicht: 'boven', doorsnede: '21x118', min: [-X - 15, -100, H - 21], max: [X + 15, 18, H], opmerking: 'voorkant en hoeken afronden' });
     { const n = Math.max(2, Math.ceil((2 * X - 90) / 400) + 1); for (let i = 0; i < n; i++) b.schroef({ paar: true, vanAchter: true, pos: [-X + 45 + 25 + (i * (2 * X - 140)) / (n - 1), -22.5, H], dir: [0, 0, -1], door: 21, ontvang: 70, inslag: 15, type: 'traskruv', label: 'afdekplank–regel' }); }
     b.muuranker({ kant: 1, toelichting: 'hoofdeinde aan de muur (kantelen)' });
     b.maat('voor', [-X - 15, 0, H], [X + 15, 0, H], 'h', 'boven', 0);

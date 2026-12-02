@@ -57,8 +57,7 @@ export function maakDeel(o) {
     onder, boven,
     opmerking: o.opmerking,
   });
-  const zicht = o.zicht === undefined ? zichtUitNaam(o.naam) : o.zicht;
-  if (zicht) deel.zicht = zicht;
+  if (o.zicht) deel.zicht = o.zicht;
   deel.vlakken = maakVlakken(deel);
   deel.midden = gem([...onder, ...boven]);
   return deel;
@@ -120,12 +119,7 @@ export function vormenVan(model, id) { return [...beslagDelen(model), ...overige
 // Een deel met `zicht` krijgt geen schroefkoppen in zijn zichtvlak (analyse/correcties.js draait ze om):
 //   'boven' – de bovenkant is zichtvlak (blad, zitting, legplank, deksel): schroeven van bovenaf worden verborgen;
 //   'voor'  – de voor-/buitenkant is zichtvlak (rugleuning, paneel, zijplank): schroeven door de dikte worden verborgen.
-// Een ontwerp of bouwsteen zet `zicht` op b.deel/b.blok (false = geen zichtvlak). Zonder `zicht` geldt de naam
-// (overgangsvangnet, fase 2): tools/zichtvlakken.mjs toont waar een expliciete waarde van de naam afwijkt.
-const ZICHT_NAAM = /^(Zitplank|Bladplank|Rugplank|Ruglat|Zitlat|Dekselplank|Bovenblad|Bovenplank|Legplank|Legbordplank|Armleuning|Afdekrand|Zitrand|Hoedenplank|Plank|Plank hoofdeinde|Paneel|Zijplank|Afdekplank|Onderplank|Onderplank lat|Vleugelplank|Platformplank|Dekplank|Blad|Voet|Vloerplank)/;
-const VOOR_NAAM = /^(Rugplank|Ruglat|Paneel|Plank hoofdeinde|Zijplank)/;
-/** Zichtvlak volgens de naam: 'voor', 'boven' of undefined. */
-export function zichtUitNaam(naam) { return VOOR_NAAM.test(naam) ? 'voor' : ZICHT_NAAM.test(naam) ? 'boven' : undefined; }
+// Het ontwerp of de bouwsteen zet `zicht` op b.deel/b.blok/b.plaat; zonder `zicht` geen zichtvlak.
 
 // ---------- Bouwer: API voor ontwerpen ----------
 export class Bouwer {
