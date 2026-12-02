@@ -165,17 +165,15 @@ export default {
       if (s > 0 && Math.abs(e * xm - ladderX) < k + 250) continue;   // niet in de weg van de ladder
       const y0 = s > 0 ? ym + 25 : -ym - 70;
       const X = (dx) => e * (xm - dx);
-      korbeel(b, { maat: '45x70', hoek: [X(0), y0, zb], paal: [0, 0, -1], balk: [-e, 0, 0], r: k, n: [0, 1, 0] });
-      b.schroef({ pos: [X(45), s * (ym + 47.5), zb - k + 45 + 10], dir: [e, 0, 0], door: 45, ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
-      b.schroef({ pos: [X(k - 45 - 10), s * (ym + 47.5), zb - 45], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–zijbalk' });
+      korbeel(b, { maat: '45x70', hoek: [X(0), y0, zb], paal: [0, 0, -1], balk: [-e, 0, 0], r: k, n: [0, 1, 0],
+        bevestiging: { a: 55, paal: { ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' }, balk: { ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–zijbalk' } } });
       b.lijmen(1); nK++;
     }
     if (!stapel) for (const e of [1, -1]) for (const s of [1, -1]) {
       const x0 = e > 0 ? xm + 25 : -xm - 70;
       const Y = (dy) => s * (ym - dy);
-      korbeel(b, { naam: 'Korbeel kopeinde', maat: '45x70', hoek: [x0, Y(0), zb], paal: [0, 0, -1], balk: [0, -s, 0], r: k, n: [1, 0, 0] });
-      b.schroef({ pos: [x0 + 22.5, Y(45), zb - k + 55], dir: [0, s, 0], door: 45, ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
-      b.schroef({ pos: [x0 + 22.5, Y(k - 55), zb - 45], dir: [0, 0, 1], door: 45, ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–kopbalk' });
+      korbeel(b, { naam: 'Korbeel kopeinde', maat: '45x70', hoek: [x0, Y(0), zb], paal: [0, 0, -1], balk: [0, -s, 0], r: k, n: [1, 0, 0],
+        bevestiging: { a: 55, paal: { ontvang: 70, inslag: 35, type: 'konstruktionsskruv5', label: 'korbeel–staander' }, balk: { ontvang: 145, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–kopbalk' } } });
       b.lijmen(1); nK++;
     }
     b.infoRegel('Schoren', `${nK} korbelen onder het bovenbed${stapel ? ' (in de breedte maken de kopschotten van beide bedden het frame stijf)' : ' (in lengte én breedte)'}; bed met 2 hoekijzers aan de muur`);

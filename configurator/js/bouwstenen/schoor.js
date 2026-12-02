@@ -36,12 +36,24 @@ export function schoor(A, { naam = 'Schoor', maat, u0, v0, u1, v1, vlak = 0, opm
  *   paal / balk: eenheidsvectoren vanuit de hoek langs de paal (van de balk af) en langs de balk (van de paal af)
  *   n: extrusierichting (dikte van de korbeel), r: beenlengte, maat: doorsnede (breedte = de kant in het vlak)
  *   breedte: werkelijke breedte als die afwijkt (gerept: geef dan ook extra.rip)
- * Geeft { deel, h45, punt(dir, k) } terug; de bevestiging doet het ontwerp (schroeven door de korbeel, hoekijzer).
+ *   bevestiging (optioneel, de gangbare regel): schroeven dóór de korbeel, haaks op de snede, k mm van de paal of
+ *     balk en a mm van het uiteinde, in het hart van de dikte (± spreid); per eind { ontvang, inslag, type, label }:
+ *       bevestiging: { a: 55, paal: { ontvang: 70, inslag: 35, type, label }, balk: { … } }
+ *     Zonder bevestiging doet het ontwerp het zelf (bv. door de paal in de korbeel + een hoekijzer aan de balk).
+ * Geeft { deel, h45, punt(dir, k) } terug.
  */
-export function korbeel(b, { naam = 'Korbeel', maat, hoek, paal, balk, r, n, breedte, opmerking = 'beide uiteinden 45°', extra = {} }) {
+export function korbeel(b, { naam = 'Korbeel', maat, hoek, paal, balk, r, n, breedte, opmerking = 'beide uiteinden 45°', extra = {}, bevestiging = null }) {
   const h45 = (breedte ?? parseMaat(maat).w) * Math.SQRT2;
   const punt = (dir, k) => add(hoek, mul(dir, k));
   const poly = [punt(paal, r), punt(paal, r - h45), punt(balk, r - h45), punt(balk, r)];
   const deel = b.deel({ naam, doorsnede: maat, poly, n, as: norm(sub(balk, paal)), lengte: r * Math.SQRT2, hoekA: 45, hoekB: 45, opmerking, ...extra });
+  if (bevestiging) {
+    const { a = 45, k = 45, spreid = [0], paal: sp, balk: sb } = bevestiging, t = parseMaat(maat).t;
+    const op = (langs, l1, dwars, l2, dy) => add(add(punt(langs, l1), mul(dwars, l2)), mul(n, t / 2 + dy));
+    for (const dy of spreid) {
+      b.schroef({ ...sp, pos: op(paal, r - a, balk, k, dy), dir: mul(balk, -1), door: k });
+      b.schroef({ ...sb, pos: op(balk, r - a, paal, k, dy), dir: mul(paal, -1), door: k });
+    }
+  }
   return { deel, h45, punt };
 }

@@ -161,14 +161,9 @@ export function korbelen(c) {
         const zt2 = hP;
         const Q = (dd, z) => (langs === 'x' ? [face + kant * dd, vlak, z] : [vlak, face + kant * dd, z]);
         const nrm = langs === 'x' ? [0, 1, 0] : [1, 0, 0];
-        korbeel(b, { maat: KORBEEL, hoek: Q(0, zt2), paal: [0, 0, -1], balk: langs === 'x' ? [kant, 0, 0] : [0, kant, 0], r, n: nrm, opmerking: 'haaks op staander en ringbalk afgezaagd (45°), onderkant afgeschuind' });
-        const mid = vlak + 25;
         // door de korbeel heen (haaks op paal en balk), niet in de kopse kant: twee schroeven per eind
-        const Pk = (dd, z, dy) => (langs === 'x' ? [face + kant * dd, mid + dy, z] : [mid + dy, face + kant * dd, z]);
-        for (const dy of [-12, 12]) {
-          b.schroef({ pos: Pk(45, zt2 - r + 45, dy), dir: langs === 'x' ? [-kant, 0, 0] : [0, -kant, 0], door: 45, ontvang: P, inslag: 70, type: 'konstruktionsskruv5', label: 'korbeel–staander (door de korbeel)' });
-          b.schroef({ pos: Pk(r - 45, zt2 - 45, dy), dir: [0, 0, 1], door: 45, ontvang: RBH, inslag: 80, type: 'konstruktionsskruv6', label: 'korbeel–ringbalk (door de korbeel)' });
-        }
+        korbeel(b, { maat: KORBEEL, hoek: Q(0, zt2), paal: [0, 0, -1], balk: langs === 'x' ? [kant, 0, 0] : [0, kant, 0], r, n: nrm, opmerking: 'haaks op staander en ringbalk afgezaagd (45°), onderkant afgeschuind',
+          bevestiging: { spreid: [-12, 12], paal: { ontvang: P, inslag: 70, type: 'konstruktionsskruv5', label: 'korbeel–staander (door de korbeel)' }, balk: { ontvang: RBH, inslag: 80, type: 'konstruktionsskruv6', label: 'korbeel–ringbalk (door de korbeel)' } } });
       }
     }
   };

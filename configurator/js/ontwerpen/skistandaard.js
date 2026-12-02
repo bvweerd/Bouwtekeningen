@@ -42,9 +42,8 @@ function bouw(p, b) {
     b.lijmLijn([xc - 35, 0, zV], [xc + 35, 0, zV]);
     for (const e of [1, -1]) {
       const Y = (d) => e * (35 + d);
-      korbeel(b, { naam: 'Korbeel voet', maat: '45x70', hoek: [xc - 22.5, Y(0), zV], paal: [0, 0, 1], balk: [0, e, 0], r: k, n: [1, 0, 0] });
-      b.schroef({ pos: [xc, Y(45), zV + k - 55], dir: [0, -e, 0], door: 45, ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
-      b.schroef({ pos: [xc, Y(k - 55), zV + 45], dir: [0, 0, -1], door: 45, ontvang: 145, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–voetbalk' });
+      korbeel(b, { naam: 'Korbeel voet', maat: '45x70', hoek: [xc - 22.5, Y(0), zV], paal: [0, 0, 1], balk: [0, e, 0], r: k, n: [1, 0, 0],
+        bevestiging: { a: 55, paal: { ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' }, balk: { ontvang: 145, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–voetbalk' } } });
       b.lijmen(1);
     }
     b.eind();
@@ -56,9 +55,8 @@ function bouw(p, b) {
     b.gat({ pos: [xs(s), 0, zR + 60], dir: [0, 0, -1], d: 16, L: 120, label: 'deuvel Ø16 × 120 + lijm (bovenregel–staander)' });
     b.lijmLijn([xs(s) - 35, 0, zR], [xs(s) + 35, 0, zR]);
     const Xk = (d) => s * (X - 70 - d), k = Math.min(220, X - 70 - 25);
-    korbeel(b, { naam: 'Korbeel boven', maat: '45x70', hoek: [Xk(0), -22.5, zR], paal: [0, 0, -1], balk: [-s, 0, 0], r: k, n: [0, 1, 0] });
-    b.schroef({ pos: [Xk(45), 0, zR - k + 55], dir: [s, 0, 0], door: 45, ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' });
-    b.schroef({ pos: [Xk(k - 55), 0, zR - 45], dir: [0, 0, 1], door: 45, ontvang: 95, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–bovenregel' });
+    korbeel(b, { naam: 'Korbeel boven', maat: '45x70', hoek: [Xk(0), -22.5, zR], paal: [0, 0, -1], balk: [-s, 0, 0], r: k, n: [0, 1, 0],
+      bevestiging: { a: 55, paal: { ontvang: 70, inslag: 40, type: 'konstruktionsskruv5', label: 'korbeel–staander' }, balk: { ontvang: 95, inslag: 45, type: 'konstruktionsskruv5', label: 'korbeel–bovenregel' } } });
     b.lijmen(1);
   }
   b.blok({ naam: 'Afdekplank', zicht: 'boven', doorsnede: '28x120', groepen: ['trall'], min: [-X - 30, -60, H], max: [X + 30, 60, H + 28], afschuin: { richting: [0, 0, 1], maat: 6 } });
