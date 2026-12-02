@@ -17,14 +17,14 @@ const dot = (a, c) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2];
  *   const A = assen(b, { o: [x, y, z], u: [1, 0, 0], v: [0, 1, 0] });
  *   A.blok('Regel', '45x70', [u0, v0, z0], [u1, v1, z1]);
  */
-export function assen(b, { o = [0, 0, 0], u = [1, 0, 0], v = [0, 1, 0] } = {}) {
-  const Z = [0, 0, 1];
+export function assen(b, { o = [0, 0, 0], u = [1, 0, 0], v = [0, 1, 0], w = null } = {}) {
+  const Z = w ?? [0, 0, 1];                                // w: derde as (standaard omhoog; schuin voor een rugvlak)
   const p = (a, c, z) => [0, 1, 2].map((i) => o[i] + a * u[i] + c * v[i] + z * Z[i]);
   const d = (a, c, z) => [0, 1, 2].map((i) => a * u[i] + c * v[i] + z * Z[i]);
-  const rel = (w) => [w[0] - o[0], w[1] - o[1], w[2] - o[2]];
+  const rel = (q) => [q[0] - o[0], q[1] - o[1], q[2] - o[2]];
   const A = {
     b, p, d,
-    uOf: (w) => dot(rel(w), u), vOf: (w) => dot(rel(w), v), zOf: (w) => w[2] - o[2],
+    uOf: (q) => dot(rel(q), u), vOf: (q) => dot(rel(q), v), zOf: (q) => (w ? dot(rel(q), Z) : q[2] - o[2]),
     blok(naam, maat, a, c, extra = {}) {
       const P1 = p(...a), P2 = p(...c);
       return b.blok({ naam, doorsnede: maat, min: P1.map((x, i) => Math.min(x, P2[i])), max: P1.map((x, i) => Math.max(x, P2[i])), ...extra });

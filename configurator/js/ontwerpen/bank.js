@@ -6,7 +6,7 @@
 //  - langsregels onder de zitting (voor/achter) en een lage regel tussen de voorpoten
 //  - optioneel armleuningen op verlengde voorpoten
 import { parseMaat } from '../kern/catalogus.js';
-import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
+import { assen, hoekbalkje, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
 import { rad, norm } from '../kern/geo.js';
 import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
@@ -118,25 +118,39 @@ export function bouwBank(b, p) {
   }
 
   // ---- zitplanken (met armleuningen: tussen de doorlopende voorpoten) ----
+  // hoekbalkjes (läkt 28 × 45) tegen de binnenkant van de zitregels (vóór en achter de voorste langsregel) en tegen
+  // de middenregel: de zitplanken van onderaf met korte schroeven door het balkje – geen 100 mm door de regel van 95
   const Xz = p.armleuning ? X - tf : X;
-  const steunen = [[xRegel + tf / 2, yPootV, null], [-(xRegel + tf / 2), yPootV, null], ...(midden ? [[0, yLV + tf, yLA]] : [])];   // middenregel loopt tussen de langsregels
+  const AY = assen(b, { u: [0, 1, 0], v: [1, 0, 0] });   // u = y, v = x
+  const balkjes = [];
+  for (const s of [1, -1]) for (const [u0, u1] of [[yPootV, yLV], [yLV + tf, yLA]]) if (u1 - u0 >= 60)
+    balkjes.push({ u0, u1, hb: hoekbalkje(AY, { naam: 'Hoekbalkje zitregel', u0, u1, v: s * xRegel, kant: -s, z: zRegelTop, ontvang: tf, label: 'hoekbalkje–zitregel (+ lijm)' }) });
+  if (midden) balkjes.push({ u0: yLV + tf, u1: yLA, hb: hoekbalkje(AY, { naam: 'Hoekbalkje middenregel', u0: yLV + tf, u1: yLA, v: tf / 2, kant: 1, z: zRegelTop, ontvang: tf, label: 'hoekbalkje–middenregel (+ lijm)' }) });
+  // achter de achterste langsregel (tussen de rugstijlen): voor de planken die daar liggen
+  const xA = xRegel - tf - 2, bA = hoekbalkje(assen(b), { naam: 'Hoekbalkje langsregel', u0: -xA, u1: xA, v: yLA + tf, kant: 1, z: zRegelTop, ontvang: tf, label: 'hoekbalkje–langsregel (+ lijm)' });
   for (let i = 0; i < nz; i++) {
     const y0 = yV + i * (wz + sp);
     b.blok({ naam: 'Zitplank', zicht: 'boven', doorsnede: p.zitplank, min: [-Xz, y0, zRegelTop], max: [Xz, y0 + wz, Hs] });
-    for (const [x, ya, yb] of steunen) {
-      // 2 schroeven per kruising; valt er maar één binnen de regel, dan 2 naast elkaar in x (binnen de regel)
-      const yy = (wz >= 95 ? [0.28, 0.72] : [0.5]).map((f) => y0 + wz * f).filter((y) => y > ya + 8 && y < (yb ?? yRegelEind()) - 8);
-      const pos = yy.length >= 2 ? yy.map((y) => [x, y]) : yy.length === 1 ? [[x - 11, yy[0]], [x + 11, yy[0]]] : [];
-      for (const [px, py] of pos) { const dr = zRegelTop - zRegelBot, ins = Math.max(9, tz - 6); b.schroef({ pos: [px, py, zRegelBot], dir: [0, 0, 1], door: dr, ontvang: tz, inslag: ins, type: dr + ins <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6', label: 'regel–zitplank (van onderaf)' }); }
+    // per balkje onder de plank 2 schroeven (1 bij een smalle overlap)
+    for (const { u0, u1, hb } of balkjes) {
+      const a = Math.max(y0 + 8, u0 + 10), c = Math.min(y0 + wz - 8, u1 - 10);
+      if (c < a) continue;
+      for (const y of c - a >= 20 ? [a, c] : [(a + c) / 2]) hb.onder(y, { ontvang: tz, label: 'zitplank–hoekbalkje (van onderaf)' });
     }
+    // over het balkje achter de langsregel: 2 schroeven bij de uiteinden (en één in het midden bij een lange bank)
+    const yb = yLA + tf + bA.b / 2;
+    if (yb > y0 + 8 && yb < y0 + wz - 8) for (const x of midden ? [-xA + 30, 0 + 40, xA - 30] : [-xA + 30, xA - 30]) bA.onder(x, { ontvang: tz, label: 'zitplank–hoekbalkje (van onderaf)' });
   }
-  function yRegelEind() { return yEind; }
 
   // ---- rugplanken in het schuine vlak (voorvlak achterpoten) ----
   const d = [0, sb, cb];                                // omhoog langs de rug
   const nVoor = [0, -cb, sb];                           // normaal naar voren
   const sStart = (40 + 0) / cb;                         // 40 mm boven de zitting beginnen
   const z0 = Hs;
+  // hoekbalkje langs de binnenkant van elke rugstijl, voorkant gelijk met de rugstijl (in het vlak achter de planken)
+  const AR = assen(b, { o: [0, voorvlak(z0), z0], u: d, v: [1, 0, 0], w: nVoor });   // u langs de rug, w naar voren
+  const sEind = sStart + nr * (wz + sp) - sp;
+  const rugBalkjes = [1, -1].map((s) => hoekbalkje(AR, { naam: 'Hoekbalkje rugstijl', u0: sStart, u1: sEind, v: s * xStijl, kant: -s, z: 0, ontvang: tf, label: 'hoekbalkje–rugstijl (+ lijm)' }));
   for (let i = 0; i < nr; i++) {
     const sa = sStart + i * (wz + sp), sbE = sa + wz;
     const P = (s2, x) => [x, voorvlak(z0) + s2 * d[1], z0 + s2 * d[2]];
@@ -145,14 +159,8 @@ export function bouwBank(b, p) {
     // plank ligt vóór het vlak: verschuif de onderkant van het profiel naar voren met de dikte
     const polyV = poly.map((q) => [q[0], q[1] + nVoor[1] * tz, q[2] + nVoor[2] * tz]);
     b.deel({ naam: 'Rugplank', zicht: 'voor', doorsnede: p.zitplank, poly: polyV, n: [0, -nVoor[1], -nVoor[2]], as: [1, 0, 0], lengte: 2 * Xr });
-    const sm = (sa + sbE) / 2;
-    for (const s of [1, -1]) for (const f of wz >= 95 ? [-0.22, 0.22] : [0]) {
-      const ss = sm + f * wz;
-      // van achteren door de rugstijl in de rugplank (geen schroefkop aan de voorkant van de rug)
-      const voor = [s * (xStijl + tf / 2), voorvlak(z0) + ss * d[1] + nVoor[1] * tz, z0 + ss * d[2] + nVoor[2] * tz];
-      const pos = voor.map((v, i) => v + [0, -nVoor[1], -nVoor[2]][i] * (tz + wf)), ins = Math.max(9, tz - 6);
-      b.schroef({ pos, dir: [0, nVoor[1], nVoor[2]], door: wf, ontvang: tz, inslag: ins, type: wf + ins <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6', label: 'rugstijl–rugplank (van achteren)' });
-    }
+    // van achteren door het hoekbalkje langs de binnenkant van de rugstijl (geen schroefkop aan de voorkant)
+    for (const hb of rugBalkjes) for (const f of wz >= 95 ? [-0.22, 0.22] : [0]) hb.onder((sa + sbE) / 2 + f * wz, { ontvang: tz, label: 'rugplank–hoekbalkje (van achteren)' });
   }
   const rugBoven = z0 + (sStart + nr * (wz + sp) - sp) * cb;
   if (rugBoven > rugTop + 1) b.melding('fout', 'Rugplanken steken boven de rugstijlen uit.');
