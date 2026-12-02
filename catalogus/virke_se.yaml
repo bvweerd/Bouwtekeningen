@@ -118,7 +118,6 @@ groepen:
     bron: indicatief (Byggmax/Bauhaus 2026, obehandlad trall) – controleer in de winkel
     opmerking: "Onbehandeld: verven of oliën; minder lang houdbaar dan geïmpregneerd."
     buiten: true
-    dichtheid_kg_m3: 600   # geïmpregneerd, vochtig
     prijsfactor: 1.0
     kleur: "#e8cf9c"
     lengtes: [3000, 3600, 4200, 4800, 5400]
@@ -192,6 +191,7 @@ groepen:
     bron: indicatief (douglas-leveranciers / trävaruhandel 2026) – controleer bij de houthandel
     opmerking: "Douglas is van nature redelijk duurzaam buiten (klasse 3–4): onbehandeld laten vergrijzen of oliën. Kernhout bestellen, spint vermijden."
     buiten: true
+    dichtheid_kg_m3: 530
     prijsfactor: 1.0
     kleur: "#d49a6a"
     lengtes: [3000, 3600, 4200, 4800, 5400]

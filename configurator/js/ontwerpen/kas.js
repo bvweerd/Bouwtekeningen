@@ -431,7 +431,7 @@ export const kas = {
     let G = 0;
     for (const d of b.delen) {
       if (!isHout(d)) continue;
-      G += (volume(d) * 1e-9 * 530 * 9.81) / 1000;   // kN (douglas ± 530 kg/m³)
+      G += (volume(d) * 1e-9 * b.cat.dichtheid(d.groep) * 9.81) / 1000;   // kN (dichtheid uit de catalogus)
     }
     G += (m2 * 2.7 * 9.81) / 1000;
     const Aplan = ((L + 2 * PLAAT) * (B + 2 * ovR)) / 1e6;
