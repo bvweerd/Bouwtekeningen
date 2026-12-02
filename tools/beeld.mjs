@@ -1,44 +1,37 @@
 // Visuele review en UI-test van een ontwerp in de echte configurator (Playwright + eigen webserver).
 //
-//   node tools/beeld.cjs dressoir                    3D (4 hoeken), werktekeningen, UI-test
-//   node tools/beeld.cjs dressoir "kolommen=4"       zelfde met afwijkende instellingen (URL-parameters)
-//   node tools/beeld.cjs dressoir --zonder-ui        alleen beelden
+//   node tools/beeld.mjs dressoir                    3D (4 hoeken), werktekeningen, UI-test
+//   node tools/beeld.mjs dressoir "kolommen=4"       zelfde met afwijkende instellingen (URL-parameters)
+//   node tools/beeld.mjs dressoir --zonder-ui        alleen beelden
 //
 // Uitvoer in tools/out/<id>[-variant]/: 3d.png (2×2 montage), tekening-1.png …, en op de console
-// de UI-bevindingen (meldingen per veld, console-fouten).
-const http = require('node:http');
-const fs = require('node:fs');
-const path = require('node:path');
-const { chromium } = require('playwright');
+// de UI-bevindingen (meldingen per veld, lege tabs, mislukte downloads, console-fouten en 404's).
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, startServer, startBrowser } from './server.mjs';
 
-const ROOT = path.resolve(__dirname, '..');
 const args = process.argv.slice(2);
 const zonderUi = args.includes('--zonder-ui');
 const [id, query = ''] = args.filter((a) => !a.startsWith('--'));
-if (!id) { console.error('gebruik: node tools/beeld.cjs <ontwerp-id> ["param=waarde&…"]'); process.exit(2); }
+if (!id) { console.error('gebruik: node tools/beeld.mjs <ontwerp-id> ["param=waarde&…"]'); process.exit(2); }
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.yaml': 'text/plain', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
-const server = http.createServer((req, res) => {
-  let f = path.join(ROOT, decodeURIComponent(req.url.split('?')[0]));
-  if (f.startsWith(ROOT) && fs.existsSync(f) && fs.statSync(f).isDirectory()) f = path.join(f, 'index.html');
-  if (!f.startsWith(ROOT) || !fs.existsSync(f)) { res.writeHead(404); res.end(); return; }
-  res.writeHead(200, { 'Content-Type': TYPES[path.extname(f)] ?? 'application/octet-stream' });
-  fs.createReadStream(f).pipe(res);
-});
-
-(async () => {
-  await new Promise((ok) => server.listen(0, ok));
-  const basis = `http://localhost:${server.address().port}/configurator/`;
+{
+  const { basis, sluit } = await startServer();
   const map = path.join(ROOT, 'tools', 'out', id + (query ? '-' + query.replace(/[^a-z0-9]+/gi, '_') : ''));
   fs.mkdirSync(map, { recursive: true });
-  const b = await chromium.launch();
-  const p = await b.newPage({ viewport: { width: 1200, height: 860 } });
+  const b = await startBrowser();
   const fouten = [];
-  p.on('pageerror', (e) => fouten.push(e.message));
-  p.on('console', (m) => { if (m.type() === 'error') fouten.push(m.text()); });
-  const open = async () => {
-    await p.goto(`${basis}#${id}${query ? '?' + query : ''}`, { waitUntil: 'load', timeout: 60000 });
-    await p.reload({ waitUntil: 'load', timeout: 60000 });
+  // Elke fase in een verse pagina: na de schermafdrukken van grote werktekeningen (kas, berghok) kan Chromium
+  // soms niet meer van de pagina weg navigeren. beheer=aan toont ook de tab Verkoop.
+  let p;
+  const open = async (beheer = 'uit') => {
+    p?.close().catch(() => {});
+    p = await b.newPage({ viewport: { width: 1200, height: 860 } });
+    p.on('pageerror', (e) => fouten.push(e.message));
+    // 'Failed to load resource' zegt niet welke URL: die komt via de response
+    p.on('console', (m) => { if (m.type() === 'error' && !m.text().startsWith('Failed to load resource')) fouten.push(m.text()); });
+    p.on('response', (r) => { if (r.status() >= 400) fouten.push(`${r.status()} ${r.url()}`); });
+    await p.goto(`${basis}?beheer=${beheer}#${id}${query ? '?' + query : ''}`, { waitUntil: 'load', timeout: 60000 });
     await p.waitForSelector('#viewer canvas', { timeout: 60000 }).catch(() => {});
     await p.waitForTimeout(1200);
   };
@@ -66,6 +59,27 @@ const server = http.createServer((req, res) => {
   for (let i = 0; i < bladen.length; i++) await bladen[i].screenshot({ path: path.join(map, `tekening-${i + 1}.png`) });
   const maten = await p.$$eval('#bladen .blad', (els) => els.map((e) => { const r = e.getBoundingClientRect(), s = e.querySelector('svg')?.getBoundingClientRect(); return s && s.height < r.height * 0.5 ? 'samengedrukt' : 'ok'; }));
 
+  // ---- tabs en downloads: elke tab heeft inhoud, elke download levert een niet-leeg bestand ----
+  const tabs = [], downloads = [];
+  if (!zonderUi) {
+    await open('aan');
+    const namen = await p.$$eval('.tabs button', (els) => els.filter((e) => !e.hidden).map((e) => e.dataset.tab));
+    for (const tab of namen) {
+      await p.click(`.tabs button[data-tab="${tab}"]`); await p.waitForTimeout(250);
+      const inhoud = await p.$eval(`.tab[data-tab="${tab}"]`, (e) => e.hidden ? -1 : e.querySelectorAll('svg, canvas, table, li').length + e.innerText.trim().length);
+      if (inhoud <= 0) tabs.push(`${tab}: ${inhoud < 0 ? 'niet zichtbaar' : 'leeg'}`);
+      for (const knop of await p.$$(`.tab[data-tab="${tab}"] button[id^="dl"]`)) {
+        const kid = await knop.getAttribute('id');
+        try {
+          const [d] = await Promise.all([p.waitForEvent('download', { timeout: 15000 }), knop.click()]);
+          const grootte = fs.statSync(await d.path()).size;
+          downloads.push(`${d.suggestedFilename()} (${grootte} B)`);
+          if (!grootte) tabs.push(`${kid}: leeg bestand`);
+        } catch { tabs.push(`${kid}: geen download`); }
+      }
+    }
+  }
+
   // ---- UI-test: elke keuzelijst, uitersten van elk getal, elke vink ----
   const ui = [];
   if (!zonderUi) {
@@ -91,12 +105,13 @@ const server = http.createServer((req, res) => {
       await p.waitForTimeout(100);
     }
   }
-  await b.close(); server.close();
+  await b.close(); sluit();
 
   console.log(`beelden: ${path.relative(ROOT, map)}/ (3d.png, ${bladen.length} tekening(en))`);
   if (banner) console.log(`melding bij deze instelling: ${banner.replace(/\n/g, ' ')}`);
   if (maten.some((x) => x !== 'ok')) console.log(`TEKENING: ${maten.filter((x) => x !== 'ok').length} blad(en) samengedrukt`);
   if (!zonderUi) console.log(ui.length ? `UI:\n  ${ui.join('\n  ')}` : 'UI: alle velden zonder melding');
+  if (!zonderUi) console.log(tabs.length ? `TABS/DOWNLOADS:\n  ${tabs.join('\n  ')}` : `tabs en downloads: alles gevuld (${downloads.length} downloads)`);
   console.log(`console-fouten: ${fouten.length ? fouten.join(' | ') : 'geen'}`);
-  process.exit(fouten.length || ui.some((x) => x.includes('LEEG')) ? 1 : 0);
-})();
+  process.exit(fouten.length || tabs.length || ui.some((x) => x.includes('LEEG')) ? 1 : 0);
+}

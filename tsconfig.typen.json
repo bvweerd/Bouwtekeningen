@@ -11,6 +11,13 @@
     "configurator/js/verkoop.js",
     "configurator/js/valuta.js",
     "configurator/js/beslagvorm.js",
-    "configurator/js/bouwstenen/*.js"
+    "configurator/js/bouwstenen/*.js",
+    "configurator/js/app/params.js",
+    "configurator/js/app/opmaak.js",
+    "configurator/js/app/afgeleid.js",
+    "configurator/js/app/staat.js",
+    "configurator/js/app/formulier.js",
+    "configurator/js/app/downloads.js",
+    "configurator/js/app/tabs/*.js"
   ]
 }

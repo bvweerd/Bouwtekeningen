@@ -1,7 +1,7 @@
 # Architectuur: analyse en herontwerpplan
 
 Status: **in uitvoering** (2 december 2026). Fase 0 loopt op branch `architectuur-fase0`; spoor B (UI en tools)
-kan parallel, zie §5a.
+is klaar op `architectuur-ui`, zie §5a.
 
 ## 1. Samenvatting
 

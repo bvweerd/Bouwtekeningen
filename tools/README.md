@@ -1,6 +1,6 @@
 # Review-gereedschap
 
-Eenmalig: `npm install` (js-yaml, playwright, typescript) en `npx playwright install chromium`.
+Eenmalig: `npm install` (js-yaml, playwright, typescript) en `npx playwright install chromium` (de tools vallen terug op `PW_CHROMIUM` of `/opt/pw-browsers/chromium` als die browser ontbreekt).
 
 | Commando | Wat |
 |---|---|
@@ -10,13 +10,16 @@ Eenmalig: `npm install` (js-yaml, playwright, typescript) en `npx playwright ins
 | `npm run snapshot -- --bijwerken` | snapshot opnieuw vastleggen na een bewuste verandering; eigen commit, met de veranderde ontwerpen in het bericht |
 | `node tools/snapshot.mjs --toon dressoir 0` | genormaliseerde uitvoer van één geval (0 = standaard), om het verschil met `main` te bekijken |
 | `npm run typen` | typecontrole (JSDoc) op de bestanden in `tsconfig.typen.json` |
-| `node tools/beeld.cjs dressoir ["kolommen=4"]` | 3D vanuit 4 hoeken, werktekeningen, UI-test → `tools/out/` |
+| `node tools/beeld.mjs dressoir ["kolommen=4"]` | 3D vanuit 4 hoeken, werktekeningen, UI-test (alle velden, alle tabs gevuld, elke download niet leeg, geen console-fouten of 404's) → `tools/out/` |
 | `node tools/review.mjs dressoir --variant "kolommen=4"` | alles achter elkaar, in de vaste volgorde |
 | `node tools/nacorrectie.mjs` | welke ontwerpen nog op verbergSchroeven/verdubbelSchroeven leunen (doel: 0) |
 
 Vaste volgorde bij elk nieuw of gewijzigd ontwerp: feedback eerst als guard in CLAUDE.md →
 ontwerp opbouwen uit bouwstenen (`configurator/js/bouwstenen/`) → `review.mjs` → beelden bekijken
 → volledige `check.mjs` → commit.
+
+Webserver, browserstart en het lezen van URL-parameters (`a=1&b=2` → instellingen) zitten in `tools/server.mjs`;
+`leesParams` komt uit `configurator/js/app/params.js` en is dezelfde functie als in de configurator.
 
 ## Overige rapporten
 
