@@ -15,17 +15,18 @@ ontwerpen staan onder "Nieuwe ontwerpen".
         de hoekklossen, buitenste plank op het balkje), tuinbank/loungebank/loungestoel, kasten (achterwand van achteren
         op de romp), kapstok (hoekbalkje onder de hoedenplank), tuinhuis (hoekschroeven vanuit de zijwandstijl),
         picknicktafels.
-  - [ ] Balk op balk (lange constructieschroeven; beoordelen of er een hoekijzer, bout of hoekbalkje hoort):
-        overkapping (dakbeschot en afschotlat tot ± 190 mm), kas (spanten tot ± 235 mm, dakvoetregels 140 mm),
-        kast massief (tussenwanden 130–155 mm), tuinhuis (spar–gevelregel 210–270 mm, bindbalk–bovenregel 185 mm),
-        berghok (deurbalk–stijl 225–300 mm, achterregel–stijl 175 mm), hoekbank (frame–stijl 140–160 mm).
+  - [x] Balk op balk beoordeeld (`langeSchroeven(model, { maxPlank: 1000 })`): bovenregel/balk van bovenaf met een
+        konstruktionsskruv in de stijl of paal is gangbare houtskeletbouw en staat er overal samen met een hoekijzer,
+        stormanker, slotbout of schuine schroeven door de vogelbek (pergola, houtopslag, kanorek, overkapping, kas,
+        tuinhuis); berghok: deurbalk en achterregel zijn de bovenregel van het regelwerk, de spanten erop met
+        hoekijzers. Geen wijziging nodig.
   - [x] Controle 11 staat op `fout`, zodat `npm run check` het bewaakt.
 - [x] **Architectuur** ([architectuur-herontwerp.md](architectuur-herontwerp.md), §9): fase 0–5 klaar en in `main`.
-- [ ] **Zijframes als samenstelling** in tafel, werkbank, wijnrek, plantenbak, bedframe: eerst de twee zijframes (poten +
-      korte regel) in elkaar zetten, dan de lange regels (verandert de volgorde van maken en de stuklijst; per ontwerp
-      een bewuste commit met review).
-- [ ] **Dakbedekking gelijktrekken**: tuinhuis en houtopslag geven `dakbedekking` nog een eigen `kg` en eigen
-      artikelteksten.
+- [x] **Zijframes als samenstelling**: tafelfamilie (2 poten + korte zarge [+ onderregel] met hoekklossen), werkbank,
+      wijnrek (voor- en achterframe), plantenbak (korte zijden), bedframe (kopframes). Onderdelen gelijk, alleen
+      volgorde en deeltekeningen.
+- [x] **Dakbedekking gelijktrekken**: `dakArtikelen` in `bouwstenen/dak.js` (shingles, ytpapp); tuinhuis en houtopslag
+      zonder eigen `kg` en artikelteksten.
 
 ## Afwerkingskwaliteit en luxe uitstraling
 
