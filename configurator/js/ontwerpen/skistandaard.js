@@ -84,7 +84,7 @@ function bouw(p, b) {
   for (const kant of kanten) {
     const y0 = kant * ys - 47.5;
     b.blok({ naam: 'Staartlat', doorsnede: '45x95', min: [-X, y0, zV], max: [X, y0 + 95, zV + 45] });
-    for (const s of [1, -1]) b.schroef({ vanAchter: true, paar: true, pos: [xs(s), kant * ys, zV + 45], dir: [0, 0, -1], door: 45, ontvang: 145, type: 'konstruktionsskruv5', label: 'staartlat–voetbalk (van onderaf)' });
+    for (const s of [1, -1]) b.schroef({ paar: true, pos: [xs(s), kant * ys, zV + 45], dir: [0, 0, -1], door: 45, ontvang: 145, inslag: 45, type: 'konstruktionsskruv5', label: 'staartlat–voetbalk' });
     const yr = kant > 0 ? y0 + 95 - 28 : y0;
     b.blok({ naam: 'Opstaande rand', doorsnede: '28x45', min: [-X, yr, zV + 45], max: [X, yr + 28, zV + 45 + 45] });
     const nR = Math.max(3, Math.round((2 * X) / 400));

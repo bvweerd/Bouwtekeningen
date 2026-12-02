@@ -77,7 +77,7 @@ export default {
     for (let i = 0; i < nLat; i++) {
       const x0 = xa + i * (wl + sp);
       b.blok({ naam: 'Lat', doorsnede: lat, min: [x0, -Yi, zRegelTop], max: [x0 + wl, Yi, zLat] });
-      for (const y of [-(Yi - 22.5), Yi - 22.5, ...(midden ? [0] : [])]) b.schroef({ vanAchter: true, pos: [x0 + wl / 2, y, zLat], dir: [0, 0, -1], door: tl, ontvang: 45, type: 'traskruv', label: 'lat–regel' });
+      for (const y of [-(Yi - 22.5), Yi - 22.5, ...(midden ? [0] : [])]) b.schroef({ pos: [x0 + wl / 2, y, zLat], dir: [0, 0, -1], door: tl, ontvang: 45, type: 'traskruv', label: 'lat–regel' });
     }
     // hoofdeinde: verticale planken tussen de hoofdpoten, op twee dwarsregels
     if (p.hoofdeinde) {
