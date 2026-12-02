@@ -27,6 +27,7 @@ export const wandplank = { // #47
     const hMuur = wc + reach + 20;                         // muurdeel loopt 20 mm onder de schoor door
     for (const xc of xs) {
       const x0 = xc - tc / 2;
+      b.begin('Console', 'muurdeel, arm en schoor (lijm + schroeven)');
       b.blok({ naam: 'Console muurdeel', doorsnede: c, min: [x0, -wc, zs - hMuur], max: [x0 + tc, 0, zs] });
       b.blok({ naam: 'Console arm', doorsnede: c, afschuin: { richting: [0, -1, -1], maat: Math.round(wc * 0.3) },   min: [x0, -armL, zs - wc], max: [x0 + tc, -wc, zs] });
       // schoor 45°: van muurdeel (voorvlak y=-wc) naar onderkant arm (z = zs - wc)
@@ -40,6 +41,7 @@ export const wandplank = { // #47
       b.schroef({ pos: [xc, -wc - reach + u, zs], dir: [0, 0, -1], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'arm–schoor (+ lijm)' });
       b.schroef({ pos: [xc, 0, s0 + u], dir: [0, -1, 0], door: wc, ontvang: ins + 4, inslag: ins, type: ty, label: 'muurdeel–schoor (+ lijm)' });
       b.lijmen(3);
+      b.eind();
       b.schroef({ vanAchter: true, pos: [xc, -armL / 2 - wc / 2, zs + tp], dir: [0, 0, -1], door: tp, ontvang: wc, type: 'traskruv', label: 'plank–arm' });
     }
     b.blok({ naam: 'Plank', doorsnede: p.plank, min: [-L / 2, -D, zs], max: [L / 2, 0, zs + tp] });

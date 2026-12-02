@@ -53,9 +53,11 @@ export const kerstboom = { // #91
     const voet = '45x45', paal = '45x45', lat = '21x43';
     const Lv = Math.max(400, Bmax * 0.6);
     // kruisvoet: doorlopend stuk langs X, twee halve stukken langs Y er tegenaan (zelfde niveau)
+    b.begin('Kruisvoet', 'doorlopend stuk met twee halve stukken ertegen');
     b.blok({ naam: 'Voet lang', doorsnede: voet, min: [-Lv / 2, -22.5, 0], max: [Lv / 2, 22.5, 45] });
     b.blok({ naam: 'Voet half', doorsnede: voet, min: [-22.5, -Lv / 2, 0], max: [22.5, -22.5, 45] });
     b.blok({ naam: 'Voet half', doorsnede: voet, min: [-22.5, 22.5, 0], max: [22.5, Lv / 2, 45] });
+    b.eind();
     b.blok({ naam: 'Middenpaal', doorsnede: paal, min: [-22.5, -22.5, 45], max: [22.5, 22.5, H] });
     b.schroef({ pos: [0, 0, 0], dir: [0, 0, 1], door: 45, ontvang: 200, inslag: 60, type: 'konstruktionsskruv6', label: 'voet–paal (van onderaf)' });
     for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [12, -s * 22.5, 22.5], dir: [0, s, 0], door: 45, ontvang: 100, inslag: 40, type: 'konstruktionsskruv5', label: 'voet lang–voet half' });
