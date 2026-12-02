@@ -8,9 +8,10 @@
 // Assen: x = lengte (0 … L), y = diepte (voorkant 0, achterkant D; L-vleugel bij y < 0), z = hoogte.
 import { norm } from '../kern/geo.js';
 import { assen } from '../bouwstenen/basis.js';
-import { schoor, korbeel } from '../bouwstenen/schoor.js';
+import { korbeel } from '../bouwstenen/schoor.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
+import { raamwerkdeur } from '../bouwstenen/deur.js';
 
 const GROEPEN = ['douglas'];
 const P = 150;                         // staander 150 × 150
@@ -681,21 +682,7 @@ export const overkapping = {
           const ua = k === 0 ? dl + 1 : dl + 1 + db + 3, ub = ua + db;
           const scharnierLinks = k === 0, slot = !(nBlad === 2 && k === 0);
           b.begin(`Deur ${db} × ${Math.round(z1 - z0)}`, 'rabatdeur: raamwerk 45 × 75 met Z-schoren, Zweeds rabat buiten in lijn met de wand');
-          for (const [a, c] of [[ua, ua + 75], [ub - 75, ub]]) A.blok('Deurstijl', REGEL, [a, 37, z0], [c, 82, z1]);
-          const zm = Math.round((z0 + z1) / 2 - 37.5);
-          const regels = [[z0, z0 + 75], [zm, zm + 75], [z1 - 75, z1]];
-          for (const [a, c] of regels) {
-            A.blok('Deurregel', REGEL, [ua + 75, 37, a], [ub - 75, 82, c], { opmerking: 'over de volle breedte tussen de deurstijlen' });
-            for (const [s, d] of [[ua, 1], [ub, -1]]) b.schroef({ paar: true, pos: A.p(s, 59.5, (a + c) / 2), dir: A.d(d, 0, 0), door: 75, ontvang: db - 150, inslag: 60, type: 'konstruktionsskruv6', label: 'deurstijl–deurregel (+ lijm)' });
-            b.lijmen(2);
-          }
-          const xl = scharnierLinks ? ua + 75 : ub - 75, xr = scharnierLinks ? ub - 75 : ua + 75;
-          for (let j = 0; j + 1 < regels.length; j++) {
-            schoor(A, { naam: 'Deurschoor', maat: REGEL, u0: xl, v0: regels[j][1], u1: xr, v1: regels[j + 1][0], vlak: 37 });
-            const zc1 = regels[j][1] + 60, zc2 = regels[j + 1][0] - 60;
-            b.schroef({ paar: true, pos: A.p(scharnierLinks ? ua : ub, 59.5, zc1), dir: A.d(scharnierLinks ? 1 : -1, 0, 0), door: 75, ontvang: 60, inslag: 50, type: 'konstruktionsskruv6', label: 'deurstijl–schoor' });
-            b.schroef({ paar: true, pos: A.p(scharnierLinks ? ub : ua, 59.5, zc2), dir: A.d(scharnierLinks ? -1 : 1, 0, 0), door: 75, ontvang: 60, inslag: 50, type: 'konstruktionsskruv6', label: 'deurstijl–schoor' });
-          }
+          const { regels } = raamwerkdeur(A, { u0: ua, u1: ub, z0, z1, v: 37, maat: REGEL, scharnierLinks });
           for (const [r0, r1] of rijZ) {
             const ra = Math.max(r0, z0), rb = Math.min(r1, z1);
             if (rb - ra < 20) continue;
