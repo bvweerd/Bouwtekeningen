@@ -5,6 +5,7 @@
 // Wereldassen: X = lengte meubel, Y = diepte, Z = omhoog. Eenheid mm.
 
 import { parseMaat } from './catalogus.js';
+import { beslagVorm } from './beslagvorm.js';
 
 /** Scharnieren: binnen één groep (deur, deksel, raam) moeten ze op één draaias liggen. */
 const SCHARNIEREN = new Set(['gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn']);
@@ -404,6 +405,7 @@ export class Bouwer {
     const sch = SCHARNIEREN.has(id);
     const grp = groep ?? (this._sam?.length ? `sam${this._sam[this._sam.length - 1].start}` : toelichting ?? label);
     (this.beslagen ??= []).push({ id, pos, n: N, as: A, maat, label: d.beslag.label, deel: d, ...(sch ? { draaias: norm(draaias ?? as), groep: grp, pen: pen ?? pos } : {}) });
+    beslagVorm(this, { id, pos, n: N, as: A, maat, draaias: sch ? norm(draaias ?? as) : null, pen: pen ?? null });
     return d;
   }
 

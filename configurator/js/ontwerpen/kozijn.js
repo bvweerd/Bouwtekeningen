@@ -241,7 +241,7 @@ function deurOntwerp({ id, naam, sv, buiten }) {
       for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + dikte / 2, z], draaias: [0, 0, 1], groep: 'deur', n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
       const zk = (zMid[0] + zMid[1]) / 2, xk = -sk * (x1 - 60);
       b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: dikte, label: 'gat Ø20 voor de krukstift (låshus inkrozen)' });
-      b.beslag({ id: buiten ? 'ytterlas' : 'innerlas', pos: [xk + sk * 12, -D / 2, zk], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 55], label: 'slot + kruk (langschild)', toelichting: 'slot en kruk op ± 1000 mm' });
+      b.beslag({ id: buiten ? 'ytterlas' : 'innerlas', pos: [xk + sk * 12, -D / 2, zk], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 8], label: 'slot + kruk (langschild)', toelichting: 'slot en kruk op ± 1000 mm' });
       if (buiten) {
         // regenlat onderaan de buitenkant van het blad, tochtstrip rondom in de stoplat
         b.blok({ naam: 'Regenlat', doorsnede: '21x43', groepen: ['planhyvlat'], min: [x0 + 20, -D / 2 - 21, z0 + 8], max: [x1 - 20, -D / 2, z0 + 51], afschuin: { richting: [0, -1, 1], maat: 12 }, opmerking: 'bovenkant schuin afgeschaafd, onderkant waterhol' });
@@ -348,15 +348,15 @@ export const raam = {
       } else if (type === 'uitzet') {
         // scharnieren boven (draaias langs x), uitzetter en sluiting onderaan in het midden
         for (const x of [x0 + 150, x1 - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [x, y0 + diep / 2, zc], n: [0, 0, 1], as: [1, 0, 0], draaias: [1, 0, 0], pen: [x, y0, zc], groep: grp, maat: [80, 25, 3], label: 'raamscharnier (boven)', toelichting: '1 paar per raam' });
-        b.beslag({ id: 'stormhake', pos: [x0 + 150, y0 + diep, za + 35], n: [0, 1, 0], as: [0, 1, 0], maat: [250, 15, 12], label: 'uitzetter', toelichting: 'uitzetter (stormhaak) per raam' });
-        b.beslag({ id: 'spanjolett', pos: [xm, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [140, 30, 25], label: 'raamsluiting', toelichting: 'per raam' });
+        b.beslag({ id: 'stormhake', pos: [x0 + 150, y0 + diep, za + 35], n: [0, 1, 0], as: [0, 1, 0], maat: [250, 15, 3], label: 'uitzetter', toelichting: 'uitzetter (stormhaak) per raam' });
+        b.beslag({ id: 'spanjolett', pos: [xm, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [140, 30, 6], label: 'raamsluiting', toelichting: 'per raam' });
       } else {
         // openslaand: scharnieren aan de buitenkant van het vak; stolp: links vast vleugel met kantschuiven, rechts loopt met sluiting
         const sh = xa < -1 ? -1 : 1, xe = sh < 0 ? x0 : x1, xo = sh < 0 ? x1 - 35 : x0 + 35;
         for (const z of [za + 150, zc - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [xe, y0 + diep / 2, z], n: [sh, 0, 0], as: [0, 0, 1], draaias: [0, 0, 1], groep: grp, maat: [80, 25, 3], label: 'raamscharnier', toelichting: '1 paar per raam' });
-        if (stolp && k === 0) for (const z of [za + 40, zc - 40]) b.beslag({ id: 'kantregel', pos: [x1 - 10, y0 + diep, z], n: [0, 1, 0], as: [0, 0, 1], maat: [120, 20, 12], label: 'kantschuif', toelichting: 'vaste stolpvleugel boven en onder' });
-        else b.beslag({ id: 'spanjolett', pos: [xo, y0 + diep, (za + zc) / 2], n: [0, 1, 0], as: [0, 0, 1], maat: [140, 30, 25], label: 'raamsluiting', toelichting: 'per raam' });
-        b.beslag({ id: 'stormhake', pos: [xm, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [200, 15, 12], label: 'stormhaak', toelichting: 'per raam' });
+        if (stolp && k === 0) for (const z of [za + 40, zc - 40]) b.beslag({ id: 'kantregel', pos: [x1 - 10, y0 + diep, z], n: [0, 1, 0], as: [0, 0, 1], maat: [120, 20, 3], label: 'kantschuif', toelichting: 'vaste stolpvleugel boven en onder' });
+        else b.beslag({ id: 'spanjolett', pos: [xo, y0 + diep, (za + zc) / 2], n: [0, 1, 0], as: [0, 0, 1], maat: [140, 30, 6], label: 'raamsluiting', toelichting: 'per raam' });
+        b.beslag({ id: 'stormhake', pos: [xm, y0 + diep, za + 35], n: [0, 1, 0], as: [1, 0, 0], maat: [200, 15, 3], label: 'stormhaak', toelichting: 'per raam' });
         if (stolp && k === 1) {
           // stolplat: buiten op de lopende vleugel, dekt de naad af
           b.blok({ naam: 'Stolplat', doorsnede: '12x44', groepen: ['snickeri'], min: [-22, y0 - 12, za], max: [22, y0, zc], opmerking: 'alleen aan de rechter vleugel vastzetten' });

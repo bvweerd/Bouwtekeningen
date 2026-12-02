@@ -22,6 +22,18 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 
 ## Nieuwe ideeën
 
+### Wensen (december 2026, deel 2)
+- [x] Vlakke stompe binnendeur (40 mm, raamwerk 34 × 70 + hardboard) en geïsoleerde buitendeur (79 mm, PIR).
+- [x] Glas enkel / 2-glas / 3-glas (raamdiepte 45 / 56 / 70 mm volgt het glas), ook in de buitendeur.
+- [x] Ramen: openslaand, uitzetraam (bovenhangend), stolpraam (zonder middenpost, stolplat + kantschuiven), vast.
+- [x] Grepen of handgaten bij alles wat open moet (controle regel 9).
+- [x] Realistischer beslag in 3D (`beslagvorm.js`): scharnierpennen, T-blad, beugelgreep, deurkruk + cilinder,
+      raamkruk, grendels, oogbout-ring, zwenkwiel, kapstokhaak.
+- [x] Fout "Artikel houtdeuvel niet in catalogus" opgelost; check strenger (standaard foutloos, niet-koopbaar
+      materiaal telt mee).
+- [x] Scharnieren op één draaias (berghokdeur: middelste scharnier op opvulklos) + automatische controle.
+- [ ] Later: handgrepen om te dragen (kistjes, krukjes), nog fijnere beslagvormen (gaten in hoekijzers, schroefkoppen).
+
 ### Wensen (december 2026)
 - [x] **Prijzen ook in euro**: keuze kr/€ in de kop van de configurator, instelbare koers (`valuta.js`);
       verkoopinstellingen (uurtarief) blijven in kr.

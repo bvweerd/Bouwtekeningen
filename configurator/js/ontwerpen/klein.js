@@ -52,7 +52,7 @@ export const kapstok = { // #55
         x = c + (x >= c ? opz : -opz);
       }
       x = Math.max(-L / 2 + 12, Math.min(L / 2 - 12, x));
-      b.beslag({ id: 'krok', pos: [x, -21, zh + 65], n: [0, -1, 0], as: [0, 0, 1], maat: [50, 14, 55], kleur: '#2a2a2a', label: 'kapstokhaak', toelichting: `om de ${Math.round(L / p.haken)} mm op de hangplank` });
+      b.beslag({ id: 'krok', pos: [x, -21, zh + 65], n: [0, -1, 0], as: [0, 0, 1], maat: [50, 14, 3], kleur: '#2a2a2a', label: 'kapstokhaak', toelichting: `om de ${Math.round(L / p.haken)} mm op de hangplank` });
     }
     b.buiging({ naam: 'Hoedenplank (tassen, mutsen 10 kg)', L: (L - 160) / (nc - 1), t, w: 118, n: 2, P: 100 });
     b.melding('info', 'Ophangen: hangplank met 3–4 pluggen en schroeven (6 × 60) in de muur, bovenkant hoedenplank op ± 1,75 m.');

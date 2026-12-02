@@ -179,15 +179,15 @@ export default {
       const x = s * xKett;
       const voor = [x, yVoorOog, zRt], achter = [x, yAchterOog, zAchterOog], knoop = [x, yKnoop, zKnoop], haak = [x, 0, Hb];
       b.ketting([voor, knoop, achter]);
-      if (p.metFrame) b.beslag({ id: 'lyftogla', pos: haak, n: [0, 0, -1], as: [1, 0, 0], maat: [40, 40, 10], label: 'oogbout M12 (bovenbalk)', toelichting: 'dóór de bovenbalk, ring + moer' });
+      if (p.metFrame) b.beslag({ id: 'lyftogla', pos: haak, n: [0, 0, -1], as: [1, 0, 0], maat: [40, 40, 3], label: 'oogbout M12 (bovenbalk)', toelichting: 'dóór de bovenbalk, ring + moer' });
       // zonder frame: alleen een stukje ketting naar boven (naar de balk van de veranda)
       b.ketting([knoop, p.metFrame ? haak : [x, knoop[1] + (haak[1] - knoop[1]) * 0.3, knoop[2] + 300]]);
       // boorgaten: oogbout voor (verticaal door de zitregel), oogbout achter (door de rugsteun),
       // doorvoer in de armleuning precies waar de ketting erdoor gaat
       b.gat({ pos: [x, yVoorOog, zRt], dir: [0, 0, -1], d: 13, L: 95, label: 'oogbout M12' });
       b.gat({ pos: [s * (X - 45), yAchterOog, zAchterOog], dir: [-s, 0, 0], d: 13, L: 45, label: 'oogbout M12' });
-      b.beslag({ id: 'lyftogla', pos: [x, yVoorOog, zRt], n: [0, 0, 1], as: [0, 1, 0], maat: [40, 40, 10], label: 'oogbout M12', toelichting: 'verticaal door de zitregel vóór de zitting, ring + moer' });
-      b.beslag({ id: 'lyftogla', pos: [s * (X - 45), yAchterOog, zAchterOog], n: [s, 0, 0], as: [0, 0, 1], maat: [40, 40, 10], label: 'oogbout M12', toelichting: 'horizontaal door de rugsteun, ring + moer' });
+      b.beslag({ id: 'lyftogla', pos: [x, yVoorOog, zRt], n: [0, 0, 1], as: [0, 1, 0], maat: [40, 40, 3], label: 'oogbout M12', toelichting: 'verticaal door de zitregel vóór de zitting, ring + moer' });
+      b.beslag({ id: 'lyftogla', pos: [s * (X - 45), yAchterOog, zAchterOog], n: [s, 0, 0], as: [0, 0, 1], maat: [40, 40, 3], label: 'oogbout M12', toelichting: 'horizontaal door de rugsteun, ring + moer' });
       for (const o of [voor, achter]) {
         const t = (zArm + 45 - o[2]) / (zKnoop - o[2]);
         const yA = o[1] + (yKnoop - o[1]) * t;

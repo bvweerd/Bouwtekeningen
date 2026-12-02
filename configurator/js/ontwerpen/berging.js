@@ -280,11 +280,11 @@ export const berghok = { // #26-variant: berging tegen de garage
           b.beslag({ id: 'tgangjarn', pos: [xe + sgn * Math.min(100, Lk / 2 - 20), yk, zm2], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yk, zm2], maat: [Math.min(300, Lk + 60), 40, 3], label: 'T-scharnier', toelichting: 'midden, op een opvulklos' });
         } else b.melding('info', 'Hoge, smalle deur: geen ruimte voor een derde scharnier naast de schoor – twee zware T-scharnieren gebruiken.');
       }
-      b.beslag({ id: 'dorrgrepp', pos: [scharnierLinks ? xb - 70 : xa + 70, yv - 22, zD0 + 1000], n: [0, -1, 0], as: [0, 0, 1], maat: [150, 25, 30], label: 'deurgreep' });
+      b.beslag({ id: 'dorrgrepp', pos: [scharnierLinks ? xb - 70 : xa + 70, yv - 22, zD0 + 1000], n: [0, -1, 0], as: [0, 0, 1], maat: [150, 25, 4], label: 'deurgreep' });
       // hangslotbeugel op de slotkant (bij een paar: op de rechterdeur, over de naad); de vaste deur van een paar
       // krijgt binnen twee schuifgrendels (boven en onder)
       if (!paar || !scharnierLinks) b.beslag({ id: 'overfallshake', pos: [scharnierLinks ? xb : xa, yv - 22, zD0 + 1150], n: [0, -1, 0], as: [1, 0, 0], maat: [180, 40, 4], label: 'overvalsluiting', toelichting: 'met hangslot, één per opening' });
-      if (paar && scharnierLinks) for (const z of [zD0 + 120, zDeurTop - 120]) b.beslag({ id: 'skjutregel', pos: [xb - 40, yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [100, 30, 15], label: 'schuifgrendel', toelichting: 'vaste deur van elk paar boven en onder vastzetten' });
+      if (paar && scharnierLinks) for (const z of [zD0 + 120, zDeurTop - 120]) b.beslag({ id: 'skjutregel', pos: [xb - 40, yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'schuifgrendel', toelichting: 'vaste deur van elk paar boven en onder vastzetten' });
       b.eind();
     }
 

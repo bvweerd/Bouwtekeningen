@@ -329,7 +329,7 @@ function bouwMassief(p, b, preset) {
       // scharnieren op de binnenkant van de deur, 100 mm van boven en onder; greep aan de andere kant
       const xh = links ? xa + 20 : xb - 20, xg = links ? xb - 40 : xa + 40;
       for (const z of [zd0 + 100, zd1 - 100]) b.beslag({ id: 'gangjarn75', pos: [xh, yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [75, 35, 2], label: 'scharnier 75', toelichting: `deur ${j + 1}: scharnier ${links ? 'links' : 'rechts'}` });
-      b.beslag({ id: 'dorrgrepp', pos: [xg, yd, Math.min(zd1 - 150, zbot + 900)], n: [0, -1, 0], as: [0, 0, 1], maat: [120, 20, 25], label: 'deurgreep', toelichting: 'knop/greep' });
+      b.beslag({ id: 'dorrgrepp', pos: [xg, yd, Math.min(zd1 - 150, zbot + 900)], n: [0, -1, 0], as: [0, 0, 1], maat: [120, 20, 4], label: 'deurgreep', toelichting: 'knop/greep' });
     }
     b.melding('info', 'Klampdeuren: de klampen houden de planken recht en zitten binnen het vak. Een magneetsnapper bovenin houdt de deur dicht.');
   }
