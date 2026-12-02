@@ -58,15 +58,15 @@ export function onderdeelOp(b, pt, behalve = [], filter = null) {
 }
 
 /** Aaneengesloten stukken langs s waar hetzelfde onderdeel achter het punt f(s) zit. */
-function stukken(b, f, s0, s1, behalve, filter) {
+function stukken(b, f, s0, s1, behalve, filter, { stap = 2, rand = 5, min = 8 } = {}) {
   const uit = []; let cur = null;
-  for (let s = s0 + 5; s <= s1 - 5; s += 2) {
+  for (let s = s0 + rand; s <= s1 - rand; s += stap) {
     const d = onderdeelOp(b, f(s), behalve, filter);
     if (d && cur && cur.d === d) cur.c = s;
     else { if (cur) uit.push(cur); cur = d ? { d, a: s, c: s } : null; }
   }
   if (cur) uit.push(cur);
-  return uit.filter((r) => r.c - r.a >= 8);
+  return uit.filter((r) => r.c - r.a >= min);
 }
 const posities = (a, c) => { const L = c - a; if (L < 260) return [(a + c) / 2]; const n = Math.max(2, Math.ceil(L / 500) + 1); return Array.from({ length: n }, (_, i) => a + 40 + (i * (L - 80)) / (n - 1)); };
 
@@ -75,10 +75,11 @@ const posities = (a, c) => { const L = c - a; if (L < 260) return [(a + c) / 2];
  * achter(s, r) geeft het wereldpunt net achter de plank, rOf(wereldpunt) de r-coördinaat.
  * plaats(s, r, onderdeel) zet de schroef. Per onderdeel 2 schroeven binnen de overlap
  * (boven elkaar als het past, anders naast elkaar), lange overlappen om de ± 50 cm.
+ * raster (optioneel): zoekraster langs s ({stap, rand, min}) en de afstand van de zoeklijnen tot de plankrand (randR).
  */
-export function vastzetten(b, { r0, r1, s0, s1, achter, rOf, plaats, behalve = [], filter = null }) {
-  const hw = r1 - r0, mid = (r0 + r1) / 2, per = new Map();
-  for (const t of [r0 + 10, mid - hw / 4, mid, mid + hw / 4, r1 - 10]) for (const r of stukken(b, (x) => achter(x, t), s0, s1, behalve, filter)) {
+export function vastzetten(b, { r0, r1, s0, s1, achter, rOf, plaats, behalve = [], filter = null, raster = /** @type {{stap?: number, rand?: number, min?: number, randR?: number}} */ ({}) }) {
+  const hw = r1 - r0, mid = (r0 + r1) / 2, per = new Map(), randR = raster.randR ?? 10;
+  for (const t of [r0 + randR, mid - hw / 4, mid, mid + hw / 4, r1 - randR]) for (const r of stukken(b, (x) => achter(x, t), s0, s1, behalve, filter, raster)) {
     const e = per.get(r.d) ?? { a: r.a, c: r.c }; e.a = Math.min(e.a, r.a); e.c = Math.max(e.c, r.c); per.set(r.d, e);
   }
   let n = 0;
@@ -114,7 +115,7 @@ export function verdeling(a0, a1, w, gap, soort = 'vol') {
  *   richting 'staand' : planken lang langs z (s = z), naast elkaar langs u (r = u)
  * bevestiging 'binnen' (standaard): van achteren door de ondergrond in de plank; 'buiten': door de plank.
  */
-export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1, richting = 'liggend', verdeling: soort = 'vol', spleet = 3, bevestiging = 'binnen', label, filter = null, extra = {}, buiten = false }) {
+export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1, richting = 'liggend', verdeling: soort = 'vol', spleet = 3, bevestiging = 'binnen', label, filter = null, extra = {}, buiten = false, raster = undefined }) {
   const { t, w } = parseMaat(maat);
   const [va, vc] = kant > 0 ? [vlak, vlak + t] : [vlak - t, vlak];
   const pl = verdeling(r0, r1, w, spleet, soort).map((q) => ({
@@ -129,7 +130,7 @@ export function paneel(A, { naam, maat, s: [s0, s1], r: [r0, r1], vlak, kant = 1
   const pt = (s, r) => (richting === 'liggend' ? A.p(s, vAchter, r) : A.p(r, vAchter, s));
   const rOf = richting === 'liggend' ? A.zOf : A.uOf;
   for (const { q } of pl) vastzetten(A.b, {
-    r0: q.a0, r1: q.a1, s0, s1, achter: pt, rOf, behalve: alle, filter,
+    r0: q.a0, r1: q.a1, s0, s1, achter: pt, rOf, behalve: alle, filter, raster,
     plaats: (s, r, d) => {
       const loc = (vv) => (richting === 'liggend' ? [s, vv, r] : [r, vv, s]);
       if (bevestiging === 'binnen') {
