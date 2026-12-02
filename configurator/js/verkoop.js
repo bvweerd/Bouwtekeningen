@@ -2,7 +2,6 @@
 // Tijden zijn vuistregels voor één persoon met afkortzaag, accuboor en
 // schuurmachine; pas ze aan na je eerste eigen bouwervaringen.
 
-import { oppervlak } from './model.js';
 
 export const STANDAARD_VERKOOP = { uurtarief: 150, opslag: 15, slijtage: 15, efficientie: 100 };
 

@@ -1,6 +1,5 @@
 // Groep 2: C-bijzettafel, wandklaptafel (balkon), palletbank, containerberging,
 // afkortzaagtafel.
-import { parseMaat } from '../catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { rad, norm } from '../model.js';
 

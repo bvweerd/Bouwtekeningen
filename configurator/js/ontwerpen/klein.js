@@ -337,7 +337,6 @@ export const kerststal = { // #90
         const Q = (u, y) => [R[0] + u * d[0], y, R[2] + u * d[2]];
         b.deel({ naam: 'Dakplank', doorsnede: '15x95', poly: [Q(s0, -D / 2 - 20), Q(s1, -D / 2 - 20), Q(s1, D / 2 + 10), Q(s0, D / 2 + 10)], n: nrm, as: [0, 1, 0], lengte: D + 30, rip: rip(s1 - s0, 95), ripSneden: 1 });
         // op het voorspant en op de achterwand: 2 schroefjes per plank per steunpunt
-        const um = (s0 + s1) / 2, du = Math.min(20, (s1 - s0) / 2 - 10);
         const lo = s0 + 10, hi = Math.min(s1 - 10, Ls - 30 - 8);   // niet in de overstek voorbij de gevel
         // twee schroefjes die in hetzelfde onderdeel eronder vallen (de achterwand bestaat uit losse planken)
         const onder = (u, y) => { const q = Q(u, y); return b.delen.find((e) => e.naam !== 'Dakplank' && binnen(e, [q[0] - nrm[0] * 5, y, q[2] - nrm[2] * 5], -3) && binnen(e, [q[0] - nrm[0] * 14, y, q[2] - nrm[2] * 14], -3)); };

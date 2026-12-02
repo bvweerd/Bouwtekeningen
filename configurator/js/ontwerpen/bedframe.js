@@ -88,7 +88,7 @@ export default {
         for (const s of [1, -1]) hoekklos(A, { van: [x0, s * (Yi - pt), z - 45], tot: [x0 + 45, s * (Yi - pt - 45), z], doelen: [{ dir: [0, s, 0], dikte: pt, label: 'klos–hoofdpoot' }, { dir: [0, 0, 1], dikte: 70, label: 'klos–regel' }] });
       }
       const pl = '21x95', { t: tp, w: wp } = parseMaat(pl);
-      const breed = 2 * (Yi - pt), gap = 8;
+      const gap = 8;
       for (const q of verdeelPlanken(-(Yi - pt), Yi - pt, wp, gap)) {
         const y0 = q.a0, wq = q.a1 - q.a0;
         // planken aan de buitenkant (muurzijde); binnen ligt de matras

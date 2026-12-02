@@ -13,3 +13,10 @@ Eenmalig: `npm install` (js-yaml). Playwright/Chromium moeten beschikbaar zijn.
 Vaste volgorde bij elk nieuw of gewijzigd ontwerp: feedback eerst als guard in CLAUDE.md →
 ontwerp opbouwen uit bouwstenen (`configurator/js/bouwstenen/`) → `review.mjs` → beelden bekijken
 → volledige `check.mjs` → commit.
+
+## Overige rapporten
+
+- `node tools/zicht.mjs [id …]` – schroefkoppen op de buitenomtrek (moet 0 zijn; bewuste uitzonderingen
+  staan met reden in `TOEGESTAAN`).
+- `node tools/handleiding.mjs <id> ["a=1&b=2"]` – montagehandleiding als PNG's + stappenlijst.
+- `node tools/galerij.mjs [id …]` – galerijbeelden en `galerij/index.html` opnieuw maken.

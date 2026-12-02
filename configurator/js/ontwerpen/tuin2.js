@@ -1,5 +1,4 @@
 // Tuin, deel 2: zandbak, spaljé (plantenscherm), insectenhotel, kano-/kajakrek.
-import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../model.js';
 import { verdeelPlanken } from './verdeel.js';
 import { druiprand } from './dak.js';
