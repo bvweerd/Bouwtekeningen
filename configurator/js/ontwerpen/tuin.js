@@ -1,6 +1,6 @@
 // Tuinconstructies: fietsenrek, houtopslag (vedförråd), pergola, vogelhuisje.
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
-import { druiprand } from '../bouwstenen/dak.js';
+import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
@@ -148,19 +148,17 @@ export const houtopslag = { // #27
     const sLen = (ya - yv) / ct;
     const nD = Math.ceil(sLen / wd);
     const P0 = [0, yv, zOnder(yv) + hv];                      // bovenkant spoor aan de voorkant
+    const Q = schuinVlak(P0, dir), Qh = schuinVlak(P0, dir, nrm);
+    const rijen = [];
     for (let i = 0; i < nD; i++) {
       const sa = i * wd, se = Math.min(sLen, sa + wd);
-      const Q = schuinVlak(P0, dir);
       const rip = se - sa < wd - 0.01 ? se - sa : undefined;
-      if (rip !== undefined && rip < 20) continue;
-      b.deel({ naam: 'Dakbeschot', doorsnede: dak, groepen: ['panel', 'trall', 'tryckimpregnerat'], poly: [Q(sa, -L / 2 - 100), Q(sa, L / 2 + 100), Q(se, L / 2 + 100), Q(se, -L / 2 - 100)], n: nrm, as: [1, 0, 0], lengte: L + 200, rip, ripSneden: rip ? 1 : 0 });
-      const sm = (sa + se) / 2;
-      for (const x0 of spX) b.schroef({ paar: true, pos: [x0 + 22.5, P0[1] + sm * dir[1] + td * nrm[1], P0[2] + sm * dir[2] + td * nrm[2]], dir: [0, -st, -ct], door: td, ontvang: 95, type: 'konstruktionsskruv5', label: 'dakbeschot–spoor' });
+      if (rip === undefined || rip >= 20) rijen.push({ a0: sa, a1: se, rip });
     }
-    const dakM2 = ((L + 200) * sLen) / 1e6;
-    // dakleer (ytpapp) over het beschot en een druiprand rondom (water druipt vrij van het hout af)
-    const Qh = schuinVlak(P0, dir, nrm);
-    b.bekleding({ naam: 'Dakleer (ytpapp)', poly: [Qh(-10, -L / 2 - 110, td), Qh(-10, L / 2 + 110, td), Qh(sLen + 10, L / 2 + 110, td), Qh(sLen + 10, -L / 2 - 110, td)], n: nrm, as: [1, 0, 0], t: 3, kleur: '#2f3033', kg: dakM2 * 4 });
+    dakbeschot(b, Q, { rijen, x0: -L / 2 - 100, x1: L / 2 + 100, n: nrm, deel: { naam: 'Dakbeschot', doorsnede: dak, groepen: ['panel', 'trall', 'tryckimpregnerat'] },
+      bevestig: (sm) => { for (const x0 of spX) b.schroef({ paar: true, pos: Qh(sm, x0 + 22.5, td), dir: [0, -st, -ct], door: td, ontvang: 95, type: 'konstruktionsskruv5', label: 'dakbeschot–spoor' }); } });
+    // dakleer (ytpapp) over het beschot (± 4 kg/m²) en een druiprand rondom (water druipt vrij van het hout af)
+    const dakM2 = dakbedekking(b, Qh, { soort: 'ytpapp', s0: -10, s1: sLen + 10, x0: -L / 2 - 110, x1: L / 2 + 110, h: td, n: nrm, m2: ((L + 200) * sLen) / 1e6 });
     druiprand(b, Qh, { s0: 0, s1: sLen, x0: -L / 2 - 100, x1: L / 2 + 100, hTop: td + 3, flap: 45, randen: ['begin', 'eind', 'links', 'rechts'], dir });
     b.artikel('ytpapp', Math.ceil((dakM2 * 1.15) / 8), `${dakM2.toFixed(1).replace('.', ',')} m² + overlap, banen evenwijdig aan de lage rand`);
     b.artikel('takpappspik', 1, 'dakleer en druiprand vastnagelen');
@@ -320,7 +318,7 @@ export const vogelhuisje = { // #33
     const P0 = [0, ya, r(ya)], Ls = (ye - ya) / ct, xd = w / 2 + 30;
     const Q = schuinVlak(P0, d, nrm);
     for (const [x0, x1] of [[-xd, 0], [0, xd]]) b.deel({ naam: 'Dakplank', doorsnede: '22x95', poly: [Q(0, x0), Q(0, x1), Q(Ls, x1), Q(Ls, x0)], n: nrm, as: [0, ct, st], lengte: Ls, hoekA: p.dakhelling, hoekB: p.dakhelling, rip: xd < 94.99 ? xd : undefined, ripSneden: 1, opmerking: 'naad wordt afgedekt met dakleer' });
-    b.bekleding({ naam: 'Dakleer', poly: [Q(-5, -xd - 5, t), Q(-5, xd + 5, t), Q(Ls, xd + 5, t), Q(Ls, -xd - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
+    dakbedekking(b, Q, { soort: 'dakleer', s0: -5, s1: Ls, x0: -xd - 5, x1: xd + 5, h: t, n: nrm });
     // dakleer rondom 15 mm omgevouwen over de kopse kanten (werkt als druiprand)
     druiprand(b, Q, { s0: -5, s1: Ls, x0: -xd - 5, x1: xd + 5, hTop: t + 2, flap: 17, randen: ['begin', 'eind', 'links', 'rechts'], dir: d, artikel: false, label: 'Dakleer (omgevouwen rand)' });
     for (const x of [-w / 2 + t / 2, -w / 4, w / 4, w / 2 - t / 2]) for (const y of [yF + t / 2, D / 2 + t / 2]) b.schroef({ pos: Q((y - ya) / ct, x, t), dir: [0, st, -ct], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achterkant' });

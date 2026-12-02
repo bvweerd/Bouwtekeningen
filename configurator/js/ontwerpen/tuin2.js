@@ -1,7 +1,7 @@
 // Tuin, deel 2: zandbak, spaljé (plantenscherm), insectenhotel, kano-/kajakrek.
 import { rad, norm, knip } from '../kern/geo.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
-import { druiprand } from '../bouwstenen/dak.js';
+import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
 import { binnen as binnenDeel } from '../kern/geo.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 import { schuinVlak } from '../bouwstenen/basis.js';
@@ -289,20 +289,18 @@ export const insectenhotel = { // #34
     const P0 = [0, yA, zTop(yA)];
     const Ls = (yB - yA) / cs;
     const nD = Math.ceil((Ls + 3) / (145 + 3) - 1e-6), bD = (Ls - (nD - 1) * 3) / nD;
-    for (let i = 0; i < nD; i++) {
-      const s0 = i * (bD + 3), s1 = s0 + bD;
-      const Q = schuinVlak(P0, d);
-      b.deel({ naam: 'Dakplank', doorsnede: pl, poly: [Q(s0, -W / 2 - ov), Q(s0, W / 2 + ov), Q(s1, W / 2 + ov), Q(s1, -W / 2 - ov)], n: nrm, as: [1, 0, 0], lengte: W + 2 * ov, rip: bD < 144.99 ? bD : undefined, ripSneden: 1 });
+    const rijen = Array.from({ length: nD }, (_, i) => ({ a0: i * (bD + 3), a1: i * (bD + 3) + bD, rip: bD < 144.99 ? bD : undefined }));
+    dakbeschot(b, schuinVlak(P0, d), { rijen, x0: -W / 2 - ov, x1: W / 2 + ov, n: nrm, deel: { naam: 'Dakplank', doorsnede: pl }, bevestig: (_, { a0: s0, a1: s1 }) => {
       // elke dakplank vast: in de zijwanden waar de plank erboven ligt, anders in de achterwandplanken
       const y0p = P0[1] + s0 * d[1], y1p = P0[1] + s1 * d[1];
       const lo = Math.max(y0p, yv) + 12, hi = Math.min(y1p, ya) - 12;
       const opPlank = (y, x, label) => { const sm = (y - P0[1]) / d[1]; b.schroef({ pos: [x, y + nrm[1] * t, P0[2] + sm * d[2] + nrm[2] * t], dir: [0, -nrm[1], -nrm[2]], door: t, ontvang: 100, inslag: 30, type: 'trallskruv', label }); };
       if (hi - lo >= 0) for (const sx of [1, -1]) for (const y of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) opPlank(y, sx * (W / 2 - t / 2), 'dakplank–zijwand');
       else if (y1p > ya + 5) for (let k = 0; k < nA; k++) opPlank(ya + t / 2, -W / 2 + k * (bA + 3) + bA / 2, 'dakplank–achterwand');
-    }
+    } });
     // dakleer over de dakplanken (de spleten lekken anders), rondom omgevouwen als druiprand
     { const Qh = schuinVlak(P0, d, nrm);
-      b.bekleding({ naam: 'Dakleer', poly: [Qh(-5, -W / 2 - ov - 5, t), Qh(-5, W / 2 + ov + 5, t), Qh(Ls + 5, W / 2 + ov + 5, t), Qh(Ls + 5, -W / 2 - ov - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
+      dakbedekking(b, Qh, { soort: 'dakleer', s0: -5, s1: Ls + 5, x0: -W / 2 - ov - 5, x1: W / 2 + ov + 5, h: t, n: nrm });
       druiprand(b, Qh, { s0: -5, s1: Ls + 5, x0: -W / 2 - ov - 5, x1: W / 2 + ov + 5, hTop: t + 2, flap: 17, randen: ['begin', 'eind', 'links', 'rechts'], dir: d, artikel: false, label: 'Dakleer (omgevouwen rand)' });
       b.artikel('takpappspik', 1, 'dakleer vastnieten/-nagelen aan de kopse kanten'); }
     b.melding('info', 'Vullen: holle stengels (bamboe, riet) van 10–20 cm, blokken hardhout met gaten Ø 3–9 mm (8–10 cm diep, niet doorboren), dennenappels en stro. Hang het op 1–2 m hoogte, open kant naar het zuiden/zuidoosten, uit de wind.');

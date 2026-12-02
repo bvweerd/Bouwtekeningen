@@ -11,7 +11,7 @@ import { assen, verdeling, knip, onderdeelOp } from '../bouwstenen/basis.js';
 import { verplaatst } from '../bouwstenen/verplaats.js';
 import { bouwDeur } from '../bouwstenen/deur.js';
 import { bouwRaam, glasParameter } from '../bouwstenen/raam.js';
-import { druiprand } from '../bouwstenen/dak.js';
+import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
@@ -220,12 +220,9 @@ const tuinhuis = {
     for (const s of [-1, 1]) {
       const d = [0, s * ca, -sa], nD = [0, s * sa, ca];
       const Q = (u, x, h = 0) => [x, s * u * ca + nD[1] * h, zR(0) - u * sa + nD[2] * h];
-      for (const q of verdeling(0, Lsl, 95, 0, 'vol')) {
-        b.deel({ naam: 'Dakbeschot (råspont)', doorsnede: '20x95', ...PANEL, rip: q.rip, ripSneden: q.rip ? 1 : 0, werkt: true, poly: [Q(q.a0, xD0), Q(q.a0, xD1), Q(q.a1, xD1), Q(q.a1, xD0)], n: nD, as: [1, 0, 0], lengte: xD1 - xD0, opmerking: 'messing en groef' });
-        const um = (q.a0 + q.a1) / 2;
-        for (const xs of xSp) b.schroef({ pos: Q(um, xs + 22.5, 20), dir: nD.map((v) => -v), door: 20, ontvang: hS, inslag: 40, type: 'trallskruv', label: 'råspont–spar' });
-      }
-      b.bekleding({ naam: 'Shingles op onderlaag', poly: [Q(-30, xD0 - 10, 20), Q(-30, xD1 + 10, 20), Q(Lsl + 10, xD1 + 10, 20), Q(Lsl + 10, xD0 - 10, 20)], n: nD, as: [1, 0, 0], t: 5, kleur: '#2f3033', kg: ((xD1 - xD0) * Lsl * 12) / 1e6 });
+      dakbeschot(b, Q, { rijen: verdeling(0, Lsl, 95, 0, 'vol'), x0: xD0, x1: xD1, n: nD, deel: { naam: 'Dakbeschot (råspont)', doorsnede: '20x95', ...PANEL, werkt: true, opmerking: 'messing en groef' },
+        bevestig: (um) => { for (const xs of xSp) b.schroef({ pos: Q(um, xs + 22.5, 20), dir: nD.map((v) => -v), door: 20, ontvang: hS, inslag: 40, type: 'trallskruv', label: 'råspont–spar' }); } });
+      dakbedekking(b, Q, { soort: 'shingles', s0: -30, s1: Lsl + 10, x0: xD0 - 10, x1: xD1 + 10, h: 20, n: nD, kg: ((xD1 - xD0) * Lsl * 12) / 1e6 });
       druiprand(b, Q, { s0: 0, s1: Lsl, x0: xD0 - 10, x1: xD1 + 10, hTop: 25, flap: 50, randen: ['eind', 'links', 'rechts'], dir: d });
       // boeiboord op de sparkoppen
       const zb = zU(yE), yb = s * yE;

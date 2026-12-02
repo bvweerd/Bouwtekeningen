@@ -2,7 +2,7 @@
 // Z-deuren aan de voorkant en een lessenaarsdak (hoog tegen de muur, laag aan de
 // voorkant) van råspont met onderlaag en shingles.
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
-import { druiprand } from '../bouwstenen/dak.js';
+import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen, schuinVlak } from '../bouwstenen/basis.js';
 import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
@@ -131,18 +131,11 @@ export const berghok = { // #26-variant: berging tegen de garage
     const xD = X + 22 + 30;                               // over bekleding/windveer + 30 mm
     const nR = Math.ceil(Ls / 95 - 1e-6), bR = Ls / nR;
     const Q = schuinVlak(P0, dS, nD);
-    for (let i = 0; i < nR; i++) {
-      const s0 = i * bR, s1 = s0 + bR;
-      b.deel({ naam: 'Dakbeschot (råspont)', doorsnede: rasp, poly: [Q(s0, -xD), Q(s0, xD), Q(s1, xD), Q(s1, -xD)], n: nD, as: [1, 0, 0], lengte: 2 * xD, rip: bR < 94.99 ? bR : undefined, ripSneden: 1 });
-      const sm = (s0 + s1) / 2;
-      for (const x0 of xs) b.schroef({ paar: true, pos: Q(sm, x0 + 22.5, 20), dir: [0, sa, -ca], door: 20, ontvang: 95, inslag: 30, type: 'traskruv', label: 'råspont–spant' });
-    }
-    // onderlaag + shingles als bekleding (10 mm overstek voor/opzij)
-    b.bekleding({ naam: 'Shingles op onderlaag', poly: [Q(-10 / ca, -xD - 10, 20), Q(-10 / ca, xD + 10, 20), Q(Ls, xD + 10, 20), Q(Ls, -xD - 10, 20)], n: nD, as: [1, 0, 0], t: 5, kleur: '#2f3033', kg: ((2 * xD + 20) * (Ls + 10)) / 1e6 * 11 });   // shingles + onderlaag ± 11 kg/m²
-    const dakM2 = ((2 * xD + 20) * (Ls + 10)) / 1e6;
-    b.artikel('underlagspapp', Math.ceil((dakM2 * 1.15) / 10), `${dakM2.toFixed(1).replace('.', ',')} m² dak + overlap; banen evenwijdig aan de dakrand, 10 cm overlap`);
-    b.artikel('shingel', Math.ceil((dakM2 * 1.1) / 2), `${dakM2.toFixed(1).replace('.', ',')} m² + 10 % snijverlies en startrij`);
-    b.artikel('takpappspik', 1, '± 4 nagels per shingle-strook + onderlaag');
+    const rijen = Array.from({ length: nR }, (_, i) => ({ a0: i * bR, a1: i * bR + bR, rip: bR < 94.99 ? bR : undefined }));
+    dakbeschot(b, Q, { rijen, x0: -xD, x1: xD, n: nD, deel: { naam: 'Dakbeschot (råspont)', doorsnede: rasp },
+      bevestig: (sm) => { for (const x0 of xs) b.schroef({ paar: true, pos: Q(sm, x0 + 22.5, 20), dir: [0, sa, -ca], door: 20, ontvang: 95, inslag: 30, type: 'traskruv', label: 'råspont–spant' }); } });
+    // onderlaag + shingles (± 11 kg/m²) met 10 mm overstek voor/opzij
+    const dakM2 = dakbedekking(b, Q, { soort: 'shingles', s0: -10 / ca, s1: Ls, x0: -xD - 10, x1: xD + 10, h: 20, n: nD, m2: ((2 * xD + 20) * (Ls + 10)) / 1e6, artikelen: true });
     // druiprand over de voorkant (lage kant, boven de boeiboord) en langs de zijkanten (over de windveer)
     druiprand(b, Q, { s0: 0, s1: Ls, x0: -xD - 10, x1: xD + 10, hTop: 25, flap: 50, randen: ['begin', 'links', 'rechts'], dir: dS });
     // boeiboord voor op de spantkoppen

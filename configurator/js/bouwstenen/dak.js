@@ -29,3 +29,52 @@ export function druiprand(b, Q, { s0, s1, x0, x1, hTop, flap = 45, randen = ['ei
   if (artikel) b.artikel('droppkant', Math.ceil(lengte / 1900), `${randen.map((r) => ({ begin: 'voorkant', eind: 'achterkant', links: 'linkerkant', rechts: 'rechterkant' })[r]).join(', ')} van het dak (${(lengte / 1000).toFixed(1).replace('.', ',')} m, 2 m-stukken met 100 mm overlap)`);
   return lengte;
 }
+
+/**
+ * Dakbeschot (råspont, dakplanken): rijen dwars op de helling, elk een deel langs x van x0 tot x1 in het vlak Q.
+ * `rijen` komen uit `verdeling` of zijn per ontwerp opgebouwd ({a0, a1, rip}); `bevestig(sm, q)` wordt per rij
+ * direct na het deel aangeroepen (sm = midden van de rij langs de helling), zodat de volgorde gelijk blijft.
+ * @param {any} b
+ * @param {(s: number, x: number, h?: number) => number[]} Q
+ * @param {{ rijen: {a0: number, a1: number, rip?: number}[], x0: number, x1: number, n: number[], deel: any,
+ *           bevestig?: (sm: number, q: {a0: number, a1: number, rip?: number}) => void }} o
+ * @returns {any[]} de gemaakte delen
+ */
+export function dakbeschot(b, Q, { rijen, x0, x1, n, deel, bevestig }) {
+  const delen = [];
+  for (const q of rijen) {
+    delen.push(b.deel({ ...deel, poly: [Q(q.a0, x0), Q(q.a0, x1), Q(q.a1, x1), Q(q.a1, x0)], n, as: [1, 0, 0], lengte: x1 - x0, rip: q.rip, ripSneden: q.rip ? 1 : 0 }));
+    if (bevestig) bevestig((q.a0 + q.a1) / 2, q);
+  }
+  return delen;
+}
+
+/** Soorten dakbedekking: naam, dikte en gewicht per m² (als het ontwerp geen kg opgeeft). */
+const BEDEKKING = {
+  shingles: { naam: 'Shingles op onderlaag', t: 5, kgM2: 11 },
+  ytpapp: { naam: 'Dakleer (ytpapp)', t: 3, kgM2: 4 },
+  dakleer: { naam: 'Dakleer', t: 2, kgM2: 0 },
+};
+
+/**
+ * Dakbedekking als bekleding op hoogte h boven het vlak Q, van s0 tot s1 langs de helling en x0 tot x1 dwars.
+ * Met `artikelen` komen bij shingles de onderlaag, de shingles en de nagels mee, op basis van `m2` (standaard het
+ * oppervlak van het vlak). Bij dakleer zet het ontwerp de artikelen zelf, na de druiprand.
+ * @param {any} b
+ * @param {(s: number, x: number, h?: number) => number[]} Q
+ * @param {{ soort: 'shingles'|'ytpapp'|'dakleer', s0: number, s1: number, x0: number, x1: number, h: number,
+ *           n: number[], kg?: number, m2?: number, artikelen?: boolean }} o
+ * @returns {number} het oppervlak in m² (zoals voor de artikelen gebruikt)
+ */
+export function dakbedekking(b, Q, { soort, s0, s1, x0, x1, h, n, kg, m2, artikelen = false }) {
+  const s = BEDEKKING[soort];
+  const opp = m2 ?? ((x1 - x0) * (s1 - s0)) / 1e6;
+  const tekst = opp.toFixed(1).replace('.', ',');
+  b.bekleding({ naam: s.naam, poly: [Q(s0, x0, h), Q(s0, x1, h), Q(s1, x1, h), Q(s1, x0, h)], n, as: [1, 0, 0], t: s.t, kleur: '#2f3033', kg: kg ?? opp * s.kgM2 });
+  if (artikelen && soort === 'shingles') {
+    b.artikel('underlagspapp', Math.ceil((opp * 1.15) / 10), `${tekst} m² dak + overlap; banen evenwijdig aan de dakrand, 10 cm overlap`);
+    b.artikel('shingel', Math.ceil((opp * 1.1) / 2), `${tekst} m² + 10 % snijverlies en startrij`);
+    b.artikel('takpappspik', 1, '± 4 nagels per shingle-strook + onderlaag');
+  }
+  return opp;
+}
