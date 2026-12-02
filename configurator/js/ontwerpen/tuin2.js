@@ -186,7 +186,7 @@ export const spalje = { // #36
       for (let x = Math.min(...xs2) + 8; x < Math.max(...xs2) - 8; x += 8) for (let z = Math.min(...zs2) + 8; z < Math.max(...zs2) - 8; z += 8) kand.push([x, z]);
       const p1 = kand.find(([x, z]) => binnenDeel(deel, [x, pf - 56 + 14, z], -6) && b.delen.some((e) => e !== deel && e.naam === 'Lat latwerk' && binnenDeel(e, [x, pf - 28 + 14, z], -6)));   // ≥ 6 mm van de randen
       if (p1) b.schroef({ vanAchter: true, pos: [p1[0], pf - 56, p1[1]], dir: [0, 1, 0], door: 28, ontvang: 28, inslag: 18, type: 'trallskruv', label: 'lat–lat (hoekstukje)' });
-      else b.delen.splice(b.delen.indexOf(deel), 1);   // ligt nergens op: weglaten (klein hoekje blijft open)
+      else b.verwijder(deel);   // ligt nergens op: weglaten (klein hoekje blijft open)
     }
     // afdeklijst rondom over de latuiteinden (verstek op de hoeken): een strakke rand zoals bij een gekocht spalier
     {

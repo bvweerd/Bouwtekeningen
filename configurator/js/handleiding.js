@@ -23,12 +23,18 @@ const basis = (naam) => naam.replace(/\s*\(.*\)\s*$/, '').trim();   // "Deur (45
 
 export function maakStappen(res) {
   const m = res.model, delen = m.delen.filter((d) => d.soort !== 'bekleding');
+  // samenstellingen op het hoogste niveau, met hun bereik in m.delen (eerste t/m laatste deel)
   const idx = new Map(m.delen.map((d, i) => [d, i]));
-  const groepen = (m.bouwGroepen ?? []).filter((g) => g.diepte === 0 && g.eind > g.start);
-  const groepVan = (i) => groepen.find((g) => i >= g.start && i < g.eind);
+  const groepen = new Map();
+  for (const g of m.bouwGroepen ?? []) {
+    if (g.diepte !== 0) continue;
+    const ii = m.delen.filter((d) => d.samenstelling?.[0] === g.id).map((d) => idx.get(d));
+    if (ii.length) groepen.set(g.id, { ...g, start: Math.min(...ii), eind: Math.max(...ii) + 1 });
+  }
+  const groepVan = (d) => groepen.get(d.samenstelling?.[0]);
   const stappen = [];
   for (const d of delen) {
-    const i = idx.get(d), g = groepVan(i), laatst = stappen[stappen.length - 1];
+    const g = groepVan(d), laatst = stappen[stappen.length - 1];
     if (g) {
       if (laatst?.groep === g) laatst.delen.push(d);
       else if (laatst?.soort === 'groep' && basis(laatst.naam) === basis(g.naam) && m.delen.slice(laatst.groep.eind, g.start).every((x) => x.soort === 'bekleding')) { laatst.groep = g; laatst.aantal++; laatst.delen.push(d); if (laatst.naam !== g.naam) laatst.naam = basis(g.naam); }
@@ -89,7 +95,7 @@ export function maakStappen(res) {
     a.delen.push(...c.delen); for (const n of c.namen) a.namen.add(n); a.naam = [...a.namen].join(' + ');
   }
   // n× dezelfde samenstelling: in de tekening alleen het eerste exemplaar
-  for (const g of stappen) if (g.soort === 'groep' && g.aantal > 1) { const g0 = groepVan(idx.get(g.delen[0])); g.voorbeeld = new Set(g.delen.filter((d) => groepVan(idx.get(d)) === g0)); }
+  for (const g of stappen) if (g.soort === 'groep' && g.aantal > 1) { const g0 = groepVan(g.delen[0]); g.voorbeeld = new Set(g.delen.filter((d) => groepVan(d) === g0)); }
   // samenstelling met meerdere soorten delen: deelstappen per soort (planken → klampen → schoren), zoals IKEA
   for (let k = 0; k < stappen.length; k++) {
     const g = stappen[k];
@@ -105,11 +111,11 @@ export function maakStappen(res) {
   const beslagDelen = m.delen.filter((d) => d.soort === 'bekleding' && d.beslag);
   const perGroep = new Map();
   for (const d of beslagDelen) {
-    const i = idx.get(d), g = groepVan(i);
+    const i = idx.get(d), g = groepVan(d);
     if (g) { (perGroep.get(g) ?? perGroep.set(g, []).get(g)).push(d); continue; }
     let j = i; while (j > 0 && m.delen[j].soort === 'bekleding') j--;
     // direct na een samenstelling (scharnieren van een deksel na b.eind): hoort bij die samenstelling
-    const gj = groepVan(j);
+    const gj = groepVan(m.delen[j]);
     if (gj && stappen.some((x) => x.soort === 'groep' && !x.apart && x.delen.includes(m.delen[j]))) { (perGroep.get(gj) ?? perGroep.set(gj, []).get(gj)).push(d); continue; }
     const s2 = stappen.find((x) => x.soort !== 'plaats' && x.delen.includes(m.delen[j]));
     if (s2) (s2.beslag ??= []).push(d);
@@ -118,7 +124,7 @@ export function maakStappen(res) {
     const g = stappen[k];
     if (g.soort !== 'groep' || g.apart || (g.deel && g.deel !== g.nDelen)) continue;
     const alle = g.binnenGroep ? [...g.binnenGroep, ...g.delen] : g.delen;
-    const gs = new Set(alle.map((d) => groepVan(idx.get(d))));
+    const gs = new Set(alle.map((d) => groepVan(d)));
     const bsl = [...gs].flatMap((x) => perGroep.get(x) ?? []);
     if (!bsl.length) continue;
     const hoofd = bsl.filter((d) => !d.beslag.vorm), soorten = [...new Set(hoofd.map((d) => d.beslag.label))];

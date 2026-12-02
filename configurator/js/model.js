@@ -87,6 +87,9 @@ function newell(pts) {
   return norm(n);
 }
 
+/** Alle delen van samenstelling `id` (ook die van geneste samenstellingen erin). */
+export function delenVan(model, id) { return model.delen.filter((d) => d.samenstelling?.includes(id)); }
+
 // ---------- Bouwer: API voor ontwerpen ----------
 export class Bouwer {
   // Velden die pas ontstaan als een ontwerp ze gebruikt. Declaraties zonder waarde: ze blijven undefined tot
@@ -99,7 +102,8 @@ export class Bouwer {
   /** @type {import('./typen').Vec3[][] | undefined} */ kettingen;
   /** @type {[import('./typen').Vec3, import('./typen').Vec3][] | undefined} */ lijmLijnen;
   /** @type {boolean | undefined} via afbreken(): de opbouw is gestopt (de controle slaat dan regels over) */ afgebroken;
-  /** @type {{naam: string, toelichting: string, start: number, bstart: number}[] | undefined} */ _sam;
+  /** @type {{id: number, naam: string, toelichting: string, start: number}[] | undefined} open samenstellingen (stapel) */ _sam;
+  /** @type {number} laatst uitgedeelde samenstelling-id */ _samTeller = 0;
   /** @type {number[] | undefined} */ _eenheidVanaf;
   // gezet door bereken.js na de opbouw
   /** @type {number | undefined} */ verdubbeld;
@@ -145,15 +149,47 @@ export class Bouwer {
    * hoort bij die samenstelling. Een tweede samenstelling met dezelfde naam telt
    * alleen mee in het aantal (wordt één keer getekend).
    */
-  begin(naam, toelichting = '') { (this._sam ??= []).push({ naam, toelichting, start: this.delen.length, bstart: this.bevestiging.length }); }
+  /**
+   * Geeft de id van de samenstelling. Elk deel en elke bevestiging die daarna wordt gemaakt, krijgt in
+   * `samenstelling` het pad van open samenstelling-id's (buiten → binnen); geneste samenstellingen (bv. een verlijmd
+   * blad binnen een frame) zijn toegestaan.
+   * @returns {number}
+   */
+  begin(naam, toelichting = '') {
+    const id = ++this._samTeller;
+    (this._sam ??= []).push({ id, naam, toelichting, start: this.delen.length });
+    return id;
+  }
   eind() {
-    const s = this._sam?.pop();                    // stapel: geneste samenstellingen (bv. verlijmd blad binnen een frame) zijn toegestaan
+    const s = this._sam?.pop();
     if (!s) return;
-    (this.bouwGroepen ??= []).push({ naam: s.naam, start: s.start, eind: this.delen.length, diepte: this._sam.length });   // alle exemplaren (handleiding)
-    const bestaand = this.samenstellingen.find((x) => x.naam === s.naam);
-    if (bestaand) { bestaand.aantal++; return; }
-    const delen = this.delen.slice(s.start);
-    if (delen.length) this.samenstellingen.push({ naam: s.naam, toelichting: s.toelichting, delen, bev: this.bevestiging.slice(s.bstart), aantal: 1 });
+    (this.bouwGroepen ??= []).push({ id: s.id, naam: s.naam, toelichting: s.toelichting, diepte: this._sam.length });   // alle exemplaren (handleiding)
+  }
+
+  /** Pad van open samenstellingen voor een nieuw deel of een nieuwe bevestiging (undefined buiten een samenstelling). */
+  _samPad() { return this._sam?.length ? this._sam.map((x) => x.id) : undefined; }
+
+  /** Na ontwerp.bouw: open (niet met eind() gesloten) samenstellingen vervallen; correcties vallen erbuiten. */
+  sluitOpbouw() { this._sam = undefined; }
+
+  /** Onderdeel weer weghalen (bv. een klos die nergens past); bevestigingen erdoor moet de aanroeper zelf laten. */
+  verwijder(deel) {
+    const i = this.delen.indexOf(deel);
+    if (i >= 0) this.delen.splice(i, 1);
+  }
+
+  /**
+   * Na de opbouw en de correcties: de deeltekeningen (`samenstellingen`) afleiden uit de id's. Een tweede exemplaar
+   * met dezelfde naam telt alleen mee in het aantal (wordt één keer getekend). Niet-gesloten samenstellingen vervallen.
+   */
+  leidSamenstellingenAf() {
+    this.samenstellingen = [];
+    for (const g of this.bouwGroepen ?? []) {
+      const bestaand = this.samenstellingen.find((x) => x.naam === g.naam);
+      if (bestaand) { bestaand.aantal++; continue; }
+      const delen = delenVan(this, g.id);
+      if (delen.length) this.samenstellingen.push({ naam: g.naam, toelichting: g.toelichting, delen, bev: this.bevestiging.filter((f) => f.samenstelling?.includes(g.id)), aantal: 1 });
+    }
   }
 
   /** Boorgat (komt op de tekeningen, niet in de bestellijst): pos = begin, dir = boorrichting, L = diepte. */
@@ -201,7 +237,7 @@ export class Bouwer {
     if (o.verlijmd) d.verlijmd = true;             // deel van een verlijmd paneel (lijmnaden op de tekening)
     if (o.werkt) d.werkt = true;                   // werkend hout (rabat, potdekselwerk): bewust 1 bevestiging per kruising
     this._checkLengte(d);
-    this.delen.push(d);
+    this._nieuwDeel(d);
     return d;
   }
 
@@ -266,7 +302,7 @@ export class Bouwer {
     d.kleur = o.kleur ?? '#333333';
     d.kg = o.kg ?? 0;                               // gewicht expliciet (bv. shingles); 0 = verwaarloosbaar
     if (o.doorzicht != null) d.doorzicht = o.doorzicht;   // doorzichtig in 3D (glas, kanaalplaat)
-    this.delen.push(d);
+    this._nieuwDeel(d);
     return d;
   }
 
@@ -290,8 +326,20 @@ export class Bouwer {
       ...o, soort: 'plaat', doorsnede: `${o.dikte}`, groep: o.soort, t: o.dikte, w: m[iW],
       poly: [P(0, 0), P(1, 0), P(1, 1), P(0, 1)], n: e(iT), as: e(iL), lengte: m[iL], plaat,
     });
-    this.delen.push(d);
+    this._nieuwDeel(d);
     return d;
+  }
+
+  _nieuwDeel(d) {
+    const pad = this._samPad();
+    if (pad) d.samenstelling = pad;
+    this.delen.push(d);
+  }
+
+  _nieuweBevestiging(f) {
+    const pad = this._samPad();
+    if (pad) f.samenstelling = pad;
+    this.bevestiging.push(f);
   }
 
   _checkLengte(d) {
@@ -304,7 +352,7 @@ export class Bouwer {
   bout({ pos, dir, klem, d = 10, label }) {
     const b = this.cat.kiesBout(d, klem);
     if (b.te_kort) this.melding('fout', `Geen slotbout M${d} lang genoeg voor ${klem} mm.`);
-    this.bevestiging.push({ soort: 'bout', d, L: b.L, klem, pos, dir: norm(dir), mat: this.bevMat, label, gat: d + this.cat.bev.bouten.slottbult.gatspeling_mm });
+    this._nieuweBevestiging({ soort: 'bout', d, L: b.L, klem, pos, dir: norm(dir), mat: this.bevMat, label, gat: d + this.cat.bev.bouten.slottbult.gatspeling_mm });
   }
 
   /**
@@ -366,7 +414,7 @@ export class Bouwer {
       if (korter) s = { ...s, L: korter };
       else this.melding('let op', `${label}: geen ${s0.naam_nl} kort genoeg (max ${Math.round(maxL)} mm).`);
     }
-    this.bevestiging.push({ soort: 'schroef', type, d: s.d, L: s.L, pos, dir: norm(dir), mat: this.bevMat, label, voorboor: s0.voorboren_mm });
+    this._nieuweBevestiging({ soort: 'schroef', type, d: s.d, L: s.L, pos, dir: norm(dir), mat: this.bevMat, label, voorboor: s0.voorboren_mm });
   }
 
   // ---------- annotaties ----------

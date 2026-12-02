@@ -25,6 +25,12 @@ const BESTAND = path.join(path.dirname(fileURLToPath(import.meta.url)), 'snapsho
 
 // ---------- normaliseren en hashen ----------
 
+/**
+ * Boekhoudvelden die niets aan het ontwerp veranderen: de samenstelling-id's op delen en bevestigingen (fase 2). Wat
+ * ervan afhangt (deeltekeningen, bouwGroepen, handleiding) wordt wel gehasht.
+ */
+const NIET_GEHASHT = new Set(['samenstelling']);
+
 /** Maakt een waarde vergelijkbaar: getallen afgerond op 1e-6, geen functies, geen catalogus, cycli afgekapt. */
 export function normaliseer(v, pad = new WeakSet()) {
   if (typeof v === 'number') {
@@ -40,7 +46,7 @@ export function normaliseer(v, pad = new WeakSet()) {
   else {
     uit = {};
     for (const k of Object.keys(v).sort()) {
-      if (k === 'cat' || k === 'ontwerp') continue;
+      if (k === 'cat' || k === 'ontwerp' || NIET_GEHASHT.has(k)) continue;
       const x = normaliseer(v[k], pad);
       if (x !== undefined) uit[k] = x;
     }

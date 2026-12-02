@@ -11,6 +11,7 @@
 //     (anders draait hij om de schroef en splijt hij); bouten tellen mee
 
 import { dot, sub, add, mul, cross, norm, len, binnen, omhullende } from './kern/geo.js';
+import { delenVan } from './model.js';
 
 const TOL = 0.6;
 
@@ -175,7 +176,7 @@ export function controleer(res) {
     const gezienNaam = new Set();
     for (const g of res.model.bouwGroepen ?? []) {
       if (!BEWEEG.test(g.naam) || /karm|vast raam|vaste/i.test(g.naam) || gezienNaam.has(g.naam)) continue;
-      const delenG = res.model.delen.slice(g.start, g.eind).filter((d) => d.soort !== 'bekleding');
+      const delenG = delenVan(res.model, g.id).filter((d) => d.soort !== 'bekleding');
       if (!delenG.length) continue;
       const bij = (p) => delenG.some((d) => binnen(d, p, 6));
       const ok = (res.model.beslagen ?? []).some((e) => GREEP.test(e.label) && bij(e.pos)) || (res.model.gaten ?? []).some((q) => GREEP.test(q.label ?? '') && bij(q.pos));
@@ -263,7 +264,6 @@ export function verdubbelSchroeven(model) {
       f.pos = pa;
       const kopie = { ...f, pos: pc, verdubbeld: true };
       model.bevestiging.push(kopie);
-      for (const s of model.samenstellingen ?? []) if (s.bev.includes(f)) s.bev.push(kopie);   // ook op de deeltekening
       toegevoegd++;
       break;
     }
@@ -391,13 +391,13 @@ export function verbergSchroeven(model) {
       let k;
       try { k = model.deel({ naam: 'Klos (onzichtbare bevestiging)', doorsnede: klosMaat, poly: hoeken, n: dir, as: U, lengte: Lk, opmerking: 'lijmen en schroeven tegen de regel; plank van onderaf vastschroeven' }); } catch { continue; }
       // botst de klos ergens mee? dan weer weghalen en de andere kant proberen
-      if (actueel().some((x) => x !== k && doordringing(x, k) > 0.6)) { model.delen.splice(model.delen.indexOf(k), 1); continue; }
+      if (actueel().some((x) => x !== k && doordringing(x, k) > 0.6)) { model.verwijder(k); continue; }
       // klos–regel: twee schroeven waarvan de punt in de regel eindigt (de regel kan korter zijn dan de klos)
       const kPos = (d2) => add(add(add(S, mul(es, kw)), mul(U, d2)), mul(dir, kt / 2));
       const raak = (d2) => binnen(ontv, add(kPos(d2), mul(es, -(kw + Math.min(30, w1) - 1))));
       const kand = [-20, 20, -10, 10, 0, -30, 30].filter((d2) => Math.abs(d2) <= Lk / 2 - 12 && raak(d2));
       const d2s = kand.length >= 2 ? [kand[0], kand.find((x) => Math.abs(x - kand[0]) >= 16) ?? null] : [];
-      if (d2s.length < 2 || d2s[1] == null) { model.delen.splice(model.delen.indexOf(k), 1); continue; }
+      if (d2s.length < 2 || d2s[1] == null) { model.verwijder(k); continue; }
       for (const d2 of d2s) nieuw.push({ pos: kPos(d2), dir: mul(es, -1), door: kw, ontvang: w1 * 2, inslag: Math.min(30, w1), type: 'konstruktionsskruv5', label: 'klos–regel (+ lijm)' });
       for (const { f, C } of lijst) nieuw.push({ pos: add(add(C, mul(es, w1 + kw / 2 - dot(sub(C, Cm), es))), mul(dir, kt)), dir: kopVoor, door: kt, ontvang: kopT, inslag, type: kt + inslag <= 60 ? 'traskruv' : 'konstruktionsskruv5', label: `${f.label} – door klos (onzichtbaar)`, bron: f });
       klossen++; gelukt = true; break;
@@ -414,9 +414,8 @@ export function verbergSchroeven(model) {
     model.schroef(n);
     const g = model.bevestiging[voor]; if (!g) continue;
     g.verborgen = true;
-    for (const s of model.samenstellingen ?? []) if (n.bron && s.bev.includes(n.bron)) s.bev.push(g);
+    if (n.bron?.samenstelling) g.samenstelling = n.bron.samenstelling;   // ook op de deeltekening
   }
-  for (const s of model.samenstellingen ?? []) s.bev = s.bev.filter((g) => !weg.has(g));
   if (klossen) model.melding('info', `Onzichtbare bevestiging: ${klossen} klos(sen) (${klosMaat.replace('x', '×')}) onder zichtvlakken waar schroeven door de regel heen niet konden.`);
   return { omgedraaid, klossen, pockets };
 }

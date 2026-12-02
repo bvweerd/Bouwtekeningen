@@ -50,6 +50,8 @@ export interface Deel {
   /** Positienummer, gezet door maakStuklijst. */
   pos?: number;
   [extra: string]: unknown;
+  /** Pad van samenstelling-id's (buiten → binnen) als het binnen b.begin/b.eind is gemaakt. */
+  samenstelling?: number[];
 }
 
 export interface Bout {
@@ -64,6 +66,8 @@ export interface Bout {
   gat: number;
   verdubbeld?: boolean;
   verborgen?: boolean;
+  /** Pad van samenstelling-id's (buiten → binnen) als het binnen b.begin/b.eind is gemaakt. */
+  samenstelling?: number[];
 }
 
 export interface Schroef {
@@ -78,6 +82,8 @@ export interface Schroef {
   voorboor?: number;
   verdubbeld?: boolean;
   verborgen?: boolean;
+  /** Pad van samenstelling-id's (buiten → binnen) als het binnen b.begin/b.eind is gemaakt. */
+  samenstelling?: number[];
 }
 
 export type Bevestiging = Bout | Schroef;
@@ -142,11 +148,12 @@ export interface Samenstelling {
   aantal: number;
 }
 
-/** Elk exemplaar van een samenstelling, als indexbereik in `delen` (zie herontwerp fase 2). */
+/** Elk exemplaar van een samenstelling (b.begin/b.eind); de delen dragen de id in `samenstelling`. */
 export interface BouwGroep {
+  id: number;
   naam: string;
-  start: number;
-  eind: number;
+  toelichting: string;
+  /** Aantal open samenstellingen eromheen (0 = hoogste niveau). */
   diepte: number;
 }
 
