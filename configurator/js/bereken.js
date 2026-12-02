@@ -9,8 +9,12 @@ export function standaardParams(ontwerp) {
 }
 
 /**
- * @param opties.voorraad  tekst met eigen reststukken, bv. "45x95 1200, 800"
- * @param opties.verkoop   {uurtarief, opslag, slijtage, efficientie}
+ * @param {import('./typen').Ontwerp} ontwerp
+ * @param {Record<string, any>} params   instellingen (ontbrekende krijgen de standaardwaarde)
+ * @param {import('./catalogus.js').Catalogus} cat
+ * @param {object} [opties]
+ * @param {string} [opties.voorraad]  tekst met eigen reststukken, bv. "45x95 1200, 800"
+ * @param {any} [opties.verkoop]   {uurtarief, opslag, slijtage, efficientie} (zie verkoop.js)
  */
 export function bereken(ontwerp, params, cat, opties = {}) {
   const p = { ...standaardParams(ontwerp), ...params };

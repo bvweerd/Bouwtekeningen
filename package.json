@@ -5,10 +5,16 @@
   "description": "Configurator en bouwtekeningen voor meubels van vurenhout",
   "scripts": {
     "check": "node tools/check.mjs",
-    "review": "node tools/review.mjs"
+    "snapshot": "node tools/snapshot.mjs",
+    "typen": "tsc -p tsconfig.typen.json",
+    "review": "node tools/review.mjs",
+    "handleidingcheck": "node tools/handleidingcheck.mjs",
+    "galerij": "node tools/galerij.mjs"
   },
   "devDependencies": {
-    "js-yaml": "4.1.0"
+    "js-yaml": "4.1.0",
+    "playwright": "1.65.2",
+    "typescript": "7.0.2"
   },
   "license": "UNLICENSED"
 }

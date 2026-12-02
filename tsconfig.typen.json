@@ -1,0 +1,16 @@
+{
+  // Bestanden die foutloos door de typecontrole moeten (CI: npm run typen). Voeg een bestand toe zodra het schoon is.
+  "extends": "./jsconfig.json",
+  "include": [
+    "configurator/js/typen.d.ts",
+    "configurator/js/model.js",
+    "configurator/js/bereken.js",
+    "configurator/js/catalogus.js",
+    "configurator/js/lijsten.js",
+    "configurator/js/controle.js",
+    "configurator/js/verkoop.js",
+    "configurator/js/valuta.js",
+    "configurator/js/beslagvorm.js",
+    "configurator/js/bouwstenen/*.js"
+  ]
+}

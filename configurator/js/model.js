@@ -34,6 +34,7 @@ const EPS = 0.01;
  *  lengte : zaaglengte (punt tot punt). Standaard: lengte van de contour langs `as`.
  *  hoekA/hoekB : afkorthoek t.o.v. haaks (graden) aan begin/eind.
  */
+/** @returns {import('./typen').Deel} */
 export function maakDeel(o) {
   const n = norm(o.n);
   const U = norm(o.as);
@@ -50,7 +51,7 @@ export function maakDeel(o) {
   const vmax = Math.max(...prof.map((q) => q[1]));
   prof = prof.map(([u, v]) => [u - umin, v - vmin]);
   const oorsprong = add(p0, add(mul(U, umin), mul(V, vmin)));
-  const deel = {
+  const deel = /** @type {import('./typen').Deel} */ ({   // vlakken en midden volgen hieronder
     naam: o.naam,
     rol: o.rol ?? o.naam,
     soort: o.soort ?? 'balk',
@@ -66,7 +67,7 @@ export function maakDeel(o) {
     profiel: prof,
     onder, boven,
     opmerking: o.opmerking,
-  };
+  });
   deel.vlakken = maakVlakken(deel);
   deel.midden = gem([...onder, ...boven]);
   return deel;
@@ -117,6 +118,23 @@ export function grenzen(delen) {
 
 // ---------- Bouwer: API voor ontwerpen ----------
 export class Bouwer {
+  // Velden die pas ontstaan als een ontwerp ze gebruikt. Declaraties zonder waarde: ze blijven undefined tot
+  // het eerste gebruik (`??=`), net als voorheen; ze staan hier voor de typecontrole en als overzicht.
+  /** @type {import('./typen').Beslag[] | undefined} */ beslagen;
+  /** @type {import('./typen').BouwGroep[] | undefined} */ bouwGroepen;
+  /** @type {import('./typen').Sterkte[] | undefined} */ sterkte;
+  /** @type {import('./typen').Kantel[] | undefined} gezet door ontwerpen, getoetst in bereken.js */ kantel;
+  /** @type {string[] | undefined} */ aanpassingen;
+  /** @type {import('./typen').Vec3[][] | undefined} */ kettingen;
+  /** @type {[import('./typen').Vec3, import('./typen').Vec3][] | undefined} */ lijmLijnen;
+  /** @type {boolean | undefined} ontwerp heeft de opbouw afgebroken (de controle slaat dan regels over) */ afgebroken;
+  /** @type {{naam: string, toelichting: string, start: number, bstart: number}[] | undefined} */ _sam;
+  /** @type {number[] | undefined} */ _eenheidVanaf;
+  // gezet door bereken.js na de opbouw
+  /** @type {number | undefined} */ verdubbeld;
+  /** @type {{omgedraaid: number, klossen: number, pockets: number} | undefined} */ verborgen;
+  /** @type {unknown[] | undefined} */ lijmnaden;
+
   /**
    * @param cat       Catalogus
    * @param groepen   toegestane houtgroepen (volgorde = voorkeur)
@@ -126,17 +144,28 @@ export class Bouwer {
     this.cat = cat;
     this.groepen = groepen;
     this.bevMat = bevMat;
+    /** @type {import('./typen').Deel[]} */
     this.delen = [];
+    /** @type {import('./typen').Bevestiging[]} */
     this.bevestiging = [];
+    /** @type {import('./typen').Maat[]} */
     this.maten = [];
+    /** @type {import('./typen').Tekst[]} */
     this.teksten = [];
+    /** @type {import('./typen').Melding[]} */
     this.meldingen = [];
+    /** @type {string[]} */
     this.stappen = [];
+    /** @type {{label: string, waarde: string}[]} */
     this.info = [];
+    /** @type {import('./typen').Artikel[]} */
     this.overig = [];       // extra artikelen: {naam, aantal, prijsSt, verpakkingen, toelichting}
+    /** @type {{label: string, min: number}[]} */
     this.extraTijd = [];    // extra werk: {label, min}
     this.lijm = 0;          // aantal lijmverbindingen (à 5 ml)
+    /** @type {import('./typen').Samenstelling[]} */
     this.samenstellingen = []; // deeltekeningen: {naam, delen, bev, aantal}
+    /** @type {import('./typen').Gat[]} */
     this.gaten = [];        // boorgaten zonder bevestigingsmiddel (doorvoer ketting, oogbout, kabel): {pos, dir, d, L, label}
   }
 
@@ -227,7 +256,7 @@ export class Bouwer {
         const maat = Math.min(a.maat ?? 25, m[iW] / 2 - 1, m[iL] / 2 - 1);
         hoeken.forEach(([ha, hb], i) => { if ((k === iW && hb === pos) || (k === iL && ha === pos)) schuin.set(i, maat); });
       }
-      const pt = ([ha, hb]) => P(ha, hb);
+      const pt = (/** @type {number[]} */ [ha, hb]) => P(ha, hb);
       const naar = (p, q, d) => { const v = sub(q, p), L = Math.hypot(...v); return p.map((x, i) => x + (v[i] / L) * d); };
       poly = [];
       hoeken.forEach((h, i) => {

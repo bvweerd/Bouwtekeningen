@@ -1,0 +1,15 @@
+{
+  // Typecontrole op JS met JSDoc (geen build-stap). De editor controleert alle bestanden;
+  // `npm run typen` controleert alleen de lijst in tsconfig.typen.json, die per fase groeit.
+  "compilerOptions": {
+    "target": "es2023",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "checkJs": true,
+    "allowJs": true,
+    "noEmit": true,
+    "strict": false,
+    "skipLibCheck": true
+  },
+  "include": ["configurator/js/**/*.js", "configurator/js/**/*.d.ts"]
+}
