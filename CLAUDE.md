@@ -100,8 +100,9 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   losse waren zonder vaste plek (ketting, dakleer, lijm); de controle keurt ijzerwaren zonder plaats af
   (ijzerwaren-les).
 - [auto] **Scharnieren van één deur/deksel/raam liggen op één draaias**: zelfde vlak en op één lijn
-  (`draaias`, `pen` bij `b.beslag`). Ligt er één op een ander niveau (bv. op de planken i.p.v. op de klamp),
-  dan een opvulklos eronder van dezelfde dikte (berghokdeur-les).
+  (`draaias`, `pen` bij `b.beslag`). Elk scharnier zit op een klamp/regel: een Z-deur met drie scharnieren
+  krijgt drie klampen over de volle breedte (onder, midden, boven) met een schoor tussen elk paar – geen
+  losse opvulklosjes (berghokdeur-les).
 - [auto] **Wat open moet, kun je vastpakken**: elke deur, deksel, klep, la of draaiend raam heeft een greep,
   kruk, knop, sluiting of een handgat (greepgat 2× Ø30, ertussen uitzagen) – controle regel 9 (handvat-les).
 - **Een deur met slot krijgt een slotkast**: insteekslot (låshus/låskista) als cassette in de slotkant
@@ -151,6 +152,11 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   deuren werken bij elk aantal kolommen (dressoir-les).
 - **Banken**: rugleuning schuin (instelbaar, ± 12°), niet haaks; armleuningkasten lopen tot achter
   door en de zitting/rug zitten ertussen; armleuning en rug met afdekplank (hoekbank-les).
+
+- [auto] **Handleiding laat zien hoe je het maakt**: elke samenstelling (deur, deksel, frame) in deelstappen
+  per soort onderdeel, en de ijzerwaren getekend en geteld in een eigen stap (deur ophangen: scharnieren,
+  greep, sluiting) – `handleiding.js` doet dit automatisch vanuit `b.begin`/`b.eind` en `b.beslag`; controleer
+  het in de tab Handleiding (berghok-handleiding-les).
 
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.

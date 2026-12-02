@@ -247,39 +247,32 @@ export const berghok = { // #26-variant: berging tegen de garage
       for (const [x0, x1] of plankjes(xa, xb, 2)) {
         b.blok({ naam: 'Deurplank', doorsnede: bekl, rip: x1 - x0 < 94.99 ? x1 - x0 : undefined, ripSneden: 1, min: [x0, yv - 22, zD0], max: [x1, yv, zDeurTop] });
       }
-      // klampen en schoor aan de buitenkant (zichtbare Z-deur, zoals bij Zweedse bergingen)
+      // klampen en schoren aan de buitenkant (zichtbare Z-deur, zoals bij Zweedse bergingen). Hoge deur: drie
+      // klampen over de volle breedte (onder, midden, boven) en twee schoren, elk tussen twee klampen – zo zit
+      // elk scharnier op een klamp, alle drie in één vlak en op één draaias
       const xi0 = xa + 40, xi1 = xb - 40, yk = yv - 44;
-      const zK = [zD0 + 150, zDeurTop - 150 - 95];
+      const zKo = zD0 + 150, zKb = zDeurTop - 150 - 95, hoog = zDeurTop - zD0 > 1600;
+      const zK = hoog ? [zKo, Math.round((zKo + zKb) / 2), zKb] : [zKo, zKb];
       for (const z of zK) {
-        b.blok({ naam: 'Deurklamp', doorsnede: bekl, min: [xi0, yk, z], max: [xi1, yk + 22, z + 95], opmerking: 'randen afronden' });
+        b.blok({ naam: 'Deurklamp', doorsnede: bekl, min: [xi0, yk, z], max: [xi1, yk + 22, z + 95], opmerking: 'over de volle breedte van de deur, randen afronden' });
         for (const [x0, x1] of plankjes(xa, xb, 2)) { const lo = Math.max(x0, xi0) + 12, hi = Math.min(x1, xi1) - 12; if (hi >= lo) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ paar: true, pos: [xm, yv, z + 47.5], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurplank–klamp (van binnen)' }); }
       }
-      // schoor: van onder aan de scharnierkant naar boven aan de slotkant (drukstaaf)
+      // schoren: elk van onder aan de scharnierkant naar boven aan de slotkant (drukstaaf), tussen twee klampen
       const xl = scharnierLinks ? xi0 : xi1, xr = scharnierLinks ? xi1 : xi0;
-      const z0 = zK[0] + 95, z1 = zK[1];
-      const hoek = Math.atan2(z1 - z0, Math.abs(xr - xl));
-      const h = 95 / Math.cos(hoek);
-      b.deel({ naam: 'Deurschoor', doorsnede: bekl, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hoek * 180 / Math.PI).toFixed(1), hoekB: +(90 - hoek * 180 / Math.PI).toFixed(1), opmerking: 'loopt van onder aan de scharnierkant naar boven aan de slotkant' });
-      // schoor: van binnenuit door elke deurplank in de schoor
-      for (const [x0, x1] of plankjes(xa, xb, 2)) {
-        const xm = Math.min(Math.max((x0 + x1) / 2, Math.min(xl, xr) + 25), Math.max(xl, xr) - 25), zc = z0 + h / 2 + ((xm - xl) / (xr - xl)) * (z1 - z0 - h);
-        if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurplank–schoor (van binnen)' });
+      for (let i = 0; i + 1 < zK.length; i++) {
+        const z0 = zK[i] + 95, z1 = zK[i + 1];
+        const hoek = Math.atan2(z1 - z0, Math.abs(xr - xl));
+        const h = 95 / Math.cos(hoek);
+        b.deel({ naam: 'Deurschoor', doorsnede: bekl, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hoek * 180 / Math.PI).toFixed(1), hoekB: +(90 - hoek * 180 / Math.PI).toFixed(1), opmerking: 'loopt van onder aan de scharnierkant naar boven aan de slotkant' });
+        // van binnenuit door elke deurplank in de schoor
+        for (const [x0, x1] of plankjes(xa, xb, 2)) {
+          const xm = Math.min(Math.max((x0 + x1) / 2, Math.min(xl, xr) + 25), Math.max(xl, xr) - 25), zc = z0 + h / 2 + ((xm - xl) / (xr - xl)) * (z1 - z0 - h);
+          if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurplank–schoor (van binnen)' });
+        }
       }
-      // T-scharnieren over de klampen (lang blad op de klamp, kort blad op de stijl), greep aan de slotkant
+      // T-scharnieren over elke klamp (lang blad op de klamp, kort blad op de stijl), greep aan de slotkant
       const xe = scharnierLinks ? xa : xb, sgn = scharnierLinks ? 1 : -1;
-      for (const z of zK) b.beslag({ id: 'tgangjarn', pos: [xe + sgn * 100, yk, z + 47.5], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yk, z + 47.5], maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'over de klampen, op stijl of tussenstijl' });
-      if (zDeurTop - zD0 > 1600) {
-        // middelste scharnier op een opvulklos (22 dik, zoals de klampen): alle scharnieren in één vlak en op één draaias
-        const zm2 = (zK[0] + zK[1] + 95) / 2;
-        // de schoor loopt vanaf de scharnierkant omhoog: de klos mag niet verder dan waar de schoor op die hoogte zit
-        const tMax = (zm2 - 47.5 - 5 - z0 - h) / (z1 - z0 - h), Lk = Math.min(260, Math.abs(xl - xe) + Math.max(0, tMax) * Math.abs(xr - xl));
-        if (Lk >= 200) {
-          const xk0 = scharnierLinks ? xa : xb - Lk;
-          b.blok({ naam: 'Opvulklos scharnier', doorsnede: bekl, min: [xk0, yk, zm2 - 47.5], max: [xk0 + Lk, yk + 22, zm2 + 47.5], opmerking: 'zelfde dikte als de klampen: middelste scharnier in hetzelfde vlak' });
-          for (const [x0, x1] of plankjes(xa, xb, 2)) { const lo = Math.max(x0, xk0) + 12, hi = Math.min(x1, xk0 + Lk) - 12; if (hi >= lo) b.schroef({ paar: true, pos: [(lo + hi) / 2, yv, zm2], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurplank–opvulklos (van binnen)' }); }
-          b.beslag({ id: 'tgangjarn', pos: [xe + sgn * Math.min(100, Lk / 2 - 20), yk, zm2], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yk, zm2], maat: [Math.min(300, Lk + 60), 40, 3], label: 'T-scharnier', toelichting: 'midden, op een opvulklos' });
-        } else b.melding('info', 'Hoge, smalle deur: geen ruimte voor een derde scharnier naast de schoor – twee zware T-scharnieren gebruiken.');
-      }
+      for (const z of zK) b.beslag({ id: 'tgangjarn', pos: [xe + sgn * 100, yk, z + 47.5], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yk, z + 47.5], maat: [300, 40, 3], label: 'T-scharnier', toelichting: hoog ? 'op de drie klampen, op stijl of tussenstijl' : 'over de klampen, op stijl of tussenstijl' });
       b.beslag({ id: 'dorrgrepp', pos: [scharnierLinks ? xb - 70 : xa + 70, yv - 22, zD0 + 1000], n: [0, -1, 0], as: [0, 0, 1], maat: [150, 25, 4], label: 'deurgreep' });
       // hangslotbeugel op de slotkant (bij een paar: op de rechterdeur, over de naad); de vaste deur van een paar
       // krijgt binnen twee schuifgrendels (boven en onder)
@@ -350,7 +343,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     b.stap('Schroef het dakbeschot (råspont) op de spanten, met de messing naar boven (nok). Monteer boeiboord en windveren.');
     b.stap('Dak: druiplijst langs voorkant en zijkanten, onderlaag (YAP 2200) evenwijdig aan de voorrand met 10 cm overlap, vastnagelen. Shingles: begin met een startrij langs de voorrand, dan rij voor rij omhoog, 4 nagels per strook. Werk de bovenkant tegen de gevel af met een strook onderlaag die 10 cm tegen de gevel omhoog loopt, afgedekt met een muurlijst.');
     b.stap('Bekleed zijkanten en achterwand met verticale rabatdelen (3 mm spleet, onderkant 30 mm boven de grond, schuin afgezaagd tegen de windveer).');
-    b.stap(`Maak de ${nDeur === 1 ? 'deur' : 'deuren'}: planken met aan de buitenkant twee klampen en een schoor (Z) die van onder aan de scharnierkant naar boven aan de slotkant loopt; schroef van binnenuit door de planken in de klampen. Schilder de Z eventueel in een contrastkleur (wit). Hang ze op met T-scharnieren, monteer greep, overvalsluiting${nDeur >= 2 ? ' en schuifgrendels op de vaste deur van elk paar' : ''}.`);
+    b.stap(`Maak de ${nDeur === 1 ? 'deur' : 'deuren'}: planken met aan de buitenkant klampen over de volle breedte (bij een hoge deur drie: onder, midden, boven) en daartussen schoren die van onder aan de scharnierkant naar boven aan de slotkant lopen; schroef van binnenuit door de planken in de klampen. Schilder de Z eventueel in een contrastkleur (wit). Hang ze op met T-scharnieren, monteer greep, overvalsluiting${nDeur >= 2 ? ' en schuifgrendels op de vaste deur van elk paar' : ''}.`);
     if (nL > 0) b.stap('Schroef binnen per legplank een regel tussen de voor- en tussenstijlen en een draaglat op de achterstijlen, en leg de legplanken erop (planken in de diepte).');
     b.stap('Schilder alles met lijnoliehoudende verf (bv. Falu rödfärg of lijnolieverf), 2 lagen; kopse kanten extra.');
   },
