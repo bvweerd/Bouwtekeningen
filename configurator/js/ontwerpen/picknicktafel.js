@@ -3,11 +3,11 @@ import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { bladParameters, bouwBlad } from '../bouwstenen/blad.js';
 import { knip } from '../bouwstenen/basis.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat NTR/AB)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren C24 (verven/oliën)', groepen: ['konstruktionsvirke', 'trall_gran', 'lakt'] },
+  gran: { label: 'Onbehandeld vuren C24 (verven/oliën)', groepen: HOUT_BUITEN.gran.groepen },
 };
 
 export default {
