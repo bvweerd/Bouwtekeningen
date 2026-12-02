@@ -24,8 +24,8 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 ## Nieuwe ideeën
 
 ### Wensen (december 2026)
-- [ ] **Prijzen ook in euro**: wisselkoers in de catalogus (`valuta: {EUR: …}`), keuze kr/€ in de UI,
-      zowel inkoop als verkoop; datum van de koers erbij.
+- [x] **Prijzen ook in euro**: keuze kr/€ in de kop van de configurator, instelbare koers (`valuta.js`);
+      verkoopinstellingen (uurtarief) blijven in kr.
 - [x] **Verkoopprijs alleen voor de beheerder**: verborgen tenzij `?beheer=aan` (onthouden in de browser).
       Let op: de site is statisch, dus dit verbergt alleen. Echte afscherming vraagt een login
       (bv. Cloudflare Access of GitHub Pages achter een proxy) of de verkooplogica uit de publieke code halen.

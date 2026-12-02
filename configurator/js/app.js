@@ -9,7 +9,7 @@ import { STANDAARD_VERKOOP } from './verkoop.js';
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const kr = (x) => `${Math.round(x).toLocaleString('sv-SE')} kr`;
+import { geld as kr, zetValuta, STANDAARD_KOERS } from './valuta.js';
 const nl = (x) => String(x).replace('.', ',');
 const m = (mm) => `${nl(mm / 1000)} m`;
 const kort = (s) => String(s).split(/[,(]/)[0].trim();
@@ -336,8 +336,19 @@ function beheerModus() {
   return aan;
 }
 
+// valuta: kr of € (koers instelbaar, onthouden in de browser)
+function valutaInstellen() {
+  const sel = $('#valuta'), kIn = $('#koers');
+  sel.value = opslag.lees('valuta', 'SEK'); kIn.value = opslag.lees('koers', STANDAARD_KOERS);
+  const zet = () => { zetValuta(sel.value, Number(kIn.value)); kIn.parentElement.hidden = sel.value !== 'EUR'; };
+  zet();
+  sel.addEventListener('change', () => { opslag.schrijf('valuta', sel.value); zet(); plan(); });
+  kIn.addEventListener('change', () => { opslag.schrijf('koers', Number(kIn.value) || STANDAARD_KOERS); zet(); plan(); });
+}
+
 async function start() {
   beheerModus();
+  valutaInstellen();
   try { cat = await laadCatalogus(); }
   catch (e) { document.body.innerHTML = `<div style="padding:24px;max-width:640px"><h2>Kan niet starten</h2><p>${esc(e.message)}</p></div>`; return; }
   const kopHoogte = () => document.documentElement.style.setProperty('--kop', `${document.querySelector('.kop').offsetHeight}px`);
