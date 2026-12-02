@@ -229,7 +229,7 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
 | 2 | klaar, op één rest na: `zicht` in de bouwstenen zetten (fase 3) | `architectuur-fase2` (met spoor B en `main` samengevoegd) | De samenstelling op een deel is een **pad** van id's (`samenstelling: number[]`, buiten → binnen), niet één id: dan werken geneste samenstellingen zonder ouderkaart. `bouwGroepen` = `{id, naam, toelichting, diepte}`; `samenstellingen` wordt na de correcties afgeleid (`b.leidSamenstellingenAf()`). De snapshot hasht `samenstelling` niet (boekhouding; wat ervan afhangt wel). Het kantelveld heet `kantelgevallen` (snapshot hasht het onder de oude naam). `controle.js` is een doorverwijzing naar `analyse/controle.js` + `analyse/correcties.js`; `doordringing` staat in `kern/geo.js`. Dichtheid uit de catalogus (`dichtheid_kg_m3`, `Catalogus.dichtheid`). `zicht` op het deel valt zonder expliciete waarde terug op de naam (`zichtUitNaam`); de regex is dus nog niet weg (zie hieronder). Beslag en bekleding staan in `beslagVormen`/`overigeVormen`; de volgorde van maken houdt een privé `_volgorde` bij (`alleVormen`), zonder volgnummer op het deel. |
 | 3 | grotendeels: stap 1–4, 6–9 klaar, 5 en 10 half; zie §9 | `architectuur-fase3-dak` | Uitgesteld uit fase 1: `model.js`, `catalogus.js` en `beslagvorm.js` staan nu in `kern/` (eigen laag per bestand in `LAGEN`). `assen.schuin` werd `schuinVlak(o, d, n)` in `basis.js` (alleen dakvlakken met de nok langs x). De korbeel-bevestiging is nog niet geüniformeerd (zie §9). Gevonden en hersteld: kas-dakraam zakte in de dwarsverbinding. |
 | 4 | 4.1–4.3 klaar (§9, "Stand fase 4"); 4.4–4.5 eerder via spoor B | `architectuur-fase3-dak` | |
-| 5 | open | | |
+| 5 | half: CLAUDE.md, PLAN.md en tools/README bijgewerkt; guards als controles deels (controle 11) | `architectuur-fase3-dak` | |
 
 ## 5a. Verdeling over agents (parallel werk)
 
@@ -283,111 +283,33 @@ Volgorde van samenvoegen: wat het eerst klaar is, eerst naar `main`; de andere b
    als iemand eraan denkt. De job installeert alleen Chromium (met cache) en draait parallel, dus de controle
    wordt er niet trager van.
 
-## 9. Overdracht: verder met fase 3
+## 9. Overdracht: verder met fase 3 en 5
 
-Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, guards), dan §3–§5 hierboven. Fase 2 is
-afgerond (stand hieronder bewaard); fase 3 loopt op `architectuur-fase3`.
+Voor een agent die dit werk overneemt. Lees eerst `CLAUDE.md` (werkafspraken, guards), dan §3–§5 hierboven.
+Fase 0–2 en 4.1–4.5 zijn klaar (afwijkingen van het plan: tabel "Stand van uitvoering" in §5); fase 3 loopt.
 
 ### Uitgangspunt
 
-- Werk verder op **`architectuur-fase3`** (of tak daarvan af). Merge niet naar `main`; dat doet de gebruiker.
-  `architectuur-fase2` en `-fase3` bevatten spoor B en `main` tot en met het tuinhuis; komt er op `main` iets bij,
-  voeg het dan eerst samen (conflicten verwacht in `controle.js` → `analyse/`, `ontwerpen/index.js`, en bestanden die
-  intussen naar `bouwstenen/` of `kern/` zijn verhuisd).
-- Na elke stap moeten deze vier schoon zijn (samen ± 2 min), en ze draaien ook in CI:
-  - `npm run check`: alle ontwerpen × 40 instellingen;
-  - `npm run snapshot`: het gedrag is ongewijzigd;
-  - `npm run typen`;
-  - `npm run lagen`.
-- Werk in kleine commits:
-  - Een ombouwcommit laat de snapshot gelijk.
-  - Verandert het gedrag bewust, dan volgt een eigen commit met `npm run snapshot -- --bijwerken`, en het
-    commitbericht noemt de veranderde ontwerpen (zie §8.1).
-  - Elk commitbericht eindigt met de regel `Co-Authored-By:` van de agent.
-- Een verschil onderzoeken: `node tools/snapshot.mjs --toon <id> <geval>` op deze branch en op de vorige, en
-  dan de uitvoer vergelijken.
-- Groeit een bestand foutloos door `tsc`, voeg het dan toe aan `tsconfig.typen.json`. Alles in `bouwstenen/` wordt al
-  gecontroleerd: code die je daarheen verhuist, moet foutloos door `tsc` (tuple-typen met `/** @type */`).
-- Let op bij `npm run typen | tail`: het pijpje verbergt de foutcode. Draai de vier controles los of met `&&` zonder pijp.
-- In fase 3 mag het gedrag bewust veranderen, maar per ontwerp dat verandert hoort de review uit CLAUDE.md:
-  `node tools/review.mjs <id>` (gerichte sweep van 300 instellingen, 3D, tekeningen, UI) en de beelden zelf bekijken.
-  De gerichte sweep vindt meer dan `npm run check` (40 instellingen).
-- Playwright: de gepinde versie vindt in de cloudomgeving de browser niet zelf; `tools/server.mjs` (`startBrowser`)
-  valt terug op `/opt/pw-browsers/chromium`. Tools die nog zelf `chromium.launch()` doen: zet die om naar `startBrowser`.
+- Werk verder op **`architectuur-fase3-dak`** (of tak daarvan af). Merge niet naar `main` of `architectuur-fase3`; dat
+  doet de gebruiker. Komt er op `main` of `architectuur-fase3` iets bij, voeg het dan eerst samen.
+- Na elke stap schoon (ook in CI; los draaien, niet door een pijp – die verbergt de foutcode): `npm run check`,
+  `npm run snapshot`, `npm run typen`, `npm run lagen`.
+- Kleine commits: een ombouwcommit laat de snapshot gelijk; een bewuste verandering krijgt een eigen commit, dan een
+  commit met `npm run snapshot -- --bijwerken` die de veranderde ontwerpen noemt (§8.1), en per veranderd ontwerp de
+  review uit CLAUDE.md (`node tools/review.mjs <id>`, beelden zelf bekijken). Elk bericht eindigt met `Co-Authored-By:`.
+- Conflict in `tools/snapshot.json` bij een merge: neem de eigen versie, controleer met `npm run snapshot` dat alleen
+  de ontwerpen uit de andere branch verschillen, en werk hem dan bij.
+- Een verschil onderzoeken: `node tools/snapshot.mjs --toon <id> <geval>` voor en na, en de uitvoer vergelijken.
+- Nieuwe code in `bouwstenen/` moet foutloos door `tsc` (tuple-typen met `/** @type */`); een ander bestand dat
+  foutloos is, gaat erbij in `tsconfig.typen.json`.
+- Playwright: `tools/server.mjs` (`startBrowser`) valt terug op `/opt/pw-browsers/chromium` als de browser ontbreekt.
 
-### Wat er nu is (fase 0 en 1)
+### Fase 2 in het kort
 
-- **`tools/snapshot.mjs`**: vangnet met de hele uitvoer van `bereken` per ontwerp (7 gevallen), plus de
-  werktekeningen en de handleiding bij de standaardinstelling.
-- **`configurator/js/typen.d.ts`**: de vorm van het model (`Deel`, `Bevestiging`, `Beslag`, `Samenstelling`,
-  `Kantel`, `Ontwerp`, …). Werk dit bij als het model verandert.
-- **`configurator/js/kern/geo.js`**: alle vector- en geometriefuncties (`binnen`, `binnenStrikt`,
-  `omhullende`, `grenzen`, `oppervlak`, `volume`, `knip`). Er zijn geen kopieën meer in andere modules.
-- **Bouwstenen**: `blad.js`, `dak.js` en `verdeel.js` staan in `bouwstenen/`.
-- **`ontwerpen/index.js`**: expliciet register met `controleerRegister`.
-- **`tools/lagen.mjs`**: de lagen staan in `LAGEN`. Een nieuwe map, zoals `analyse/`, staat er al in.
-
-### Fase 2, in deze volgorde (elke stap één of enkele commits)
-
-1. **Bouwer-API voor ad-hoc velden** (mechanisch; de snapshot blijft gelijk):
-   - `b.kantel.push({...})`/`(b.kantel ??= []).push` (7× in 6 ontwerpen) → `b.kantel({...})`. Let op: het veld
-     heet nu ook `kantel`. Geef de opslag een andere naam (`kantelgevallen`) en pas `bereken.js` aan. De naam
-     van het veld verandert de snapshot (groep `sterkte`). Kies dus een naam en werk de snapshot in een aparte
-     commit bij, of normaliseer de oude naam in `snapshot.mjs`.
-   - `b.afgebroken = true` (28× in 20 bestanden) → `b.afbreken()`.
-   - `b.lijm += n` (58× in 24 bestanden) → `b.lijmen(n)`. Laat `this.lijm` als teller bestaan.
-2. **Samenstelling-id per onderdeel en bevestiging** in plaats van indexbereiken:
-   - `begin()` geeft een id. `maakDeel` en `schroef`/`bout` krijgen `samenstelling` (de bovenste id op `_sam`).
-   - `bouwGroepen` en `samenstellingen` worden daaruit afgeleid.
-   - `b.verwijder(deel)` vervangt de `splice` in `controle.js` (`verbergSchroeven`) en in
-     `ontwerpen/tuin2.js:189`.
-   - Ontwerpen die in `b.delen` zoeken (`tafel.js:160`, `tuin2.js:201`, `stapelbed.js:138`, `hoekbank.js:96`,
-     `klein.js:341`) mogen dat blijven doen, maar muteren niet.
-   - Consumenten: `handleiding.js` (`maakStappen` gebruikt `bouwGroepen.start/eind`) en `tekening2d.js`
-     (deeltekeningen).
-3. **Beslag uit `delen`.** Dit is de grootste stap:
-   - Eerst helpers in `model.js`: `houtDelen(model)` (alle delen behalve `soort === 'bekleding'`) en
-     `beslagDelen(model)`.
-   - Vervang de handmatige filters één module per commit. Waar `'bekleding'` voorkomt:
-     - modules: `controle.js` 5×, `handleiding.js` 6×, `model.js` 5×, `lijsten.js` 2×, `viewer3d.js` 2×, en
-       `bereken.js`, `verkoop.js`, `tekening2d.js` elk 1×;
-     - bouwstenen en ontwerpen: `bouwstenen/basis.js`, `hoekbank.js`, `kas.js` 2×, `overkapping.js`,
-       `tafel.js`;
-     - tools: `closeup.mjs`, `dbg-los.mjs`.
-   - Zet pas daarna de opslag om (`model.beslag[]` en `model.overigeVormen[]` voor kussens en dakleer). Let op:
-     bekleding met `kg` telt mee in het gewicht (`bereken.js`).
-   - **`viewer3d.js` hoort ook bij spoor A**, maar spoor B kan het aanraken. Vraag de gebruiker of spoor B al
-     is samengevoegd voordat je `viewer3d.js` of tabbladcode verandert.
-4. **Correcties en controle scheiden**:
-   - `verdubbelSchroeven` en `verbergSchroeven` (nu in `controle.js`) gaan naar `analyse/correcties.js`;
-     `controleer` en `lijmnaden` gaan naar `analyse/controle.js`.
-   - Kantelen en gewicht gaan van `bereken.js` naar `analyse/stabiliteit.js`. Neem één houtdichtheid uit de
-     catalogus (480/600 in `bereken.js`, 530 in `kas.js`). Dat is een bewuste gedragsverandering voor kas:
-     eigen commit.
-   - Houd `controle.js` als doorverwijzing zolang tools ernaar verwijzen.
-5. **Meldingen met `code`**:
-   - `b.melding(type, tekst, code)`.
-   - `isControleFout` in `tools/lib.mjs:58` filtert nu met een regex op de tekst. Laat dat op `code` filteren,
-     en houd de regex als terugval tot alle bronnen een code hebben.
-6. **Zichtvlakken als data**:
-   - `controle.js:322-323` (`ZICHT`/`RUG`-regex op onderdeelnamen) → `zicht`/`rol` op het onderdeel.
-   - Eerst beide naast elkaar, met een tool die verschillen meldt; pas daarna de regex weghalen.
-
-### Stand fase 2 (2 december 2026, branch `architectuur-fase2`)
-
-| Stap | Stand | Commits |
-|---|---|---|
-| 1. Bouwer-API | klaar: `b.kantel()`, `b.afbreken()`, `b.lijmen(n)`; `tools/lagen.mjs` keurt de oude vormen in bouwstenen/ontwerpen af | ombouw, snapshot gelijk |
-| 2. Samenstelling-id | klaar: `b.begin()` geeft een id, `samenstelling` (pad) op delen en bevestigingen, `b.verwijder()`, `delenVan(model, id)`; handleiding en controle regel 9 op id's | ombouw + snapshot (`bouwGroepen` zonder indexbereik) |
-| 3a. Helpers | klaar: `isHout`, `houtDelen`, `beslagDelen`, `overigeVormen` in `model.js`; alle `'bekleding'`-filters buiten `viewer3d.js` (en `tools/closeup.mjs`, spoor B) gaan erlangs | ombouw, snapshot gelijk |
-| 3b. Opslag omzetten | klaar: `delen` = hout en plaat; `beslagVormen`, `overigeVormen`, `alleVormen(model)` (volgorde van maken), `inVolgorde`, `vormenVan`; samenstellingen met `vormen`; `viewer3d.js`, `tekening2d.js`, `handleiding.js` tekenen uit `alleVormen` | ombouw (tekeningen, handleiding, lijsten, gewicht gelijk) + snapshot |
-| 4. Correcties ≠ controle | klaar: `analyse/correcties.js`, `analyse/controle.js`, `analyse/stabiliteit.js` (gewicht, kantelen) | ombouw; daarna bewust: douglas 530, trall_gran 480, kas uit de catalogus (25 ontwerpen, alleen gewicht) |
-| 5. Meldingen met code | klaar: `b.melding(type, tekst, code = 'ontwerp')`; `isControleFout` op code, regex als terugval (over 1749 meldingen gelijk) | ombouw + snapshot (veld `code`) |
-| 6. Zichtvlakken | half: `zicht` op het deel, `verbergSchroeven` leest alleen `d.zicht`; zonder expliciete waarde geldt de naam. `tools/zichtvlakken.mjs` toont afwijkingen | ombouw + snapshot (veld `zicht`) |
-
-**6, de rest**: de bouwstenen (`laag`, `bouwBlad`, `paneel`) en de ontwerpen zetten `zicht` zelf; als
-`tools/zichtvlakken.mjs` 0 delen meldt die het zichtvlak nog aan de naam ontlenen, kan `zichtUitNaam` weg. Dat past
-bij fase 3 (bouwstenen), en elke afwijking van de naam is een gedragsverandering met een eigen commit.
+Bouwer-API (`b.kantel`, `b.afbreken`, `b.lijmen`), samenstelling als pad van id's op elk deel en elke bevestiging
+(`b.begin` geeft een id, `b.verwijder`, `delenVan`), beslag en bekleding uit `delen` (`beslagVormen`,
+`overigeVormen`, `alleVormen`), `analyse/` (correcties ≠ controle, stabiliteit met dichtheid uit de catalogus),
+meldingen met `code`, `zicht` op het deel. Rest: `zicht` overal expliciet zetten (zie de tabel hieronder).
 
 ### Stand fase 3 (2 december 2026, branch `architectuur-fase3-dak`)
 
@@ -442,11 +364,10 @@ review). Gebruik dezelfde rekenvolgorde als het origineel als de snapshot gelijk
 
 ### Daarna
 
-- `architectuur-fase2` bevat spoor B (`architectuur-ui`) en `main` tot en met het tuinhuis: samenvoegen naar `main` kan
-  in één keer.
-
-- Fase 4.1–4.3 is klaar (zie "Stand fase 4" hieronder).
-- Fase 3 afmaken volgens de tabel hierboven; daarna fase 5
-  (CLAUDE.md en PLAN.md: o.a. `controle.js` → `analyse/`, `ZICHT`/`RUG` → `zicht`, `b.lijm +=` → `b.lijmen`, de nieuwe
-  bouwstenen `parameters`, `schoor`, `deur`, `raam` in de werkvolgorde).
-- Werk `open_work.md` (afvinken) en dit document (tabel "Stand van uitvoering") bij aan het eind van elke fase.
+- Fase 3 afmaken volgens de tabel hierboven (eerst de lange schroeven, zie open_work.md).
+- Fase 5: CLAUDE.md, PLAN.md §4/§5 en tools/README zijn bijgewerkt (december 2026). Open: de guards die nog geen
+  controle hebben waar het kan als controle met een `code` (bv. een schoor met de hand: `rol: 'schoor'` zonder `knip`),
+  en `controle.langeSchroef` naar `fout` zodra de lijst leeg is.
+- `architectuur-fase3-dak` bevat `architectuur-fase3`, die weer `architectuur-fase2` (met spoor B) en `main` bevat:
+  samenvoegen naar `main` kan in één keer.
+- Werk `open_work.md` (afvinken) en dit document (tabel "Stand van uitvoering") bij aan het eind van elke stap.

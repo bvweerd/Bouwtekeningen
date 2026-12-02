@@ -36,7 +36,8 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
   - [x] Spoor B: `app.js` → `configurator/js/app/` (`start`, `staat`, `formulier`, `downloads`, `params`, `opmaak`,
         `afgeleid` (restwaarde, CSV), `tabs/*.js` als zuivere functies `res → html`); `tools/server.mjs` gedeeld,
         `beeld.cjs` → `beeld.mjs` (test ook alle tabs en downloads), één `leesParams` voor UI en tools.
-- [ ] Fase 5 – CLAUDE.md en PLAN.md bijwerken.
+- [ ] Fase 5 – borgen. Klaar: CLAUDE.md (compact, nieuwe structuur), PLAN.md §4/§5, tools/README. Open: guards als
+      controles met een `code` waar het kan; `controle.langeSchroef` naar `fout`.
 
 
 - [x] Review-gereedschap in de repo (`tools/check.mjs`, `beeld.mjs`, `review.mjs`, `nacorrectie.mjs`).
