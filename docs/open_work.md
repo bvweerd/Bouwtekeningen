@@ -8,7 +8,9 @@ ontwerpen staan onder "Nieuwe ontwerpen".
 
 - [ ] **Geen lange schroeven dwars door een hoge regel** (hoekbalkje-les, CLAUDE.md). Controle 11 in
       `analyse/controle.js` (`controle.langeSchroef`, nu nog `let op`); lijst: `node tools/langeschroeven.mjs`.
-  - [x] boomrondbank, zandbak, bedframe, skistandaard, hoekloungebank.
+  - [x] boomrondbank (zitting op hoekbalkjes; rugleuning: planken vóór de stijlen, van achteren door een rugklamp),
+        zandbak, bedframe, skistandaard, hoekloungebank (ook de tussenpoot naast de regel), fietsenrek (paal naast de
+        eindregel met slotbouten), containerberging (wanden dicht tot onder het deksel).
   - [ ] Plank op regel (217 schroeven bij de standaardinstelling): werkbank, tuinbank/loungebank/loungestoel
         (`bouwBank` in `bank.js`), tvmeubel, dressoir, platenkast, kapstok, tuinhuis, kinderpicknicktafel; over alle
         snapshotgevallen ook o.a. picknicktafel, bijzettafel, eettafel, schoenenkast, loungetafel, vuurplaatsbank.
