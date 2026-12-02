@@ -11,7 +11,7 @@ import { rad } from '../model.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 const STANDEN = [20, 40, 60];
 
@@ -31,8 +31,9 @@ export default {
   groepen: (p) => MATERIAAL[p.materiaal].groepen,
   bouw(p, b) {
     const L = p.lengte, Yo = p.breedte / 2, Yi = Yo - 45, zL = p.hoogte, Lr = p.rugLengte;
-    const lat = '22x95', { t: tl, w: wl } = parseMaat(lat);
-    if (zL - 187 < 80) { b.melding('fout', 'Ligvlak te laag voor dit frame.'); b.afgebroken = true; return; }
+    const lat = p.materiaal === 'tryck' ? '28x120' : '34x70', { t: tl, w: wl } = parseMaat(lat);   // 22×95 is te slap over ± 550 mm
+    const zR = zL - tl - 70;                            // onderkant rugregels (plat): bovenkant hoofdpoten en kopbalk
+    if (zR - 95 < 80) { b.melding('fout', 'Ligvlak te laag voor dit frame.'); b.afgebroken = true; return; }
     const xK = -L / 2;                                  // hoofdeinde
     const xh = xK + 70 + 5 + Lr - 40;                   // scharnier rug (rug begint 5 mm na de hoofdpoten)
     const zh = zL - tl - 35;                            // hart rugregel als de rug plat ligt
@@ -45,7 +46,7 @@ export default {
     // ---- frame ----
     b.begin('Frame', 'zijbalken, kopbalken en poten; van binnenuit door de poten geschroefd');
     for (const s of [1, -1]) b.blok({ naam: 'Zijbalk', doorsnede: '45x145', min: [-L / 2, s > 0 ? Yi : -Yo, zL - 145], max: [L / 2, s > 0 ? Yo : -Yi, zL], afschuin: [{ richting: [-1, 0, -1], maat: 20 }, { richting: [1, 0, -1], maat: 20 }] });
-    b.blok({ naam: 'Kopbalk hoofdeinde', doorsnede: '45x95', min: [xK, -Yi, zL - 187], max: [xK + 45, Yi, zL - 92] });
+    b.blok({ naam: 'Kopbalk hoofdeinde', doorsnede: '45x95', min: [xK, -Yi, zR - 95], max: [xK + 45, Yi, zR] });
     b.blok({ naam: 'Kopbalk voeteneinde', doorsnede: '45x145', min: [xV, -Yi, zL - 145], max: [L / 2, Yi, zL] });
     const poot = (naam, x0, top, kop) => {
       for (const s of [1, -1]) {
@@ -56,7 +57,7 @@ export default {
         if (kop) for (const z of kop.z) b.schroef({ pos: [kop.x, s * (Yi - 35), z], dir: [kop.dir, 0, 0], door: 70, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'poot–kopbalk (van binnenuit)' });
       }
     };
-    poot('Poot hoofdeinde', xK + 45, zL - 92, { x: xK + 115, dir: -1, z: [zL - 165, zL - 115] });
+    poot('Poot hoofdeinde', xK + 45, zR, { x: xK + 115, dir: -1, z: [zR - 73, zR - 23] });
     poot('Poot voeteneinde', xV - 70, zL - tl - 45, { x: xV - 70, dir: 1, z: [zL - 120, zL - 85] });
     poot('Middenpoot', xM, zL - tl - 45, null);
     b.eind();
@@ -105,7 +106,7 @@ export default {
       if (a + 22.5 + 1 + 21 > Lr) { b.melding('fout', `Rugdeel te kort voor de stand ${st}°.`); continue; }
       for (const s of [1, -1]) {
         const y0 = s > 0 ? yR - 44 : -yR + 1;
-        b.deel({ naam: 'Nokklos', doorsnede: '21x43', poly: [W(a + 23.5, -35, y0), W(a + 23.5, -35, y0 + 43), W(a + 23.5, -75, y0 + 43), W(a + 23.5, -75, y0)], n: u, as: nn, lengte: 40, opmerking: `stand ${st}°` });
+        b.deel({ naam: 'Nokklos', doorsnede: p.materiaal === 'tryck' ? '28x45' : '21x43', groepen: p.materiaal === 'tryck' ? ['tryckimpregnerat'] : ['planhyvlat'], poly: [W(a + 23.5, -35, y0), W(a + 23.5, -35, y0 + 43), W(a + 23.5, -75, y0 + 43), W(a + 23.5, -75, y0)], n: u, as: nn, lengte: 40, opmerking: `stand ${st}°` });
         b.schroef({ pos: W(a + 34, -75, s * (yR - 22.5)), dir: nn, door: 40, ontvang: 70, inslag: 30, type: 'konstruktionsskruv5', label: 'nokklos–rugregel (+ lijm)' });
       }
       b.lijm += 2;

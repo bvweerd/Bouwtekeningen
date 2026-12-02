@@ -6,7 +6,7 @@ import { rad, norm } from '../model.js';
 
 const MAT_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren', groepen: ['konstruktionsvirke', 'panel'] },
+  gran: { label: 'Onbehandeld vuren', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 
 /** preset: {id,naam,sv,categorie,beschrijving,buiten,soort:'legplank'|'sport',std,bereik} */

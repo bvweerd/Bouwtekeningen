@@ -54,5 +54,6 @@ export function willekeurig(o, r) {
 }
 
 /** Controle-meldingen die op een fout in het ontwerp wijzen (niet: het ontwerp keurt de instelling zelf af). */
-export const isControleFout = (m) => m.type === 'fout' && (m.tekst.startsWith('Controle') || m.tekst.startsWith('Ontwerp kon niet'));
+// technische fouten (geen afkeur door het ontwerp zelf): controle, excepties en niet-koopbaar materiaal
+export const isControleFout = (m) => m.type === 'fout' && /^(Controle|Ontwerp kon niet|Doorsnede .* niet standaard|Plaatsoort|.*dikte .* niet in catalogus|.*langer dan de langste standaardlengte|Geen slotbout|Stuk .* past niet)/.test(m.tekst);
 export const sleutel = (t) => t.replace(/\d+([.,]\d+)?/g, '#').replace(/\(pos #\)/g, '').slice(0, 160);

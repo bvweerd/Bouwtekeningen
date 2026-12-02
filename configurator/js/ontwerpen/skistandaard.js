@@ -84,16 +84,16 @@ function bouw(p, b) {
     const y0 = kant * ys - 47.5;
     b.blok({ naam: 'Staartlat', doorsnede: '45x95', min: [-X, y0, zV], max: [X, y0 + 95, zV + 45] });
     for (const s of [1, -1]) b.schroef({ vanAchter: true, paar: true, pos: [xs(s), kant * ys, zV + 45], dir: [0, 0, -1], door: 45, ontvang: 145, type: 'konstruktionsskruv5', label: 'staartlat–voetbalk (van onderaf)' });
-    const yr = kant > 0 ? y0 + 95 - 21 : y0;
-    b.blok({ naam: 'Opstaande rand', doorsnede: '21x43', min: [-X, yr, zV + 45], max: [X, yr + 21, zV + 45 + 43] });
+    const yr = kant > 0 ? y0 + 95 - 28 : y0;
+    b.blok({ naam: 'Opstaande rand', doorsnede: '28x45', min: [-X, yr, zV + 45], max: [X, yr + 28, zV + 45 + 45] });
     const nR = Math.max(3, Math.round((2 * X) / 400));
-    for (let i = 0; i < nR; i++) b.schroef({ vanAchter: true, pos: [-X + 50 + (i * (2 * X - 100)) / (nR - 1), yr + 10.5, zV + 88], dir: [0, 0, -1], door: 43, ontvang: 45, type: 'konstruktionsskruv5', label: 'rand–staartlat (van onderaf)' });
+    for (let i = 0; i < nR; i++) b.schroef({ vanAchter: true, pos: [-X + 50 + (i * (2 * X - 100)) / (nR - 1), yr + 14, zV + 90], dir: [0, 0, -1], door: 45, ontvang: 45, type: 'konstruktionsskruv5', label: 'rand–staartlat (van onderaf)' });
   }
 
   // ---- sterkte & stabiliteit ----
   b.buiging({ naam: 'Bovenregel (ski\'s leunen ertegen)', L: 2 * X - 140, t: 95, w: 45, n: 1, P: kanten.length * n * 2 * 40 });
   b.buiging({ naam: 'Pen (paar ski\'s)', L: 120, t: 45, w: 45, n: 1, P: 80, soort: 'uitkraging' });
-  (b.kantel ??= []).push({ naam: 'ski\'s aan één kant + 15 kg duw tegen de bovenregel', P: 150, armLast: H, armGewicht: D / 2, advies: 'Langere voetbalken of het rek verankeren.' });
+  (b.kantel ??= []).push({ naam: 'ski\'s aan één kant + 6 kg duw tegen de bovenregel', P: 60, armLast: H, armGewicht: D / 2, advies: 'Langere voetbalken of het rek verankeren.' });
 
   b.maat('voor', [-X, 0, H + 28], [X, 0, H + 28], 'h', 'boven', 0);
   b.maat('voor', [-X, 0, 0], [-X, 0, H], 'v', 'links', 0);

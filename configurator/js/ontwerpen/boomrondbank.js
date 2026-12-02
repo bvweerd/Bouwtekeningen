@@ -9,7 +9,7 @@ import { rad } from '../model.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 
 export default {
@@ -22,7 +22,7 @@ export default {
     { id: 'rugleuning', label: 'Rugleuning (buitenkant)', groep: 'Afmetingen', type: 'vink', standaard: false },
     { id: 'rughoek', label: 'Rughoek', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 5, max: 20, stap: 1, standaard: 12, zichtbaar: (p) => p.rugleuning, hint: 'helling naar achter t.o.v. verticaal' },
     { id: 'rughoogte', label: 'Hoogte rugleuning', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 500, stap: 10, standaard: 400, zichtbaar: (p) => p.rugleuning, hint: 'boven de zitting' },
-    { id: 'plank', label: 'Zitplanken', groep: 'Materiaal', type: 'keuze', standaard: '28x120', opties: ['28x95', '28x120', '28x145', '45x95'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
+    { id: 'plank', label: 'Zitplanken', groep: 'Materiaal', type: 'keuze', standaard: '45x120', opties: ['28x120', '28x145', '45x95', '45x120', '45x145'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     { id: 'spleet', label: 'Spleet tussen planken', groep: 'Materiaal', type: 'getal', eenheid: 'mm', min: 4, max: 12, stap: 1, standaard: 7 },
     { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
     { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },

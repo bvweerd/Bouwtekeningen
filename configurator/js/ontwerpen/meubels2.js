@@ -13,7 +13,7 @@ const getal = (id, label, min, max, std, extra = {}) => ({ id, label, groep: 'Af
 const afw = (std = 'mobelolja') => ({ id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: std });
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
-  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall'] },
+  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall', 'trall_gran', 'lakt'] },
 };
 const matParam = { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT).map(([waarde, m]) => ({ waarde, label: m.label })) };
 const bevParam = { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] };
@@ -36,7 +36,7 @@ export const cBijzettafel = { // #42
     paneel('Voet', -L / 2, L / 2, 0, t, true);
     const ys = plankjes(-W / 2, W / 2, 118, 0).map(([a, c]) => (a + c) / 2);
     // blad aan de staander: hoekklos in de binnenhoek (van binnenuit, geen schroef door het blad)
-    hoekklos(assen(b), { van: [L / 2 - t - 45, -W / 2 + 20, H - t - 45], tot: [L / 2 - t, W / 2 - 20, H - t], maat: '45x45', doelen: [{ dir: [1, 0, 0], dikte: t, label: 'klos–staander' }, { dir: [0, 0, 1], dikte: t, label: 'klos–blad' }] });
+    hoekklos(assen(b), { van: [L / 2 - t - 21, -W / 2 + 20, H - t - 43], tot: [L / 2 - t, W / 2 - 20, H - t], maat: '21x43', doelen: [{ dir: [1, 0, 0], dikte: t, label: 'klos–staander' }, { dir: [0, 0, 1], dikte: t, label: 'klos–blad' }] });
     for (const y of ys) {
       b.schroef({ pos: [L / 2 - t / 2, y, 0], dir: [0, 0, 1], door: t, ontvang: H - 2 * t, inslag: 35, type: 'traskruv', label: 'voet–staander (van onderaf) + 2 deuvels' });
     }

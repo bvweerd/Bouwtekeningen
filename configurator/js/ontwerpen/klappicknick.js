@@ -11,7 +11,7 @@ import { rad } from '../model.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 
 export default {
@@ -26,7 +26,7 @@ export default {
   ],
   groepen: (p) => MATERIAAL[p.materiaal].groepen,
   bouw(p, b) {
-    const X = p.lengte / 2, plank = '28x145', { t: tz, w: wz } = parseMaat(plank), sp = 8;
+    const X = p.lengte / 2, plank = p.materiaal === 'tryck' ? '34x145' : '45x145', { t: tz, w: wz } = parseMaat(plank), sp = 8;
     const Hs = 440, zT = 720, beta = rad(15);
     const Ds = 3 * wz + 2 * sp;                          // zitdiepte (3 planken)
     const Bp = 3 * wz + 2 * sp;                          // breedte half blad (3 planken)
@@ -105,12 +105,12 @@ export default {
         const nW = (() => { const a2 = Q(y0, zT), o2 = Q(y0, zT - tz); const L = Math.hypot(a2[0] - o2[0], a2[1] - o2[1]); return dirW([0, (a2[0] - o2[0]) / L, (a2[1] - o2[1]) / L]); })();
         const onder = [W(-X, ...P4[0]), W(X, ...P4[0]), W(X, ...P4[1]), W(-X, ...P4[1])];
         b.deel({ naam: 'Bladplank', doorsnede: plank, poly: onder, n: nW, as: dirW([1, 0, 0]), lengte: 2 * X, opmerking: 'randen afronden; in bankstand de rugleuning' });
-        for (const xk of [X - 22.5, -(X - 22.5), ...(X > 700 ? [0] : [])]) for (const f of [0.28, 0.72]) {
+        for (const xk of [X - 22.5, -(X - 22.5), ...(X >= 600 ? [0] : [])]) for (const f of [0.28, 0.72]) {
           const q = Q(y0 + f * wz, zT - tz - 70), r2 = Q(y0 + f * wz, zT - tz);
           b.schroef({ pos: W(xk, ...q), dir: dirW([0, (r2[0] - q[0]) / 70, (r2[1] - q[1]) / 70]), door: 70, ontvang: tz, inslag: 22, type: 'konstruktionsskruv5', label: 'klamp–bladplank (van onderaf)' });
         }
       }
-      for (const xk of [X - 45, -X, ...(X > 700 ? [-22.5] : [])]) {
+      for (const xk of [X - 45, -X, ...(X >= 600 ? [-22.5] : [])]) {
         deel('Bladklamp', '45x70', xk, xk + 45, [[Ty0 + 20, zT - tz - 70], [Ty0 + Bp - 20, zT - tz - 70], [Ty0 + Bp - 20, zT - tz], [Ty0 + 20, zT - tz]], [1, 0], Bp - 40);
       }
       // klaparmen aan de buitenkant, van draaipunt tot de klamp
@@ -127,7 +127,7 @@ export default {
     }
 
     // ---- sterkte & stabiliteit ----
-    b.buiging({ naam: 'Bladplank (tafel, 50 kg op het midden)', L: 2 * X - 45, t: tz, w: wz, n: 1, P: 500 });
+    b.buiging({ naam: 'Bladplank (tafel, 50 kg op het midden)', L: X >= 600 ? X - 22.5 : 2 * X - 45, t: tz, w: wz, n: 1, P: 500 });
     b.buiging({ naam: 'Zitplank (persoon 100 kg)', L: 2 * X - 90, t: tz, w: wz, n: 2, P: 1000 });
     b.buiging({ naam: 'Klaparm (leunen op de tafelrand)', L: 250, t: 95, w: 45, n: 1, P: 800, soort: 'uitkraging' });
     b.melding('info', 'Omklappen: blad aan de tafelrand optillen tot de arm op de aanslag achter de zitting rust (bankstand), of terug naar voren tot op de aanslag op de voorpoot (tafelstand). Klem geen vingers tussen arm en poot.');

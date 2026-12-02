@@ -4,7 +4,7 @@ import { parseMaat } from '../catalogus.js';
 
 const MAT_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren', groepen: ['konstruktionsvirke', 'panel'] },
+  gran: { label: 'Onbehandeld vuren', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 const opt = (l) => l.map(([m, n]) => ({ waarde: m, label: `${m.replace('x', ' × ')}${n ? ' ' + n : ''}` }));
 

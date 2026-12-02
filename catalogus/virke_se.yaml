@@ -109,6 +109,32 @@ groepen:
       - {maat: 28x145, zekerheid: hoog, type: NTR-N, prijs_per_m: 29.95}
       - {maat: 34x145, zekerheid: hoog, prijs_per_m: 31.95}
 
+  trall_gran:
+    naam_nl: Terrasplanken onbehandeld (vuren/grenen)
+    naam_sv: Trall obehandlad gran/furu
+    bron: indicatief (Byggmax/Bauhaus 2026, obehandlad trall) – controleer in de winkel
+    opmerking: "Onbehandeld: verven of oliën; minder lang houdbaar dan geïmpregneerd."
+    buiten: true
+    prijsfactor: 1.0
+    kleur: "#e8cf9c"
+    lengtes: [3000, 3600, 4200, 4800, 5400]
+    doorsneden:
+      - {maat: 28x120, zekerheid: middel, prijs_per_m: 19.95}
+      - {maat: 28x145, zekerheid: middel, prijs_per_m: 23.95}
+      - {maat: 34x145, zekerheid: middel, prijs_per_m: 29.95}
+
+  lakt:
+    naam_nl: Latten / läkt vuren (onbehandeld)
+    naam_sv: Läkt gran
+    bron: indicatief (Byggmax läkt 2026) – controleer in de winkel
+    buiten: true
+    prijsfactor: 1.0
+    kleur: "#e6cd98"
+    lengtes: [3000, 3600, 4200, 4800, 5400]
+    doorsneden:
+      - {maat: 28x45, zekerheid: middel, prijs_per_m: 8.95}
+      - {maat: 28x70, zekerheid: middel, prijs_per_m: 12.95}
+
   rundstav:
     naam_nl: Rondhout grenen ø27 (getekend als 27×27)
     naam_sv: Rundstav furu ø27

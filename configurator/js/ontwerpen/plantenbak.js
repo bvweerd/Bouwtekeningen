@@ -6,7 +6,7 @@ import { parseMaat } from '../catalogus.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
-  gran: { label: 'Onbehandeld vuren (gaat ± 5–8 jaar mee)', groepen: ['panel', 'konstruktionsvirke'] },
+  gran: { label: 'Onbehandeld vuren (gaat ± 5–8 jaar mee)', groepen: ['panel', 'konstruktionsvirke', 'trall_gran', 'lakt'] },
 };
 
 export default {
@@ -32,6 +32,11 @@ export default {
   groepen: (p) => MATERIAAL[p.materiaal].groepen,
 
   bouw(p, b) {
+    if (p.materiaal === 'tryck' && /^22x1[24]/.test(p.plank)) {
+      const nieuw = p.plank === '22x145' ? '28x145' : '28x120';
+      b.aangepast(`Baspanel ${p.plank.replace('x', ' × ')} bestaat niet geïmpregneerd: trall ${nieuw.replace('x', ' × ')} gebruikt.`);
+      p = { ...p, plank: nieuw };
+    }
     const { t, w } = parseMaat(p.plank);
     const { t: pp } = parseMaat(p.paal);
     const L = p.lengte, B = p.breedte;

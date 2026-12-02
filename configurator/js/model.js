@@ -379,8 +379,8 @@ export class Bouwer {
    *  op de tekening staat – anders een controlefout. */
   artikel(id, aantal, toelichting = '', { metPlaats = false } = {}) {
     if (!metPlaats && PLAATSGEBONDEN.has(id)) this.melding('fout', `Controle: ${id} is ijzerwaren met een vaste plek – gebruik b.beslag/b.hoekijzer/b.muuranker (positie op de tekening).`);
-    const a = this.cat.bev.beslag?.[id];
-    if (!a) { this.melding('fout', `Artikel ${id} niet in catalogus.`); return; }
+    const a = this.cat.bev.beslag?.[id] ?? this.cat.bev.overig?.[id];
+    if (!a) { this.melding('fout', `Controle: artikel ${id} staat niet in de catalogus.`); return; }
     const bestaand = this.overig.find((o) => o.id === id);
     if (bestaand) { bestaand.aantal += aantal; return; }
     this.overig.push({ id, naam: a.naam_nl, sv: a.naam_sv, aantal, prijsSt: a.prijs_st, toelichting: toelichting || a.opmerking || '' });

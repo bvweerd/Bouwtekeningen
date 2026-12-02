@@ -179,7 +179,7 @@ export default {
     b.infoRegel('Schoren', `${nK} korbelen onder het bovenbed${stapel ? ' (in de breedte maken de kopschotten van beide bedden het frame stijf)' : ' (in lengte én breedte)'}; bed met 2 hoekijzers aan de muur`);
 
     // ---- sterkte & veiligheid ----
-    b.buiging({ naam: 'Lat (kind 80 kg)', L: 2 * ym, t: tl, w: wl, n: 1, P: 800 });
+    b.buiging({ naam: 'Lat (kind 80 kg, verdeeld over 2 latten)', L: 2 * ym, t: tl, w: wl, n: 2, P: 800 });
     b.buiging({ naam: 'Zijbalk (staand, volwassene op de rand)', L: 2 * xm, t: 145, w: 45, n: 1, P: 1000 });
     b.buiging({ naam: 'Sport (volwassene)', L: xb - xa, t: 45, w: 70, n: 1, P: 1000 });
     b.melding('info', 'Zet het bed met 2 hoekijzers aan de muur vast. Valbeveiliging rondom bovenbed ≥ 160 mm boven de matras; gebruik een matras van max. ' + p.matras + ' mm.');

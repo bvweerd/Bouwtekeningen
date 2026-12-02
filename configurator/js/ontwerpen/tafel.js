@@ -8,7 +8,7 @@ import { bladParameters, bladDikte, bouwBlad } from './blad.js';
 
 const MATERIAAL_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 const BLAD_BINNEN = [['21x118', 'geschaafd grenen'], ['21x95', 'geschaafd grenen'], ['21x69', 'geschaafd grenen'], ['45x95', 'constructiehout'], ['45x145', 'constructiehout'], ['22x145', 'baspanel (ruw)']];
 const BLAD_BUITEN = [['28x145', 'trall'], ['28x120', 'trall'], ['34x145', 'trall'], ['22x95', 'trall'], ['45x95', 'regel'], ['45x145', 'regel']];
@@ -131,7 +131,8 @@ function bouwTafel(p, b, preset) {
         zRects.push([[-lx / 2, y0], [lx / 2, y0 + t]], [[x0, -ly / 2], [x0 + t, ly / 2]]);
         // bladklosjes 21x43x60 aan de binnenkant van de zarge, bovenkant gelijk: 2 schroeven in de zarge,
         // 2 omhoog in het blad (per plank die over de zarge loopt, anders gelijk verdeeld)
-        const zk = z0 + w - Math.min(43, w), H2 = 30, dS = 0.22 * 60;
+        const klm = buiten ? '28x45' : '21x43', ktk = buiten ? 28 : 21, kkh = buiten ? 45 : 43;
+        const zk = z0 + w - Math.min(kkh, w), H2 = 30, dS = 0.22 * 60;
         const raak = (x, y) => blad.type !== 'planken' || blad.planken.some((q) => { const v = blad.richting === 'lengte' ? y : x; return v >= q.a0 + 5 && v <= q.a1 - 5; });
         const reeks = (half, dwars) => {
           const m = half - 45 - H2 - 3;
@@ -143,11 +144,11 @@ function bouwTafel(p, b, preset) {
           for (const x of c.sort((p1, p2) => p1 - p2)) if (!uit.length || x - uit[uit.length - 1] >= 62) uit.push(x);
           return uit;
         };
-        const yk = yIn - s * 10.5, xk = xIn - s * 10.5;
+        const yk = yIn - s * ktk / 2, xk = xIn - s * ktk / 2;
         for (const x of reeks(lx / 2, 'breedte')) if (raak(x - dS, yk) && raak(x + dS, yk))
-          hoekklos(A, { van: [x - H2, yIn - s * 21, zk], tot: [x + H2, yIn, z0 + w], naam: 'Bladklosje', maat: '21x43', doelen: [{ dir: [0, s, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
+          hoekklos(A, { van: [x - H2, yIn - s * ktk, zk], tot: [x + H2, yIn, z0 + w], naam: 'Bladklosje', maat: klm, doelen: [{ dir: [0, s, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
         for (const y of reeks(ly / 2, 'lengte')) if (raak(xk, y - dS) && raak(xk, y + dS))
-          hoekklos(A, { van: [xIn - s * 21, y - H2, zk], tot: [xIn, y + H2, z0 + w], naam: 'Bladklosje', maat: '21x43', doelen: [{ dir: [s, 0, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
+          hoekklos(A, { van: [xIn - s * ktk, y - H2, zk], tot: [xIn, y + H2, z0 + w], naam: 'Bladklosje', maat: klm, doelen: [{ dir: [s, 0, 0], dikte: t, label: 'bladklosje–zarge' }, ...dBlad] });
       }
     }
   };

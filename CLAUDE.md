@@ -76,7 +76,9 @@ Meld in de samenvatting wat er bij de review is gevonden en aangepast.
    in één ontwerp. `verbergSchroeven`/`verdubbelSchroeven` zijn alleen een vangnet.
 3. **`node tools/review.mjs <id> [--variant "a=1&b=2"]`**: controle + gerichte sweep, 3D vanuit 4
    hoeken, werktekeningen en UI-test (`tools/out/<id>/`). Daarna de beelden zelf bekijken.
-4. **`node tools/check.mjs`** (alle ontwerpen, ± 1 min) moet schoon zijn vóór elke commit.
+4. **`node tools/check.mjs`** (alle ontwerpen, ± 1 min) moet schoon zijn vóór elke commit. Bij de
+   standaardinstelling telt elke rode melding (ook sterkte/kantelen); in de sweep tellen controlefouten,
+   excepties en niet-koopbaar materiaal (doorsnede niet in die houtsoort, artikel niet in de catalogus).
 5. Commit + push (branch en `main`); `main` is de live site via GitHub Pages (geen artifact meer bijwerken).
 
 ## Guards: lessen uit eerdere feedback (bij elk nieuw ontwerp nalopen)

@@ -5,7 +5,7 @@ import { bladParameters, bouwBlad } from './blad.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat NTR/AB)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren C24 (verven/oliën)', groepen: ['konstruktionsvirke'] },
+  gran: { label: 'Onbehandeld vuren C24 (verven/oliën)', groepen: ['konstruktionsvirke', 'trall_gran', 'lakt'] },
 };
 
 export default {

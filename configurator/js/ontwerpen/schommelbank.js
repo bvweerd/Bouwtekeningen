@@ -7,7 +7,7 @@ import { rad, norm } from '../model.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven) – frame niet in de grond', groepen: ['konstruktionsvirke', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven) – frame niet in de grond', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 
 export default {

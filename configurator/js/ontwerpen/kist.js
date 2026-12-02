@@ -5,7 +5,7 @@ import { assen, laag, paneel } from '../bouwstenen/basis.js';
 
 const MATERIAAL_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
-  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['panel', 'konstruktionsvirke'] },
+  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['panel', 'konstruktionsvirke', 'trall_gran', 'lakt'] },
 };
 const opt = (l) => l.map(([m, n]) => ({ waarde: m, label: `${m.replace('x', ' × ')} ${n}` }));
 
@@ -33,6 +33,11 @@ export function maakKist(preset) {
 }
 
 function bouwKist(p, b, preset) {
+  if (p.materiaal === 'tryck' && /^22x1[24]/.test(p.plank ?? '')) {
+    const nieuw = p.plank === '22x145' ? '28x145' : '28x120';
+    b.aangepast(`Baspanel ${p.plank.replace('x', ' × ')} bestaat niet geïmpregneerd: trall ${nieuw.replace('x', ' × ')} gebruikt.`);
+    p = { ...p, plank: nieuw };
+  }
   // Kist op bouwstenen: hoekpalen (hoekbalkjes) binnenin, wanden van liggende planken die van binnenuit
   // door de hoekpalen en bodemregels zijn geschroefd; bodem en deksel van onderaf door hun regels.
   const buiten = !!preset.buiten;
