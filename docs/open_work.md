@@ -42,10 +42,12 @@ gedaan (alle families bekeken met `tools/closeup.mjs`, bevindingen hersteld en a
 
 ## Nieuwe ontwerpen (ideeën)
 
-- [ ] Salontafel met opbergvak/klep (★★, binnen; limfog 18/28 mm).
-- [ ] Wijnrek wandmodel, flessen schuin (★★, binnen; 22×145).
-- [ ] Poppenhuis / speelkeuken (★★★, binnen; 12 mm plywood).
-- [ ] Mobiele zaagbok-set, inklapbaar (★★, werkplaats; 45×95).
+- [x] Wijnrek wandmodel, flessen schuin: `wandwijnrek` (balken 45 × 95 met halsgaten Ø32 onder 10–30°, flessen in
+      3D als illustratie, elke staander met 2 verzonken muurschroeven).
+- [x] Mobiele zaagbok-set, inklapbaar: `klapzaagbok` (helften met 2 scharnieren op de nok, poten buiten, spreidlijn).
+- [ ] Salontafel met opbergvak/klep (★★, binnen; limfog 18/28 mm): vraagt een klep-bouwsteen (deel van het blad als
+      deksel op een romp onder het blad, of een valklep voor in het vak) – nog niet begonnen.
+- [ ] Poppenhuis / speelkeuken (★★★, binnen; 12 mm plywood): plaatontwerp met veel kleine delen – nog niet begonnen.
 
 ## Wensen
 
