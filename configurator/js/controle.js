@@ -11,7 +11,7 @@
 //     (anders draait hij om de schroef en splijt hij); bouten tellen mee
 
 import { dot, sub, add, mul, cross, norm, len, binnen, omhullende } from './kern/geo.js';
-import { delenVan } from './model.js';
+import { delenVan, isHout, houtDelen, overigeVormen } from './model.js';
 
 const TOL = 0.6;
 
@@ -48,7 +48,7 @@ function bboxOverlap(a, b, marge = 1) {
 }
 
 export function controleer(res) {
-  const delen = res.model.delen.filter((d) => d.soort !== 'bekleding');   // dakbedekking, haken, wielen: alleen 3D/tekening
+  const delen = houtDelen(res.model);   // dakbedekking, haken, wielen: alleen 3D/tekening
   const fouten = [];
   const melding = (type, tekst) => { if (!fouten.some((f) => f.tekst === tekst)) fouten.push({ type, tekst }); };
   const naam = (d) => `${d.naam} (pos ${d.pos})`;
@@ -176,7 +176,7 @@ export function controleer(res) {
     const gezienNaam = new Set();
     for (const g of res.model.bouwGroepen ?? []) {
       if (!BEWEEG.test(g.naam) || /karm|vast raam|vaste/i.test(g.naam) || gezienNaam.has(g.naam)) continue;
-      const delenG = delenVan(res.model, g.id).filter((d) => d.soort !== 'bekleding');
+      const delenG = delenVan(res.model, g.id).filter(isHout);
       if (!delenG.length) continue;
       const bij = (p) => delenG.some((d) => binnen(d, p, 6));
       const ok = (res.model.beslagen ?? []).some((e) => GREEP.test(e.label) && bij(e.pos)) || (res.model.gaten ?? []).some((q) => GREEP.test(q.label ?? '') && bij(q.pos));
@@ -187,7 +187,7 @@ export function controleer(res) {
   //     meubel is fout); uitgezonderd: wat tegen een muur/gevel komt, voetplaten en klapconsoles
   if (!res.model.afgebroken && delen.length) {
     // omhulling: hout én bekleding (plaat, dakleer, glas) – geen ijzerwaren zelf
-    const P = res.model.delen.filter((d) => !d.beslag).flatMap((d) => [...d.onder, ...d.boven]);
+    const P = [...houtDelen(res.model), ...overigeVormen(res.model)].flatMap((d) => [...d.onder, ...d.boven]);
     const lo = [0, 1, 2].map((i) => Math.min(...P.map((p) => p[i]))), hi = [0, 1, 2].map((i) => Math.max(...P.map((p) => p[i])));
     const uit = new Set();
     for (const e of res.model.beslagen ?? []) {
@@ -219,7 +219,7 @@ export function controleer(res) {
  * met kop en punt goed in hout vallen. Pocket-schroeven en bouten blijven ongemoeid.
  */
 export function verdubbelSchroeven(model) {
-  const delen = model.delen.filter((d) => d.soort !== 'bekleding');
+  const delen = houtDelen(model);
   const ok = (f, pos, kop, ontv) => {
     const p1 = add(pos, mul(f.dir, 1)), pE = add(pos, mul(f.dir, f.L - 1));
     if (!binnen(kop, p1) || !binnen(ontv, pE)) return false;
@@ -277,7 +277,7 @@ export function verdubbelSchroeven(model) {
  * met het contactvlak als (platte) doos in wereldcoördinaten.
  */
 export function lijmnaden(model) {
-  const delen = model.delen.filter((d) => d.soort !== 'bekleding');
+  const delen = houtDelen(model);
   const bb = omhullende;
   const contact = (a, b2) => {
     const A = bb(a), B = bb(b2);
@@ -324,7 +324,7 @@ const RUG = /^(Rugplank|Ruglat|Paneel|Plank hoofdeinde|Zijplank)/;   // zichtzij
 export function verbergSchroeven(model) {
   const inDeel = (d, p) => binnen(d, p, -0.3);
   const diepte = (d, p0, dir) => { let k = 0; while (k < 400 && inDeel(d, add(p0, mul(dir, k + 0.5)))) k += 0.5; return k; };
-  const actueel = () => model.delen.filter((d) => d.soort !== 'bekleding');
+  const actueel = () => houtDelen(model);
   const vrij = (p, ...behalve) => !actueel().some((x) => !behalve.includes(x) && binnen(x, p, -0.5));
   // 1. schroeven met de kop in een zichtvlak, gegroepeerd per kruising (plank + regel)
   const groepen = new Map();

@@ -21,6 +21,7 @@ const f = (x) => (Math.round(x * 100) / 100).toString();
 const nl = (x) => String(x).replace('.', ',');
 const rnd = (x) => Math.round(x);
 import { geld as kr } from './valuta.js';
+import { isHout } from './model.js';
 
 function txt(x, y, s, { size = 2.8, anchor = 'start', weight = 'normal', rot = 0, fill = '#111' } = {}) {
   const tr = rot ? ` transform='rotate(${rot} ${f(x)} ${f(y)})'` : '';
@@ -140,7 +141,7 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     // verborgen? zit er (ander) hout tussen de naad en de kijker
     const mid = [0, 1, 2].map((i) => (n.min[i] + n.max[i]) / 2);
     let verborgen = false;
-    for (let k = 3; k < 1500 && !verborgen; k += 5) { const p = add(mid, mul(V.d, -k)); verborgen = delen.some((d) => d !== n.a && d !== n.b && d.soort !== 'bekleding' && binnenStrikt(d, p, -0.5)); }
+    for (let k = 3; k < 1500 && !verborgen; k += 5) { const p = add(mid, mul(V.d, -k)); verborgen = delen.some((d) => d !== n.a && d !== n.b && isHout(d) && binnenStrikt(d, p, -0.5)); }
     if (verborgen) continue;
     const [x1, y1, x2, y2] = w >= h ? [Math.min(...xs), (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...xs), (Math.min(...ys) + Math.max(...ys)) / 2] : [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys), (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys)];
     out += line(x1, y1, x2, y2, 0.7, "stroke='#2e8b57' stroke-opacity='0.85'");

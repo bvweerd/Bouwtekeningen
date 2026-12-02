@@ -6,6 +6,7 @@
 // Assen: x = lengte (0 … L), y = breedte (0 … B), z = hoogte; nok in het midden langs x.
 import { norm, rad, volume } from '../kern/geo.js';
 import { assen, schoor } from '../bouwstenen/basis.js';
+import { isHout, houtDelen } from '../model.js';
 
 const MAT = {
   douglas: { label: 'Douglas (onbehandeld)', groepen: ['douglas'] },
@@ -429,7 +430,7 @@ export const kas = {
     // 5. opwaaien: zuiging op het dak tegen het eigen gewicht → grondankers
     let G = 0;
     for (const d of b.delen) {
-      if (d.soort === 'bekleding') continue;
+      if (!isHout(d)) continue;
       G += (volume(d) * 1e-9 * 530 * 9.81) / 1000;   // kN (douglas ± 530 kg/m³)
     }
     G += (m2 * 2.7 * 9.81) / 1000;
@@ -483,7 +484,7 @@ export const kas = {
     b.melding('info', 'Doorrekening is vereenvoudigd (Eurocode-achtig, indicatief) – laat bij een bygglov of bij twijfel een constructeur meekijken. Sneeuwzone: kaart van Boverket (EKS).');
 
     // ================= afwerking, maten, info =================
-    for (const d of b.delen) if (d.soort !== 'bekleding') d.afwerkFactor = 1;
+    for (const d of houtDelen(b)) d.afwerkFactor = 1;
     b.maat('voor', [0, 0, 0], [0, B, 0], 'h', 'onder', 0);
     b.maat('voor', [0, 0, 0], [0, 0, H], 'v', 'links', 0);
     b.maat('voor', [0, B, 0], [0, B, Ztop], 'v', 'rechts', 0);

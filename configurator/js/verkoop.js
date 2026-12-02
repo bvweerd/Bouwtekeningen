@@ -1,6 +1,7 @@
 // Werktijd-schatting en verkoopprijs-suggestie (hobbymatig).
 // Tijden zijn vuistregels voor één persoon met afkortzaag, accuboor en
 // schuurmachine; pas ze aan na je eerste eigen bouwervaringen.
+import { houtDelen } from './model.js';
 
 
 export const STANDAARD_VERKOOP = { uurtarief: 150, opslag: 15, slijtage: 15, efficientie: 100 };
@@ -24,7 +25,7 @@ export function schatUren(res) {
   let m = MIN.opzet;
   const regels = [];
   const add = (label, min) => { if (min > 0.5) regels.push({ label, min }); m += min; };
-  const delen = res.model.delen.filter((d) => d.soort !== 'bekleding');
+  const delen = houtDelen(res.model);
   const sneden = delen.reduce((t, d) => t + (Math.abs(d.hoekA) > 0.05 ? 0 : 1) + (Math.abs(d.hoekB) > 0.05 ? 0 : 1), 0);
   const schuin = delen.reduce((t, d) => t + (Math.abs(d.hoekA) > 0.05 ? 1 : 0) + (Math.abs(d.hoekB) > 0.05 ? 1 : 0), 0);
   add(`Aftekenen ${delen.length} onderdelen`, delen.length * MIN.aftekenen);

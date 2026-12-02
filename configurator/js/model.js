@@ -87,6 +87,20 @@ function newell(pts) {
   return norm(n);
 }
 
+// ---------- soorten onderdelen ----------
+// Hout en plaat worden gezaagd, geschroefd, geteld en gecontroleerd. Bekleding (soort 'bekleding') is alleen weergave
+// en gewicht: ijzerwaren (met d.beslag), kussens, dakleer, glas, isolatie. Gebruik deze helpers in plaats van zelf op
+// soort te filteren: in fase 2 verhuist de bekleding uit `delen` (zie docs/architectuur-herontwerp.md §9).
+
+/** Is dit onderdeel hout of plaat (geen ijzerwaren, kussen, dakleer, glas)? */
+export const isHout = (d) => d.soort !== 'bekleding';
+/** Alle onderdelen van hout en plaat. */
+export const houtDelen = (model) => model.delen.filter(isHout);
+/** Vormen van ijzerwaren: het plaatje uit b.beslag en de extra vormen uit beslagvorm.js (d.beslag.vorm). */
+export const beslagDelen = (model) => model.delen.filter((d) => !isHout(d) && d.beslag);
+/** Overige vormen: kussens, dakleer, glas, isolatie, muur ter oriëntatie. */
+export const overigeVormen = (model) => model.delen.filter((d) => !isHout(d) && !d.beslag);
+
 /** Alle delen van samenstelling `id` (ook die van geneste samenstellingen erin). */
 export function delenVan(model, id) { return model.delen.filter((d) => d.samenstelling?.includes(id)); }
 
@@ -365,9 +379,9 @@ export class Bouwer {
       const { paar, ...r } = o, n = norm(o.dir);
       const binnenD = (d, pt, tol = -3) => binnen(d, pt, tol);
       const op = (p, k) => p.map((v, i) => v + n[i] * k);
-      const kop = this.delen.find((d) => d.soort !== 'bekleding' && binnenD(d, op(o.pos, 1), 0.3));
+      const kop = this.delen.find((d) => isHout(d) && binnenD(d, op(o.pos, 1), 0.3));
       const L = (o.door ?? 0) + (o.inslag ?? 20);
-      const ontv = kop && this.delen.find((d) => d !== kop && d.soort !== 'bekleding' && binnenD(d, op(o.pos, L - 2), 0.3));
+      const ontv = kop && this.delen.find((d) => d !== kop && isHout(d) && binnenD(d, op(o.pos, L - 2), 0.3));
       const assen = [[1, 0, 0], [0, 1, 0], [0, 0, 1]].filter((a) => Math.abs(a[0] * n[0] + a[1] * n[1] + a[2] * n[2]) < 0.5);
       const mv = (a, k) => o.pos.map((v, i) => v + a[i] * k);
       const kand = [];
@@ -389,7 +403,7 @@ export class Bouwer {
     if (vanAchter) {
       const n = norm(dir), op = (k) => pos.map((v, i) => v + n[i] * k);
       const binnenD = (d, pt) => binnen(d, pt, 0.3);
-      const steun = this.delen.find((d) => d.soort !== 'bekleding' && binnenD(d, op(door + 2)) && !binnenD(d, op(door / 2)));
+      const steun = this.delen.find((d) => isHout(d) && binnenD(d, op(door + 2)) && !binnenD(d, op(door / 2)));
       if (steun) {
         let T = 2; while (T < 400 && binnenD(steun, op(door + T + 0.5))) T += 0.5;
         // lengte uit de catalogus die ≥ 8 mm in de plank grijpt en ≥ 6 mm onder het zichtvlak blijft;
@@ -487,7 +501,7 @@ export class Bouwer {
    *  tegen de muur staat. Het liggende blad ligt helemaal op het hout (nooit voor het deel uit): diep genoeg →
    *  hoekijzer 70, anders een klein hoekijzer 40; x schuift zo nodig naar het midden van het deel. */
   muuranker({ kant = 1, xs = null, aantal = 2, toelichting = 'aan de muur verankeren' }) {
-    const delen = this.delen.filter((d) => d.soort !== 'bekleding'), bb = omhullende;
+    const delen = houtDelen(this), bb = omhullende;
     const B = delen.map(bb), yW = kant > 0 ? Math.max(...B.map((b) => b[1][1])) : Math.min(...B.map((b) => b[1][0]));
     const x0 = Math.min(...B.map((b) => b[0][0])), x1 = Math.max(...B.map((b) => b[0][1]));
     const lijst = xs ?? Array.from({ length: aantal }, (_, i) => x0 + 80 + (i * (x1 - x0 - 160)) / Math.max(1, aantal - 1));

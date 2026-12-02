@@ -15,6 +15,7 @@ import { norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
+import { isHout } from '../model.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
@@ -93,7 +94,7 @@ export const hoekloungebank = {
     const uOf = (sw) => (pt) => (sw ? -pt[1] : -pt[0]);
     const vOf = (sw) => (pt) => (sw ? -pt[0] : -pt[1]);
     const ext = (d, f) => { const xs = [...d.onder, ...d.boven].map(f); return [Math.min(...xs), Math.max(...xs)]; };
-    const steun = (pt, behalve) => b.delen.find((d) => d.soort !== 'bekleding' && !behalve.includes(d) && binnen(d, pt, -2));
+    const steun = (pt, behalve) => b.delen.find((d) => isHout(d) && !behalve.includes(d) && binnen(d, pt, -2));
     const runs = (f, s0, s1, behalve) => {
       const uit = []; let cur = null;
       for (let s = s0 + 8; s <= s1 - 8; s += 4) {

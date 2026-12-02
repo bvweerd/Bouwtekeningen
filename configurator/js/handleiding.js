@@ -6,6 +6,7 @@
 //    positienummer) en de bevestigingsmiddelen van die stap met aantallen.
 import { dot, sub, add, mul, binnen as binnenGeo } from './kern/geo.js';
 import { VIEWS, tekenVolgorde } from './tekening2d.js';
+import { isHout, houtDelen, beslagDelen } from './model.js';
 
 const W = 210, H = 297, MAX_STAPPEN = 14;
 const FONT = "font-family='Helvetica, Arial, sans-serif'";
@@ -22,7 +23,7 @@ const binnen = (d, p, tol = -0.3) => binnenGeo(d, p, tol);   // hier standaard e
 const basis = (naam) => naam.replace(/\s*\(.*\)\s*$/, '').trim();   // "Deur (450 × 700)" → "Deur"
 
 export function maakStappen(res) {
-  const m = res.model, delen = m.delen.filter((d) => d.soort !== 'bekleding');
+  const m = res.model, delen = houtDelen(m);
   // samenstellingen op het hoogste niveau, met hun bereik in m.delen (eerste t/m laatste deel)
   const idx = new Map(m.delen.map((d, i) => [d, i]));
   const groepen = new Map();
@@ -37,7 +38,7 @@ export function maakStappen(res) {
     const g = groepVan(d), laatst = stappen[stappen.length - 1];
     if (g) {
       if (laatst?.groep === g) laatst.delen.push(d);
-      else if (laatst?.soort === 'groep' && basis(laatst.naam) === basis(g.naam) && m.delen.slice(laatst.groep.eind, g.start).every((x) => x.soort === 'bekleding')) { laatst.groep = g; laatst.aantal++; laatst.delen.push(d); if (laatst.naam !== g.naam) laatst.naam = basis(g.naam); }
+      else if (laatst?.soort === 'groep' && basis(laatst.naam) === basis(g.naam) && m.delen.slice(laatst.groep.eind, g.start).every((x) => !isHout(x))) { laatst.groep = g; laatst.aantal++; laatst.delen.push(d); if (laatst.naam !== g.naam) laatst.naam = basis(g.naam); }
       else stappen.push({ soort: 'groep', naam: g.naam, groep: g, aantal: 1, delen: [d] });
     } else if (laatst?.soort === 'los' && laatst.namen.has(d.naam) && laatst.namen.size === 1) laatst.delen.push(d);
     else stappen.push({ soort: 'los', naam: d.naam, namen: new Set([d.naam]), delen: [d] });
@@ -108,12 +109,11 @@ export function maakStappen(res) {
   }
   // ijzerwaren (scharnieren, grepen, sloten …) tekenen: in een samenstelling als aparte stap "ophangen/monteren"
   // direct erna (de samenstelling komt dan pas in het geheel), losse ijzerwaren bij de stap van het deel ervoor
-  const beslagDelen = m.delen.filter((d) => d.soort === 'bekleding' && d.beslag);
   const perGroep = new Map();
-  for (const d of beslagDelen) {
+  for (const d of beslagDelen(m)) {
     const i = idx.get(d), g = groepVan(d);
     if (g) { (perGroep.get(g) ?? perGroep.set(g, []).get(g)).push(d); continue; }
-    let j = i; while (j > 0 && m.delen[j].soort === 'bekleding') j--;
+    let j = i; while (j > 0 && !isHout(m.delen[j])) j--;
     // direct na een samenstelling (scharnieren van een deksel na b.eind): hoort bij die samenstelling
     const gj = groepVan(m.delen[j]);
     if (gj && stappen.some((x) => x.soort === 'groep' && !x.apart && x.delen.includes(m.delen[j]))) { (perGroep.get(gj) ?? perGroep.set(gj, []).get(gj)).push(d); continue; }
@@ -290,7 +290,7 @@ function kop(nr, totaal) {
 
 // ---------- bladen ----------
 export function maakHandleiding(res) {
-  const m = res.model, delen = m.delen.filter((d) => d.soort !== 'bekleding');
+  const m = res.model, delen = houtDelen(m);
   if (!delen.length) return [];
   const stappen = maakStappen(res);
   const bladen = [];
@@ -323,7 +323,7 @@ export function maakHandleiding(res) {
 
   // onderdelen (posities uit de stuklijst)
   {
-    const rijen = res.stuklijst.filter((r) => r.soort !== 'bekleding');
+    const rijen = res.stuklijst;   // alleen hout en plaat
     const perBlad = 24, kol = 4, cw = (W - 20) / kol, ch = 44;
     for (let b0 = 0; b0 < rijen.length; b0 += perBlad) {
       let o = txt(10, 14, `Onderdelen${rijen.length > perBlad ? ` (${b0 / perBlad + 1})` : ''}`, { size: 5, weight: 'bold' });
