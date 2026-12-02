@@ -7,6 +7,8 @@ import { rad, norm } from '../kern/geo.js';
 import { assen, schuinVlak } from '../bouwstenen/basis.js';
 import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
 import { kaderdeur } from '../bouwstenen/deur.js';
+import { glazing } from '../bouwstenen/raam.js';
+import { verplaatst } from '../bouwstenen/verplaats.js';
 
 const GROEPEN = ['tryckimpregnerat', 'panel', 'trall', 'snickeri'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall
 
@@ -199,17 +201,12 @@ function zijRaam(c, s, { y0, y1, z0, z1 }) {
     b.gat({ pos: [(xk0 + xk1) / 2 - s * 12, (y0 + y1) / 2, naam.endsWith('onder') ? za + 45 : za], dir: [0, 0, naam.endsWith('onder') ? -1 : 1], d: 5, L: 45 + 50, label: 'karmskruv 5 × 100 (in zijregel / raamregel)' });
   }
   b.artikel('karmskruv', 2, 'raam in de zijwand');
-  // glas + glaslatten aan beide kanten
-  const gy0 = y0 + 45, gy1 = y1 - 45, gz0 = kz0 + 45, gz1 = kz1 - 45, xg = (xk0 + xk1) / 2 - 2;
-  b.bekleding({ naam: 'Glas 4 mm', poly: [[xg, gy0, gz0], [xg, gy1, gz0], [xg, gy1, gz1], [xg, gy0, gz1]], n: [1, 0, 0], as: [0, 1, 0], t: 4, kleur: '#a9cfe0', kg: ((gy1 - gy0) * (gz1 - gz0) * 4 * 2.5) / 1e6 });
+  // glas + glaslatten aan beide kanten (bouwsteen glazing uit raam.js: buiten een vaste sponning, binnen
+  // uitneembaar); glazing tekent in het xz-vlak met de buitenkant aan −y, verplaatst draait dat naar de zijwand
+  const gy0 = y0 + 45, gy1 = y1 - 45, gz0 = kz0 + 45, gz1 = kz1 - 45;
+  const Bz = verplaatst(b, { rot: s > 0 ? 90 : 270 });
+  glazing(Bz, { gx0: s > 0 ? gy0 : -gy1, gx1: s > 0 ? gy1 : -gy0, gz0, gz1, y0: s > 0 ? -xk1 : xk0, diep: 70, glas: 'enkel' });
   b.artikel('enkelglas', Math.ceil(((gy1 - gy0) * (gz1 - gz0)) / 1e5) / 10, 'raam berghok (gehard glas of polycarbonaat)');
-  for (const xl of [xk0, xk1 - 12]) {
-    const L = (min, max, gat) => { b.blok({ naam: 'Glaslat', doorsnede: '12x44', groepen: ['snickeri'], min, max }); b.gat(gat); };
-    L([xl, gy0, gz0], [xl + 12, gy0 + 44, gz1], { pos: [xl + 6, gy0 + 44, (gz0 + gz1) / 2], dir: [0, -1, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-    L([xl, gy1 - 44, gz0], [xl + 12, gy1, gz1], { pos: [xl + 6, gy1 - 44, (gz0 + gz1) / 2], dir: [0, 1, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-    L([xl, gy0 + 44, gz0], [xl + 12, gy1 - 44, gz0 + 44], { pos: [xl + 6, (gy0 + gy1) / 2, gz0 + 44], dir: [0, 0, -1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-    L([xl, gy0 + 44, gz1 - 44], [xl + 12, gy1 - 44, gz1], { pos: [xl + 6, (gy0 + gy1) / 2, gz1 - 44], dir: [0, 0, 1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-  }
   const xw = s > 0 ? X + 25 : -X - 25;
   b.bekleding({ naam: 'Waterslag', poly: [[xw, y0 - 20, kz0 + 5], [xw, y1 + 20, kz0 + 5], [xw + s * 40, y1 + 20, kz0 - 10], [xw + s * 40, y0 - 20, kz0 - 10]], n: [0, 0, 1], as: [0, 1, 0], t: 1, kleur: '#4d4d4d', kg: 0.5 });
   b.artikel('fonsterbleck', Math.ceil((y1 - y0 + 40) / 100) / 10, 'waterslag onder het raam');
