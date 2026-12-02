@@ -14,11 +14,25 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 - [x] Fase 2 – model en pijplijn (branch `architectuur-fase2`, met spoor B en `main` samengevoegd): Bouwer-API,
       samenstelling-id, beslag en bekleding uit `delen`, correcties ≠ controle, stabiliteit, meldingcodes, `zicht` op
       het deel. Rest voor fase 3: `zicht` in de bouwstenen zetten, dan kan de naamregex weg. Zie §9 van het herontwerp.
-- [ ] Fase 3 – bouwstenen en monolieten opbreken (branch `architectuur-fase3`). Klaar: kern-verhuizing, `parameters.js`,
-      `schuinVlak`, `schoor.js` (schoor + korbeel), `deur.js` (kaderdeur, raamwerkdeur, kozijndeuren), `raam.js`.
-      Open: korbeel-bevestiging, berghok-/kasramen op `raam.js`, `dak.js`, deksel/frame, monolieten, hoekbank,
-      `aangepast`, bundels, `zicht` in de bouwstenen. Overdracht: §9 "Stand fase 3" van het herontwerp.
-- [ ] Fase 4 – uitvoer en UI; 4.4–4.5 (app.js opsplitsen, tools) als parallel spoor B op `architectuur-ui`.
+- [ ] **Geen lange schroeven dwars door een hoge regel** (hoekbalkje-les, CLAUDE.md). Controle 11 in
+      `analyse/controle.js` (`controle.langeSchroef`, nu nog `let op`) en de lijst: `node tools/langeschroeven.mjs`.
+  - [x] boomrondbank, zandbak, bedframe, skistandaard, hoekloungebank.
+  - [ ] Plank op regel (217 schroeven bij de standaardinstelling): werkbank, tuinbank/loungebank/loungestoel
+        (`bouwBank` in `bank.js`), tvmeubel, dressoir, platenkast, kapstok, tuinhuis, kinderpicknicktafel; over alle
+        snapshotgevallen ook o.a. picknicktafel, bijzettafel, eettafel, schoenenkast, loungetafel, vuurplaatsbank.
+  - [ ] Balk op balk (lange constructieschroeven, beoordelen of er een hoekijzer, bout of hoekbalkje hoort):
+        overkapping (dakbeschot en afschotlat tot ± 190 mm), kas (spanten tot ± 235 mm, dakvoetregels 140 mm),
+        kast massief (tussenwanden 130–155 mm), tuinhuis (spar–gevelregel 210–270 mm, bindbalk–bovenregel 185 mm),
+        berghok (deurbalk–stijl 225–300 mm, achterregel–stijl 175 mm), hoekbank (frame–stijl 140–160 mm).
+  - [ ] Bij 0 meldingen: controle 11 naar `fout`, zodat `npm run check` het bewaakt.
+- [ ] Fase 3 – bouwstenen en monolieten opbreken (branch `architectuur-fase3-dak`). Klaar: kern-verhuizing,
+      `parameters.js`, `schuinVlak`, `schoor.js` (schoor + korbeel), `deur.js`, `raam.js`, `deksel.js`, `frame.js`,
+      monolieten (overkapping, kas, kast, tuinhuis, berghok), hoekbank op `basis.js`, `aangepast`, `klein.js` opgesplitst,
+      `dak.js` half (beschot, bedekking). Open: korbeel-bevestiging, berghok-/kasramen op `raam.js`, windveer/boeiboord,
+      `tuin.js` + `tuin2.js` + `meubels2.js` opsplitsen, `zicht` in de overige ontwerpen, houttabellen van de rest.
+      Overdracht: §9 "Stand fase 3" van het herontwerp.
+- [ ] Fase 4 – uitvoer en UI. 4.1–4.3 klaar (`uitvoer/`, opties, gedeelde dieptesortering); 4.4–4.5 (app.js
+      opsplitsen, tools) als parallel spoor B op `architectuur-ui`.
   - [x] Spoor B: `app.js` → `configurator/js/app/` (`start`, `staat`, `formulier`, `downloads`, `params`, `opmaak`,
         `afgeleid` (restwaarde, CSV), `tabs/*.js` als zuivere functies `res → html`); `tools/server.mjs` gedeeld,
         `beeld.cjs` → `beeld.mjs` (test ook alle tabs en downloads), één `leesParams` voor UI en tools.
