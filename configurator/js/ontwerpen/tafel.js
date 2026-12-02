@@ -139,7 +139,8 @@ function bouwTafel(p, b, preset) {
           const m = half - 45 - 30 - 3;
           if (m < 0) return [];
           let c;
-          if (blad.type === 'planken' && blad.richting === dwars) c = blad.planken.map((q) => [Math.max(q.a0 + 18, -m), Math.min(q.a1 - 18, m), (q.a0 + q.a1) / 2]).filter(([a0, a1]) => a0 <= a1).map(([a0, a1, mid]) => Math.min(a1, Math.max(a0, mid)));
+          // per plank die over het balkje loopt (ook bij een verlijmd blad: elke plank zijn eigen schroeven)
+          if (blad.planken?.length && blad.richting === dwars) c = blad.planken.map((q) => [Math.max(q.a0 + 18, -m), Math.min(q.a1 - 18, m), (q.a0 + q.a1) / 2]).filter(([a0, a1]) => a0 <= a1).map(([a0, a1, mid]) => Math.min(a1, Math.max(a0, mid)));
           else { const n = Math.max(2, Math.ceil((2 * m) / 450) + 1); c = Array.from({ length: n }, (_, i) => -m + (2 * m * i) / (n - 1)); }
           const uit = [];
           for (const x of c.sort((p1, p2) => p1 - p2)) if (!uit.length || x - uit[uit.length - 1] >= 62) uit.push(x);
