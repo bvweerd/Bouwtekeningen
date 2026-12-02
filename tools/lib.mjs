@@ -2,11 +2,11 @@
 // willekeurige (maar reproduceerbare) instellingen maken.
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import yaml from 'js-yaml';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const imp = (p) => import(path.join(ROOT, p));
+const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
 
 const { Catalogus } = await imp('configurator/js/catalogus.js');
 const { bereken, standaardParams } = await imp('configurator/js/bereken.js');

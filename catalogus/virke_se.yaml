@@ -178,6 +178,30 @@ groepen:
     doorsneden:
       - {maat: 28x90, zekerheid: hoog, type: asp SHP, prijs_per_m: 135}
 
+  douglas:
+    naam_nl: Douglas (onbehandeld, buiten)
+    naam_sv: Douglasgran, obehandlad (fasad, carport)
+    bron: indicatief (douglas-leveranciers / trävaruhandel 2026) – controleer bij de houthandel
+    opmerking: "Douglas is van nature redelijk duurzaam buiten (klasse 3–4): onbehandeld laten vergrijzen of oliën. Kernhout bestellen, spint vermijden."
+    buiten: true
+    prijsfactor: 1.0
+    kleur: "#d49a6a"
+    lengtes: [3000, 3600, 4200, 4800, 5400]
+    doorsneden:
+      - {maat: 150x150, zekerheid: middel, type: staander (vierkant geschaafd), prijs_per_m: 265}
+      - {maat: 120x120, zekerheid: middel, type: staander, prijs_per_m: 175}
+      - {maat: 70x200,  zekerheid: middel, type: ringbalk / gording, prijs_per_m: 215}
+      - {maat: 50x150,  zekerheid: middel, type: balklaag / korbeel, prijs_per_m: 79}
+      - {maat: 50x175,  zekerheid: middel, type: balklaag, prijs_per_m: 92}
+      - {maat: 50x200,  zekerheid: middel, type: balklaag, prijs_per_m: 105}
+      - {maat: 50x225,  zekerheid: middel, type: balklaag, prijs_per_m: 119}
+      - {maat: 45x75,   zekerheid: middel, type: regelwerk, prijs_per_m: 36}
+      - {maat: 25x195,  zekerheid: middel, type: Zweeds rabat 25/11 × 195 (werkende breedte 175), prijs_per_m: 62}
+      - {maat: 25x250,  zekerheid: middel, type: boeideel / vogelschot, prijs_per_m: 82}
+      - {maat: 25x300,  zekerheid: middel, type: boeideel, prijs_per_m: 99}
+      - {maat: 25x82,   zekerheid: middel, type: sierlijst, prijs_per_m: 29}
+      - {maat: 18x150,  zekerheid: middel, type: dakbeschot / vellingdeel, prijs_per_m: 38}
+
 platen:
   limfog_furu:
     naam_nl: Verlijmd grenen paneel (meubelpaneel)
