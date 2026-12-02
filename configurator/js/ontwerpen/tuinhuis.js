@@ -12,6 +12,7 @@ import { verplaatst } from '../bouwstenen/verplaats.js';
 import { bouwDeur, bouwRaam, glasParameter } from './kozijn.js';
 import { druiprand } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 const kskr = (L) => (L <= 120 ? 'konstruktionsskruv5' : L <= 200 ? 'konstruktionsskruv6' : 'konstruktionsskruv8');
 // posities (ondergrens) van regels/balken van breedte w tussen a0 en a1, h.o.h. hoogstens c, eerste en laatste aan de rand
@@ -37,7 +38,7 @@ const tuinhuis = {
     { id: 'raamH', label: 'Raamhoogte (modul)', groep: 'Deur en ramen', type: 'keuze', standaard: '8', opties: modul(5, 10) },
     { id: 'raamType', label: 'Soort raam', groep: 'Deur en ramen', type: 'keuze', standaard: 'openslaand', opties: [{ waarde: 'openslaand', label: 'openslaand' }, { waarde: 'uitzet', label: 'uitzetraam' }, { waarde: 'vast', label: 'vast' }] },
     glasParameter('dubbel'),
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    afwerkingParameter('traolja'),
   ],
   groepen: () => ['konstruktionsvirke', 'tryckimpregnerat', 'trall', 'panel', 'snickeri', 'planhyvlat', 'lakt'],
   bevMat: () => 'varmforzinkad',

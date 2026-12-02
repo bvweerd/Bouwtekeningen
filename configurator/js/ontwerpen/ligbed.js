@@ -8,11 +8,8 @@
 import { parseMaat } from '../kern/catalogus.js';
 import { verdeling } from '../bouwstenen/basis.js';
 import { rad } from '../kern/geo.js';
+import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
-const MATERIAAL = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
 const STANDEN = [20, 40, 60];
 
 export default {
@@ -24,11 +21,11 @@ export default {
     { id: 'hoogte', label: 'Hoogte ligvlak', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 280, max: 450, stap: 10, standaard: 340, hint: 'met kussen ± 8 cm hoger' },
     { id: 'rugLengte', label: 'Lengte rugdeel', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 650, max: 800, stap: 10, standaard: 700 },
     { id: 'rugstand', label: 'Stand van de rug', groep: 'Afmetingen', type: 'keuze', standaard: '40', opties: [{ waarde: '0', label: 'plat' }, ...STANDEN.map((a) => ({ waarde: String(a), label: `${a}°` }))] },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    houtsoortParameter(HOUT_BUITEN),
+    bevMatParameter('rvs_a2'),
+    afwerkingParameter('traolja'),
   ],
-  groepen: (p) => MATERIAAL[p.materiaal].groepen,
+  groepen: (p) => HOUT_BUITEN[p.materiaal].groepen,
   bouw(p, b) {
     const L = p.lengte, Yo = p.breedte / 2, Yi = Yo - 45, zL = p.hoogte, Lr = p.rugLengte;
     const lat = p.materiaal === 'tryck' ? '28x120' : '34x70', { t: tl, w: wl } = parseMaat(lat);   // 22×95 is te slap over ± 550 mm

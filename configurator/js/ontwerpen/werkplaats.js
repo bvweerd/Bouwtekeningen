@@ -1,6 +1,7 @@
 // Werkplaats: zaagbok (schragen-paar).
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 export const zaagbok = { // #29 / #83
   id: 'zaagbok', naam: 'Zaagbok / schraag', sv: 'Sågbock', categorie: 'Werkplaats', buiten: false,
@@ -10,7 +11,7 @@ export const zaagbok = { // #29 / #83
     { id: 'lengte', label: 'Lengte balk', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 700, max: 1500, stap: 50, standaard: 1000 },
     { id: 'spreiding', label: 'Spreiding poten', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 10, max: 25, stap: 1, standaard: 15 },
     { id: 'aantal', label: 'Aantal zaagbokken', groep: 'Afmetingen', type: 'getal', min: 1, max: 2, stap: 1, standaard: 1, hint: 'zaaglijst en inkoop gelden voor 1 stuk; ×2 bij inkoop' },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: () => ['konstruktionsvirke'],
   bevMat: () => 'forzinkad',

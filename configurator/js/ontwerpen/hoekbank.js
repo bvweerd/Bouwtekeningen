@@ -15,12 +15,12 @@ import { norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
+import { afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
   gran: { label: 'Onbehandeld vuren (beitsen/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
-const getal = (id, label, min, max, std, extra = {}) => ({ id, label, groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min, max, stap: 10, standaard: std, ...extra });
 
 export const hoekloungebank = {
   id: 'hoekloungebank',
@@ -41,10 +41,10 @@ export const hoekloungebank = {
     getal('armhoogte', 'Hoogte armleuning', 450, 750, 560, { zichtbaar: (p) => p.armleuning }),
     { id: 'hoek', label: 'Hoek', groep: 'Opslag', type: 'keuze', standaard: 'zitting', opties: [{ waarde: 'zitting', label: 'Doorlopend zitvlak' }, { waarde: 'opslag', label: 'Lage kussenopslag (deksel = zitting)' }, { waarde: 'kubus', label: 'Opslagkubus tot bovenaan de rug' }] },
     { id: 'opslagZit', label: 'Kussenopslag onder de zitdelen', groep: 'Opslag', type: 'vink', standaard: false, hint: 'vaste achterste plank, deksels scharnieren' },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT).map(([waarde, m]) => ({ waarde, label: m.label })) },
+    houtsoortParameter(MAT),
     { id: 'plank', label: 'Planken', groep: 'Materiaal', type: 'keuze', standaard: '28x145', opties: [{ waarde: '28x145', label: '28 × 145 (terrasplank, geïmpregneerd)' }, { waarde: '22x145', label: '22 × 145 (panel, vuren)' }, { waarde: '45x145', label: '45 × 145 (stevig, steigerhout-look)' }] },
-    { id: 'bevMat', label: 'Bevestigingsmiddelen', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2 (aanbevolen)' }, { waarde: 'varmforzinkad', label: 'Thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    bevMatParameter('rvs_a2'),
+    afwerkingParameter('traolja'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
 

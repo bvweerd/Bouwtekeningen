@@ -1,5 +1,6 @@
 // Vlonder / douchemat / plantenvlonder: latten op 2–4 onderregels.
 import { parseMaat } from '../kern/catalogus.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 function maakVlonder(preset) {
   const s = preset.std, buiten = !!preset.buiten;
@@ -10,7 +11,7 @@ function maakVlonder(preset) {
       { id: 'breedte', label: 'Breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: preset.bereik.breedte[0], max: preset.bereik.breedte[1], stap: 10, standaard: s.breedte },
       { id: 'lat', label: 'Latten', groep: 'Materiaal', type: 'keuze', standaard: s.lat, opties: (buiten ? ['28x120', '28x145', '22x95', '34x145'] : ['21x43', '21x69', '21x95']).map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
       { id: 'spleet', label: 'Spleet', groep: 'Materiaal', type: 'getal', eenheid: 'mm', min: 3, max: 15, stap: 1, standaard: s.spleet },
-      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: buiten ? 'traolja' : 'lack' },
+      afwerkingParameter(buiten ? 'traolja' : 'lack'),
     ],
     groepen: () => (buiten ? ['trall', 'tryckimpregnerat'] : ['planhyvlat', 'konstruktionsvirke']),
     bevMat: () => (buiten ? 'rvs_a2' : 'rvs_a2'),

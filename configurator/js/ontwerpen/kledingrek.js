@@ -2,6 +2,7 @@
 // rondhouten roede bovenaan, onderplank voor schoenen/manden op twee langsregels.
 import { parseMaat } from '../kern/catalogus.js';
 import { korbeel } from '../bouwstenen/schoor.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 export default {
   id: 'kledingrek', naam: 'Kledingrek (open garderobe)', sv: 'Klädställning', categorie: 'Slaapkamer & kinderkamer', buiten: false,
@@ -12,7 +13,7 @@ export default {
     { id: 'diepte', label: 'Diepte voet', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 350, max: 600, stap: 10, standaard: 450 },
     { id: 'onderplank', label: 'Onderplank', groep: 'Afmetingen', type: 'vink', standaard: true },
     { id: 'staander', label: 'Staanders', groep: 'Materiaal', type: 'keuze', standaard: '45x70', opties: [{ waarde: '45x45', label: '45 × 45' }, { waarde: '45x70', label: '45 × 70' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+    afwerkingParameter('mobelolja'),
   ],
   groepen: () => ['konstruktionsvirke', 'planhyvlat', 'rundstav', 'panel'],
   bevMat: () => 'forzinkad',

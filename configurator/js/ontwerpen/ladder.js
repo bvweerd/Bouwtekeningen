@@ -3,6 +3,7 @@
 // (handdoekenladder). Bovenregel achter voor stijfheid, bovenkant aan de muur zetten.
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
+import { afwerkingParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MAT_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
@@ -20,10 +21,10 @@ export function maakLadder(preset) {
       { id: 'breedte', label: 'Breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.breedte[0], max: r.breedte[1], stap: 10, standaard: s.breedte },
       { id: 'hoek', label: 'Hoek t.o.v. de muur', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 8, max: 25, stap: 1, standaard: s.hoek },
       { id: 'treden', label: sport ? 'Aantal sporten' : 'Aantal legplanken', groep: 'Afmetingen', type: 'getal', min: 2, max: r.treden ?? 8, stap: 1, standaard: s.treden },
-      ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
+      ...(buiten ? [houtsoortParameter(MAT_BUITEN)] : []),
       { id: 'stijl', label: 'Stijlen', groep: 'Materiaal', type: 'keuze', standaard: s.stijl, opties: (buiten ? ['45x70', '45x95'] : ['45x45', '45x70', '21x69', '21x95']).map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
       ...(sport ? [] : [{ id: 'plank', label: 'Legplanken', groep: 'Materiaal', type: 'keuze', standaard: s.plank, opties: (buiten ? ['28x120', '28x145', '22x95'] : ['21x95', '21x118', '22x145']).map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) }]),
-      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: buiten ? 'traolja' : 'mobelolja' },
+      afwerkingParameter(buiten ? 'traolja' : 'mobelolja'),
     ],
     groepen: (p) => (buiten ? MAT_BUITEN[p.materiaal].groepen : ['planhyvlat', 'konstruktionsvirke', 'panel', 'rundstav']),
     bevMat: () => (buiten ? 'rvs_a2' : 'forzinkad'),

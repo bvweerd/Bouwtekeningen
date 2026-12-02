@@ -10,6 +10,7 @@ import { norm } from '../kern/geo.js';
 import { assen } from '../bouwstenen/basis.js';
 import { schoor, korbeel } from '../bouwstenen/schoor.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
+import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
 
 const GROEPEN = ['douglas'];
 const P = 150;                         // staander 150 × 150
@@ -67,8 +68,8 @@ export const overkapping = {
     { id: 'afschot', label: 'Afschot dak', groep: 'Dak', type: 'getal', eenheid: 'mm/m', min: 0, max: 25, stap: 1, standaard: 16, hint: 'EPDM: minstens 16 mm/m (1,6 %); 0 = vlak zoals in de STEP' },
     { id: 'isolatie', label: 'PIR 30 op het dakbeschot', groep: 'Dak', type: 'vink', standaard: true, hint: 'tegen condens die op de auto drupt' },
     { id: 'sneeuw', label: 'Sneeuwlast', groep: 'Dak', type: 'keuze', standaard: '0.7', opties: SNEEUW },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2 (geen zwarte vlekken in douglas)' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    bevMatParameter('rvs_a2', { rvs: 'RVS A2 (geen zwarte vlekken in douglas)' }),
+    afwerkingParameter('geen'),
   ],
   groepen: () => GROEPEN,
   bouw(p, b) {

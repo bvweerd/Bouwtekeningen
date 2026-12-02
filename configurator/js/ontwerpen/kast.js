@@ -5,6 +5,7 @@
 //    (multiplex 12), plint of poten. Pocket holes, onzichtbaar.
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, laag, paneel, hoekklos, verdeling } from '../bouwstenen/basis.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 const PLAAT = {
   limfog18: { label: 'Limfog grenen 18 mm', soort: 'limfog_furu', t: 18 },
@@ -33,7 +34,7 @@ export function maakKast(preset) {
       { id: 'plaat', label: 'Plaatmateriaal', groep: 'Materiaal', type: 'keuze', standaard: s.plaat ?? 'limfog18', zichtbaar: (p) => p.constructie === 'plaat', opties: Object.entries(PLAAT).map(([waarde, x]) => ({ waarde, label: x.label })) },
       { id: 'onderkant', label: 'Onderkant', groep: 'Materiaal', type: 'keuze', standaard: s.onderkant ?? 'plint', opties: [{ waarde: 'plint', label: 'Plint' }, { waarde: 'poten', label: 'Poten 45×45' }, { waarde: 'geen', label: 'Direct op de vloer' }] },
       { id: 'pootHoogte', label: 'Pootlengte', groep: 'Materiaal', type: 'getal', eenheid: 'mm', min: 60, max: 300, stap: 10, standaard: s.pootHoogte ?? 150, zichtbaar: (p) => p.onderkant === 'poten' },
-      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+      afwerkingParameter('mobelolja'),
     ],
     groepen: () => ['konstruktionsvirke', 'planhyvlat'],
     bevMat: () => 'forzinkad',

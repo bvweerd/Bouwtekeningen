@@ -8,11 +8,8 @@
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { rad, norm } from '../kern/geo.js';
+import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
-const MATERIAAL = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
 
 export function bankParameters(std) {
   return [
@@ -23,17 +20,17 @@ export function bankParameters(std) {
     { id: 'rughoogte', label: 'Hoogte rugleuning', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 250, max: 650, stap: 10, standaard: std.rughoogte, hint: 'gemeten langs de rug, vanaf de zitting' },
     { id: 'armleuning', label: 'Armleuningen', groep: 'Afmetingen', type: 'vink', standaard: std.armleuning },
     { id: 'kussens', label: 'Kussens', groep: 'Afmetingen', type: 'keuze', standaard: std.kussens ?? 'geen', opties: [{ waarde: 'geen', label: 'geen (vrije maten)' }, { waarde: 'ikea', label: 'IKEA FRÖSÖN/DUVHOLMEN 62 × 62 (+ rug 62 × 44)' }], hint: 'lengte en zitdiepte worden afgestemd op de kussens' },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
+    houtsoortParameter(HOUT_BUITEN),
     { id: 'zitplank', label: 'Zit- en rugplanken', groep: 'Materiaal', type: 'keuze', standaard: std.zitplank, opties: ['28x120', '28x145', '34x145', '45x95', '45x120', '45x145'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     { id: 'spleet', label: 'Spleet tussen planken', groep: 'Materiaal', type: 'getal', eenheid: 'mm', min: 4, max: 15, stap: 1, standaard: 8 },
     { id: 'frame', label: 'Poten en regels', groep: 'Materiaal', type: 'keuze', standaard: '45x95', opties: ['45x95', '45x120'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     { id: 'armplank', label: 'Armleuning', groep: 'Materiaal', type: 'keuze', standaard: std.armplank, zichtbaar: (p) => p.armleuning, opties: ['45x95', '45x145', '28x145', '34x145'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    bevMatParameter('rvs_a2'),
+    afwerkingParameter('traolja'),
   ];
 }
 
-export const bankGroepen = (p) => MATERIAAL[p.materiaal].groepen;
+export const bankGroepen = (p) => HOUT_BUITEN[p.materiaal].groepen;
 
 // Standaardkussens (IKEA FRÖSÖN/DUVHOLMEN, buiten): zitkussen 62 × 62 × ± 10, rugkussen 62 × 44 × ± 14 cm
 export const KUSSEN = { b: 620, d: 620, h: 100, rugH: 440, rugT: 140, speling: 10 };

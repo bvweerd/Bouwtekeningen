@@ -2,6 +2,7 @@
 // (latten buiten / multiplex binnen), deksel van planken op dwarslatten, scharnieren.
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, laag, paneel } from '../bouwstenen/basis.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MATERIAAL_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
@@ -22,10 +23,10 @@ export function maakKist(preset) {
       { id: 'hoogte', label: 'Hoogte (± ivm plankbreedte)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.hoogte[0], max: r.hoogte[1], stap: 10, standaard: s.hoogte },
       { id: 'deksel', label: 'Deksel met scharnieren', groep: 'Afmetingen', type: 'vink', standaard: true },
       { id: 'grepen', label: 'Draaggrepen (kopse kanten)', groep: 'Afmetingen', type: 'keuze', standaard: s.grepen ?? 'geen', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'handgat', label: 'handgat in de wand (2× Ø30, uitzagen)' }, { waarde: 'greep', label: 'beugelgreep (beslag)' }] },
-      ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
+      ...(buiten ? [houtsoortParameter(MATERIAAL_BUITEN)] : []),
       { id: 'plank', label: 'Planken', groep: 'Materiaal', type: 'keuze', standaard: s.plank, opties: opt(planken) },
-      ...(buiten ? [{ id: 'bevMat', label: 'Schroeven', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] }] : []),
-      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: buiten ? 'traolja' : 'mobelolja' },
+      ...(buiten ? [bevMatParameter('rvs_a2')] : []),
+      afwerkingParameter(buiten ? 'traolja' : 'mobelolja'),
     ],
     groepen: (p) => (buiten ? MATERIAAL_BUITEN[p.materiaal].groepen : ['planhyvlat', 'panel', 'konstruktionsvirke']),
     bevMat: () => 'forzinkad',

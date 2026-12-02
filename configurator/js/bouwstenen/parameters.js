@@ -1,0 +1,35 @@
+// Parameters die in veel ontwerpen terugkomen: één definitie, zodat labels, volgorde en groepen overal gelijk zijn.
+//   getal('hoogte', 'Hoogte', 400, 1200, 750)          → schuifje in mm (groep Afmetingen, stap 10)
+//   houtsoortParameter(HOUT_BUITEN)                     → keuze 'materiaal' (tabel: waarde → {label, groepen})
+//   bevMatParameter('varmforzinkad')                    → keuze 'bevMat' (RVS A2 / C4 thermisch verzinkt [/ RVS A4])
+//   afwerkingParameter('traolja')                       → keuze 'afwerking' (opties uit de catalogus)
+
+/** Getal in mm (schuifje), standaard in de groep Afmetingen met stap 10. */
+export const getal = (id, label, min, max, standaard, extra = {}) => ({ id, label, groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min, max, stap: 10, standaard, ...extra });
+
+/** Houtsoorten voor buiten: geïmpregneerd of onbehandeld vuren (de groepen in volgorde van voorkeur). */
+export const HOUT_BUITEN = {
+  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
+  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
+};
+
+/** Keuze van de houtsoort uit een tabel {waarde: {label, groepen}}; het ontwerp leest de groepen met tabel[p.materiaal]. */
+export function houtsoortParameter(tabel = HOUT_BUITEN, standaard = 'tryck', extra = {}) {
+  return { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard, opties: Object.entries(tabel).map(([waarde, m]) => ({ waarde, label: m.label })), ...extra };
+}
+
+/**
+ * Materiaal van schroeven en bouten. De standaard staat bovenaan; `a4`: ook RVS A4 (kust); `rvs`: eigen label voor
+ * RVS A2 (bv. de reden waarom het aanbevolen is).
+ */
+export function bevMatParameter(standaard = 'rvs_a2', { a4 = false, rvs = 'RVS A2' } = {}) {
+  const opties = [{ waarde: 'rvs_a2', label: rvs }, ...(a4 ? [{ waarde: 'rvs_a4', label: 'RVS A4 (kust)' }] : []), { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }];
+  const i = opties.findIndex((o) => o.waarde === standaard);
+  return { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard, opties: [opties[i], ...opties.filter((_, j) => j !== i)] };
+}
+
+/** Afwerking (olie, lak, beits …; de opties komen uit catalogus/afwerking_se.yaml). */
+export const afwerkingParameter = (standaard = 'mobelolja', extra = {}) => ({ id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard, ...extra });
+
+/** Schroefsoort bij een lengte: houtschroef (buiten: trallskruv) tot 60 mm, daarboven konstruktionsskruv 5 of 6. */
+export const schroefType = (L, buiten = false) => (L <= 60 ? (buiten ? 'trallskruv' : 'traskruv') : L <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6');

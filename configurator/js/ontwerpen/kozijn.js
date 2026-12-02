@@ -9,6 +9,7 @@
 //  - buitendeur: tröskel met afschot en waterhol, regenlat, tochtstrip, draait naar buiten (Zweeds)
 //  - raam: schuine onderdorpel met waterslag, draairaam 45 × 70, 2-glas tussen glaslatten 12 × 44
 import { verdeling } from '../bouwstenen/basis.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 const GROEPEN = () => ['snickeri', 'planhyvlat', 'konstruktionsvirke', 'panel'];
 const GLAS_NAMEN = { dubbel: '2-glas 4-16-4 (24 mm)', triple: '3-glas 4-12-4-12-4 (36 mm)' };
@@ -304,7 +305,7 @@ function deurOntwerp({ id, naam, sv, buiten }) {
         : { id: 'glas', label: 'Glas in het bovenvak', groep: 'Uitvoering', type: 'vink', standaard: false, zichtbaar: (p) => p.deurtype !== 'vlak' },
       ...(buiten ? [{ id: 'droppbleck', label: 'Droppbleck boven het kozijn', groep: 'Uitvoering', type: 'vink', standaard: true, hint: 'afdekprofiel met druiprand; mag weg onder een ruim dakoverstek' }] : []),
       { id: 'draairichting', label: 'Scharnierkant', groep: 'Uitvoering', type: 'keuze', standaard: 'links', opties: [{ waarde: 'links', label: 'links (gezien van de draaikant)' }, { waarde: 'rechts', label: 'rechts' }] },
-      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: buiten ? 'lack' : 'lack' },
+      afwerkingParameter(buiten ? 'lack' : 'lack'),
     ].filter(Boolean),
     groepen: GROEPEN,
     bevMat: () => 'forzinkad',
@@ -422,7 +423,7 @@ export const raam = {
     { id: 'vakken', label: 'Vakken', groep: 'Uitvoering', type: 'keuze', standaard: 'auto', zichtbaar: (p) => p.type !== 'stolp', opties: [{ waarde: 'auto', label: 'automatisch (2 vanaf 1200 breed)' }, { waarde: '1', label: '1 vak' }, { waarde: '2', label: '2 vakken met middenpost' }] },
     glasParameter('dubbel'),
     { id: 'droppbleck', label: 'Droppbleck boven het kozijn', groep: 'Uitvoering', type: 'vink', standaard: true, hint: 'afdekprofiel met druiprand; mag weg onder een ruim dakoverstek' },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'lack' },
+    afwerkingParameter('lack'),
   ],
   groepen: GROEPEN,
   bevMat: () => 'forzinkad',

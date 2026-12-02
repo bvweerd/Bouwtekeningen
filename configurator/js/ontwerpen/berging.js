@@ -6,6 +6,7 @@ import { druiprand } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen } from '../bouwstenen/basis.js';
 import { schoor } from '../bouwstenen/schoor.js';
+import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
 
 const GROEPEN = ['tryckimpregnerat', 'panel', 'trall', 'snickeri'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall
 
@@ -22,8 +23,8 @@ export const berghok = { // #26-variant: berging tegen de garage
     { id: 'legplanken', label: 'Legplanken', groep: 'Indeling', type: 'getal', min: 0, max: 5, stap: 1, standaard: 3 },
     { id: 'raam', label: 'Raam in de zijkant', groep: 'Indeling', type: 'keuze', standaard: 'geen', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'rechts', label: 'rechts' }, { waarde: 'links', label: 'links' }, { waarde: 'beide', label: 'beide zijkanten' }], hint: 'vast raam tussen de stijlen, vanaf ± 550 mm diepte' },
     { id: 'achterwand', label: 'Eigen achterwand', groep: 'Indeling', type: 'vink', standaard: true, hint: 'aanbevolen: gevel blijft droog en geventileerd' },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'linoljefarg' },
+    bevMatParameter('varmforzinkad'),
+    afwerkingParameter('linoljefarg'),
   ],
   groepen: () => GROEPEN,
   bouw(p, b) {

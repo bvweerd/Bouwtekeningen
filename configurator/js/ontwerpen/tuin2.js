@@ -3,13 +3,14 @@ import { rad, norm, knip } from '../kern/geo.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { druiprand } from '../bouwstenen/dak.js';
 import { binnen as binnenDeel } from '../kern/geo.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
   gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
-const matParam = { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT).map(([waarde, m]) => ({ waarde, label: m.label })) };
-const bevParam = { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] };
+const matParam = houtsoortParameter(MAT);
+const bevParam = bevMatParameter('varmforzinkad');
 
 // ===================================================================== zandbak
 export const zandbak = { // #32
@@ -21,7 +22,7 @@ export const zandbak = { // #32
     { id: 'rijen', label: 'Plankrijen (hoogte)', groep: 'Afmetingen', type: 'getal', min: 2, max: 4, stap: 1, standaard: 2, hint: '145 mm per rij' },
     { id: 'deksel', label: 'Deksel', groep: 'Afmetingen', type: 'vink', standaard: true },
     matParam, bevParam,
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
@@ -104,7 +105,7 @@ export const spalje = { // #36
     { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1000, max: 2000, stap: 10, standaard: 1800 },
     { id: 'ruit', label: 'Afstand latten', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 100, max: 250, stap: 10, standaard: 150, hint: 'hart-op-hart, haaks op de latten' },
     matParam, bevParam,
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
@@ -243,7 +244,7 @@ export const insectenhotel = { // #34
     { id: 'hoogte', label: 'Hoogte (voorkant)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 350, max: 1000, stap: 10, standaard: 600 },
     { id: 'rijen', label: 'Rijen vakken', groep: 'Afmetingen', type: 'getal', min: 2, max: 6, stap: 1, standaard: 3 },
     matParam, bevParam,
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
@@ -326,7 +327,7 @@ export const kanorek = { // #40
     { id: 'niveaus', label: 'Niveaus', groep: 'Afmetingen', type: 'getal', min: 1, max: 3, stap: 1, standaard: 2 },
     { id: 'uitsteek', label: 'Lengte arm (voorbij de poot)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 400, max: 700, stap: 10, standaard: 550, hint: 'kajak ± 600 breed, kano ± 900' },
     matParam, bevParam,
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {

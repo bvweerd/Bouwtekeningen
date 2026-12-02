@@ -4,6 +4,7 @@
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 export default {
   id: 'bedframe', naam: 'Bedframe met lattenbodem', sv: 'Sängram med ribbotten', categorie: 'Slaapkamer & kinderkamer', buiten: false,
@@ -15,7 +16,7 @@ export default {
     { id: 'hoofdeinde', label: 'Hoofdeinde', groep: 'Afmetingen', type: 'vink', standaard: true },
     { id: 'hoofdHoogte', label: 'Hoogte hoofdeinde', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 700, max: 1300, stap: 10, standaard: 1000, zichtbaar: (p) => p.hoofdeinde },
     { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: '70x70', opties: [{ waarde: '70x70', label: '70 × 70' }, { waarde: '95x95', label: '95 × 95' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+    afwerkingParameter('mobelolja'),
   ],
   groepen: () => ['konstruktionsvirke', 'planhyvlat', 'panel'],
   bevMat: () => 'forzinkad',

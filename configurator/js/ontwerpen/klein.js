@@ -4,6 +4,7 @@
 import { binnen } from '../kern/geo.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
+import { afwerkingParameter, getal } from '../bouwstenen/parameters.js';
 
 const plankjes = (a0, a1, w, g) => {                    // verdeel a0..a1 over planken van max. w breed
   const n = Math.max(1, Math.ceil((a1 - a0 + g) / (w + g) - 1e-6)), b = (a1 - a0 - (n - 1) * g) / n;
@@ -11,8 +12,7 @@ const plankjes = (a0, a1, w, g) => {                    // verdeel a0..a1 over p
 };
 const rip = (b, w) => (b < w - 0.01 ? b : undefined);
 const kies = (id, label, std, opties, groep = 'Materiaal') => ({ id, label, groep, type: 'keuze', standaard: std, opties: opties.map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) });
-const getal = (id, label, min, max, std, extra = {}) => ({ id, label, groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min, max, stap: 10, standaard: std, ...extra });
-const afw = (std = 'mobelolja') => ({ id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: std });
+const afw = (std = 'mobelolja') => (afwerkingParameter(std));
 
 // ===================================================================== kapstok
 export const kapstok = { // #55

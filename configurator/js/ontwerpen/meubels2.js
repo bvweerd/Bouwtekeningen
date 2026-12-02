@@ -4,20 +4,20 @@ import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { schoor } from '../bouwstenen/schoor.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { rad, norm } from '../kern/geo.js';
+import { afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const plankjes = (a0, a1, w, g) => {
   const n = Math.max(1, Math.ceil((a1 - a0 + g) / (w + g) - 1e-6)), b = (a1 - a0 - (n - 1) * g) / n;
   return Array.from({ length: n }, (_, i) => [a0 + i * (b + g), a0 + i * (b + g) + b]);
 };
 const rip = (b, w) => (b < w - 0.01 ? b : undefined);
-const getal = (id, label, min, max, std, extra = {}) => ({ id, label, groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min, max, stap: 10, standaard: std, ...extra });
-const afw = (std = 'mobelolja') => ({ id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: std });
+const afw = (std = 'mobelolja') => (afwerkingParameter(std));
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
   gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall', 'trall_gran', 'lakt'] },
 };
-const matParam = { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT).map(([waarde, m]) => ({ waarde, label: m.label })) };
-const bevParam = { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] };
+const matParam = houtsoortParameter(MAT);
+const bevParam = bevMatParameter('varmforzinkad');
 
 // ===================================================================== C-bijzettafel
 export const cBijzettafel = { // #42

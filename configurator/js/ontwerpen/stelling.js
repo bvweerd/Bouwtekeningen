@@ -1,6 +1,7 @@
 // Generieke stelling: zijframes (2 staanders + dwarsregels per legbord), legborden
 // van planken, langsregels achter tegen scheeftrekken, middenframe bij lange stellingen.
 import { parseMaat } from '../kern/catalogus.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MAT_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
@@ -19,11 +20,11 @@ export function maakStelling(preset) {
       { id: 'diepte', label: 'Diepte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: r.diepte[0], max: r.diepte[1], stap: 10, standaard: s.diepte },
       { id: 'legborden', label: 'Aantal legborden', groep: 'Afmetingen', type: 'getal', min: 1, max: r.legborden ?? 8, stap: 1, standaard: s.legborden },
       { id: 'onderste', label: 'Hoogte onderste legbord', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 40, max: 400, stap: 10, standaard: s.onderste ?? 100 },
-      ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
+      ...(buiten ? [houtsoortParameter(MAT_BUITEN)] : []),
       { id: 'staander', label: 'Staanders', groep: 'Materiaal', type: 'keuze', standaard: s.staander ?? '45x45', opties: opt([['45x45', ''], ['45x70', ''], ['45x95', '']]) },
       { id: 'plank', label: 'Legbordplanken', groep: 'Materiaal', type: 'keuze', standaard: s.plank, opties: opt(planken) },
-      ...(buiten ? [{ id: 'bevMat', label: 'Schroeven', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] }] : []),
-      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: s.afwerking ?? 'geen' },
+      ...(buiten ? [bevMatParameter('rvs_a2')] : []),
+      afwerkingParameter(s.afwerking ?? 'geen'),
     ],
     groepen: (p) => (buiten ? MAT_BUITEN[p.materiaal].groepen : ['konstruktionsvirke', 'panel', 'planhyvlat']),
     bevMat: () => 'forzinkad',

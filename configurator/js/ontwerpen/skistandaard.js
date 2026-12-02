@@ -5,6 +5,7 @@
 //    van de andere kant door de regel geschroefd; kanten verspringen zodat de schroeven vrij zijn
 //  - staartlatten met opstaande rand op de voetbalken: de skistaarten staan erop
 import { korbeel } from '../bouwstenen/schoor.js';
+import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
 
 export default {
   id: 'skistandaard', naam: 'Skirek (vrijstaand)', sv: 'Fristående skidställ', categorie: 'Opbergen', buiten: true,
@@ -14,8 +15,8 @@ export default {
     { id: 'tweezijdig', label: 'Aan beide kanten', groep: 'Afmetingen', type: 'vink', standaard: true },
     { id: 'gleuf', label: 'Ruimte tussen de pennen', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 40, max: 90, stap: 5, standaard: 60, hint: 'langlauf ± 50, alpine ± 80' },
     { id: 'hoogte', label: 'Hoogte bovenregel', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1300, max: 1900, stap: 10, standaard: 1550, hint: '± borsthoogte; ski\'s van 1,6–2 m' },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    bevMatParameter('varmforzinkad'),
+    afwerkingParameter('traolja'),
   ],
   groepen: () => ['tryckimpregnerat', 'trall'],
   bouw(p, b) { bouw(p, b); },

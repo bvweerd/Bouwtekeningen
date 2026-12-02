@@ -8,11 +8,8 @@
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { rad } from '../kern/geo.js';
+import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
-const MATERIAAL = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
 
 export default {
   id: 'klappicknicktafel', naam: 'Klap-picknicktafel (2 banken ↔ tafel)', sv: 'Fällbart picknickbord / bänk', categorie: 'Tuin & terras', buiten: true,
@@ -20,11 +17,11 @@ export default {
   parameters: [
     { id: 'lengte', label: 'Lengte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1000, max: 1800, stap: 50, standaard: 1400 },
     { id: 'stand', label: 'Stand', groep: 'Afmetingen', type: 'keuze', standaard: 'tafel', opties: [{ waarde: 'tafel', label: 'picknicktafel' }, { waarde: 'bank', label: '2 banken' }] },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    houtsoortParameter(HOUT_BUITEN),
+    bevMatParameter('rvs_a2'),
+    afwerkingParameter('traolja'),
   ],
-  groepen: (p) => MATERIAAL[p.materiaal].groepen,
+  groepen: (p) => HOUT_BUITEN[p.materiaal].groepen,
   bouw(p, b) {
     const X = p.lengte / 2, plank = p.materiaal === 'tryck' ? '34x145' : '45x145', { t: tz, w: wz } = parseMaat(plank), sp = 8;
     const Hs = 440, zT = 720, beta = rad(15);

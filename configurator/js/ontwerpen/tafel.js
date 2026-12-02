@@ -5,6 +5,7 @@ import { parseMaat } from '../kern/catalogus.js';
 import { binnen } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { bladParameters, bladDikte, bouwBlad } from '../bouwstenen/blad.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MATERIAAL_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
@@ -31,12 +32,12 @@ export function maakTafel(preset) {
     { id: 'overstek', label: preset.overstekLabel ?? 'Overstek blad', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 0, max: preset.maxOverstek ?? 100, stap: 5, standaard: s.overstek ?? 20 },
     ...bladParameters({ binnen: !buiten, standaardType: s.bladType ?? (buiten ? 'planken' : 'verlijmd'), standaardDoorsnede: s.bladDoorsnede ?? (buiten ? '28x145' : '21x118'), doorsneden: buiten ? BLAD_BUITEN : BLAD_BINNEN, groep: preset.zitten ? 'Zitting' : 'Blad' })
       .map((x) => (x.id === 'bladRichting' ? { ...x, standaard: s.bladRichting ?? 'lengte' } : x)),
-    ...(buiten ? [{ id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL_BUITEN).map(([waarde, m]) => ({ waarde, label: m.label })) }] : []),
+    ...(buiten ? [houtsoortParameter(MATERIAAL_BUITEN)] : []),
     { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: s.poot ?? (buiten ? '70x70' : '45x45'), opties: opt(buiten ? ['70x70', '95x95'] : ['45x45', '45x70', '70x70', '95x95']) },
     { id: 'zarge', label: 'Zarge (randregel)', groep: 'Materiaal', type: 'keuze', standaard: s.zarge ?? (buiten ? '45x95' : '21x69'), opties: opt(zarges) },
     { id: 'onderplank', label: preset.onderplankLabel ?? 'Onderplank', groep: 'Opties', type: 'vink', standaard: !!s.onderplank },
-    ...(buiten ? [{ id: 'bevMat', label: 'Schroeven', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] }] : []),
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: s.afwerking ?? (buiten ? 'traolja' : 'mobelolja') },
+    ...(buiten ? [bevMatParameter('rvs_a2')] : []),
+    afwerkingParameter(s.afwerking ?? (buiten ? 'traolja' : 'mobelolja')),
   ];
   return {
     id: preset.id, naam: preset.naam, sv: preset.sv, categorie: preset.categorie, buiten,

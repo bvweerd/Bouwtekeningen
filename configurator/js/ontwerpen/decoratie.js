@@ -1,5 +1,6 @@
 // Decoratie: fotolijst (verstek 45°) en houten kerstboom.
 import { parseMaat } from '../kern/catalogus.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 export const fotolijst = { // #57
   id: 'fotolijst', naam: 'Fotolijst / spiegellijst', sv: 'Tavelram', categorie: 'Seizoen & decoratie', buiten: false,
@@ -8,7 +9,7 @@ export const fotolijst = { // #57
     { id: 'binnenB', label: 'Binnenmaat breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 100, max: 900, stap: 5, standaard: 300, hint: 'zichtmaat foto/spiegel' },
     { id: 'binnenH', label: 'Binnenmaat hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 100, max: 1500, stap: 5, standaard: 400 },
     { id: 'lijst', label: 'Lijst', groep: 'Materiaal', type: 'keuze', standaard: '21x43', opties: ['15x27', '15x69', '21x43', '21x69'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+    afwerkingParameter('mobelolja'),
   ],
   groepen: () => ['planhyvlat'],
   bevMat: () => 'forzinkad',
@@ -43,7 +44,7 @@ export const kerstboom = { // #91
     { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 600, max: 2000, stap: 10, standaard: 1500 },
     { id: 'breedte', label: 'Breedte onderste lat', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 1000, stap: 10, standaard: 700 },
     { id: 'latten', label: 'Aantal latten', groep: 'Afmetingen', type: 'getal', min: 4, max: 20, stap: 1, standaard: 10 },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: () => ['konstruktionsvirke', 'planhyvlat'],
   bevMat: () => 'forzinkad',

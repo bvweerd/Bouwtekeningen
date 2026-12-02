@@ -2,6 +2,7 @@
 // Muur ligt op y = 0, het meubel steekt uit naar -y.
 import { parseMaat } from '../kern/catalogus.js';
 import { korbeel } from '../bouwstenen/schoor.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 export const wandplank = { // #47
   id: 'wandplank', naam: 'Wandplank met consoles', sv: 'Vägghylla med konsoler', categorie: 'Woonkamer', buiten: false,
@@ -9,7 +10,7 @@ export const wandplank = { // #47
   parameters: [
     { id: 'lengte', label: 'Lengte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 400, max: 2400, stap: 10, standaard: 1000 },
     { id: 'plank', label: 'Plank', groep: 'Materiaal', type: 'keuze', standaard: '21x118', opties: ['21x118', '45x145', '45x195'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+    afwerkingParameter('mobelolja'),
   ],
   groepen: () => ['planhyvlat', 'konstruktionsvirke'],
   bevMat: () => 'forzinkad',
@@ -63,7 +64,7 @@ function maakWandrek(preset) {
       { id: 'planken', label: 'Legplanken', groep: 'Afmetingen', type: 'getal', min: 1, max: 6, stap: 1, standaard: s.planken },
       { id: 'diepte', label: 'Diepte (plankbreedte)', groep: 'Materiaal', type: 'keuze', standaard: s.diepte, opties: ['21x69', '21x95', '21x118'].map((m) => ({ waarde: m, label: m.split('x')[1] + ' mm' })) },
       { id: 'rand', label: 'Randje voor (tegen vallen)', groep: 'Materiaal', type: 'vink', standaard: s.rand },
-      { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+      afwerkingParameter('mobelolja'),
     ],
     groepen: () => ['planhyvlat'],
     bevMat: () => 'forzinkad',

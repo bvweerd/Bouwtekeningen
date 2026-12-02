@@ -2,8 +2,8 @@
 // regelwerk, zitlatten van harsvrij espen (asp) met spleet, schroeven van onderaf.
 // Muur op y = 0, de bank steekt uit naar −y.
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
+import { afwerkingParameter, getal } from '../bouwstenen/parameters.js';
 
-const getal = (id, label, min, max, std, extra = {}) => ({ id, label, groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min, max, stap: 10, standaard: std, ...extra });
 
 export const saunabank = { // #86
   id: 'saunabank', naam: 'Saunabank (bovenbank + opstap)', sv: 'Bastulave', categorie: 'Badkamer & sauna', buiten: false,
@@ -16,7 +16,7 @@ export const saunabank = { // #86
     getal('hoogteOnder', 'Hoogte onderbank', 400, 550, 480, { zichtbaar: (p) => p.onderbank }),
     getal('diepteOnder', 'Diepte onderbank', 300, 550, 450, { zichtbaar: (p) => p.onderbank }),
     { id: 'rug', label: 'Rugleuning (latten op de wand)', groep: 'Afmetingen', type: 'vink', standaard: true },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: () => ['bastu', 'konstruktionsvirke'],
   bevMat: () => 'rvs_a2',

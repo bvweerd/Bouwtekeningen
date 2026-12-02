@@ -3,6 +3,7 @@
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from '../bouwstenen/blad.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 export default {
   id: 'werkbank',
@@ -21,7 +22,7 @@ export default {
     { id: 'poot', label: 'Poten', groep: 'Onderstel', type: 'keuze', standaard: '45x95', opties: [{ waarde: '45x95', label: '45 × 95 mm' }, { waarde: '70x70', label: '70 × 70 mm' }, { waarde: '95x95', label: '95 × 95 mm' }] },
     { id: 'regel', label: 'Regels', groep: 'Onderstel', type: 'keuze', standaard: '45x95', opties: [{ waarde: '45x95', label: '45 × 95 mm' }, { waarde: '45x120', label: '45 × 120 mm' }, { waarde: '45x145', label: '45 × 145 mm' }] },
     { id: 'onderplank', label: 'Onderplank', groep: 'Onderstel', type: 'vink', standaard: true },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Afwerking', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen', { groep: 'Afwerking' }),
   ],
   groepen: () => ['konstruktionsvirke', 'planhyvlat', 'panel'],
   bevMat: () => 'forzinkad',

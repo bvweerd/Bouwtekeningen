@@ -5,13 +5,14 @@ import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { korbeel } from '../bouwstenen/schoor.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
   gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
-const matParam = { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT).map(([waarde, m]) => ({ waarde, label: m.label })) };
-const bevParam = { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] };
+const matParam = houtsoortParameter(MAT);
+const bevParam = bevMatParameter('varmforzinkad');
 
 // ===================================================================== fietsenrek
 export const fietsenrek = { // #37
@@ -23,7 +24,7 @@ export const fietsenrek = { // #37
     { id: 'gleuf', label: 'Breedte wielgleuf', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 45, max: 80, stap: 5, standaard: 60, hint: 'mountainbike 70–80' },
     { id: 'hoogte', label: 'Hoogte achterregel', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 550, stap: 10, standaard: 400, hint: 'kinderfietsen ± 300' },
     matParam, bevParam,
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
@@ -92,7 +93,7 @@ export const houtopslag = { // #27
     { id: 'sneeuw', label: 'Sneeuwlast', groep: 'Afmetingen', type: 'getal', eenheid: 'kN/m²', min: 1, max: 5.5, stap: 0.5, standaard: 2.5, hint: 'Zuid-Zweden 1,5–2,5 · Midden 2,5–3,5 · Noorden 3,5–5,5 (Boverket)' },
     { id: 'zijwanden', label: 'Zijwanden van latten', groep: 'Afmetingen', type: 'vink', standaard: true },
     matParam, bevParam,
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
@@ -211,7 +212,7 @@ export const pergola = { // #35
     { id: 'hoogte', label: 'Vrije hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 2100, max: 2700, stap: 10, standaard: 2300 },
     { id: 'liggerAfstand', label: 'Afstand liggers', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 800, stap: 10, standaard: 500 },
     matParam, bevParam,
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MAT[p.materiaal].groepen,
   bouw(p, b) {
@@ -284,7 +285,7 @@ export const vogelhuisje = { // #33
   parameters: [
     { id: 'soort', label: 'Vogel', groep: 'Afmetingen', type: 'keuze', standaard: 'talgoxe', opties: [{ waarde: 'blames', label: 'Pimpelmees (gat ø28)' }, { waarde: 'talgoxe', label: 'Koolmees (gat ø32)' }, { waarde: 'sparv', label: 'Huismus / spreeuw (gat ø45)' }] },
     { id: 'dakhelling', label: 'Dakhelling', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 8, max: 25, stap: 1, standaard: 15 },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    afwerkingParameter('geen'),
   ],
   groepen: () => ['panel', 'konstruktionsvirke'],
   bevMat: () => 'rvs_a2',

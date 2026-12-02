@@ -5,6 +5,7 @@ import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { korbeel } from '../bouwstenen/schoor.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
@@ -29,10 +30,10 @@ export default {
     { id: 'metFrame', label: 'Met A-frame', groep: 'Frame', type: 'vink', standaard: true, hint: 'uit: ophangen aan veranda/pergola' },
     { id: 'balkhoogte', label: 'Hoogte bovenbalk', groep: 'Frame', type: 'getal', eenheid: 'mm', min: 1900, max: 2500, stap: 50, standaard: 2150 },
     { id: 'pootHoek', label: 'Spreiding poten', groep: 'Frame', type: 'getal', eenheid: '°', min: 15, max: 28, stap: 1, standaard: 20, hint: 'groter = stabieler, maar meer ruimte nodig', zichtbaar: (p) => p.metFrame },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
+    houtsoortParameter(MATERIAAL),
     { id: 'plank', label: 'Zit- en rugplanken', groep: 'Materiaal', type: 'keuze', standaard: '28x120', opties: ['28x120', '28x145', '34x145', '45x95'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'Thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    bevMatParameter('varmforzinkad'),
+    afwerkingParameter('traolja'),
   ],
   groepen: (p) => MATERIAAL[p.materiaal].groepen,
 

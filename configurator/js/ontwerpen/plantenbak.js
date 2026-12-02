@@ -3,6 +3,7 @@
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../kern/catalogus.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },
@@ -24,12 +25,12 @@ export default {
     { id: 'werkhoogte', label: 'Hoogte bovenkant', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 600, max: 1000, stap: 10, standaard: 800, zichtbaar: (p) => p.verhoogd, hint: 'rugvriendelijk: 750–850' },
     { id: 'afdekrand', label: 'Afdekrand (verstek)', groep: 'Afmetingen', type: 'vink', standaard: true, hint: 'brede rand bovenop: netter, beschermt de kopse kanten, handig om op te zitten' },
     { id: 'voering', label: 'Voering (EPDM)', groep: 'Afmetingen', type: 'keuze', standaard: 'auto', opties: [{ waarde: 'auto', label: 'automatisch (verhoogd: bak, op de grond: wanden)' }, { waarde: 'bak', label: 'bodem + wanden uit 1 stuk (gaatjes in de bodem)' }, { waarde: 'wanden', label: 'alleen de wanden (bodem open)' }, { waarde: 'geen', label: 'geen' }], hint: 'EPDM-folie uit één stuk, hoeken gevouwen, onder de rand vastgezet: het hout blijft droog' },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
+    houtsoortParameter(MATERIAAL),
     { id: 'plank', label: 'Planken', groep: 'Materiaal', type: 'keuze', standaard: '28x145', opties: [
       ['28x145', 'trall'], ['28x120', 'trall'], ['34x145', 'trall'], ['22x95', 'trall'], ['45x145', 'regel (zwaar)'], ['22x145', 'baspanel (onbehandeld)'], ['22x120', 'baspanel (onbehandeld)']].map(([m, l]) => ({ waarde: m, label: `${m.replace('x', ' × ')} ${l}` })) },
     { id: 'paal', label: 'Hoekpalen / poten', groep: 'Materiaal', type: 'keuze', standaard: '45x45', opties: [{ waarde: '45x45', label: '45 × 45 mm' }, { waarde: '70x70', label: '70 × 70 mm' }, { waarde: '95x95', label: '95 × 95 mm' }] },
-    { id: 'bevMat', label: 'Schroeven', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'geen' },
+    bevMatParameter('rvs_a2'),
+    afwerkingParameter('geen'),
   ],
   groepen: (p) => MATERIAAL[p.materiaal].groepen,
 

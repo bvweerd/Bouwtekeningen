@@ -3,6 +3,7 @@ import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { bladParameters, bouwBlad } from '../bouwstenen/blad.js';
 import { knip } from '../bouwstenen/basis.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat NTR/AB)', groepen: ['tryckimpregnerat', 'trall'] },
@@ -25,12 +26,12 @@ export default {
     { id: 'overstek', label: 'Overstek blad buiten poten', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 150, max: 450, stap: 10, standaard: 260 },
     { id: 'pootHoek', label: 'Hoek poten', groep: 'Constructie', type: 'getal', eenheid: '°', min: 15, max: 30, stap: 1, standaard: 22 },
     { id: 'persoonKg', label: 'Gewicht zwaarste persoon', groep: 'Constructie', type: 'getal', eenheid: 'kg', min: 30, max: 150, stap: 5, standaard: 100, hint: 'voor de sterkte- en kantelberekening' },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
+    houtsoortParameter(MATERIAAL),
     { id: 'bladDoorsnede', label: 'Planken blad + zitting', groep: 'Materiaal', type: 'keuze', standaard: '45x145', opties: ['45x145', '45x120', '45x195', '34x145', '28x145', '28x120'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     ...bladParameters({ binnen: false, standaardType: 'planken', doorsneden: [], richting: false, groep: 'Blad' }).filter((x) => !['bladPlaat', 'bladDoorsnede'].includes(x.id)),
     { id: 'frameDoorsnede', label: 'Poten, regels, schoren', groep: 'Materiaal', type: 'keuze', standaard: '45x95', opties: ['45x95', '45x120', '45x145'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
-    { id: 'bevMat', label: 'Bevestigingsmiddelen', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2 (aanbevolen)' }, { waarde: 'rvs_a4', label: 'RVS A4 (kust)' }, { waarde: 'varmforzinkad', label: 'Thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    bevMatParameter('rvs_a2', { a4: true }),
+    afwerkingParameter('traolja'),
   ],
 
   groepen: (p) => MATERIAAL[p.materiaal].groepen,

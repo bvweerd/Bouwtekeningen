@@ -8,6 +8,7 @@
 import { parseMaat } from '../kern/catalogus.js';
 import { assen, hoekklos, verdeling } from '../bouwstenen/basis.js';
 import { korbeel } from '../bouwstenen/schoor.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 export default {
   id: 'stapelbed', naam: 'Stapelbed / hoogslaper', sv: 'Våningssäng / loftsäng', categorie: 'Slaapkamer & kinderkamer', buiten: false,
@@ -19,7 +20,7 @@ export default {
     { id: 'hoogte', label: 'Hoogte latten bovenbed', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1150, max: 1600, stap: 10, standaard: 1300, hint: 'stapelbed: ± 1300; hoogslaper met bureau eronder: ± 1500' },
     { id: 'matras', label: 'Matrasdikte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 80, max: 160, stap: 10, standaard: 120, hint: 'max. dikte voor de valbeveiliging' },
     { id: 'ladderPlaats', label: 'Ladder', groep: 'Afmetingen', type: 'keuze', standaard: 'voeteneinde', opties: [{ waarde: 'voeteneinde', label: 'langs de zijkant, bij het voeteneinde' }, { waarde: 'midden', label: 'langs de zijkant, in het midden' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'lack' },
+    afwerkingParameter('lack'),
   ],
   groepen: () => ['planhyvlat', 'konstruktionsvirke', 'panel'],
   bevMat: () => 'forzinkad',

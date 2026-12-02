@@ -8,6 +8,7 @@
 import { binnen, norm, knip } from '../kern/geo.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { verdeelPlanken } from './verdeel.js';
+import { schroefType } from './parameters.js';
 
 const dot = (a, c) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2];
 
@@ -85,7 +86,7 @@ export function vastzetten(b, { r0, r1, s0, s1, achter, rOf, plaats, behalve = [
 }
 
 /** Schroeftype bij een totale lengte (houtschroef binnen, terras-/constructieschroef langer). */
-export const schroefType = (L, buiten = false) => (L <= 60 ? (buiten ? 'trallskruv' : 'traskruv') : L <= 120 ? 'konstruktionsskruv5' : 'konstruktionsskruv6');
+export { schroefType };   // staat in parameters.js
 
 /** Verdeling van planken over [a0, a1]: 'vol' = volle planken + laatste gerept, 'gelijk' = allemaal even breed. */
 export function verdeling(a0, a1, w, gap, soort = 'vol') {

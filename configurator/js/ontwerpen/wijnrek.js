@@ -2,6 +2,7 @@
 // liggers in de diepte op de regels; elke fles ligt tussen twee liggers (geen
 // inkepingen nodig) en de liggers houden de flessen ook uit elkaar. Bovenblad van planken.
 import { parseMaat } from '../kern/catalogus.js';
+import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 const FLES = { d: 82, lengte: 300, kg: 1.5 };
 
@@ -18,7 +19,7 @@ export default {
     { id: 'diepte', label: 'Diepte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 200, max: 320, stap: 10, standaard: 250, hint: 'fles ± 300 mm: de hals steekt iets voor' },
     { id: 'staander', label: 'Staanders', groep: 'Materiaal', type: 'keuze', standaard: '45x45', opties: [{ waarde: '45x45', label: '45 × 45 mm (vuren)' }, { waarde: '34x70', label: '34 × 70 mm (vuren)' }] },
     { id: 'lat', label: 'Latten', groep: 'Materiaal', type: 'keuze', standaard: '21x43', opties: [{ waarde: '21x43', label: '21 × 43 mm geschaafd grenen' }, { waarde: '21x69', label: '21 × 69 mm geschaafd grenen' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'mobelolja' },
+    afwerkingParameter('mobelolja'),
   ],
   groepen: () => ['planhyvlat', 'konstruktionsvirke'],
   bevMat: () => 'forzinkad',

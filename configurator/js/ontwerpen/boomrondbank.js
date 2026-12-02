@@ -6,11 +6,8 @@
 import { parseMaat } from '../kern/catalogus.js';
 import { verdeling } from '../bouwstenen/basis.js';
 import { rad } from '../kern/geo.js';
+import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
-const MATERIAAL = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },
-  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
 
 export default {
   id: 'boomrondbank', naam: 'Boomrondbank (zeshoekig)', sv: 'Trädbänk / runt träd', categorie: 'Tuin & terras', buiten: true,
@@ -24,11 +21,11 @@ export default {
     { id: 'rughoogte', label: 'Hoogte rugleuning', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 500, stap: 10, standaard: 400, zichtbaar: (p) => p.rugleuning, hint: 'boven de zitting' },
     { id: 'plank', label: 'Zitplanken', groep: 'Materiaal', type: 'keuze', standaard: '45x120', opties: ['28x120', '28x145', '45x95', '45x120', '45x145'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     { id: 'spleet', label: 'Spleet tussen planken', groep: 'Materiaal', type: 'getal', eenheid: 'mm', min: 4, max: 12, stap: 1, standaard: 7 },
-    { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
-    { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'rvs_a2', opties: [{ waarde: 'rvs_a2', label: 'RVS A2' }, { waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }] },
-    { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: 'traolja' },
+    houtsoortParameter(HOUT_BUITEN),
+    bevMatParameter('rvs_a2'),
+    afwerkingParameter('traolja'),
   ],
-  groepen: (p) => MATERIAAL[p.materiaal].groepen,
+  groepen: (p) => HOUT_BUITEN[p.materiaal].groepen,
   bouw(p, b) {
     const { t: tz, w: wz } = parseMaat(p.plank);
     const Hs = p.zithoogte, t30 = Math.tan(rad(30)), c30 = Math.cos(rad(30));
