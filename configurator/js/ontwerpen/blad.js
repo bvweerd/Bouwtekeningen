@@ -58,7 +58,7 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
   const verlijmd = type === 'verlijmd';
   const rip = verlijmd && p.bladRippen ? 3 : 0;
   const wEff = w - 2 * rip;
-  const gap = verlijmd ? 0 : p.bladSpleet ?? 2;
+  let gap = verlijmd ? 0 : p.bladSpleet ?? 2;
   // as dwars op de planken: 'a'; as langs de planken: 'l'
   const langsX = richting === 'lengte';
   let [a0, a1] = langsX ? [y0, y1] : [x0, x1];
@@ -74,14 +74,18 @@ export function bouwBlad(b, p, { x0, x1, y0, y1, z, aantal, richting, naam = 'Bl
     const n = Math.max(1, Math.ceil((S + gap) / (w + gap) - 1e-6));
     const buiten2 = n >= 2 ? (S - (n - 1) * gap - (n - 2) * w) / 2 : S;
     const rest = S - (n - 1) * (w + gap);
-    if (n === 1) breedtes.push(S);
+    // komt één plank minder net een paar mm tekort: die mm over de spleten verdelen (max. 3 mm per spleet)
+    // in plaats van een extra smalle strook – zoals een timmerman dat doet
+    const m = n - 1, tekort = S - m * w - (m - 1) * gap;
+    if (m >= 2 && tekort > 0 && tekort <= 3 * (m - 1)) { gap += tekort / (m - 1); for (let i = 0; i < m; i++) breedtes.push(w); }
+    else if (n === 1) breedtes.push(S);
     else if (rest >= w - 0.5) for (let i = 0; i < n; i++) breedtes.push(w);
     else if (buiten2 >= Math.max(0.5 * w, overstek + 30)) { for (let i = 0; i < n; i++) breedtes.push(i === 0 || i === n - 1 ? buiten2 : w); }
     else {
       const mid = Math.floor((n - 1) / 2);
       for (let i = 0; i < n; i++) breedtes.push(w);
       if (rest >= 0.5 * w) breedtes[mid] = rest;
-      else if (n >= 3) { breedtes[mid] = (w + rest) / 2; breedtes[mid + 1] = (w + rest) / 2; breedtes.splice(mid + 2, 1); }
+      else if (n >= 3) { breedtes[mid] = (w + rest) / 2; breedtes[mid + 1] = (w + rest) / 2; }   // n planken: niets weglaten
       else breedtes.splice(0, 2, S / 2 - gap / 2, S / 2 - gap / 2);
     }
   } else {

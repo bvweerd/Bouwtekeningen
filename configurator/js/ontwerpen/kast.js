@@ -249,8 +249,12 @@ function bouwMassief(p, b, preset) {
   for (let j = 0; j < k; j++) {
     const a = xL(j), c = a + cw;
     // draaglat onder het bovenblad tegen de buitenste staanders (bij een tussenwand zit daar al een hoekbalkje)
+    // open kast: voorregel boven tussen de staanders, gelijk met de voorkant (verstijft het bovenblad en dekt
+    // de draaglatten af); de draaglatten beginnen erachter
+    const open = !p.deuren;
+    if (open) A.blok('Voorregel boven', '21x69', [a + (j === 0 ? 0 : 45), yv, zTop - rH], [c - (j === k - 1 ? 0 : 45), yv + 21, zTop], { opmerking: 'gelijk met de voorkant van de staanders; van onderaf in het bovenblad geschroefd' });
     for (const [x0, sx, aanStaander] of [[a, -1, j === 0], [c - 21, 1, j === k - 1]]) if (aanStaander) {
-      A.blok('Draaglat', '21x43', [x0, yv + 5, zTop - 43], [x0 + 21, yA, zTop]);
+      A.blok('Draaglat', '21x43', [x0, open ? yv + 21 : yv + 5, zTop - 43], [x0 + 21, yA, zTop]);
       for (const y of [yv + pd / 2, ya - pd / 2].filter((y) => y > yv + 13 && y < yA - 8)) A.schroef([sx > 0 ? x0 : x0 + 21, y, zTop - 21.5], [sx, 0, 0], { door: 21, ontvang: ps, inslag: 25, type: 'traskruv', label: 'draaglat–staander (+ lijm)' });
       b.lijm += 1;
     }
@@ -261,7 +265,8 @@ function bouwMassief(p, b, preset) {
       const z = zPlank(i);
       b.begin('Legplank', 'planken op twee draaglatten');
       for (const [x0, buren] of [[a, j === 0 ? 'staander' : 'tussenwand'], [c - 21, j === k - 1 ? 'staander' : 'tussenwand']]) {
-        A.blok('Draaglat', '21x43', [x0, yv + 5, z - 43], [x0 + 21, yA, z]);
+        // draaglat 8 mm terug en voor-onder schuin afgezaagd: valt onder de legplank bijna weg
+        A.blok('Draaglat', '21x43', [x0, yv + 8, z - 43], [x0 + 21, yA, z], { afschuin: { richting: [0, -1, -1], maat: 12 }, opmerking: 'voorkant onder 45° afgeschuind' });
         const sx = x0 === a ? -1 : 1;
         const ys = buren === 'staander' ? [yv + pd / 2, ya - pd / 2].filter((y) => y > yv + 5 + 8 && y < yA - 8) : [yv + 60, (yv + yA) / 2, yA - 40];
         for (const y of ys) A.schroef([sx > 0 ? x0 : x0 + 21, y, z - 21.5], [sx, 0, 0], { door: 21, ontvang: buren === 'staander' ? ps : tD, inslag: 25, type: 'traskruv', label: `draaglat–${buren} (+ lijm)` });

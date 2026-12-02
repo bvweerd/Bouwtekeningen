@@ -46,8 +46,15 @@ Ronde 1 (gedaan): kraftskiva/picknicktafel-schoren, rugstijlen van alle banken e
 klap-picknicktafel (ronde armkoppen), dressoir/kasten (bovenblad vóór de deuren). Bekeken en in orde: tuintafel,
 eettafel, kussenkist, pergola, houtopslag, vogelhuisje, bedframe, insectenhotel. Automatisch meten bleek te veel ruis
 te geven (een schoor loopt nu eenmaal van de verbinding weg); `tools/closeup.mjs` vervangt het.
-Ronde 2 (open): hoekloungebank (stelpootjes onder de bakken gelijkmaken), ligbed (rugframe onderaan), overige
-families (rekken, wand, klein, decoratie, sauna) met closeup.mjs doorlopen; luxe details per familie.
+Ronde 2 (gedaan): ligbed (ronde koppen aan rugregel en steunarm), kerststal (nok gesloten), wandplank (console-arm
+alleen aan de vrije kant afgeschuind), loungetafel (blad werd 150 mm te smal: plankverdeling in blad.js hersteld –
+tekort over de spleten verdelen), controle boutafstand langs de vezel gemeten (ronde koppen). Bekeken en in orde:
+hoekloungebank (poten = bewuste kier onder de bakken), wijnrek, skistandaard, kledingrek, stapelbed, zaagbok, kanorek,
+fietsenrek, droogrek, kerstboom, midzomerstang, adventskandelaar, fotolijst, haardhoutrek/laarzenrek (langsregel
+achter), plantentrap, rekken, wand, saunabank, palletbank, c-bijzettafel, wandklaptafel, afkortzaagtafel,
+steigerbank, grilltafel, vuurplaatsbank, keukentrolley, zandbak, loungetafel, opbergbank, skiwasbank, salontafel,
+tv-meubel, nachtkastje, skirek, dienblad, hoofdeinde, douchemat, vlonder, eetbank, werkbank, saunatafel. De overige
+ontwerpen delen hun code met deze families (tafel, kast, kist, bank).
 1. [x] ~~Automatisch zoeken~~ → vervangen door close-ups:
    - [ ] uitstekende punten/stompjes: hoekpunten van schuine delen die > 3 mm voorbij het deel steken waar ze
          tegenaan zitten (schoren, korbelen, regelkoppen);
