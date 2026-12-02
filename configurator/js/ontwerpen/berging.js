@@ -4,6 +4,7 @@
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
 import { druiprand } from './dak.js';
 import { rad, norm } from '../model.js';
+import { assen, schoor } from '../bouwstenen/basis.js';
 
 const GROEPEN = ['tryckimpregnerat', 'panel', 'trall', 'snickeri'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall
 
@@ -261,12 +262,11 @@ export const berghok = { // #26-variant: berging tegen de garage
       const xl = scharnierLinks ? xi0 : xi1, xr = scharnierLinks ? xi1 : xi0;
       for (let i = 0; i + 1 < zK.length; i++) {
         const z0 = zK[i] + 95, z1 = zK[i + 1];
-        const hoek = Math.atan2(z1 - z0, Math.abs(xr - xl));
-        const h = 95 / Math.cos(hoek);
-        b.deel({ naam: 'Deurschoor', doorsnede: bekl, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hoek * 180 / Math.PI).toFixed(1), hoekB: +(90 - hoek * 180 / Math.PI).toFixed(1), opmerking: 'loopt van onder aan de scharnierkant naar boven aan de slotkant' });
+        // vlakke snede op de klamp + korte neus (bouwsteen schoor), geen puntcontact
+        const { hart } = schoor(assen(b), { naam: 'Deurschoor', maat: bekl, u0: xl, v0: z0, u1: xr, v1: z1, vlak: yk });
         // van binnenuit door elke deurplank in de schoor
         for (const [x0, x1] of plankjes(xa, xb, 2)) {
-          const xm = Math.min(Math.max((x0 + x1) / 2, Math.min(xl, xr) + 25), Math.max(xl, xr) - 25), zc = z0 + h / 2 + ((xm - xl) / (xr - xl)) * (z1 - z0 - h);
+          const xm = Math.min(Math.max((x0 + x1) / 2, Math.min(xl, xr) + 70), Math.max(xl, xr) - 70), zc = hart(xm);
           if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurplank–schoor (van binnen)' });
         }
       }

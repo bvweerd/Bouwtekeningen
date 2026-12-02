@@ -1,6 +1,6 @@
 // Groep 2: C-bijzettafel, wandklaptafel (balkon), palletbank, containerberging,
 // afkortzaagtafel.
-import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { assen, hoekklos, schoor } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { rad, norm } from '../model.js';
 
@@ -195,10 +195,10 @@ export const containerberging = { // #26
         b.blok({ naam: 'Deurklamp', doorsnede: lat, min: [xa + 30, yk, z], max: [xb - 30, yk + 22, z + 95] });
         for (const [x0, x1] of plankjes(xa, xb, 95, 8)) { const xm = (x0 + x1) / 2; if (xm > xa + 40 && xm < xb - 40) b.schroef({ paar: true, pos: [xm, yv, z + 47.5], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurlat–klamp (van binnen)' }); }
       }
-      const xl = xa + 30, xr = xb - 30, z0 = zk[0] + 95, z1 = zk[1], hk = Math.atan2(z1 - z0, xr - xl), h = 95 / Math.cos(hk);
-      b.deel({ naam: 'Deurschoor', doorsnede: lat, poly: [[xl, yk, z0], [xl, yk, z0 + h], [xr, yk, z1], [xr, yk, z1 - h]], n: [0, 1, 0], as: norm([xr - xl, 0, z1 - z0]), lengte: Math.hypot(xr - xl, z1 - z0 - h), hoekA: +(90 - hk * 180 / Math.PI).toFixed(1), hoekB: +(90 - hk * 180 / Math.PI).toFixed(1) });
+      const xl = xa + 30, xr = xb - 30, z0 = zk[0] + 95, z1 = zk[1];
+      const { hart } = schoor(assen(b), { naam: 'Deurschoor', maat: lat, u0: xl, v0: z0, u1: xr, v1: z1, vlak: yk });
       for (const [x0, x1] of plankjes(xa, xb, 95, 8)) {
-        const xm = Math.min(Math.max((x0 + x1) / 2, xl + 25), xr - 25), zc = z0 + h / 2 + ((xm - xl) / (xr - xl)) * (z1 - z0 - h);
+        const xm = Math.min(Math.max((x0 + x1) / 2, xl + 70), xr - 70), zc = hart(xm);
         if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurlat–schoor (van binnen)' });
       }
       b.beslag({ id: 'overfallshake', pos: [xb, yv - 22, (zd0 + zd1) / 2], n: [0, -1, 0], as: [1, 0, 0], maat: [160, 35, 4], label: 'overvalsluiting', toelichting: 'deurtjes dicht (of een knevel)' });

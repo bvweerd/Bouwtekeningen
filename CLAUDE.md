@@ -76,7 +76,8 @@ Meld in de samenvatting wat er bij de review is gevonden en aangepast.
    in één ontwerp. `verbergSchroeven`/`verdubbelSchroeven` zijn alleen een vangnet.
 3. **`node tools/review.mjs <id> [--variant "a=1&b=2"]`**: controle + gerichte sweep, 3D vanuit 4
    hoeken, werktekeningen en UI-test (`tools/out/<id>/`). Daarna de beelden zelf bekijken.
-4. **`node tools/check.mjs`** (alle ontwerpen, ± 1 min) moet schoon zijn vóór elke commit. Bij de
+4. **`node tools/check.mjs`** (alle ontwerpen, ± 1 min) moet schoon zijn vóór elke commit (draait ook in CI);
+   bij wijzigingen aan de handleiding ook `node tools/handleidingcheck.mjs`. Bij de
    standaardinstelling telt elke rode melding (ook sterkte/kantelen); in de sweep tellen controlefouten,
    excepties en niet-koopbaar materiaal (doorsnede niet in die houtsoort, artikel niet in de catalogus).
 5. Commit + push (branch en `main`); `main` is de live site via GitHub Pages (geen artifact meer bijwerken).
@@ -157,6 +158,12 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   per soort onderdeel, en de ijzerwaren getekend en geteld in een eigen stap (deur ophangen: scharnieren,
   greep, sluiting) – `handleiding.js` doet dit automatisch vanuit `b.begin`/`b.eind` en `b.beslag`; controleer
   het in de tab Handleiding (berghok-handleiding-les).
+- [auto] **Handleiding past op de pagina**: niets buiten het blad of het kader van een stap, en niets stil
+  weggelaten (lange lijsten lopen door op een volgend blad of krijgen "+ n meer") – `node tools/handleidingcheck.mjs`
+  (alle ontwerpen, ± 2 min) na elke wijziging aan `handleiding.js` of aan stappen/samenstellingen (handleiding-past-les).
+- **Schuine verbindingen sluiten vlak aan**: een schoor drukt met een vlakke snede op de klamp/regel waar hij
+  tegen steunt (plus een korte haakse neus gelijk met het eind), nooit met een punt; korbelen haaks op paal én
+  balk afgezaagd. Z-deuren via bouwsteen `schoor` in `bouwstenen/basis.js` (schuine-verbinding-les).
 
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.

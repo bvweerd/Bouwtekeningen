@@ -20,3 +20,4 @@ ontwerp opbouwen uit bouwstenen (`configurator/js/bouwstenen/`) → `review.mjs`
   staan met reden in `TOEGESTAAN`).
 - `node tools/handleiding.mjs <id> ["a=1&b=2"]` – montagehandleiding als PNG's + stappenlijst.
 - `node tools/galerij.mjs [id …]` – galerijbeelden en `galerij/index.html` opnieuw maken.
+- `node tools/handleidingcheck.mjs [id …]` – rendert alle montagehandleidingen en meldt elementen buiten de pagina of buiten het kader van een stap.

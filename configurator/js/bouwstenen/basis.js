@@ -189,3 +189,39 @@ export function hoekklos(A, { van, tot, doelen, naam = 'Hoekklos', maat = '45x45
   A.b.lijm += 1;
   return k;
 }
+
+/** Convexe veelhoek (2D) knippen met het halfvlak n·p <= c (Sutherland–Hodgman). */
+function knip(poly, n, c) {
+  const uit = [], f = (p) => n[0] * p[0] + n[1] * p[1] - c;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+    if (fa <= 1e-9) uit.push(a);
+    if ((fa < -1e-9 && fb > 1e-9) || (fa > 1e-9 && fb < -1e-9)) { const t = fa / (fa - fb); uit.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+  }
+  return uit;
+}
+
+/**
+ * Schoor tussen twee klampen/regels in een vlak (Z-deur, staldeur, hek): de hartlijn loopt van de binnenhoek
+ * onder (u0, v0) naar de binnenhoek boven (u1, v1); de uiteinden zijn zó afgezaagd dat de schoor met een vlakke
+ * snede óp de klamp drukt (geen puntcontact) en met een korte haakse neus gelijk ligt met het eind van de klamp.
+ *   A: assen (u = langs de klamp, v = dikte-richting, z = omhoog); (u0, v0)/(u1, v1) = (u, z) van de binnenhoeken
+ *   vlak: v van de achterkant van de schoor (hij wordt in +v geëxtrudeerd); maat: doorsnede (bv. '22x95')
+ * Geeft { deel, hart(u) → v } terug (hart: hartlijn, voor de schroefposities).
+ */
+export function schoor(A, { naam = 'Schoor', maat, u0, v0, u1, v1, vlak = 0, opmerking, extra = {} }) {
+  const { t, w } = parseMaat(maat);
+  const L = Math.hypot(u1 - u0, v1 - v0), d = [(u1 - u0) / L, (v1 - v0) / L], m = [-d[1], d[0]], e = 2 * w;
+  const P = (p, s, r) => [p[0] + d[0] * s + m[0] * r, p[1] + d[1] * s + m[1] * r];
+  let poly = [P([u0, v0], -e, -w / 2), P([u1, v1], e, -w / 2), P([u1, v1], e, w / 2), P([u0, v0], -e, w / 2)];
+  const ua = Math.min(u0, u1), ub = Math.max(u0, u1);
+  poly = knip(poly, [0, -1], -v0); poly = knip(poly, [0, 1], v1); poly = knip(poly, [-1, 0], -ua); poly = knip(poly, [1, 0], ub);
+  const s = poly.map((p) => (p[0] - u0) * d[0] + (p[1] - v0) * d[1]);
+  const hoek = Math.atan2(Math.abs(v1 - v0), Math.abs(u1 - u0));
+  const deel = A.b.deel({
+    naam, doorsnede: maat, poly: poly.map(([u, z]) => A.p(u, vlak, z)), n: norm(A.d(0, 1, 0)), as: norm(A.d(d[0], 0, d[1])),
+    lengte: Math.max(...s) - Math.min(...s), hoekA: +(90 - (hoek * 180) / Math.PI).toFixed(1), hoekB: +(90 - (hoek * 180) / Math.PI).toFixed(1),
+    opmerking: opmerking ?? 'uiteinden: vlakke snede die op de klamp drukt + korte haakse neus gelijk met het eind van de klamp', ...extra,
+  });
+  return { deel, t, w, hart: (u) => v0 + ((u - u0) / (u1 - u0)) * (v1 - v0) };
+}

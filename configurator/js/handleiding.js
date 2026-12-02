@@ -199,7 +199,7 @@ function iso(delen, nieuw, { x, y, w, h }, { ballonnen = true, kleur = '#e6c48c'
 const midden = (ds) => { const p = ds.flatMap((d) => [...d.onder, ...d.boven]); return [0, 1, 2].map((i) => (Math.min(...p.map((q) => q[i])) + Math.max(...p.map((q) => q[i]))) / 2); };
 
 /** Pijlen: de nieuwe delen komen van buitenaf (langs de hoofdas van "weg van wat er al staat") op hun plek. */
-function pijlen(map, oud, nieuw) {
+function pijlen(map, oud, nieuw, kader = null) {
   if (!oud.length || !nieuw.length) return '';
   const mo = midden(oud), uit = [], perNaam = new Map();
   for (const d of nieuw) if (!perNaam.has(d.pos ?? d.naam)) perNaam.set(d.pos ?? d.naam, d);
@@ -211,7 +211,14 @@ function pijlen(map, oud, nieuw) {
     if (dot(as, r) < 0 || (Math.abs(as[2]) > 0.7 && as[2] < 0)) as = mul(as, -1);
     const [px, py] = map(d.midden), [qx, qy] = map(add(d.midden, mul(as, 400)));
     let dx = qx - px, dy = qy - py; const n = Math.hypot(dx, dy); if (n < 1) continue; dx /= n; dy /= n;
-    const a = [px + dx * 7, py + dy * 7], b = [px + dx * 17, py + dy * 17];
+    // de staart mag niet buiten het kader van de stap vallen: korter maken, of weglaten als hij te kort wordt
+    let L = 17;
+    if (kader) for (const [c, v, lo, hi] of [[px, dx, kader[0] + 1, kader[0] + kader[2] - 1], [py, dy, kader[1] + 1, kader[1] + kader[3] - 1]]) {
+      if (c < lo || c > hi) { L = 0; break; }
+      if (v > 1e-6) L = Math.min(L, (hi - c) / v); else if (v < -1e-6) L = Math.min(L, (lo - c) / v);
+    }
+    if (L < 12) continue;
+    const a = [px + dx * (L - 10), py + dy * (L - 10)], b = [px + dx * L, py + dy * L];
     uit.push(`<line x1='${f(b[0])}' y1='${f(b[1])}' x2='${f(a[0] + dx * 2)}' y2='${f(a[1] + dy * 2)}' stroke='#111' stroke-width='0.6'/>`
       + `<polygon points='${f(a[0])},${f(a[1])} ${f(a[0] + dx * 3.2 - dy * 1.5)},${f(a[1] + dy * 3.2 + dx * 1.5)} ${f(a[0] + dx * 3.2 + dy * 1.5)},${f(a[1] + dy * 3.2 - dx * 1.5)}' fill='#111'/>`);
   }
@@ -311,7 +318,7 @@ export function maakHandleiding(res) {
   // onderdelen (posities uit de stuklijst)
   {
     const rijen = res.stuklijst.filter((r) => r.soort !== 'bekleding');
-    const perBlad = 24, kol = 4, cw = (W - 20) / kol, ch = 50;
+    const perBlad = 24, kol = 4, cw = (W - 20) / kol, ch = 44;
     for (let b0 = 0; b0 < rijen.length; b0 += perBlad) {
       let o = txt(10, 14, `Onderdelen${rijen.length > perBlad ? ` (${b0 / perBlad + 1})` : ''}`, { size: 5, weight: 'bold' });
       rijen.slice(b0, b0 + perBlad).forEach((r, i) => {
@@ -327,9 +334,10 @@ export function maakHandleiding(res) {
     }
     // bevestigingsmiddelen
     if (totaalBev.size) {
-      let o = txt(10, 14, 'Bevestigingsmiddelen', { size: 5, weight: 'bold' }), y = 30;
+      const kopB = (n) => txt(10, 14, `Bevestigingsmiddelen${n > 1 ? ` (${n})` : ''}`, { size: 5, weight: 'bold' });
+      let o = kopB(1), y = 30, nB = 1;
       for (const e of [...totaalBev.values()].sort((a, c) => a.soort.localeCompare(c.soort) || a.L - c.L)) {
-        if (y > H - 20) break;
+        if (y > H - 30) { bladen.push(o); o = kopB(++nB); y = 30; }
         o += icoon(e, 30, y) + txt(14, y + 1.2, `${e.n}×`, { size: 4, weight: 'bold' }) + txt(30 + Math.min(70, e.L / 2) + 6, y + 1.2, e.k, { size: 3, fill: '#444' });
         y += 14;
       }
@@ -344,7 +352,7 @@ export function maakHandleiding(res) {
   for (let k = 0; k < stappen.length; k += 4) {
     let o = '';
     stappen.slice(k, k + 4).forEach((s, j) => {
-      const [x, y] = cel[j], nr = k + j + 1;
+      const [x, y] = cel[j], nr = k + j + 1, o0 = o.length;
       const nu = [...new Set([...geplaatst, ...s.delen])];
       const bslNu = [...beslagTot, ...(s.beslag ?? [])], donker = new Set(bslNu);
       o += `<rect x='${x}' y='${y}' width='${cw}' height='${chh}' fill='none' stroke='#ddd' stroke-width='0.3'/>`;
@@ -352,6 +360,13 @@ export function maakHandleiding(res) {
       if ((s.soort === 'groep' || s.soort === 'beslag') && s.aantal > 1) o += txt(x + cw - 3, y + 10, `${s.aantal}×`, { size: 6, anchor: 'end', weight: 'bold' });
       o += txt(x + 3, y + 16, s.naam.slice(0, 52), { size: 2.3, fill: '#888' });
       const rep = s.items.find((e) => e.soort === 'bout') ?? s.items[0];
+      // onderste blok: bevestiging (2 per rij, 9 hoog) en ijzerwaren (5,5 per regel); niets weglaten
+      const alleBev = [...s.bev.values()].sort((a, c) => c.n - a.n), lijst = alleBev.slice(0, 8);
+      const tel = new Map();
+      for (const d of s.beslag ?? []) if (!d.beslag.vorm) tel.set(d.beslag.label, (tel.get(d.beslag.label) ?? 0) + 1);
+      const telL = [...tel].slice(0, 6);
+      const ond = Math.max(30, Math.ceil(lijst.length / 2) * 9 + telL.length * 5.5 + (alleBev.length > 8 || tel.size > 6 ? 5 : 0) + 12);
+      const yo = y + chh - (ond - 30);          // onderkant van de tekening (bij het standaardblok: y + chh)
       const los = s.soort === 'groep' && (geplaatst.length || s.binnenGroep);
       if (los) {
         // samenstelling los opbouwen (eerdere delen van deze samenstelling grijs); bij de laatste deelstap
@@ -361,23 +376,23 @@ export function maakHandleiding(res) {
         const raak = (e) => delen.some((d) => binnen(d, add(e.pos, mul(e.dir, 3)), 0.5));
         const rep2 = s.items.find((e) => e.soort === 'bout' && raak(e)) ?? s.items.find(raak);
         const klein = !s.uitgesteld && (!s.deel || s.deel === s.nDelen) && geplaatst.length;
-        o += iso(delen, sDelen, { x: x + 2, y: y + 18, w: cw - 4, h: chh - (klein ? 78 : 48) }, {
-          na: (map) => (binnenG.length ? pijlen(map, binnenG, sDelen) : '') + (rep2 ? detailCirkel(delen, rep2, map, { cx: x + cw - 18, cy: y + 33 }) : ''),
+        o += iso(delen, sDelen, { x: x + 2, y: y + 18, w: cw - 4, h: chh - (klein ? 48 : 18) - ond }, {
+          na: (map) => (binnenG.length ? pijlen(map, binnenG, sDelen, [x, y, cw, chh]) : '') + (rep2 ? detailCirkel(delen, rep2, map, { cx: x + cw - 18, cy: y + 33 }) : ''),
         });
         if (klein) {
-          o += `<rect x='${f(x + cw * 0.45)}' y='${f(y + chh - 60)}' width='${f(cw * 0.53)}' height='32' rx='1.5' fill='#fafafa' stroke='#ccc' stroke-width='0.25'/>`;
-          o += iso(nu, s.delen, { x: x + cw * 0.45, y: y + chh - 60, w: cw * 0.53, h: 32 }, { ballonnen: false });
-          o += `<path d='M${f(x + cw * 0.3)} ${f(y + chh - 62)} q 4 10 ${f(cw * 0.13)} 14' fill='none' stroke='#111' stroke-width='0.5'/><polygon points='${f(x + cw * 0.43)},${f(y + chh - 48)} ${f(x + cw * 0.43 - 2.6)},${f(y + chh - 50.2)} ${f(x + cw * 0.43 - 1.2)},${f(y + chh - 46.6)}' fill='#111'/>`;
+          o += `<rect x='${f(x + cw * 0.45)}' y='${f(yo - 60)}' width='${f(cw * 0.53)}' height='32' rx='1.5' fill='#fafafa' stroke='#ccc' stroke-width='0.25'/>`;
+          o += iso(nu, s.delen, { x: x + cw * 0.45, y: yo - 60, w: cw * 0.53, h: 32 }, { ballonnen: false });
+          o += `<path d='M${f(x + cw * 0.3)} ${f(yo - 62)} q 4 10 ${f(cw * 0.13)} 14' fill='none' stroke='#111' stroke-width='0.5'/><polygon points='${f(x + cw * 0.43)},${f(yo - 48)} ${f(x + cw * 0.43 - 2.6)},${f(yo - 50.2)} ${f(x + cw * 0.43 - 1.2)},${f(yo - 46.6)}' fill='#111'/>`;
         }
       } else {
         // in het geheel: nieuwe delen in houtkleur, ijzerwaren donker (met de ijzerwaren van eerdere stappen)
         const nieuw = s.soort === 'beslag' ? [...s.delen, ...s.beslag] : s.delen;
         const hoofd = (s.beslag ?? []).filter((d) => !d.beslag.vorm);
         const achter = s.soort === 'beslag' && hoofd.filter((d) => dot(d.n, V.d) > 0.2).length > hoofd.length / 2;
-        o += iso([...nu, ...bslNu], nieuw, { x: x + 2, y: y + 18, w: cw - 4, h: chh - 48 }, {
+        o += iso([...nu, ...bslNu], nieuw, { x: x + 2, y: y + 18, w: cw - 4, h: chh - 18 - ond }, {
           donker, achter,
           ballonnen: s.soort !== 'beslag',
-          na: (map) => pijlen(map, geplaatst, s.delen) + (rep ? detailCirkel(nu, rep, map, { cx: x + cw - 18, cy: y + 33 }) : '')
+          na: (map) => pijlen(map, geplaatst, s.delen, [x, y, cw, chh]) + (rep ? detailCirkel(nu, rep, map, { cx: x + cw - 18, cy: y + 33 }) : '')
             + (s.soort === 'beslag' ? beslagDetail([...nu, ...bslNu], s.beslag, map, donker, { cx: x + cw - 18, cy: y + 33, achter }) : ''),
         });
       }
@@ -385,23 +400,23 @@ export function maakHandleiding(res) {
       const omhoog = s.items.filter((e) => e.dir?.[2] > 0.7).length;
       if (s.items.length && omhoog > s.items.length / 2) o += omdraaien(x + 30, y + 8);
       // bevestiging van deze stap
-      let by = y + chh - 26;
-      const lijst = [...s.bev.values()].sort((a, c) => c.n - a.n).slice(0, 4);
+      const by = y + chh - ond + 4;
       lijst.forEach((e, i) => {
-        const bx = x + 4 + (i % 2) * 46, yy = by + Math.floor(i / 2) * 10;
+        const bx = x + 4 + (i % 2) * 46, yy = by + Math.floor(i / 2) * 9;
         o += txt(bx, yy + 1.2, `${e.n}×`, { size: 3.2, weight: 'bold' }) + icoon({ ...e, L: Math.min(e.L, 64) }, bx + 9, yy);
       });
       // ijzerwaren van deze stap (aantal per soort, per stuk als het een n× stap is)
-      const tel = new Map();
-      for (const d of s.beslag ?? []) if (!d.beslag.vorm) tel.set(d.beslag.label, (tel.get(d.beslag.label) ?? 0) + 1);
       const per = s.soort === 'beslag' && s.aantal > 1 ? s.aantal : 1;
-      [...tel].slice(0, 4).forEach(([lab, n], i) => {
-        const yy = by + (Math.ceil(lijst.length / 2) + i) * 6 + (lijst.length ? 4 : 0);
+      telL.forEach(([lab, n], i) => {
+        const yy = by + Math.ceil(lijst.length / 2) * 9 + i * 5.5 + (lijst.length ? 0 : 2);
         const t = n % per === 0 ? `${n / per}× ${lab} per stuk` : `${n}× ${lab} (totaal)`;
         o += `<rect x='${f(x + 4)}' y='${f(yy - 2.6)}' width='7' height='3' rx='0.6' fill='#3a3a3a'/>` + txt(x + 13, yy, per > 1 ? t : `${n}× ${lab}`, { size: 2.8, weight: 'bold' });
       });
+      const rest = alleBev.length - lijst.length + tel.size - telL.length;
+      if (rest > 0) o += txt(x + 4, y + chh - 3, `+ ${rest} soort(en) meer: zie de lijst met bevestigingsmiddelen`, { size: 2.2, fill: '#666' });
       if (s.lijm) o += lijmIcoon(x + cw - 9, y + chh - 8);
       if (!s.apart && !s.uitgesteld) { geplaatst = nu; beslagTot = bslNu; }
+      o = o.slice(0, o0) + `<g data-cel='${x},${y},${cw},${chh}'>` + o.slice(o0) + '</g>';   // data-cel: voor tools/handleiding.mjs --check
     });
     bladen.push(o);
   }
