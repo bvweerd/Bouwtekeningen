@@ -95,6 +95,9 @@ catalogus/*.yaml  ──►  ontwerp (parametrisch JS)  ──►  model (onderd
 
 ## 4. Mappenstructuur
 
+> De architectuur wordt herzien: zie [docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md) voor de
+> analyse, de doelstructuur en de fasering. Deze paragraaf beschrijft de huidige stand tot fase 5 hem bijwerkt.
+
 ```
 Bouwtekeningen/
 ├── index.html                 ← doorverwijzing naar de configurator (GitHub Pages)

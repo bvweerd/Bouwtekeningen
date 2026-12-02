@@ -1,6 +1,7 @@
 # Architectuur: analyse en herontwerpplan
 
-Status: **voorstel** (2 december 2026). Nog niets uitgevoerd.
+Status: **in uitvoering** (2 december 2026). Fase 0 loopt op branch `architectuur-fase0`; spoor B (UI en tools)
+kan parallel, zie §5a.
 
 ## 1. Samenvatting
 
@@ -218,6 +219,28 @@ Volgorde: eerst de bouwsteen, dan de ontwerpen omzetten, en daarna per ontwerp d
   bijwerken (die beschrijven nog de oude mappenstructuur).
 - Waar het kan, de guards als controle met een `code` (bv. een bouwsteen gebruiken in plaats van een schoor met de
   hand: dat is te herkennen aan `rol: 'schoor'` zonder `knip`).
+
+## 5a. Verdeling over agents (parallel werk)
+
+De fasen 0 → 1 → 2 → 3 vormen één spoor: elke fase raakt `model.js`, `controle.js`, de bouwstenen of de
+ontwerpen, en bouwt op de vorige. Twee agents tegelijk op dat spoor geven steeds conflicten. Fase 4.1–4.3
+(`svg.js`, `opties`, gedeelde dieptesortering) raakt `tekening2d.js` en `handleiding.js`, die ook in fase 1
+(`geo.js`) en fase 2 (beslag uit `delen`) veranderen. Die stappen wachten daarom tot fase 2 klaar is.
+
+**Wat wel los kan: spoor B = fase 4.4 + 4.5 (UI en tools).** Dat raakt alleen bestanden die het hoofdspoor
+niet aanraakt:
+
+| | Spoor A (hoofdspoor) | Spoor B (parallel) |
+|---|---|---|
+| Inhoud | fase 0 → 1 → 2 → 3, daarna 4.1–4.3 en 5 | `app.js` opsplitsen naar `configurator/js/app/` (`staat.js`, `formulier.js`, `tabs/*.js`, `downloads.js`, `start.js`); bedrijfslogica uit de UI naar een pure module; `tools/server.mjs` gedeeld door `beeld` en `galerij`; `beeld.cjs` → `beeld.mjs`; één helper voor URL-parameters in de tools |
+| Branch | `architectuur-fase0`, daarna `architectuur-fase1`, … | `architectuur-ui`, afgetakt van `architectuur-fase0` |
+| Mag wijzigen | `configurator/js/` behalve `app.js`, `tools/lib.mjs`, `tools/check.mjs`, `tools/snapshot*` | `configurator/js/app.js` → `configurator/js/app/`, `configurator/index.html`, `configurator/css/`, `tools/beeld.cjs`, `tools/galerij.mjs`, `tools/review.mjs`, `tools/closeup.mjs`, `tools/handleiding.mjs`, nieuw `tools/server.mjs` |
+| Mag niet wijzigen | `configurator/js/app.js`, de genoemde tools | `model.js`, `bereken.js`, `controle.js`, `lijsten.js`, `tekening2d.js`, `handleiding.js`, `viewer3d.js`, `bouwstenen/`, `ontwerpen/`, `catalogus/` |
+| Klaar als | snapshot gelijk (of bewust bijgewerkt), check en typen schoon | UI-test (`beeld`) zonder console-fouten op ± 10 ontwerpen, alle tabs en downloads werken, snapshot gelijk, check schoon |
+
+Spoor B leest uit het resultaat van `bereken` alleen de velden die nu al bestaan. Komt er in fase 2 een
+veranderde vorm (beslag uit `delen`, meldingen met `code`), dan past spoor A de tabs aan na het samenvoegen.
+Volgorde van samenvoegen: wat het eerst klaar is, eerst naar `main`; de andere branch rebaset.
 
 ## 6. Risico's
 

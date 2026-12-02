@@ -5,6 +5,17 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
 
 ## Lopend: architectuur en migratie naar bouwstenen
 
+**Herontwerp architectuur (december 2026)**: plan, fasering en verdeling over agents in
+[docs/architectuur-herontwerp.md](docs/architectuur-herontwerp.md).
+- [ ] Fase 0 – vangnet: snapshot-test (`npm run snapshot`), typecontrole (`npm run typen`), playwright gedeclareerd,
+      CI uitgebreid (branch `architectuur-fase0`).
+- [ ] Fase 1 – lagen rechtzetten (`geo.js`, bibliotheken naar `bouwstenen/`, register, lagencheck).
+- [ ] Fase 2 – model en pijplijn (beslag apart, samenstelling-id, meldingcodes, correcties ≠ controle).
+- [ ] Fase 3 – bouwstenen (deur, raam, dak, schoor, deksel, frame) en monolieten opbreken.
+- [ ] Fase 4 – uitvoer en UI; 4.4–4.5 (app.js opsplitsen, tools) als parallel spoor B op `architectuur-ui`.
+- [ ] Fase 5 – CLAUDE.md en PLAN.md bijwerken.
+
+
 - [x] Review-gereedschap in de repo (`tools/check.mjs`, `beeld.cjs`, `review.mjs`, `nacorrectie.mjs`).
 - [x] Bouwstenen-basis: `assen`, `paneel`, `laag`, `hoekklos`, `vastzetten`; `vanAchter` in de Bouwer.
 - [x] Stap 1: kastfamilie (dressoir) en kisten.
