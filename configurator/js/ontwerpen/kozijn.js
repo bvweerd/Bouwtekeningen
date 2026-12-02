@@ -8,7 +8,8 @@
 //  - raam: schuine onderdorpel met waterslag, draairaam 45 × 70, 2-glas tussen glaslatten 12 × 44
 import { verdeling } from '../bouwstenen/basis.js';
 
-const GROEPEN = () => ['snickeri', 'planhyvlat'];
+const GROEPEN = () => ['snickeri', 'planhyvlat', 'konstruktionsvirke', 'panel'];
+const GLAS_NAMEN = { dubbel: '2-glas 4-16-4 (24 mm)', triple: '3-glas 4-12-4-12-4 (36 mm)' };
 const MUUR = '#cfcfcf';
 
 /** Karm in de opening; front = y < 0. Geeft binnenmaten terug. */
@@ -126,6 +127,78 @@ function deurblad(b, { x0, x1, z0, z1, y0, glas, buiten }) {
   return { zMid };
 }
 
+/** Vlakke (stompe) binnendeur 40 mm: raamwerk 34 × 70 + slotklos, hardboard 3 mm aan beide kanten gelijmd. */
+function deurVlak(b, { x0, x1, z0, z1, y0, slotKant }) {
+  b.begin('Deurblad (vlak)', 'raamwerk 34 × 70 met slotklos, raatvulling, hardboard 3 mm aan beide kanten verlijmd');
+  const yf = y0 + 3;                                       // raamwerk tussen de beplatingen
+  const L = (naam, a, c, za, zc, extra = {}) => b.blok({ naam, doorsnede: '34x70', groepen: ['konstruktionsvirke'], min: [a, yf, za], max: [c, yf + 34, zc], ...extra });
+  L('Deurstijl', x0, x0 + 70, z0, z1); L('Deurstijl', x1 - 70, x1, z0, z1);
+  const regels = [z0, z0 + (z1 - z0) / 3 - 35, z0 + (2 * (z1 - z0)) / 3 - 35, z1 - 70];
+  for (const z of regels) {
+    L(z === z0 ? 'Onderregel' : z === z1 - 70 ? 'Bovenregel' : 'Tussenregel', x0 + 70, x1 - 70, z, z + 70);
+    for (const [xe, dir] of [[x0 + 70 + 30, -1], [x1 - 70 - 30, 1]]) b.gat({ pos: [xe, yf + 17, z + 35], dir: [dir, 0, 0], d: 8, L: 60, label: 'deuvel Ø8 + lijm' });
+  }
+  // slotklos naast de slotstijl (voor het inkrozen van het slot)
+  const xs = slotKant > 0 ? x1 - 70 - 70 : x0 + 70, zMid = [930, 1050];
+  L('Slotklos', xs, xs + 70, zMid[0] - 150, zMid[1] + 150, { opmerking: 'slot hier inkrozen' });
+  b.gat({ pos: [xs + 35, yf + 17, zMid[0] - 150 + 20], dir: [0, 0, 1], d: 8, L: 1, label: 'slotklos: lijm op beide beplatingen' });
+  for (const yb of [y0, y0 + 37]) { const d = b.plaat({ naam: 'Deurbeplating', soort: 'hardfiber', dikte: 3, min: [x0, yb, z0], max: [x1, yb + 3, z1] }); if (d) d.verlijmd = true; }
+  b.lijmLijn([x0, y0 + 3, z0], [x0, y0 + 3, z1]); b.lijmLijn([x1, y0 + 37, z0], [x1, y0 + 37, z1]);
+  b.lijm += 6;
+  b.artikel('raatkarton', Math.ceil(((x1 - x0) * (z1 - z0)) / 1e5) / 10, 'vulling tussen de regels');
+  b.artikel('houtdeuvel', 16, 'raamwerk vlakke deur');
+  b.eind();
+  return { zMid };
+}
+
+/** Geïsoleerde buitendeur 79 mm: raamwerk 45 × 95 met PIR 45, buiten staande planken 22 × 95 (van binnenuit
+ *  door het raamwerk geschroefd), binnen multiplex 12 mm; optioneel 2- of 3-glas in het bovenvak. */
+function deurGeisoleerd(b, { x0, x1, z0, z1, y0, glas }) {
+  b.begin('Deurblad (geïsoleerd)', 'raamwerk 45 × 95 + PIR, buiten planken, binnen multiplex; glas tussen glaslatten');
+  const yf = y0 + 22, yb = yf + 45;                        // planken | raamwerk | multiplex
+  const L = (naam, a, c, za, zc) => b.blok({ naam, doorsnede: '45x95', groepen: ['snickeri'], min: [a, yf, za], max: [c, yf + 45, zc] });
+  const xs0 = x0 + 95, xs1 = x1 - 95;
+  L('Deurstijl', x0, xs0, z0, z1); L('Deurstijl', xs1, x1, z0, z1);
+  const zMid = [Math.max(z0 + 700, 940), 0]; zMid[1] = zMid[0] + 95;
+  const regels = [[z0, z0 + 95, 'Onderregel'], [zMid[0], zMid[1], 'Middenregel'], [z1 - 95, z1, 'Bovenregel']];
+  for (const [za, zc, naam] of regels) {
+    L(naam, xs0, xs1, za, zc);
+    for (const [xe, dir] of [[xs0 + 40, -1], [xs1 - 40, 1]]) for (const f of [0.3, 0.7]) b.gat({ pos: [xe, yf + 22.5, za + f * (zc - za)], dir: [dir, 0, 0], d: 10, L: 85, label: 'deuvel Ø10 + lijm' });
+    b.lijm += 2;
+  }
+  // opening voor glas (bovenvak) of isolatie
+  const met = glas && glas !== 'geen', ox0 = xs0, ox1 = xs1, oz0 = zMid[1], oz1 = z1 - 95;
+  const vak = (za, zc) => b.bekleding({ naam: 'Isolatie PIR 45', poly: [[xs0, yf, za], [xs1, yf, za], [xs1, yf, zc], [xs0, yf, zc]], n: [0, 1, 0], as: [1, 0, 0], t: 45, kleur: '#e9e3b8', kg: ((xs1 - xs0) * (zc - za) * 45 * 3e-8) });
+  vak(z0 + 95, zMid[0]); if (!met) vak(oz0, oz1);
+  b.artikel('pir45', Math.ceil(((xs1 - xs0) * ((zMid[0] - z0 - 95) + (met ? 0 : oz1 - oz0))) / 1e5) / 10, 'isolatie in het deurblad');
+  // buitenplanken (staand, messing-groef), om de glasopening heen gezaagd
+  for (const q of verdeling(x0, x1, 95, 0, 'vol')) {
+    const P = (a, c, za, zc) => {
+      const d = b.blok({ naam: 'Deurplank buiten', doorsnede: '22x95', groepen: ['panel'], rip: c - a < 94.99 ? c - a : undefined, ripSneden: 1, min: [a, y0, za], max: [c, y0 + 22, zc], opmerking: 'messing en groef, onderkant schuin (druiprand)' });
+      const xm = (a + c) / 2;
+      for (const [zr0, zr1] of regels.map(([za2, zc2]) => [za2, zc2])) if (zr0 >= za - 1 && zr1 <= zc + 1) for (const dz of [-25, 25]) b.schroef({ vanAchter: true, pos: [xm, y0, (zr0 + zr1) / 2 + dz], dir: [0, 1, 0], door: 22, ontvang: 45, inslag: 30, type: 'traskruv', label: 'deurplank–raamwerk (van binnenuit)' });
+      return d;
+    };
+    if (!met || q.a1 <= ox0 || q.a0 >= ox1) P(q.a0, q.a1, z0, z1);
+    else {
+      if (q.a0 < ox0) P(q.a0, ox0, z0, z1);
+      if (q.a1 > ox1) P(ox1, q.a1, z0, z1);
+      const a = Math.max(q.a0, ox0), c = Math.min(q.a1, ox1);
+      if (c - a > 5) { P(a, c, z0, oz0); P(a, c, oz1, z1); }
+    }
+  }
+  // binnen: multiplex 9 mm, om de glasopening heen
+  const ply = (a, c, za, zc) => { const d = b.plaat({ naam: 'Binnenbeplating', soort: 'plywood', dikte: 12, min: [a, yb, za], max: [c, yb + 12, zc] }); if (d) d.verlijmd = true; b.lijmLijn([a, yb, za], [c, yb, za]); };
+  if (!met) ply(x0, x1, z0, z1);
+  else { ply(x0, x1, z0, oz0); ply(x0, x1, oz1, z1); ply(x0, ox0, oz0, oz1); ply(ox1, x1, oz0, oz1); }
+  b.lijm += 2;
+  if (met) b.artikel(GLAS[glas].artikel, Math.ceil(((ox1 - ox0) * (oz1 - oz0)) / 1e5) / 10, 'glas in het bovenvak van de deur');
+  if (met) glazing(b, { gx0: ox0, gx1: ox1, gz0: oz0, gz1: oz1, y0, diep: 79, glas });
+  b.artikel('houtdeuvel', 12, 'raamwerk buitendeur');
+  b.eind();
+  return { zMid };
+}
+
 const modulOpties = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i).map((m) => ({ waarde: String(m), label: `M${m} (${m * 100} mm)` }));
 const muurOpties = (lijst) => lijst.map(([d, t]) => ({ waarde: String(d), label: `${d} mm – ${t}` }));
 
@@ -139,7 +212,12 @@ function deurOntwerp({ id, naam, sv, buiten }) {
       { id: 'modulB', label: 'Breedte (modul)', groep: 'Afmetingen', type: 'keuze', standaard: buiten ? '10' : '9', opties: modulOpties(7, 10), hint: 'muuropening; M9 = 900 mm' },
       { id: 'modulH', label: 'Hoogte (modul)', groep: 'Afmetingen', type: 'keuze', standaard: '21', opties: modulOpties(20, 21) },
       { id: 'muur', label: 'Muurdikte', groep: 'Afmetingen', type: 'keuze', standaard: buiten ? '145' : '95', opties: muurOpties(buiten ? [[145, 'houtskeletwand 120 + gips/panel'], [170, 'houtskeletwand 145 + gips/panel']] : [[95, 'regelwand 70 + 2 × gips'], [120, 'regelwand 95 + 2 × gips'], [145, 'regelwand 120 + 2 × gips']]) },
-      { id: 'glas', label: 'Glas in het bovenvak', groep: 'Uitvoering', type: 'vink', standaard: false },
+      buiten
+        ? { id: 'deurtype', label: 'Deurblad', groep: 'Uitvoering', type: 'keuze', standaard: 'geisoleerd', opties: [{ waarde: 'geisoleerd', label: 'geïsoleerd (79 mm: planken buiten, PIR, multiplex binnen)' }, { waarde: 'paneel', label: 'stijl-en-regel 45 mm (schuur, onverwarmd)' }] }
+        : { id: 'deurtype', label: 'Deurblad', groep: 'Uitvoering', type: 'keuze', standaard: 'paneel', opties: [{ waarde: 'paneel', label: 'stijl-en-regel met vullingen (45 mm)' }, { waarde: 'vlak', label: 'vlakke stompe deur (40 mm, hardboard)' }] },
+      buiten
+        ? { id: 'glasDeur', label: 'Glas in het bovenvak', groep: 'Uitvoering', type: 'keuze', standaard: 'geen', zichtbaar: (p) => p.deurtype === 'geisoleerd', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'dubbel', label: GLAS_NAMEN.dubbel }, { waarde: 'triple', label: GLAS_NAMEN.triple }] }
+        : { id: 'glas', label: 'Glas in het bovenvak', groep: 'Uitvoering', type: 'vink', standaard: false, zichtbaar: (p) => p.deurtype !== 'vlak' },
       { id: 'draairichting', label: 'Scharnierkant', groep: 'Uitvoering', type: 'keuze', standaard: 'links', opties: [{ waarde: 'links', label: 'links (gezien van de draaikant)' }, { waarde: 'rechts', label: 'rechts' }] },
       { id: 'afwerking', label: 'Afwerking', groep: 'Materiaal', type: 'afwerking', standaard: buiten ? 'lack' : 'lack' },
     ],
@@ -148,17 +226,21 @@ function deurOntwerp({ id, naam, sv, buiten }) {
     bouw(p, b) {
       const B = +p.modulB * 100 - 10, Hk = +p.modulH * 100 - 10, D = +p.muur;
       const tr = buiten ? { naam: 'Tröskel', h: 30, afschot: 8 } : null;
-      const stopY = -D / 2 + 45;                         // deurblad gelijk met de voorkant van de karm
+      const type = p.deurtype ?? (buiten ? 'geisoleerd' : 'paneel'), dikte = type === 'geisoleerd' ? 79 : type === 'vlak' ? 40 : 45;
+      const stopY = -D / 2 + dikte;                      // deurblad gelijk met de voorkant van de karm
       muur(b, { D, opening: [B + 10, 0, Hk + 10] });
       const { xi, zBin, zTop } = karm(b, { B, Hk, D, onderdorpel: tr, stopY });
       const x0 = -xi + 3, x1 = xi - 3, z0 = (buiten ? zBin + 5 : 10), z1 = zTop - 3;
-      const { zMid } = deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glas, buiten });
+      const sk0 = p.draairichting === 'rechts' ? 1 : -1;
+      const { zMid } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0 })
+        : type === 'geisoleerd' ? deurGeisoleerd(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glasDeur })
+          : deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: buiten ? false : p.glas, buiten });
       // beslag: 3 scharnieren aan de scharnierkant, slot + kruk op ± 1000 mm aan de andere kant
       const sk = p.draairichting === 'rechts' ? 1 : -1;
       // scharnieren op de scharnierkant van het blad (in de kier met de karm): 200 mm van boven en onder + midden
-      for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + 22.5, z], n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
+      for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + dikte / 2, z], draaias: [0, 0, 1], groep: 'deur', n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
       const zk = (zMid[0] + zMid[1]) / 2, xk = -sk * (x1 - 60);
-      b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: 45, label: 'gat Ø20 voor de krukstift (låshus inkrozen)' });
+      b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: dikte, label: 'gat Ø20 voor de krukstift (låshus inkrozen)' });
       b.beslag({ id: buiten ? 'ytterlas' : 'innerlas', pos: [xk + sk * 12, -D / 2, zk], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 55], label: 'slot + kruk (langschild)', toelichting: 'slot en kruk op ± 1000 mm' });
       if (buiten) {
         // regenlat onderaan de buitenkant van het blad, tochtstrip rondom in de stoplat
@@ -176,7 +258,7 @@ function deurOntwerp({ id, naam, sv, buiten }) {
       b.infoRegel('Muuropening (modul)', `M${p.modulB} × ${p.modulH}: ${+p.modulB * 100} × ${+p.modulH * 100} mm`);
       b.infoRegel('Kozijn buitenmaat', `${B} × ${Hk} mm (karmyttermått), ${D} mm diep`);
       b.infoRegel('Dagmaat', `${Math.round(2 * xi)} × ${Math.round(zTop - zBin)} mm`);
-      b.infoRegel('Deurblad', `${Math.round(x1 - x0)} × ${Math.round(z1 - z0)} × 45 mm${buiten ? ', draait naar buiten' : ''}`);
+      b.infoRegel('Deurblad', `${Math.round(x1 - x0)} × ${Math.round(z1 - z0)} × ${dikte} mm (${type === 'vlak' ? 'vlak, stomp' : type === 'geisoleerd' ? 'geïsoleerd' : 'stijl-en-regel'})${buiten ? ', draait naar buiten' : ''}`);
       b.stap('Zaag de karmdelen en het deurblad (zaaglijst). Boor de deuvelgaten met een deuvelmal; lijm en klem het deurblad, controleer haaksheid (diagonalen).');
       b.stap('Vullingen: verlijm de planken tot een paneel, schuur, en zet ze zwevend tussen de latten (latten lijmen en nagelen aan stijlen/regels, niet aan het paneel).');
       b.stap(`Karm: lijm en schroef de dorpel${buiten ? 's' : ''} tussen de stijlen. Zet het kozijn in de opening, stel waterpas en te lood met wiggen (5 mm rondom) en zet vast met karmskruv achter de stoplat.`);

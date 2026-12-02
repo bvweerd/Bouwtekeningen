@@ -198,6 +198,15 @@ platen:
       18x600x1200: 429
       18x600x2000: 649
       18x600x2400: 799
+  hardfiber:
+    naam_nl: Hardboard (masonite) – beplating vlakke deur
+    naam_sv: Hårdfiberskiva / masonit
+    bron: indicatief (Byggmax hårdfiberskiva 3,2 mm 2026) – controleer in de winkel
+    kleur: "#c9a57a"
+    diktes: [3]
+    formaten_per_dikte:
+      3: [[1220, 2440]]
+    prijs_per_m2: {3: 75}
   plywood:
     naam_nl: Multiplex (konstruktionsplywood, gran)
     naam_sv: Plywood
