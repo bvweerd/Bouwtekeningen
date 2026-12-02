@@ -9,7 +9,8 @@
 //    de zijgevels lopen door tot onder het dak (gevelregels onder de eindspanten)
 import { assen, verdeling, knip, onderdeelOp } from '../bouwstenen/basis.js';
 import { verplaatst } from '../bouwstenen/verplaats.js';
-import { bouwDeur, bouwRaam, glasParameter } from './kozijn.js';
+import { bouwDeur } from '../bouwstenen/deur.js';
+import { bouwRaam, glasParameter } from '../bouwstenen/raam.js';
 import { druiprand } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
