@@ -1,6 +1,6 @@
 // Groep 2: C-bijzettafel, wandklaptafel (balkon), palletbank, containerberging,
 // afkortzaagtafel.
-import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
 import { schoor } from '../bouwstenen/schoor.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { rad, norm } from '../kern/geo.js';
@@ -226,7 +226,7 @@ export const containerberging = { // #26
       // deksel stopt 3 mm vóór de vaste achterlijst (95 breed); de scharnieren lopen over die naad
       const LsD = Ls - 95 - 3, yKl = P0[1] + LsD * ca - 15;
       const dx0 = xf[k] + 25, dx1 = xf[k + 1] + 20;
-      const Q = (s2, x, hh = 0) => [x, P0[1] + s2 * d[1] + hh * nn[1], P0[2] + s2 * d[2] + hh * nn[2]];
+      const Q = schuinVlak(P0, d, nn);
       for (const [s0, s1] of plankjes(0, LsD, 95, 5)) {
         b.deel({ naam: 'Dekselplank', doorsnede: lat, poly: [Q(s0, dx0), Q(s0, dx1), Q(s1, dx1), Q(s1, dx0)], n: nn, as: [1, 0, 0], lengte: dx1 - dx0, rip: rip(s1 - s0, 95), ripSneden: 1, opmerking: 'voorkant afronden' });
       }
@@ -247,7 +247,7 @@ export const containerberging = { // #26
     {
       const ca = Math.cos(helling), sa = Math.sin(helling), d = [0, ca, sa], nn = [0, -sa, ca];
       const ys0 = yv - 40, Ls = (ya + 22 - ys0) / ca, P0 = [0, ys0, zT(ys0)];
-      const Q = (s2, x, hh = 0) => [x, P0[1] + s2 * d[1] + hh * nn[1], P0[2] + s2 * d[2] + hh * nn[2]];
+      const Q = schuinVlak(P0, d, nn);
       b.deel({ naam: 'Achterlijst (vast)', doorsnede: lat, poly: [Q(Ls - 95, -X - 22), Q(Ls - 95, X + 22), Q(Ls, X + 22), Q(Ls, -X - 22)], n: nn, as: [1, 0, 0], lengte: B + 44, opmerking: 'vast op de zijregels; de deksels scharnieren hiertegen' });
       for (const x0 of xf) for (const dx of [12, 33]) b.schroef({ pos: Q(Ls - 47.5, x0 + dx, 22), dir: nn.map((v) => -v), door: 22, ontvang: 70, inslag: 40, type: 'trallskruv', label: 'achterlijst–zijregel' });
     }

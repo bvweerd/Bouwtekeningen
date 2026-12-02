@@ -4,6 +4,7 @@ import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { druiprand } from '../bouwstenen/dak.js';
 import { binnen as binnenDeel } from '../kern/geo.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { schuinVlak } from '../bouwstenen/basis.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
@@ -290,7 +291,7 @@ export const insectenhotel = { // #34
     const nD = Math.ceil((Ls + 3) / (145 + 3) - 1e-6), bD = (Ls - (nD - 1) * 3) / nD;
     for (let i = 0; i < nD; i++) {
       const s0 = i * (bD + 3), s1 = s0 + bD;
-      const Q = (s2, x) => [x, P0[1] + s2 * d[1], P0[2] + s2 * d[2]];
+      const Q = schuinVlak(P0, d);
       b.deel({ naam: 'Dakplank', doorsnede: pl, poly: [Q(s0, -W / 2 - ov), Q(s0, W / 2 + ov), Q(s1, W / 2 + ov), Q(s1, -W / 2 - ov)], n: nrm, as: [1, 0, 0], lengte: W + 2 * ov, rip: bD < 144.99 ? bD : undefined, ripSneden: 1 });
       // elke dakplank vast: in de zijwanden waar de plank erboven ligt, anders in de achterwandplanken
       const y0p = P0[1] + s0 * d[1], y1p = P0[1] + s1 * d[1];
@@ -300,7 +301,7 @@ export const insectenhotel = { // #34
       else if (y1p > ya + 5) for (let k = 0; k < nA; k++) opPlank(ya + t / 2, -W / 2 + k * (bA + 3) + bA / 2, 'dakplank–achterwand');
     }
     // dakleer over de dakplanken (de spleten lekken anders), rondom omgevouwen als druiprand
-    { const Qh = (s2, x, h = 0) => [x, P0[1] + s2 * d[1] + h * nrm[1], P0[2] + s2 * d[2] + h * nrm[2]];
+    { const Qh = schuinVlak(P0, d, nrm);
       b.bekleding({ naam: 'Dakleer', poly: [Qh(-5, -W / 2 - ov - 5, t), Qh(-5, W / 2 + ov + 5, t), Qh(Ls + 5, W / 2 + ov + 5, t), Qh(Ls + 5, -W / 2 - ov - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
       druiprand(b, Qh, { s0: -5, s1: Ls + 5, x0: -W / 2 - ov - 5, x1: W / 2 + ov + 5, hTop: t + 2, flap: 17, randen: ['begin', 'eind', 'links', 'rechts'], dir: d, artikel: false, label: 'Dakleer (omgevouwen rand)' });
       b.artikel('takpappspik', 1, 'dakleer vastnieten/-nagelen aan de kopse kanten'); }

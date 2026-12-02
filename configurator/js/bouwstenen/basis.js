@@ -42,6 +42,16 @@ export function assen(b, { o = [0, 0, 0], u = [1, 0, 0], v = [0, 1, 0] } = {}) {
   return A;
 }
 
+/**
+ * Schuin vlak met de nok langs x (dakvlak, deksel op een schuin dak): Q(s, x, h) is het punt op afstand s langs de
+ * helling d (in het yz-vlak, vanaf o), op x langs de nok en h langs de normaal n (bv. de dikte van het beschot).
+ *   const Q = schuinVlak(P0, [0, cos, sin], [0, -sin, cos]);
+ *   b.deel({ poly: [Q(s0, x0), Q(s0, x1), Q(s1, x1), Q(s1, x0)], n, … });
+ */
+export function schuinVlak(o, d, n = [0, 0, 0]) {
+  return (s, x, h = 0) => [x, o[1] + s * d[1] + h * n[1], o[2] + s * d[2] + h * n[2]];
+}
+
 /** Onderdeel op een punt (wereldcoördinaten), behalve de genoemde. */
 export function onderdeelOp(b, pt, behalve = [], filter = null) {
   return b.delen.find((x) => !behalve.includes(x) && (!filter || filter.test(x.naam)) && binnen(x, pt, -2));

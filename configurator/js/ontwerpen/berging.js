@@ -4,7 +4,7 @@
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
 import { druiprand } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
-import { assen } from '../bouwstenen/basis.js';
+import { assen, schuinVlak } from '../bouwstenen/basis.js';
 import { schoor } from '../bouwstenen/schoor.js';
 import { afwerkingParameter, bevMatParameter } from '../bouwstenen/parameters.js';
 
@@ -130,7 +130,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     const Ls = (yAch - yf) / ca;
     const xD = X + 22 + 30;                               // over bekleding/windveer + 30 mm
     const nR = Math.ceil(Ls / 95 - 1e-6), bR = Ls / nR;
-    const Q = (s2, x, h = 0) => [x, P0[1] + s2 * dS[1] + h * nD[1], P0[2] + s2 * dS[2] + h * nD[2]];
+    const Q = schuinVlak(P0, dS, nD);
     for (let i = 0; i < nR; i++) {
       const s0 = i * bR, s1 = s0 + bR;
       b.deel({ naam: 'Dakbeschot (råspont)', doorsnede: rasp, poly: [Q(s0, -xD), Q(s0, xD), Q(s1, xD), Q(s1, -xD)], n: nD, as: [1, 0, 0], lengte: 2 * xD, rip: bR < 94.99 ? bR : undefined, ripSneden: 1 });

@@ -3,7 +3,7 @@ import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { druiprand } from '../bouwstenen/dak.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
-import { assen, hoekklos } from '../bouwstenen/basis.js';
+import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
 import { korbeel } from '../bouwstenen/schoor.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
@@ -150,7 +150,7 @@ export const houtopslag = { // #27
     const P0 = [0, yv, zOnder(yv) + hv];                      // bovenkant spoor aan de voorkant
     for (let i = 0; i < nD; i++) {
       const sa = i * wd, se = Math.min(sLen, sa + wd);
-      const Q = (s2, x) => [x, P0[1] + s2 * dir[1], P0[2] + s2 * dir[2]];
+      const Q = schuinVlak(P0, dir);
       const rip = se - sa < wd - 0.01 ? se - sa : undefined;
       if (rip !== undefined && rip < 20) continue;
       b.deel({ naam: 'Dakbeschot', doorsnede: dak, groepen: ['panel', 'trall', 'tryckimpregnerat'], poly: [Q(sa, -L / 2 - 100), Q(sa, L / 2 + 100), Q(se, L / 2 + 100), Q(se, -L / 2 - 100)], n: nrm, as: [1, 0, 0], lengte: L + 200, rip, ripSneden: rip ? 1 : 0 });
@@ -159,7 +159,7 @@ export const houtopslag = { // #27
     }
     const dakM2 = ((L + 200) * sLen) / 1e6;
     // dakleer (ytpapp) over het beschot en een druiprand rondom (water druipt vrij van het hout af)
-    const Qh = (s2, x, h = 0) => [x, P0[1] + s2 * dir[1] + h * nrm[1], P0[2] + s2 * dir[2] + h * nrm[2]];
+    const Qh = schuinVlak(P0, dir, nrm);
     b.bekleding({ naam: 'Dakleer (ytpapp)', poly: [Qh(-10, -L / 2 - 110, td), Qh(-10, L / 2 + 110, td), Qh(sLen + 10, L / 2 + 110, td), Qh(sLen + 10, -L / 2 - 110, td)], n: nrm, as: [1, 0, 0], t: 3, kleur: '#2f3033', kg: dakM2 * 4 });
     druiprand(b, Qh, { s0: 0, s1: sLen, x0: -L / 2 - 100, x1: L / 2 + 100, hTop: td + 3, flap: 45, randen: ['begin', 'eind', 'links', 'rechts'], dir });
     b.artikel('ytpapp', Math.ceil((dakM2 * 1.15) / 8), `${dakM2.toFixed(1).replace('.', ',')} m² + overlap, banen evenwijdig aan de lage rand`);
@@ -318,7 +318,7 @@ export const vogelhuisje = { // #33
     const ya = yF - 60, ye = D / 2 + t;
     const d = [0, ct, st], nrm = [0, -st, ct];
     const P0 = [0, ya, r(ya)], Ls = (ye - ya) / ct, xd = w / 2 + 30;
-    const Q = (s2, x, h = 0) => [x, P0[1] + s2 * d[1] + h * nrm[1], P0[2] + s2 * d[2] + h * nrm[2]];
+    const Q = schuinVlak(P0, d, nrm);
     for (const [x0, x1] of [[-xd, 0], [0, xd]]) b.deel({ naam: 'Dakplank', doorsnede: '22x95', poly: [Q(0, x0), Q(0, x1), Q(Ls, x1), Q(Ls, x0)], n: nrm, as: [0, ct, st], lengte: Ls, hoekA: p.dakhelling, hoekB: p.dakhelling, rip: xd < 94.99 ? xd : undefined, ripSneden: 1, opmerking: 'naad wordt afgedekt met dakleer' });
     b.bekleding({ naam: 'Dakleer', poly: [Q(-5, -xd - 5, t), Q(-5, xd + 5, t), Q(Ls, xd + 5, t), Q(Ls, -xd - 5, t)], n: nrm, as: [1, 0, 0], t: 2, kleur: '#2f3033' });
     // dakleer rondom 15 mm omgevouwen over de kopse kanten (werkt als druiprand)
