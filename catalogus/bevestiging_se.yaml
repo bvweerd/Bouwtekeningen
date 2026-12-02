@@ -140,7 +140,8 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   betongplint:  {naam_nl: "Betonpoer: gietkoker ø200 × 600 + 2 zakken snelbeton 25 kg", naam_sv: "Plintrör 200 mm + snabbetong 2×25 kg", prijs_st: 239, opmerking: "indicatief; tot onder de vorstgrens (NL 0,6 m, Zweden 0,8–1,5 m)"}
   epdm:         {naam_nl: "EPDM-dakfolie 1,14 mm, per m² (uit één stuk, op maat)", naam_sv: "EPDM-takduk 1,14 mm per m²", prijs_st: 129, opmerking: "indicatief; 1 stuk, rondom 15 cm over de rand"}
   epdmlijm:     {naam_nl: "EPDM-contactlijm + primer (dakvlak en randen), set voor ± 5 m²", naam_sv: "EPDM-kontaktlim + primer, sats ± 5 m²", prijs_st: 349, opmerking: "indicatief"}
-  daktrim:      {naam_nl: "Daktrim aluminium 2,5 m (opstand voor EPDM)", naam_sv: "Takkantlist aluminium 2,5 m", prijs_st: 189, opmerking: "indicatief; incl. koppelplaatjes"}
+  daktrim:      {naam_nl: "Daktrim aluminium 2,5 m (opstand voor EPDM)", naam_sv: "Takkantlist aluminium 2,5 m", prijs_st: 189, opmerking: "indicatief"}
+  daktrimkoppel: {naam_nl: "Koppelplaatje daktrim (naad tussen twee stukken)", naam_sv: "Skarvbleck takkantlist", prijs_st: 9, opmerking: "indicatief"}
   daktrimhoek:  {naam_nl: "Daktrim hoekstuk (uit- of inwendig)", naam_sv: "Takkantlist hörn", prijs_st: 99, opmerking: "indicatief"}
   stadsuitloop: {naam_nl: "Stadsuitloop EPDM/rubber ø70 (door de daktrim naar de regenpijp)", naam_sv: "Takbrunn / utkastare ø70", prijs_st: 199, opmerking: "indicatief"}
   pirtape:      {naam_nl: "Aluminium nadentape voor PIR, rol 25 m", naam_sv: "Aluminiumtejp för PIR, 25 m", prijs_st: 119, opmerking: "indicatief"}

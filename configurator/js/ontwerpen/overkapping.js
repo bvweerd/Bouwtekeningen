@@ -3,7 +3,7 @@
 // óp de ringbalk, korbelen 50 × 150 tegen scheefstand, plat dak met afschot (afschotlatten),
 // dakbeschot 18 × 150 (messing en groef), PIR 30, EPDM, aluminium daktrim, boeideel 25 × 250 met
 // sierlijst 25 × 82 en vogelschroten. Configureerbaar: met of zonder berging (links/rechts) met
-// rabatdeur(en), achter- en zijwanden van het open deel, enkel of dubbel beklede wanden (Zweeds rabat
+// rabatdeur(en), elke wand (ook van de vleugel) open of dicht, enkel of dubbel beklede wanden (Zweeds rabat
 // 25/11 × 195), en een L-vorm (vleugel naar voren).
 // Assen: x = lengte (0 … L), y = diepte (voorkant 0, achterkant D; L-vleugel bij y < 0), z = hoogte.
 import { norm } from '../model.js';
@@ -45,7 +45,7 @@ function maxVeld(t, w, q) {
 
 export const overkapping = {
   id: 'overkapping', naam: 'Overkapping douglas (carport / berging)', sv: 'Carport / skärmtak av douglas med förråd', categorie: 'Tuin & terras', buiten: true,
-  beschrijving: 'Overkapping van douglas op staanders 150 × 150 met ringbalk, balklaag, korbelen en een plat EPDM-dak met afschot, boeideel en sierlijst. Met of zonder berging (Zweeds rabat, rabatdeur), achter- en zijwand, enkel of dubbel bekleed, en optioneel in L-vorm.',
+  beschrijving: 'Overkapping van douglas op staanders 150 × 150 met ringbalk, balklaag, korbelen en een plat EPDM-dak met afschot, boeideel en sierlijst. Met of zonder berging (Zweeds rabat, rabatdeur), elke wand open of dicht, enkel of dubbel bekleed, en optioneel in L-vorm.',
   parameters: [
     { id: 'lengte', label: 'Lengte (buitenkant staanders)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 2500, max: 8000, stap: 50, standaard: 5000 },
     { id: 'diepte', label: 'Diepte (buitenkant staanders)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 2000, max: 4950, stap: 50, standaard: 3500 },
@@ -58,8 +58,9 @@ export const overkapping = {
     { id: 'schuurBreedte', label: 'Breedte berging', groep: 'Berging en wanden', type: 'getal', eenheid: 'mm', min: 1200, max: 4000, stap: 50, standaard: 1500, hint: 'buitenkant staanders' },
     { id: 'deur', label: 'Deur berging', groep: 'Berging en wanden', type: 'keuze', standaard: 'enkel', opties: [{ waarde: 'enkel', label: 'enkele deur' }, { waarde: 'dubbel', label: 'dubbele deur' }] },
     { id: 'deurBreedte', label: 'Breedte per deurblad', groep: 'Berging en wanden', type: 'getal', eenheid: 'mm', min: 600, max: 1000, stap: 10, standaard: 850 },
-    { id: 'achterwand', label: 'Achterwand open deel', groep: 'Berging en wanden', type: 'vink', standaard: true },
-    { id: 'zijwand', label: 'Zijwand open deel', groep: 'Berging en wanden', type: 'keuze', standaard: 'geen', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'links', label: 'links' }, { waarde: 'rechts', label: 'rechts' }, { waarde: 'beide', label: 'beide kanten' }], hint: 'een kant met berging is al dicht' },
+    ...[['wandVoor', 'Voorkant', 'open', ''], ['wandAchter', 'Achterkant', 'dicht', ''], ['wandLinks', 'Linkerkant', 'open', ''], ['wandRechts', 'Rechterkant', 'open', ''],
+      ['wandVleugelVoor', 'Vleugel voorkant', 'open', 'alleen bij L-vorm'], ['wandVleugelLinks', 'Vleugel linkerkant', 'open', 'alleen bij L-vorm'], ['wandVleugelRechts', 'Vleugel rechterkant', 'open', 'alleen bij L-vorm']]
+      .map(([id, label, standaard, hint], k) => ({ id, label: `Wand ${label.toLowerCase()}`, groep: 'Wanden', type: 'keuze', standaard, opties: [{ waarde: 'open', label: 'open' }, { waarde: 'dicht', label: 'dicht (rabat)' }], hint: hint || (k < 4 ? 'het deel naast de berging; de berging zelf is altijd dicht' : undefined) })),
     { id: 'bekleding', label: 'Wanden', groep: 'Berging en wanden', type: 'keuze', standaard: 'enkel', opties: [{ waarde: 'enkel', label: 'enkel: rabat buiten, regelwerk zichtbaar' }, { waarde: 'dubbel', label: 'dubbel: rabat buiten én binnen' }] },
     { id: 'balkAfstand', label: 'Balklaag h.o.h. (max.)', groep: 'Dak', type: 'getal', eenheid: 'mm', min: 300, max: 600, stap: 10, standaard: 500 },
     { id: 'afschot', label: 'Afschot dak', groep: 'Dak', type: 'getal', eenheid: 'mm/m', min: 0, max: 25, stap: 1, standaard: 16, hint: 'EPDM: minstens 16 mm/m (1,6 %); 0 = vlak zoals in de STEP' },
@@ -350,9 +351,15 @@ export const overkapping = {
     const splitsLangs = (pA, pB, dir, centra, verschuif) => {
       const Ltot = Math.hypot(pB[0] - pA[0], pB[1] - pA[1]);
       const s0 = 0, uit = []; let s = s0;
-      const sc = centra.map((c) => (Math.abs(dir[0]) > 0.5 ? (c - pA[0]) * dir[0] : 0)).filter((x) => x > 0 && x < Ltot).sort((a2, c2) => a2 - c2);
-      const lim = MAXL - verschuif;
-      while (Ltot - s > lim) { const c = sc.filter((x) => x > s + 600 && x - s <= lim).pop(); if (c === undefined) break; uit.push([s, c]); s = c; }
+      // naad op het hart van een balk (rand langs x) of vrij te kiezen (rand langs y, op de randbalk); nooit een stompje < 600
+      const sc = Math.abs(dir[0]) > 0.5
+        ? centra.map((c) => (c - pA[0]) * dir[0]).filter((x) => x > 0 && x < Ltot).sort((a2, c2) => a2 - c2)
+        : Array.from({ length: Math.floor(Ltot / 50) }, (_, q) => q * 50).filter((x) => x > 0);
+      const lim = MAXL - verschuif - 60;                 // 60: ruimte voor verstek en afkorten
+      while (Ltot - s > lim) {
+        const c = sc.filter((x) => x > s + 600 && x - s <= lim && Ltot - x >= 600).pop() ?? sc.filter((x) => x > s + 600 && x - s <= lim).pop();
+        if (c === undefined) break; uit.push([s, c]); s = c;
+      }
       uit.push([s, Ltot]);
       return uit.map(([a2, c2]) => [[pA[0] + dir[0] * a2, pA[1] + dir[1] * a2], [pA[0] + dir[0] * c2, pA[1] + dir[1] * c2]]);
     };
@@ -383,31 +390,84 @@ export const overkapping = {
         }
       });
       // sierlijst over de bovenkant van het boeideel
-      laagRand(r, 25, 50, ({ pA, pB, f }) => {
-        for (const [qa, qb] of splitsLangs(pA, pB, r.dir, balkC, 900)) {
+      {
+        // binnenkant (tegen het boeideel, 25 uit de rand) en buitenkant (50) met een verstek van 45° op de hoeken
+        const f = fOp((r.a[0] + r.c[0]) / 2, (r.a[1] + r.c[1]) / 2);
+        const eI = (vex) => (vex === null ? 0 : vex ? 25 : -25);        // binnenkant: uitwendige hoek +25, inwendige −25
+        const eV = (vex) => (vex === null ? 0 : vex ? 25 : -25);        // buitenkant steekt daar nog 25 verder (of minder)
+        const pt = (q, e) => [q[0] + r.dir[0] * e + r.out[0] * 25, q[1] + r.dir[1] * e + r.out[1] * 25];
+        const pA = pt(r.a, -eI(r.vexA)), pB = pt(r.c, eI(r.vexB));
+        const stukken = splitsLangs(pA, pB, r.dir, balkC, 900);
+        for (const [qa, qb] of stukken) {
           const za = zS(f, qa[1]), zb = zS(f, qb[1]);
           const Ls = Math.hypot(qb[0] - qa[0], qb[1] - qa[1]);
           const o = [r.out[0] * 25, r.out[1] * 25];
-          b.deel({ naam: 'Sierlijst', doorsnede: SIER, poly: [[qa[0], qa[1], za - 82], [qb[0], qb[1], zb - 82], [qb[0], qb[1], zb], [qa[0], qa[1], za]], n: r.out, as: norm([qb[0] - qa[0], qb[1] - qa[1], zb - za]), lengte: Ls, opmerking: 'hoeken in verstek' });
+          const begin = Math.hypot(qa[0] - pA[0], qa[1] - pA[1]) < 1, eind = Math.hypot(qb[0] - pB[0], qb[1] - pB[1]) < 1;
+          const vA = begin ? eV(r.vexA) : 0, vB = eind ? eV(r.vexB) : 0;
+          const sch = (e, sgn) => [r.dir[0] * e * sgn, r.dir[1] * e * sgn, 0];
+          b.deel({ naam: 'Sierlijst', doorsnede: SIER, poly: [[qa[0], qa[1], za - 82], [qb[0], qb[1], zb - 82], [qb[0], qb[1], zb], [qa[0], qa[1], za]], n: r.out, as: norm([qb[0] - qa[0], qb[1] - qa[1], zb - za]), lengte: Ls + Math.max(0, vA) + Math.max(0, vB), hoekA: vA ? 45 : 0, hoekB: vB ? 45 : 0, verschuif: [sch(vA, -1), sch(vB, 1), sch(vB, 1), sch(vA, -1)], opmerking: vA || vB ? 'hoeken in verstek (45°)' : 'stuik op het hart van een balk' });
           const n = Math.max(2, Math.ceil(Ls / 600));
           for (let j = 0; j < n; j++) {
             const s2 = 60 + (j * (Ls - 120)) / (n - 1), z = za + ((zb - za) * s2) / Ls - 41;
             b.schroef({ paar: true, pos: [qa[0] + r.dir[0] * s2 + o[0], qa[1] + r.dir[1] * s2 + o[1], z], dir: r.out.map((u) => -u), door: 25, ontvang: 25, inslag: 18, type: 'trallskruv', label: 'sierlijst–boeideel' });
           }
-          void o;
         }
-      });
-      // daktrim (aluminium) op de rand
-      laagRand(r, -60, 55, ({ pA, pB, f }) => {
-        const za = zS(f, pA[1]), zb = zS(f, pB[1]);
-        const i0 = [pA[0] - r.out[0] * 0, pA[1] - r.out[1] * 0];
-        const q = (pt, o, z) => [pt[0] + r.out[0] * o, pt[1] + r.out[1] * o, z];
-        b.bekleding({ naam: 'Daktrim', poly: [q(i0, -60, za), q(pB, -60, zb), q(pB, 55, zb), q(i0, 55, za)], n: [0, 0, 1], as: r.dir, t: 20, kleur: '#b9bdc1', kg: 0.5 });
-      });
+      }
     }
-    const nHoeken = omtrek.length, nIn = omtrek.length - 4;
-    b.artikel('daktrim', Math.ceil(omtrekL / 2400), `${(omtrekL / 1000).toFixed(1).replace('.', ',')} m rand, stukken van 2,5 m met koppelplaatjes`);
-    b.artikel('daktrimhoek', nHoeken, `${nHoeken} hoeken (${nIn ? `${nIn} inwendig, ` : ''}de rest uitwendig)`);
+    // ---- daktrim (aluminium): hoekstuk op elke hoek (benen 400), rechte stukken van 2,5 m, het restant
+    // als tussenstuk op maat; koppelplaatje op elke naad. Tussenstukken worden uit hele lengtes gezaagd.
+    const TRIM = 2500, BEEN = 400, VOEG = 2;
+    const tussen = [];
+    let nVol = 0, nKoppel = 0, nHoekUit = 0, nHoekIn = 0;
+    const zOp = (x, y) => zS(fOp(x, y), y);
+    const vexOp = omtrek.map((v, k) => {
+      const a0 = omtrek[(k - 1 + nV) % nV], c0 = omtrek[(k + 1) % nV];
+      return (v[0] - a0[0]) * (c0[1] - v[1]) - (v[1] - a0[1]) * (c0[0] - v[0]) > 0;
+    });
+    const trimStuk = (a, dir, out, s0, s1, hoek, extA = 0, extB = 0) => {
+      // bij een knik in het afschot (y = yK) in twee vlakken tekenen
+      const P2 = (s2) => [a[0] + dir[0] * s2, a[1] + dir[1] * s2];
+      const knik = Math.abs(dir[1]) > 0.5 ? (yK - a[1]) / dir[1] : null;
+      const grenzen = [s0 - extA, ...(knik !== null && knik > s0 && knik < s1 ? [knik] : []), s1 + extB];
+      for (let q = 0; q + 1 < grenzen.length; q++) {
+        const pa = P2(grenzen[q]), pb = P2(grenzen[q + 1]);
+        const za = zOp(pa[0] - out[0] * 5, pa[1] - out[1] * 5), zb = zOp(pb[0] - out[0] * 5, pb[1] - out[1] * 5);
+        const Q = (pt, o, z) => [pt[0] + out[0] * o, pt[1] + out[1] * o, z];
+        b.bekleding({ naam: hoek ? 'Daktrim hoekstuk' : 'Daktrim', poly: [Q(pa, -60, za), Q(pb, -60, zb), Q(pb, 55, zb), Q(pa, 55, za)], n: [0, 0, 1], as: dir, t: 20, kleur: hoek ? '#9fa4a9' : '#b9bdc1', kg: 0.4 });
+      }
+    };
+    for (let k = 0; k < nV; k++) {
+      const a = omtrek[k], c = omtrek[(k + 1) % nV];
+      const len = Math.hypot(c[0] - a[0], c[1] - a[1]), dir = [(c[0] - a[0]) / len, (c[1] - a[1]) / len], out = [dir[1], -dir[0]];
+      const langsX = Math.abs(dir[0]) > 0.5;
+      if (vexOp[k]) nHoekUit++; else nHoekIn++;
+      const bA = Math.min(BEEN, len / 2), bC = Math.min(BEEN, len / 2);
+      // hoekbenen: langs x tot de buitenhoek doortrekken (over de rand van het boeideel)
+      trimStuk(a, dir, out, 0, bA - VOEG / 2, true, langsX && vexOp[k] ? 55 : 0, 0);
+      trimStuk(a, dir, out, len - bC + VOEG / 2, len, true, 0, langsX && vexOp[(k + 1) % nV] ? 55 : 0);
+      const mid = len - bA - bC;
+      let lengtes = [];
+      if (mid > 1) {
+        const n = Math.floor(mid / TRIM), rest = mid - n * TRIM;
+        lengtes = Array(n).fill(TRIM);
+        if (rest > 1) {
+          if (rest < 400 && n >= 1) { lengtes.pop(); const h = (TRIM + rest) / 2; lengtes.unshift(h, h); }
+          else lengtes.unshift(rest);
+        }
+      }
+      let s2 = bA;
+      for (const l of lengtes) {
+        trimStuk(a, dir, out, s2 + VOEG / 2, s2 + l - VOEG / 2, false);
+        s2 += l;
+        if (Math.abs(l - TRIM) < 0.5) nVol++; else tussen.push(l);
+      }
+      nKoppel += lengtes.length + 1;
+    }
+    const staven = [];
+    for (const t of [...tussen].sort((x, y) => y - x)) { const st = staven.find((r2) => r2 >= t + 5); if (st !== undefined) staven[staven.indexOf(st)] -= t + 5; else staven.push(TRIM - t - 5); }
+    b.artikel('daktrim', nVol + staven.length, `${nVol} hele lengtes${tussen.length ? ` + ${tussen.length} tussenstuk${tussen.length > 1 ? 'ken' : ''} op maat (${tussen.map((t) => Math.round(t)).join(', ')} mm) uit ${staven.length} lengte${staven.length > 1 ? 's' : ''}` : ''}`);
+    b.artikel('daktrimhoek', nHoekUit + nHoekIn, `${nHoekUit} uitwendig${nHoekIn ? `, ${nHoekIn} inwendig` : ''} (benen ${BEEN} mm)`);
+    b.artikel('daktrimkoppel', nKoppel, 'één per naad tussen hoekstukken, hele lengtes en tussenstukken');
     const laag = W ? 2 : 1;
     b.artikel('stadsuitloop', laag, `${laag === 1 ? 'aan de lage (achter)kant' : 'aan de lage kant van hoofddak én vleugel'}, naar een regenpijp`);
     b.artikel('epdm', Math.ceil(dakM2 + (omtrekL / 1000) * 0.3), `${dakM2.toFixed(1).replace('.', ',')} m² dak + 15 cm rondom over de daktrim`);
@@ -453,15 +513,27 @@ export const overkapping = {
       const Atus = schuur.kant === 'links' ? assen(b, { o: [schuur.xp + P, 0, 0], u: [0, 1, 0], v: [-1, 0, 0] }) : assen(b, { o: [schuur.xp, 0, 0], u: [0, 1, 0], v: [1, 0, 0] });
       wanden.push({ naam: 'Tussenwand', A: Atus, u0: P, u1: D - P });
     }
-    if (p.achterwand) {
-      const buiten = ([u0, u1]) => !schuur || u1 <= schuur.x0 + 1 || u0 >= schuur.x1 - 1;
-      lijnPanelen(backX).filter(buiten).forEach((pn, k, arr) => wanden.push({ naam: `Achterwand${arr.length > 1 ? ` ${k + 1}` : ''}`, A: Aachter, u0: pn[0], u1: pn[1] }));
+    // open of dicht per kant (buiten de berging); panelen tussen twee staanders
+    const buitenS = ([u0, u1]) => !schuur || u1 <= schuur.x0 + 1 || u0 >= schuur.x1 - 1;
+    const nietVleugel = ([u0, u1]) => !W || u1 <= W.xa + 1 || u0 >= W.xb - 1;   // voorlijn binnen de vleugel = binnenkant L
+    const zetWand = (naam, A, panelen) => panelen.forEach((pn, k, arr) => wanden.push({ naam: `${naam}${arr.length > 1 ? ` ${k + 1}` : ''}`, A, u0: pn[0], u1: pn[1] }));
+    if (p.wandVoor === 'dicht') zetWand('Voorwand', Avoor, lijnPanelen(frontX).filter(buitenS).filter(nietVleugel));
+    if (p.wandAchter === 'dicht') zetWand('Achterwand', Aachter, lijnPanelen(backX).filter(buitenS));
+    if (p.wandLinks === 'dicht' && schuur?.kant !== 'links') zetWand('Zijwand links', Alinks, [[P, D - P]]);
+    if (p.wandRechts === 'dicht' && schuur?.kant !== 'rechts') zetWand('Zijwand rechts', Arechts, [[P, D - P]]);
+    const Avv = W ? assen(b, { o: [0, -W.L2, 0], u: [1, 0, 0], v: [0, 1, 0] }) : null;
+    const Avl = W ? assen(b, { o: [W.xa, 0, 0], u: [0, 1, 0], v: [1, 0, 0] }) : null;
+    const Avr = W ? assen(b, { o: [W.xb, 0, 0], u: [0, 1, 0], v: [-1, 0, 0] }) : null;
+    if (W) {
+      if (p.wandVleugelVoor === 'dicht') zetWand('Voorwand L-deel', Avv, lijnPanelen(wingX));
+      if (p.wandVleugelLinks === 'dicht') zetWand('Zijwand L-deel links', Avl, lijnPanelen(wingY));
+      if (p.wandVleugelRechts === 'dicht') zetWand('Zijwand L-deel rechts', Avr, lijnPanelen(wingY));
     }
-    for (const kant of ['links', 'rechts']) {
-      if (!(p.zijwand === kant || p.zijwand === 'beide')) continue;
-      if (schuur?.kant === kant) continue;
-      wanden.push({ naam: `Zijwand ${kant}`, A: kant === 'links' ? Alinks : Arechts, u0: P, u1: D - P });
+    {
+      const kanten = W ? [p.wandAchter, p.wandLinks, p.wandRechts, p.wandVleugelVoor, p.wandVleugelLinks, p.wandVleugelRechts, ...(W.xa > 1 && W.xb < L - 1 ? [p.wandVoor] : [])] : [p.wandVoor, p.wandAchter, p.wandLinks, p.wandRechts];
+      if (kanten.every((k) => k === 'dicht')) b.melding('let op', 'Alle wanden van het open deel zijn dicht: er is geen opening om in te rijden of te lopen (alleen de bergingsdeur). Zet minstens één kant open.');
     }
+    if (!W && [p.wandVleugelVoor, p.wandVleugelLinks, p.wandVleugelRechts].includes('dicht')) b.melding('info', 'Wanden van de vleugel gelden alleen bij een L-vorm.');
     // rijen rabat van onder naar boven (werkende breedte 175); de bovenste plank mag tot 195 zichtbaar zijn,
     // een te smalle reststrook wordt over de bovenste twee rijen verdeeld
     const rijZ = (() => {
@@ -653,9 +725,9 @@ export const overkapping = {
     korbeelLijn({ langs: 'y', vlak: 10, posities: [0, D - P], lijnA: Alinks });
     korbeelLijn({ langs: 'y', vlak: L - 60, posities: [0, D - P], lijnA: Arechts });
     if (W) {
-      korbeelLijn({ langs: 'x', vlak: -W.L2 + 10, posities: wingX, lijnA: null });
-      korbeelLijn({ langs: 'y', vlak: W.xa + 10, posities: wingY, lijnA: null });
-      korbeelLijn({ langs: 'y', vlak: W.xb - 60, posities: wingY, lijnA: null });
+      korbeelLijn({ langs: 'x', vlak: -W.L2 + 10, posities: wingX, lijnA: Avv });
+      korbeelLijn({ langs: 'y', vlak: W.xa + 10, posities: wingY, lijnA: Avl });
+      korbeelLijn({ langs: 'y', vlak: W.xb - 60, posities: wingY, lijnA: Avr });
     }
 
     // ================= sterkte =================
