@@ -205,6 +205,13 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   krijgen `werkt: true` (controle regel 6 slaat ze over). Scharnieren nooit op de schuine kant van rabat: paumelles op
   de kant van de deur of een vlakke klamp (rabat-les).
 
+- **Gebouwen (tuinhuis, friggebod) zoals een timmerman ze bouwt**: poeren onder randbalken, vloerbalken h.o.h. ≤ 600;
+  wanden onderregel + stijlen h.o.h. 600 + bovenregel; elke opening hoofdstijl + kreupelstijl en een dubbele overligger
+  op zijn kant (raam: borstweringsregel + kortlingen); spanten = twee sparren + bindbalk (geen spatkracht op de wanden);
+  liggende gevelplanken geschroefd in het hout dat er echt achter zit; topgevel tot onder de råspont, windveer erover,
+  in het overstek een opvulregel; kozijnen uit `kozijn.js` (`bouwDeur`/`bouwRaam` via `verplaatst`), nooit opnieuw
+  getekend. Friggebod: ≤ 15 m² en nok ≤ 3,0 m – de standaardinstelling blijft daarbinnen (tuinhuis-les).
+
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.
 - Typische details van het meubel horen erbij: liggers in een wijnrek,

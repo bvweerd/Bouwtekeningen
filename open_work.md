@@ -107,8 +107,9 @@ ontwerpen delen hun code met deze families (tafel, kast, kist, bank).
    tussen latten, 1 of 2 vakken (middenstijl), scharnieren, raamsluiting, stormhaak.
 6. Deeltekeningen: karm, deurblad, raam. Review met tools/review.mjs.
 7. [x] Raam als optie in het berghok (vast raam in de zijwand, op de zijregel, met raamregel, karm, glas en waterslag).
-8. [ ] Later: buitendeur/raam in een groter tuinhuis (nog geen tuinhuis-ontwerp), dubbele deur,
-   bovenlicht, profiel (sponning/kraal) i.p.v. latten zodra de geometrie niet-convexe profielen aankan.
+8. [x] Tuinhuis (friggebod, `tuinhuis.js`): houtskelet op poeren, zadeldak, buitendeur + ramen uit kozijn.js via
+   de bouwsteen `verplaatst` (deur/raam op elke plek en in elke wand).
+9. [ ] Later: dubbele deur, bovenlicht, profiel (sponning/kraal) i.p.v. latten zodra de geometrie niet-convexe profielen aankan.
 
 ### Binnendeuren met kozijn
 - Stompe of opdekdeur, paneeldeur (stijl en regel met vullingen) of geschaafde planken met Z-schoor.

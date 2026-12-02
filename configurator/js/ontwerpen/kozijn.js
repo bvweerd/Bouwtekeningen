@@ -308,65 +308,69 @@ function deurOntwerp({ id, naam, sv, buiten }) {
     ].filter(Boolean),
     groepen: GROEPEN,
     bevMat: () => 'forzinkad',
-    bouw(p, b) {
-      // modul = gat in de muur (hålmått); karm 20 smaller (10 mm voeg links en rechts) en 10 lager (voeg boven)
-      const B = +p.modulB * 100 - 20, Hk = +p.modulH * 100 - 10, D = +p.muur;
-      const tr = buiten ? { naam: 'Tröskel', h: 30, afschot: 8 } : null;
-      const type = p.deurtype ?? (buiten ? 'geisoleerd' : 'paneel'), dikte = type === 'geisoleerd' ? 79 : type === 'vlak' ? 40 : 45;
-      const stopY = -D / 2 + dikte;                      // deurblad gelijk met de voorkant van de karm
-      muur(b, { D, opening: [+p.modulB * 100, 0, +p.modulH * 100] });
-      // karmskruv + kilparen: scharnierkant ter hoogte van de scharnieren, slotkant boven, bij de sluitplaat en onder
-      const skK = p.draairichting === 'rechts' ? 1 : -1, zT0 = Hk - 45, zB0 = tr ? tr.h + 5 : 10;
-      const schroefZ = { [skK]: [zT0 - 3 - 200, (zB0 + zT0) / 2 + 100, zB0 + 200], [-skK]: [zT0 - 150, 960, 200] };
-      const { xi, zBin, zTop } = karm(b, { B, Hk, D, onderdorpel: tr, stopY, schroefZ });
-      const x0 = -xi + 3, x1 = xi - 3, z0 = (buiten ? zBin + 5 : 10), z1 = zTop - 3;
-      const sk0 = p.draairichting === 'rechts' ? 1 : -1;
-      const { zMid } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0, vulling: p.vulling })
-        : type === 'geisoleerd' ? deurGeisoleerd(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glasDeur })
-          : deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: buiten ? false : p.glas, buiten });
-      // beslag: 3 scharnieren aan de scharnierkant, slot + kruk op ± 1000 mm aan de andere kant
-      const sk = p.draairichting === 'rechts' ? 1 : -1;
-      // scharnieren op de scharnierkant van het blad (in de kier met de karm): 200 mm van boven en onder + midden
-      for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + dikte / 2, z], draaias: [0, 0, 1], groep: 'deur', n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
-      // slot: insteekslot (låshus/låskista) als cassette in de slotkant van het blad, doornde 50 mm
-      const zk = (zMid[0] + zMid[1]) / 2, xe = -sk * x1, xk = -sk * (x1 - 50), ym = -D / 2 + dikte / 2;
-      const lot = buiten ? 'ytterlas' : 'innerlas', zc = zk - 45;   // cassette 180 hoog: 45 boven de kruk, 135 eronder
-      b.gat({ pos: [xe, ym, zc], dir: [sk, 0, 0], d: 16, L: 82, label: 'slotkast 180 × 16, 82 diep: rij gaten Ø16 boren en uitsteken; voorplaat 235 × 24 × 3 inlaten' });
-      b.beslag({ id: lot, aantal: 0, vorm: false, pos: [xe + sk * 3, ym, zc], n: [sk, 0, 0], as: [0, 0, 1], maat: [180, 16, 77], kleur: '#8a8a8a', label: 'slotkast 180 × 16, 82 diep (cassette)', toelichting: 'låshus in de slotkast' });
-      b.beslag({ id: lot, aantal: 0, vorm: false, pos: [xe + sk * 3, ym, zc], n: [-sk, 0, 0], as: [0, 0, 1], maat: [235, 24, 3], kleur: '#b8b8b8', label: 'voorplaat slot 235 × 24, 3 mm inlaten', toelichting: 'voorplaat 3 mm ingelaten' });
-      b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: dikte, label: 'gat Ø20 voor de krukstift (door de slotkast)' });
-      if (buiten) b.gat({ pos: [xk, -D / 2, zk - 72], dir: [0, 1, 0], d: 22, L: dikte, label: 'gat voor de profielcilinder (Ø22 + sleuf), hart 72 onder de kruk' });
-      b.beslag({ id: lot, pos: [xk + sk * 8, -D / 2, zk - 24], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 8], label: 'kruk + langschild', toelichting: buiten ? 'låskista + cilinder + kruk, kruk op ± 1000 mm' : 'låshus + kruk, kruk op ± 1000 mm' });
-      b.beslag({ id: lot, pos: [xk + sk * 8, -D / 2 + dikte, zk - 24], n: [0, 1, 0], as: [0, 0, 1], maat: [200, 45, 8], aantal: 0, label: 'kruk + langschild (andere kant)', toelichting: 'kruk aan beide kanten' });
-      // sluitplaat in de karm, met uitsparing voor de schoot (en het nachtslot bij de buitendeur)
-      b.beslag({ id: lot, aantal: 0, vorm: false, pos: [-sk * (xi + 2), ym, zc], n: [sk, 0, 0], as: [0, 0, 1], maat: [200, 24, 2], kleur: '#b8b8b8', label: 'sluitplaat', toelichting: 'sluitplaat 2 mm ingelaten in de karm' });
-      b.gat({ pos: [-sk * xi, ym, zk], dir: [-sk, 0, 0], d: 20, L: 15, label: 'karm: uitsparing voor de schoot achter de sluitplaat' });
-      if (buiten) b.gat({ pos: [-sk * xi, ym, zk - 72], dir: [-sk, 0, 0], d: 20, L: 25, label: 'karm: gat voor het nachtslot' });
-      if (buiten) {
-        // regenlat onderaan de buitenkant van het blad, tochtstrip rondom in de stoplat
-        b.blok({ naam: 'Regenlat', doorsnede: '21x43', groepen: ['planhyvlat'], min: [x0 + 20, -D / 2 - 21, z0 + 8], max: [x1 - 20, -D / 2, z0 + 51], afschuin: { richting: [0, -1, 1], maat: 12 }, opmerking: 'bovenkant schuin afgeschaafd, onderkant waterhol' });
-        b.gat({ pos: [0, -D / 2 - 21, z0 + 30], dir: [0, 1, 0], d: 1.6, L: 21 + 25, label: 'RVS-schroef 3,5 × 45 + lijm (regenlat)' });
-        b.artikel('tatningslist', Math.ceil((2 * Hk + B) / 6000), 'tochtstrip in de sponning van de stoplat');
-        b.melding('info', 'Buitendeuren draaien in Zweden naar buiten: het blad zit aan de buitenkant van het kozijn, de stoplat erachter. Schilder alle kanten (ook boven- en onderkant blad). Zonder dakoverstek: droppbleck boven het kozijn.');
-        if (p.droppbleck !== false) droppbleck(b, { B: 2 * xi + 140, D, z: zTop + 5 + 70 });
-      }
-      b.buiging({ naam: 'Middenregel (iemand leunt tegen de deur)', L: x1 - x0 - 190, t: 45, w: 120, n: 1, P: 500 });
-      b.maat('voor', [-B / 2, 0, 0], [B / 2, 0, 0], 'h', 'onder', 0);
-      b.maat('voor', [-xi, 0, Hk], [xi, 0, Hk], 'h', 'boven', 0);
-      b.maat('voor', [-B / 2, 0, 0], [-B / 2, 0, Hk], 'v', 'links', 0);
-      b.maat('voor', [xi, 0, z0], [xi, 0, z1], 'v', 'rechts', 0);
-      b.maat('zij', [0, -D / 2, Hk], [0, D / 2, Hk], 'h', 'boven', 0);
-      b.infoRegel('Muuropening (modul)', `M${p.modulB} × ${p.modulH}: ${+p.modulB * 100} × ${+p.modulH * 100} mm`);
-      b.infoRegel('Kozijn buitenmaat', `${B} × ${Hk} mm (karmyttermått), ${D} mm diep`);
-      b.infoRegel('Dagmaat', `${Math.round(2 * xi)} × ${Math.round(zTop - zBin)} mm`);
-      b.infoRegel('Deurblad', `${Math.round(x1 - x0)} × ${Math.round(z1 - z0)} × ${dikte} mm (${type === 'vlak' ? 'vlak, stomp' : type === 'geisoleerd' ? 'geïsoleerd' : 'stijl-en-regel'})${buiten ? ', draait naar buiten' : ''}`);
-      b.stap('Zaag de karmdelen en het deurblad (zaaglijst). Boor de deuvelgaten met een deuvelmal; lijm en klem het deurblad, controleer haaksheid (diagonalen).');
-      b.stap('Vullingen: verlijm de planken tot een paneel, schuur, en zet ze zwevend tussen de latten (latten lijmen en nagelen aan stijlen/regels, niet aan het paneel).');
-      b.stap(`Karm: lijm en schroef de dorpel${buiten ? 's' : ''} tussen de stijlen. Haal het blad eruit, zet de karm in de opening (± 10 mm voeg rondom) en controleer ${buiten ? 'of de tröskel waterpas ligt' : 'de vloer'}. Kilparen (één van binnen, één van buiten) in de hoeken, eerst onderaan; scharnierkant te lood, diagonalen gelijk. Schroef de karmskruv direct naast elk kilpaar (scharnierkant bij de scharnieren, slotkant ook bij de sluitplaat) – niet zo hard dat de karm bolt.`);
-      b.stap('Hang het blad aan 3 scharnieren (2 mm speling rondom, 10 mm onder' + (buiten ? ' – boven de tröskel 5 mm' : '') + '). Slotkast: zet de cassette af op de slotkant (hart kruk op ± 1000 mm), boor een rij gaten Ø16, 82 diep, en steek de kast schoon uit; laat de voorplaat 3 mm in. Boor het krukgat Ø20' + (buiten ? ' en het cilindergat 72 mm eronder' : '') + ' dwars door het blad. Zet de sluitplaat in de karm op dezelfde hoogte, met een uitsparing voor de schoot' + (buiten ? ' en het nachtslot' : '') + '.');
-      b.stap('Lijm en nagel de stoplatten tegen het gesloten blad' + (buiten ? ', leg de tochtstrip in' : '') + '. Kilen gelijk met de karm afzagen; voeg van binnen én buiten vullen met drevremsa (niet te vast, anders bolt de karm), binnenkant dampdicht afkitten. Werk af met foderlijsten 12 × 70 (verstek) aan beide kanten.');
-    },
+    bouw(p, b) { bouwDeur(p, b, { buiten }); },
   };
+}
+
+/** Deur met kozijn (karm, blad, beslag). los = true: als eigen ontwerp (muur, maten, info, stappen);
+ *  los = false: ingebouwd in een groter ontwerp (tuinhuis), via verplaatst() op zijn plek gezet. */
+export function bouwDeur(p, b, { buiten, los = true }) {
+    // modul = gat in de muur (hålmått); karm 20 smaller (10 mm voeg links en rechts) en 10 lager (voeg boven)
+    const B = +p.modulB * 100 - 20, Hk = +p.modulH * 100 - 10, D = +p.muur;
+    const tr = buiten ? { naam: 'Tröskel', h: 30, afschot: 8 } : null;
+    const type = p.deurtype ?? (buiten ? 'geisoleerd' : 'paneel'), dikte = type === 'geisoleerd' ? 79 : type === 'vlak' ? 40 : 45;
+    const stopY = -D / 2 + dikte;                      // deurblad gelijk met de voorkant van de karm
+    if (los) muur(b, { D, opening: [+p.modulB * 100, 0, +p.modulH * 100] });
+    // karmskruv + kilparen: scharnierkant ter hoogte van de scharnieren, slotkant boven, bij de sluitplaat en onder
+    const skK = p.draairichting === 'rechts' ? 1 : -1, zT0 = Hk - 45, zB0 = tr ? tr.h + 5 : 10;
+    const schroefZ = { [skK]: [zT0 - 3 - 200, (zB0 + zT0) / 2 + 100, zB0 + 200], [-skK]: [zT0 - 150, 960, 200] };
+    const { xi, zBin, zTop } = karm(b, { B, Hk, D, onderdorpel: tr, stopY, schroefZ });
+    const x0 = -xi + 3, x1 = xi - 3, z0 = (buiten ? zBin + 5 : 10), z1 = zTop - 3;
+    const sk0 = p.draairichting === 'rechts' ? 1 : -1;
+    const { zMid } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0, vulling: p.vulling })
+      : type === 'geisoleerd' ? deurGeisoleerd(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glasDeur })
+        : deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: buiten ? false : p.glas, buiten });
+    // beslag: 3 scharnieren aan de scharnierkant, slot + kruk op ± 1000 mm aan de andere kant
+    const sk = p.draairichting === 'rechts' ? 1 : -1;
+    // scharnieren op de scharnierkant van het blad (in de kier met de karm): 200 mm van boven en onder + midden
+    for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + dikte / 2, z], draaias: [0, 0, 1], groep: 'deur', n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
+    // slot: insteekslot (låshus/låskista) als cassette in de slotkant van het blad, doornde 50 mm
+    const zk = (zMid[0] + zMid[1]) / 2, xe = -sk * x1, xk = -sk * (x1 - 50), ym = -D / 2 + dikte / 2;
+    const lot = buiten ? 'ytterlas' : 'innerlas', zc = zk - 45;   // cassette 180 hoog: 45 boven de kruk, 135 eronder
+    b.gat({ pos: [xe, ym, zc], dir: [sk, 0, 0], d: 16, L: 82, label: 'slotkast 180 × 16, 82 diep: rij gaten Ø16 boren en uitsteken; voorplaat 235 × 24 × 3 inlaten' });
+    b.beslag({ id: lot, aantal: 0, vorm: false, pos: [xe + sk * 3, ym, zc], n: [sk, 0, 0], as: [0, 0, 1], maat: [180, 16, 77], kleur: '#8a8a8a', label: 'slotkast 180 × 16, 82 diep (cassette)', toelichting: 'låshus in de slotkast' });
+    b.beslag({ id: lot, aantal: 0, vorm: false, pos: [xe + sk * 3, ym, zc], n: [-sk, 0, 0], as: [0, 0, 1], maat: [235, 24, 3], kleur: '#b8b8b8', label: 'voorplaat slot 235 × 24, 3 mm inlaten', toelichting: 'voorplaat 3 mm ingelaten' });
+    b.gat({ pos: [xk, -D / 2, zk], dir: [0, 1, 0], d: 20, L: dikte, label: 'gat Ø20 voor de krukstift (door de slotkast)' });
+    if (buiten) b.gat({ pos: [xk, -D / 2, zk - 72], dir: [0, 1, 0], d: 22, L: dikte, label: 'gat voor de profielcilinder (Ø22 + sleuf), hart 72 onder de kruk' });
+    b.beslag({ id: lot, pos: [xk + sk * 8, -D / 2, zk - 24], n: [0, -1, 0], as: [0, 0, 1], maat: [200, 45, 8], label: 'kruk + langschild', toelichting: buiten ? 'låskista + cilinder + kruk, kruk op ± 1000 mm' : 'låshus + kruk, kruk op ± 1000 mm' });
+    b.beslag({ id: lot, pos: [xk + sk * 8, -D / 2 + dikte, zk - 24], n: [0, 1, 0], as: [0, 0, 1], maat: [200, 45, 8], aantal: 0, label: 'kruk + langschild (andere kant)', toelichting: 'kruk aan beide kanten' });
+    // sluitplaat in de karm, met uitsparing voor de schoot (en het nachtslot bij de buitendeur)
+    b.beslag({ id: lot, aantal: 0, vorm: false, pos: [-sk * (xi + 2), ym, zc], n: [sk, 0, 0], as: [0, 0, 1], maat: [200, 24, 2], kleur: '#b8b8b8', label: 'sluitplaat', toelichting: 'sluitplaat 2 mm ingelaten in de karm' });
+    b.gat({ pos: [-sk * xi, ym, zk], dir: [-sk, 0, 0], d: 20, L: 15, label: 'karm: uitsparing voor de schoot achter de sluitplaat' });
+    if (buiten) b.gat({ pos: [-sk * xi, ym, zk - 72], dir: [-sk, 0, 0], d: 20, L: 25, label: 'karm: gat voor het nachtslot' });
+    if (buiten) {
+      // regenlat onderaan de buitenkant van het blad, tochtstrip rondom in de stoplat
+      b.blok({ naam: 'Regenlat', doorsnede: '21x43', groepen: ['planhyvlat'], min: [x0 + 20, -D / 2 - 21, z0 + 8], max: [x1 - 20, -D / 2, z0 + 51], afschuin: { richting: [0, -1, 1], maat: 12 }, opmerking: 'bovenkant schuin afgeschaafd, onderkant waterhol' });
+      b.gat({ pos: [0, -D / 2 - 21, z0 + 30], dir: [0, 1, 0], d: 1.6, L: 21 + 25, label: 'RVS-schroef 3,5 × 45 + lijm (regenlat)' });
+      b.artikel('tatningslist', Math.ceil((2 * Hk + B) / 6000), 'tochtstrip in de sponning van de stoplat');
+      if (los) b.melding('info', 'Buitendeuren draaien in Zweden naar buiten: het blad zit aan de buitenkant van het kozijn, de stoplat erachter. Schilder alle kanten (ook boven- en onderkant blad). Zonder dakoverstek: droppbleck boven het kozijn.');
+      if (p.droppbleck !== false) droppbleck(b, { B: 2 * xi + 140, D, z: zTop + 5 + 70 });
+    }
+    b.buiging({ naam: 'Middenregel (iemand leunt tegen de deur)', L: x1 - x0 - 190, t: 45, w: 120, n: 1, P: 500 });
+    if (los) b.maat('voor', [-B / 2, 0, 0], [B / 2, 0, 0], 'h', 'onder', 0);
+    if (los) b.maat('voor', [-xi, 0, Hk], [xi, 0, Hk], 'h', 'boven', 0);
+    if (los) b.maat('voor', [-B / 2, 0, 0], [-B / 2, 0, Hk], 'v', 'links', 0);
+    if (los) b.maat('voor', [xi, 0, z0], [xi, 0, z1], 'v', 'rechts', 0);
+    if (los) b.maat('zij', [0, -D / 2, Hk], [0, D / 2, Hk], 'h', 'boven', 0);
+    if (los) b.infoRegel('Muuropening (modul)', `M${p.modulB} × ${p.modulH}: ${+p.modulB * 100} × ${+p.modulH * 100} mm`);
+    if (los) b.infoRegel('Kozijn buitenmaat', `${B} × ${Hk} mm (karmyttermått), ${D} mm diep`);
+    if (los) b.infoRegel('Dagmaat', `${Math.round(2 * xi)} × ${Math.round(zTop - zBin)} mm`);
+    if (los) b.infoRegel('Deurblad', `${Math.round(x1 - x0)} × ${Math.round(z1 - z0)} × ${dikte} mm (${type === 'vlak' ? 'vlak, stomp' : type === 'geisoleerd' ? 'geïsoleerd' : 'stijl-en-regel'})${buiten ? ', draait naar buiten' : ''}`);
+    if (los) b.stap('Zaag de karmdelen en het deurblad (zaaglijst). Boor de deuvelgaten met een deuvelmal; lijm en klem het deurblad, controleer haaksheid (diagonalen).');
+    if (los) b.stap('Vullingen: verlijm de planken tot een paneel, schuur, en zet ze zwevend tussen de latten (latten lijmen en nagelen aan stijlen/regels, niet aan het paneel).');
+    if (los) b.stap(`Karm: lijm en schroef de dorpel${buiten ? 's' : ''} tussen de stijlen. Haal het blad eruit, zet de karm in de opening (± 10 mm voeg rondom) en controleer ${buiten ? 'of de tröskel waterpas ligt' : 'de vloer'}. Kilparen (één van binnen, één van buiten) in de hoeken, eerst onderaan; scharnierkant te lood, diagonalen gelijk. Schroef de karmskruv direct naast elk kilpaar (scharnierkant bij de scharnieren, slotkant ook bij de sluitplaat) – niet zo hard dat de karm bolt.`);
+    if (los) b.stap('Hang het blad aan 3 scharnieren (2 mm speling rondom, 10 mm onder' + (buiten ? ' – boven de tröskel 5 mm' : '') + '). Slotkast: zet de cassette af op de slotkant (hart kruk op ± 1000 mm), boor een rij gaten Ø16, 82 diep, en steek de kast schoon uit; laat de voorplaat 3 mm in. Boor het krukgat Ø20' + (buiten ? ' en het cilindergat 72 mm eronder' : '') + ' dwars door het blad. Zet de sluitplaat in de karm op dezelfde hoogte, met een uitsparing voor de schoot' + (buiten ? ' en het nachtslot' : '') + '.');
+    if (los) b.stap('Lijm en nagel de stoplatten tegen het gesloten blad' + (buiten ? ', leg de tochtstrip in' : '') + '. Kilen gelijk met de karm afzagen; voeg van binnen én buiten vullen met drevremsa (niet te vast, anders bolt de karm), binnenkant dampdicht afkitten. Werk af met foderlijsten 12 × 70 (verstek) aan beide kanten.');
 }
 
 export const binnendeur = deurOntwerp({ id: 'binnendeur', naam: 'Binnendeur met kozijn', sv: 'Innerdörr med karm', buiten: false });
@@ -422,7 +426,11 @@ export const raam = {
   ],
   groepen: GROEPEN,
   bevMat: () => 'forzinkad',
-  bouw(p, b) {
+  bouw(p, b) { bouwRaam(p, b); },
+};
+
+/** Raam met kozijn; los = false: ingebouwd in een groter ontwerp (via verplaatst()). */
+export function bouwRaam(p, b, { los = true } = {}) {
     // modul = gat in de muur; karm 20 kleiner (10 mm voeg rondom), op bärklossar 10 mm boven de onderkant van het gat
     const B = +p.modulB * 100 - 20, Hk = +p.modulH * 100 - 20, D = +p.muur, z0 = p.borstwering + 10, type = p.type ?? 'openslaand';
     const G = GLAS[p.glas ?? 'dubbel'], diep = G.diep;
@@ -430,7 +438,7 @@ export const raam = {
     if (n === 2 && B < 990) { b.aangepast(`Bij M${p.modulB} is een raam met twee ${type === 'stolp' ? 'vleugels' : 'vakken'} te smal (vleugels < 400 mm): 1 ${type === 'stolp' ? 'openslaand raam' : 'vak'} gebruikt.`); n = 1; }
     const stolp = type === 'stolp' && n === 2, post = n === 2 && !stolp;
     const stopY = -D / 2 + diep;
-    muur(b, { D, opening: [+p.modulB * 100, p.borstwering, p.borstwering + +p.modulH * 100] });
+    if (los) muur(b, { D, opening: [+p.modulB * 100, p.borstwering, p.borstwering + +p.modulH * 100] });
     const { xi, zBin, zTop } = karm(b, { B, Hk, D, z0, onderdorpel: { naam: 'Onderdorpel', h: 45, afschot: 20 }, stopY, post, bodemSpel: 10, onderFoder: true });
     // waterslag: ± 17° afschot, 40 mm voorbij het foder (Hus AMA), opstaande kanten aan de zijkant
     const ns = Math.hypot(82, 25);
@@ -479,19 +487,18 @@ export const raam = {
     b.artikel('houtdeuvel', 4 * n + (post ? 4 : 0), 'ramen en middenpost');
     b.artikel('tatningslist', Math.ceil((n * 2 * ((xi * 2) / n + (zTop - zBin))) / 6000), 'tochtstrip tussen raam en stoplat');
     b.artikel('glasklossar', 1, 'glas op blokjes zetten (klotsning)');
-    b.melding('info', 'Ramen draaien in Zweden naar buiten. Voeg rondom vullen met drevremsa (geen fogskum: dan kun je niet meer bijstellen), binnen dampdicht afkitten, buiten dampopen.');
-    b.maat('voor', [-B / 2, 0, z0], [B / 2, 0, z0], 'h', 'onder', 0);
-    b.maat('voor', [-B / 2, 0, z0], [-B / 2, 0, z0 + Hk], 'v', 'links', 0);
-    b.maat('voor', [B / 2, 0, 0], [B / 2, 0, z0], 'v', 'rechts', 0);
-    b.maat('zij', [0, -D / 2, z0 + Hk], [0, D / 2, z0 + Hk], 'h', 'boven', 0);
-    b.infoRegel('Muuropening (modul)', `M${p.modulB} × ${p.modulH}: ${+p.modulB * 100} × ${+p.modulH * 100} mm, onderkant op ${z0} mm`);
-    b.infoRegel('Kozijn buitenmaat', `${B} × ${Hk} mm, ${D} mm diep`);
-    b.infoRegel('Raam', `${RAAMTYPES[type]}, ${n} ${stolp ? 'vleugels' : n > 1 ? 'vakken' : 'vak'}; raamhout ${G.ram.replace('x', ' × ')}`);
-    b.infoRegel('Glas', `${G.naam}, samen ${glasM2.toFixed(2).replace('.', ',')} m² (± ${Math.round(glasM2 * G.kg)} kg)`);
-    b.stap('Zaag karm en raamhout (zaaglijst). Onderdorpel: bovenkant voor afschuinen (afschot naar buiten) en een waterhol in de onderkant frezen.');
-    b.stap('Lijm en deuvel de ramen; laat de lijm drogen en controleer haaksheid. Schilder alles vóór het glas (ook de sponningen).');
-    b.stap('Leg de bärklossar waterpas in de opening (75 mm van de hoeken' + (post ? ', en onder de middenpost' : '') + '), zet het kozijn erop (± 10 mm voeg rondom), stel met kilparen te lood, diagonalen gelijk, en schroef de karmskruv achter de stoplatten direct naast de kilen. Voeg vullen met drevremsa, binnen dampdicht afkitten.');
-    b.stap('Waterslag onder de onderdorpel schuiven en vastzetten (40 mm voorbij het foder, druipkant). Droppbleck boven het kozijn. Foderlijsten 12 × 70 binnen en buiten, binnen ook onder het raam.');
-    b.stap(type === 'vast' ? 'Glas plaatsen op glasblokjes, met kit; glaslatten nagelen. Raam met 4 verzonken schroeven in de karm vastzetten.' : 'Glas plaatsen op glasblokjes, met kit tussen glas en glaslatten; latten nagelen. Ramen hangen, sluiting en ' + (type === 'uitzet' ? 'uitzetter' : 'stormhaak') + ' monteren' + (stolp ? '; stolplat op de rechter vleugel, kantschuiven op de linker.' : '.'));
-  },
-};
+    if (los) b.melding('info', 'Ramen draaien in Zweden naar buiten. Voeg rondom vullen met drevremsa (geen fogskum: dan kun je niet meer bijstellen), binnen dampdicht afkitten, buiten dampopen.');
+    if (los) b.maat('voor', [-B / 2, 0, z0], [B / 2, 0, z0], 'h', 'onder', 0);
+    if (los) b.maat('voor', [-B / 2, 0, z0], [-B / 2, 0, z0 + Hk], 'v', 'links', 0);
+    if (los) b.maat('voor', [B / 2, 0, 0], [B / 2, 0, z0], 'v', 'rechts', 0);
+    if (los) b.maat('zij', [0, -D / 2, z0 + Hk], [0, D / 2, z0 + Hk], 'h', 'boven', 0);
+    if (los) b.infoRegel('Muuropening (modul)', `M${p.modulB} × ${p.modulH}: ${+p.modulB * 100} × ${+p.modulH * 100} mm, onderkant op ${z0} mm`);
+    if (los) b.infoRegel('Kozijn buitenmaat', `${B} × ${Hk} mm, ${D} mm diep`);
+    if (los) b.infoRegel('Raam', `${RAAMTYPES[type]}, ${n} ${stolp ? 'vleugels' : n > 1 ? 'vakken' : 'vak'}; raamhout ${G.ram.replace('x', ' × ')}`);
+    if (los) b.infoRegel('Glas', `${G.naam}, samen ${glasM2.toFixed(2).replace('.', ',')} m² (± ${Math.round(glasM2 * G.kg)} kg)`);
+    if (los) b.stap('Zaag karm en raamhout (zaaglijst). Onderdorpel: bovenkant voor afschuinen (afschot naar buiten) en een waterhol in de onderkant frezen.');
+    if (los) b.stap('Lijm en deuvel de ramen; laat de lijm drogen en controleer haaksheid. Schilder alles vóór het glas (ook de sponningen).');
+    if (los) b.stap('Leg de bärklossar waterpas in de opening (75 mm van de hoeken' + (post ? ', en onder de middenpost' : '') + '), zet het kozijn erop (± 10 mm voeg rondom), stel met kilparen te lood, diagonalen gelijk, en schroef de karmskruv achter de stoplatten direct naast de kilen. Voeg vullen met drevremsa, binnen dampdicht afkitten.');
+    if (los) b.stap('Waterslag onder de onderdorpel schuiven en vastzetten (40 mm voorbij het foder, druipkant). Droppbleck boven het kozijn. Foderlijsten 12 × 70 binnen en buiten, binnen ook onder het raam.');
+    if (los) b.stap(type === 'vast' ? 'Glas plaatsen op glasblokjes, met kit; glaslatten nagelen. Raam met 4 verzonken schroeven in de karm vastzetten.' : 'Glas plaatsen op glasblokjes, met kit tussen glas en glaslatten; latten nagelen. Ramen hangen, sluiting en ' + (type === 'uitzet' ? 'uitzetter' : 'stormhaak') + ' monteren' + (stolp ? '; stolplat op de rechter vleugel, kantschuiven op de linker.' : '.'));
+}
