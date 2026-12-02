@@ -157,6 +157,9 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
 - [auto, regel 10] **IJzerwaren liggen helemaal op hout**: niets naast het meubel in de lucht; hoekijzer aan de
   binnenkant van het laatste spant/de laatste regel; muuranker-blad nooit langer dan het deel diep is (anders
   hoekijzer 40) – hoekijzer-les.
+- [auto] **Muurankers onzichtbaar**: `b.muuranker` zet het hoekijzer onder het bovenste deel tegen de muur (staand been
+  tegen de muur of de binnenkant van achterwand/achterregel), niet als zwart lipje boven op de kast; alleen als dat
+  nergens past op de bovenkant (muuranker-les).
 - [auto] **Scharnieren van één deur/deksel/raam op één draaias** (`draaias`, `pen` bij `b.beslag`), elk op een
   klamp/regel: een Z-deur met drie scharnieren krijgt drie klampen over de volle breedte met een schoor tussen elk
   paar (berghokdeur-les). **Beide bladen zitten vast**: het korte blad op een vast deel in hetzelfde vlak
