@@ -190,6 +190,11 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   de volle balkhoogte + horizontale snede gelijk met de onder-/bovenkant, nooit een punt onder of boven de balk uit
   (`knip` in `bouwstenen/basis.js`; kraftskiva-les) (schuine-verbinding-les).
 
+- **Wanden zijn dicht tot onder het deksel of dak**: loopt de bovenkant schuin (lessenaarsdak, schuin deksel), dan
+  loopt de bovenste wandplank schuin gezaagd mee, evenwijdig aan het deksel – geen open driehoek opzij en geen open
+  strook achter. Ventilatie komt uit de spleten tussen de latten, niet uit een gat onder het deksel
+  (containerberging-les).
+
 - **Plantenbakken krijgen een voering**: EPDM uit één stuk, hoeken gevouwen (niet geknipt), overlengte over de
   bovenkant van de wand en daar vastgezet met dakleernagels om de 150 mm (onder de afdekrand, boven de grondlijn);
   verhoogde bak: bodem + wanden met afwateringsgaatjes, op de grond: alleen de wanden (plantenbak-les).

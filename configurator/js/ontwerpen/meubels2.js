@@ -176,15 +176,26 @@ export const containerberging = { // #26
       b.blok({ naam: 'Voordorpel', doorsnede: '45x95', min: [a, yv, zB(yv) - 95], max: [c, yv + 45, zB(yv)] });
       for (const [x, d] of [[a - 45, 1], [c + 45, -1]]) b.schroef({ paar: true, pos: [x, yv + 22.5, zB(yv) - 47.5], dir: [d, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'paal–voordorpel' });
     }
-    // lattenwanden: achter en de twee buitenzijden, 10 mm luchtspleet
-    const zTop = zB(yv) - 5;
-    for (const [z0, z1] of plankjes(60, zTop, 95, g)) {
+    // lattenwanden: achter en de twee buitenzijden, 10 mm luchtspleet. Ze zijn dicht tot onder het deksel: opzij
+    // komt boven de liggende latten een schuin gezaagde strook (evenwijdig aan het deksel, 6°), de achterwand loopt
+    // door tot onder de achterlijst (containerberging-les: geen open driehoek of strook onder het deksel)
+    const hSchuin = 35, zW = zT(yv) - hSchuin;              // onderkant van de schuine strook (voor 35 mm hoog)
+    const zijLatten = plankjes(60, zW - g, 95, g), achterLatten = plankjes(60, zT(ya), 95, g);
+    for (const [z0, z1] of achterLatten) {
       b.blok({ naam: 'Achterlat', doorsnede: lat, min: [-X, ya, z0], max: [X, ya + 22, z1], rip: rip(z1 - z0, 95), ripSneden: 1 });
-      for (const x0 of xf) b.schroef({ vanAchter: true, pos: [x0 + 22.5, ya + 22, (z0 + z1) / 2], dir: [0, -1, 0], door: 22, ontvang: 70, inslag: 30, type: 'trallskruv', label: 'lat–paal' });
-      for (const s of [1, -1]) {
-        b.blok({ naam: 'Zijlat', doorsnede: lat, min: [s > 0 ? X : -X - 22, yv, z0], max: [s > 0 ? X + 22 : -X, ya + 22, z1], rip: rip(z1 - z0, 95), ripSneden: 1 });
+      // bovenste lat: in de zijregel (de achterpaal stopt eronder)
+      for (const x0 of xf) b.schroef({ vanAchter: true, pos: [x0 + 22.5, ya + 22, (z0 + z1) / 2], dir: [0, -1, 0], door: 22, ontvang: 70, inslag: 30, type: 'trallskruv', label: z0 >= zB(ya) - 10 ? 'lat–zijregel' : 'lat–paal' });
+    }
+    for (const s of [1, -1]) {
+      const xl = s > 0 ? X : -X - 22;
+      for (const [z0, z1] of zijLatten) {
+        b.blok({ naam: 'Zijlat', doorsnede: lat, min: [xl, yv, z0], max: [xl + 22, ya + 22, z1], rip: rip(z1 - z0, 95), ripSneden: 1 });
         for (const y of [yv + 35, ya - 35]) b.schroef({ vanAchter: true, paar: true, pos: [s * (X + 22), y, (z0 + z1) / 2], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 16, type: 'trallskruv', label: 'zijlat–paal (van binnenuit)' });
       }
+      // schuine strook: uit een plank 22 × 145 in de lengte schuin gezaagd, tegen de zijregel
+      const y1 = ya + 22, hAchter = zT(y1) - zW;
+      b.deel({ naam: 'Zijlat schuin', doorsnede: '22x145', groepen: ['panel'], poly: [[xl, yv, zW], [xl, y1, zW], [xl, y1, zT(y1)], [xl, yv, zT(yv)]], n: [1, 0, 0], as: [0, 1, 0], lengte: y1 - yv, rip: Math.ceil(hAchter), ripSneden: 1, opmerking: `bovenkant schuin gezaagd (6°, evenwijdig aan het deksel): voor ${hSchuin}, achter ${Math.round(hAchter)} mm` });
+      for (const y of [yv + 60, ya - 60]) b.schroef({ vanAchter: true, pos: [s * (X + 22), y, (zW + zT(y)) / 2], dir: [-s, 0, 0], door: 22, ontvang: 45, inslag: 16, type: 'trallskruv', label: 'zijlat–zijregel (van binnenuit)' });
     }
     // aanslagstijlen op de voorpalen (2 lagen: in het vlak van het deurkader) voor het korte blad van de
     // T-scharnieren en de overvalsluiting; achter de slotkant van elke deur een smalle deuraanslag
