@@ -2,7 +2,7 @@
 //
 // Per ontwerp worden de standaardinstelling en een vaste reeks willekeurige instellingen doorgerekend. Het hele
 // resultaat (model, stuklijst, zaagplan, kosten, controle; bij de standaardinstelling ook de werktekeningen en de
-// handleiding) wordt genormaliseerd en gehasht, per groep (delen, bevestiging, lijsten, …) en per geval, en
+// handleiding, met vaste uitvoeropties UITVOER) wordt genormaliseerd en gehasht, per groep (delen, bevestiging, lijsten, …) en per geval, en
 // vergeleken met tools/snapshot.json. Het verschil zelf zie je met --toon, hier en op main.
 //
 //   node tools/snapshot.mjs                 vergelijken met tools/snapshot.json (exitcode 1 bij verschil)
@@ -55,8 +55,11 @@ export function normaliseer(v, pad = new WeakSet()) {
   return uit;
 }
 
-/** SVG zonder wat per run verschilt: de datum in het titelblok en de volgnummers van clip-paden. */
-const normaliseerSvg = (s) => s.replace(/\d{4}-\d{2}-\d{2}/g, 'DATUM').replace(/\bdc\d+\b/g, 'dc#');
+/**
+ * Vaste uitvoeropties (fase 4.2): met een vaste valuta, datum en id-voorvoegsel zijn werktekeningen en handleiding
+ * reproduceerbaar en wordt de SVG ongewijzigd gehasht (geen normalisatie van datum of id's meer nodig).
+ */
+export const UITVOER = Object.freeze({ valuta: Object.freeze({ valuta: 'SEK', koers: 11 }), datum: '2026-01-01', idPrefix: 'dc' });
 
 const hash = (x) => crypto.createHash('sha1').update(typeof x === 'string' ? x : JSON.stringify(x)).digest('hex').slice(0, 8);
 
@@ -107,8 +110,8 @@ function secties(x, tekenen) {
     if (r[k] !== undefined) s[k] = normaliseer(r[k]);
   }
   if (tekenen) {
-    s.tekeningen = tekenen.maakTekeningen(r).map(normaliseerSvg);
-    s.handleiding = tekenen.maakHandleiding(r).map(normaliseerSvg);
+    s.tekeningen = tekenen.maakTekeningen(r, UITVOER);
+    s.handleiding = tekenen.maakHandleiding(r, UITVOER);
   }
   return s;
 }
@@ -172,7 +175,7 @@ if (isMainThread) {
 async function draaiGevallen(ids, alleen) {
   const { zoek, draai, rng, willekeurig, ROOT } = await import('./lib.mjs');
   const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
-  const tekenen = { ...(await imp('configurator/js/tekening2d.js')), ...(await imp('configurator/js/handleiding.js')) };
+  const tekenen = { ...(await imp('configurator/js/uitvoer/tekening2d.js')), ...(await imp('configurator/js/uitvoer/handleiding.js')) };
   const ce = console.error;
   return ids.map((id) => {
     const o = zoek(id), r = rng(SEED + [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7));

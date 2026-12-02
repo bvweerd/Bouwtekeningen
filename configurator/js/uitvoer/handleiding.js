@@ -4,15 +4,14 @@
 //  - stappen: afgeleid uit de bouwvolgorde van het model (samenstellingen via b.begin/b.eind, losse
 //    delen per soort); per stap een isometrie (eerdere delen grijs, nieuwe in houtkleur met
 //    positienummer) en de bevestigingsmiddelen van die stap met aantallen.
-import { dot, sub, add, mul, binnen as binnenGeo } from './kern/geo.js';
-import { VIEWS, tekenVolgorde } from './tekening2d.js';
-import { isHout, houtDelen, beslagDelen, alleVormen } from './kern/model.js';
+import { dot, sub, add, mul, binnen as binnenGeo } from '../kern/geo.js';
+import { VIEWS, tekenVolgorde } from './aanzicht.js';
+import { isHout, houtDelen, beslagDelen, alleVormen } from '../kern/model.js';
+import { A4, f, tekst, alsBladen, uitvoerOpties, idTeller } from './svg.js';
 
-const W = 210, H = 297, MAX_STAPPEN = 14;
-const FONT = "font-family='Helvetica, Arial, sans-serif'";
-const f = (x) => (Math.round(x * 100) / 100).toString();
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const txt = (x, y, s, { size = 3, anchor = 'start', weight = 'normal', fill = '#111' } = {}) => `<text x='${f(x)}' y='${f(y)}' font-size='${size}' text-anchor='${anchor}' font-weight='${weight}' fill='${fill}' ${FONT}>${esc(s)}</text>`;
+const { W, H } = A4, MAX_STAPPEN = 14;
+/** Tekst in de handleiding (standaard 3 mm, nooit gedraaid). */
+const txt = (x, y, s, { size = 3, anchor = 'start', weight = 'normal', fill = '#111' } = {}) => tekst(x, y, s, { size, anchor, weight, fill });
 const V = VIEWS.iso;
 const proj = (p) => [dot(p, V.r), dot(p, V.u)];
 const draai = (a) => [-a[0], -a[1], a[2]];
@@ -232,12 +231,11 @@ function pijlen(map, oud, nieuw, kader = null) {
 }
 
 /** Detailcirkel: één verbinding van deze stap uitvergroot (delen rond de schroef/bout, middel als lijn). */
-let clipNr = 0;
-function detailCirkel(delen, e, map, { cx, cy, R = 15 }) {
+function detailCirkel(delen, e, map, { cx, cy, R = 15, nieuwId }) {
   const [px, py] = map(e.pos);
   const dicht = delen.filter((d) => [...d.onder, ...d.boven].some((q) => Math.hypot(...sub(q, e.pos)) < 400) || Math.hypot(...sub(d.midden, e.pos)) < 300);
   if (!dicht.length) return '';
-  const id = `dc${++clipNr}`, s = (2 * R) / 140;          // 140 mm in de cirkel
+  const id = nieuwId(), s = (2 * R) / 140;          // 140 mm in de cirkel
   let o = `<line x1='${f(px)}' y1='${f(py)}' x2='${f(cx)}' y2='${f(cy)}' stroke='#111' stroke-width='0.2' stroke-dasharray='0.8 0.6'/><circle cx='${f(px)}' cy='${f(py)}' r='2.2' fill='none' stroke='#111' stroke-width='0.35'/>`;
   o += `<defs><clipPath id='${id}'><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}'/></clipPath></defs><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}' fill='#fff'/>`;
   o += `<g clip-path='url(#${id})'>` + iso(dicht, dicht, { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R }, { ballonnen: false, schaal: s, centrum: e.pos, kleur: '#ead2a6',
@@ -247,12 +245,12 @@ function detailCirkel(delen, e, map, { cx, cy, R = 15 }) {
 }
 
 /** Detailcirkel bij een ijzerwaar (eerste scharnier of greep): uitvergroot, ijzerwaren donker. */
-function beslagDetail(delen, bsl, map, donker, { cx, cy, R = 15, achter = false }) {
+function beslagDetail(delen, bsl, map, donker, { cx, cy, R = 15, achter = false, nieuwId }) {
   const e = bsl.find((d) => /scharnier/i.test(d.beslag.label) && !d.beslag.vorm) ?? bsl.find((d) => !d.beslag.vorm);
   if (!e) return '';
   const c = e.midden, [px, py] = map(c);
   const dicht = delen.filter((d) => Math.hypot(...sub(d.midden, c)) < 600 || [...d.onder, ...d.boven].some((q) => Math.hypot(...sub(q, c)) < 250));
-  const id = `dc${++clipNr}`, s = (2 * R) / 260;
+  const id = nieuwId(), s = (2 * R) / 260;
   let o = `<line x1='${f(px)}' y1='${f(py)}' x2='${f(cx)}' y2='${f(cy)}' stroke='#111' stroke-width='0.2' stroke-dasharray='0.8 0.6'/><circle cx='${f(px)}' cy='${f(py)}' r='2.2' fill='none' stroke='#111' stroke-width='0.35'/>`;
   o += `<defs><clipPath id='${id}'><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}'/></clipPath></defs><circle cx='${f(cx)}' cy='${f(cy)}' r='${f(R)}' fill='#fff'/>`;
   o += `<g clip-path='url(#${id})'>` + iso(dicht, dicht.filter((d) => !donker.has(d)), { x: cx - R, y: cy - R, w: 2 * R, h: 2 * R }, { ballonnen: false, schaal: s, centrum: c, kleur: '#ead2a6', donker, achter }) + '</g>';
@@ -285,13 +283,19 @@ function icoon(e, x, y) {
 const lijmIcoon = (x, y) => `<rect x='${f(x)}' y='${f(y - 5)}' width='5' height='8' rx='1' fill='#f3f3f3' stroke='#333' stroke-width='0.25'/><polygon points='${f(x + 1.5)},${f(y - 5)} ${f(x + 2.5)},${f(y - 8)} ${f(x + 3.5)},${f(y - 5)}' fill='#333'/>` + txt(x + 2.5, y + 1.5, 'D3', { size: 1.8, anchor: 'middle' });
 
 function kop(nr, totaal) {
-  return `<rect x='0' y='0' width='${W}' height='${H}' fill='#fff'/>` + txt(W - 10, H - 8, `${nr}/${totaal}`, { size: 3, anchor: 'end', fill: '#666' });
+  return `<rect x='0' y='0' width='${W}' height='${H}' fill='#fff'/>` + txt(A4.nummer.x, A4.nummer.y, `${nr}/${totaal}`, { size: 3, anchor: 'end', fill: '#666' });
 }
 
 // ---------- bladen ----------
-export function maakHandleiding(res) {
+/**
+ * Montagehandleiding als lijst van SVG-strings (A4, één per blad). `opties.idPrefix` geeft de clip-paden een eigen
+ * voorvoegsel; de nummering begint bij elke aanroep opnieuw, dus de uitvoer is reproduceerbaar.
+ * @param {any} res @param {import('./svg.js').UitvoerOpties} [opties]
+ */
+export function maakHandleiding(res, opties) {
   const m = res.model, delen = houtDelen(m);
   if (!delen.length) return [];
+  const nieuwId = idTeller(uitvoerOpties(opties).idPrefix);
   const stappen = maakStappen(res);
   const bladen = [];
   const totaalBev = new Map();
@@ -353,7 +357,7 @@ export function maakHandleiding(res) {
   }
 
   // stappen: 4 per blad
-  const cel = [[10, 12], [107, 12], [10, 152], [107, 152]], cw = 93, chh = 136;
+  const cel = A4.cellen, cw = A4.cel.w, chh = A4.cel.h;
   let geplaatst = [], beslagTot = [];
   for (let k = 0; k < stappen.length; k += 4) {
     let o = '';
@@ -383,7 +387,7 @@ export function maakHandleiding(res) {
         const rep2 = s.items.find((e) => e.soort === 'bout' && raak(e)) ?? s.items.find(raak);
         const klein = !s.uitgesteld && (!s.deel || s.deel === s.nDelen) && geplaatst.length;
         o += iso(delen, sDelen, { x: x + 2, y: y + 18, w: cw - 4, h: chh - (klein ? 48 : 18) - ond }, {
-          na: (map) => (binnenG.length ? pijlen(map, binnenG, sDelen, [x, y, cw, chh]) : '') + (rep2 ? detailCirkel(delen, rep2, map, { cx: x + cw - 18, cy: y + 33 }) : ''),
+          na: (map) => (binnenG.length ? pijlen(map, binnenG, sDelen, [x, y, cw, chh]) : '') + (rep2 ? detailCirkel(delen, rep2, map, { cx: x + cw - 18, cy: y + 33, nieuwId }) : ''),
         });
         if (klein) {
           o += `<rect x='${f(x + cw * 0.45)}' y='${f(yo - 60)}' width='${f(cw * 0.53)}' height='32' rx='1.5' fill='#fafafa' stroke='#ccc' stroke-width='0.25'/>`;
@@ -398,8 +402,8 @@ export function maakHandleiding(res) {
         o += iso([...nu, ...bslNu], nieuw, { x: x + 2, y: y + 18, w: cw - 4, h: chh - 18 - ond }, {
           donker, achter,
           ballonnen: s.soort !== 'beslag',
-          na: (map) => pijlen(map, geplaatst, s.delen, [x, y, cw, chh]) + (rep ? detailCirkel(nu, rep, map, { cx: x + cw - 18, cy: y + 33 }) : '')
-            + (s.soort === 'beslag' ? beslagDetail([...nu, ...bslNu], s.beslag, map, donker, { cx: x + cw - 18, cy: y + 33, achter }) : ''),
+          na: (map) => pijlen(map, geplaatst, s.delen, [x, y, cw, chh]) + (rep ? detailCirkel(nu, rep, map, { cx: x + cw - 18, cy: y + 33, nieuwId }) : '')
+            + (s.soort === 'beslag' ? beslagDetail([...nu, ...bslNu], s.beslag, map, donker, { cx: x + cw - 18, cy: y + 33, achter, nieuwId }) : ''),
         });
       }
       // van onderaf schroeven: eerst omdraaien
@@ -426,6 +430,5 @@ export function maakHandleiding(res) {
     });
     bladen.push(o);
   }
-  const T = bladen.length;
-  return bladen.map((inner, i) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' width='${W}mm' height='${H}mm'>${kop(i + 1, T)}${inner}</svg>`);
+  return alsBladen(bladen, A4, { kop });
 }

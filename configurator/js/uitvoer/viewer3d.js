@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFExporter } from 'three/addons/exporters/GLTFExporter.js';
 import { OBJExporter } from 'three/addons/exporters/OBJExporter.js';
-import { alleVormen } from './kern/model.js';
+import { alleVormen } from '../kern/model.js';
 
 export class Viewer {
   constructor(el) {

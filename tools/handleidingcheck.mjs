@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ontwerpen, zoek, draai, ROOT } from './lib.mjs';
 import { startBrowser } from './server.mjs';
-const { maakHandleiding } = await import(pathToFileURL(path.join(ROOT, 'configurator/js/handleiding.js')).href);
+const { maakHandleiding } = await import(pathToFileURL(path.join(ROOT, 'configurator/js/uitvoer/handleiding.js')).href);
 const ids = process.argv.slice(2).length ? process.argv.slice(2) : ontwerpen.map((o) => o.id);
 const b = await startBrowser(), pg = await b.newPage({ viewport: { width: 794, height: 1123 } });
 let slecht = 0;
