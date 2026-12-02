@@ -5,7 +5,7 @@
 //    segmenten vallen samen op de regel; van onderaf door de regel geschroefd
 import { parseMaat } from '../kern/catalogus.js';
 import { verdeling } from '../bouwstenen/basis.js';
-import { rad } from '../kern/geo.js';
+import { rad, norm } from '../kern/geo.js';
 import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 
@@ -61,6 +61,15 @@ export default {
     const rA0 = ri / c30 + 15, rB = ro / c30 - 25;          // regel langs de hoeklijn, onder de zitting
     const rA = rug ? rS(zRt) - wrS - 25 : rA0;               // hoekregel verlengd tot achter (binnen) de stijlen
     const pootMin = rug ? Math.max(rA0 + 30, rS(zSb) + 8) : rA0 + 30;
+    // hoekbalkjes 45 × 45 aan beide kanten van de hoekregel, bovenkant gelijk: de zitplanken worden van onderaf met
+    // korte schroeven door het balkje vastgezet (niet met 160 mm door de hele regel – hoekbalkje-les). Aan de kant
+    // van de poten (+q) loopt het balkje tussen de poten door; een plankeind boven een poot gaat schuin vanuit de poot.
+    const poten = [[pootMin, pootMin + 95], [rB - 125, rB - 30]];
+    const rb0 = rug ? Math.max(rA, rS(zRt - 45) + 3) : rA;
+    const balkjes = {
+      [-1]: [[rb0, rB]],
+      [1]: [[rb0, poten[0][0]], [poten[0][1], poten[1][0]], [poten[1][1], rB]].filter(([a, c]) => c - a >= 60),
+    };
     for (let k = 0; k < 6; k++) {
       const phi = rad(60 * k), c = [Math.cos(phi), Math.sin(phi), 0], q = [-Math.sin(phi), Math.cos(phi), 0];
       b.begin('Hoekframe', 'radiale regel 45 × 145 met twee poten 45 × 95, slotbouten');
@@ -70,6 +79,16 @@ export default {
         const P0 = add(V(r, phi, 0), q, 22.5), P1 = add(V(r + 95, phi, 0), q, 22.5);
         b.deel({ naam, doorsnede: '45x95', poly: [P0, P1, add(P1, [0, 0, zRt]), add(P0, [0, 0, zRt])], n: q, as: [0, 0, 1], lengte: zRt });
         for (const [dr, z] of [[30, zRt - 40], [65, zRb + 40]]) b.bout({ pos: add(V(r + dr, phi, z), q, 67.5), dir: q.map((v) => -v), klem: 90, d: 10, label: 'poot–hoekregel' });
+      }
+      for (const sg of [1, -1]) for (const [r0, r1] of balkjes[sg]) {
+        const qa = sg > 0 ? 22.5 : -67.5, B = (r, z) => add(V(r, phi, z), q, qa);
+        b.deel({ naam: 'Hoekbalkje', doorsnede: '45x45', poly: [B(r0, zRt - 45), B(r1, zRt - 45), B(r1, zRt), B(r0, zRt)], n: q, as: c, lengte: r1 - r0, opmerking: 'tegen de hoekregel, bovenkant gelijk; lijmen en schroeven' });
+        const n = Math.max(2, Math.ceil((r1 - r0 - 60) / 250) + 1);
+        for (let i = 0; i < n; i++) {
+          const r = r0 + 30 + (i * (r1 - r0 - 60)) / (n - 1);
+          b.schroef({ pos: add(V(r, phi, zRt - 22.5), q, sg * 67.5), dir: q.map((v) => -sg * v), door: 45, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: 'hoekbalkje–hoekregel (+ lijm)' });
+        }
+        b.lijmen(1);
       }
       if (rug) for (const kant of [1, -1]) {
         const q0 = kant > 0 ? 22.5 : -67.5;
@@ -87,14 +106,21 @@ export default {
         const P = (a, t2) => add(add([0, 0, zRt], nrm, a), tg, t2);
         const poly = [P(qq.a0, -qq.a0 * t30), P(qq.a0, qq.a0 * t30), P(qq.a1, qq.a1 * t30), P(qq.a1, -qq.a1 * t30)];
         b.deel({ naam: 'Zitplank', doorsnede: p.plank, rip: qq.rip, ripSneden: qq.rip ? 1 : 0, poly, n: [0, 0, 1], as: tg, lengte: 2 * qq.a1 * t30, hoekA: 30, hoekB: 30, opmerking: 'beide uiteinden 30° verstek' });
-        // van onderaf door de hoekregel, 2 schroeven per uiteinde (11 mm naast de voeg)
+        // elk uiteinde van onderaf door het hoekbalkje aan zijn kant van de hoekregel (2 schroeven); boven een poot
+        // schuin vanuit de buitenkant van de poot omhoog in de plank
         for (const e of [-1, 1]) {
-          const phiC = ph + e * rad(30), cC = [Math.cos(phiC), Math.sin(phiC), 0], qC = [-Math.sin(phiC), Math.cos(phiC), 0];
-          for (const f of qq.a1 - qq.a0 >= 70 ? [0.28, 0.72] : [0.5]) {
-            const a = qq.a0 + f * (qq.a1 - qq.a0), r = Math.min(rB - 12, Math.max(rA + 12, a / c30));
-            const pt = add(add([0, 0, Hs], cC, r), qC, -e * 11);
-            b.schroef({ vanAchter: true, pos: pt, dir: [0, 0, -1], door: tz, ontvang: 145, type: 'konstruktionsskruv5', label: 'hoekregel–zitplank (van onderaf)' });
-          }
+          const phiC = ph + e * rad(30), qC = [-Math.sin(phiC), Math.cos(phiC), 0], sg = -e;   // plank ligt aan kant −e·qC
+          const P = (r, z, qq2) => add(V(r, phiC, z), qC, sg * qq2);
+          const rVan = (f) => (qq.a0 + f * (qq.a1 - qq.a0) - 22.5) / c30;   // hart balkje onder het plankdeel op fractie f
+          const fs = [0.22, 0.78, 0.36, 0.64, 0.5], nodig = qq.a1 - qq.a0 >= 70 ? 2 : 1;
+          const opBalkje = fs.map(rVan).filter((r) => balkjes[sg].some(([r0, r1]) => r >= r0 + 15 && r <= r1 - 15));
+          const gekozen = [];
+          for (const r of opBalkje) if (gekozen.length < nodig && gekozen.every((x) => Math.abs(x - r) >= 30)) gekozen.push(r);
+          for (const r of gekozen) b.schroef({ pos: P(r, zRt - 45, 45), dir: [0, 0, 1], door: 45, ontvang: tz, inslag: tz - 8, type: 'konstruktionsskruv5', label: 'zitplank–hoekbalkje (van onderaf)' });
+          if (gekozen.length >= nodig || sg < 0) continue;
+          const opPoot = fs.map(rVan).filter((r) => poten.some(([r0, r1]) => r >= r0 + 15 && r <= r1 - 15) && gekozen.every((x) => Math.abs(x - r) >= 30));
+          const dS = norm(add(qC.map((v) => -sg * 0.5 * v), [0, 0, 0.866]));
+          for (const r of opPoot.slice(0, nodig - gekozen.length)) b.schroef({ pos: P(r, zRt - 30, 67.5), dir: dS, door: 35, ontvang: tz / 0.866, inslag: 20, type: 'konstruktionsskruv5', label: 'zitplank–poot (schuin van onderaf)' });
         }
       }
     }

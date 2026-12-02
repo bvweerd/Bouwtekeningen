@@ -5,12 +5,9 @@ import { parseMaat } from '../kern/catalogus.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
 import { korbeel } from '../bouwstenen/schoor.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
 
-const MAT = {
-  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
-  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
-};
+const MAT = HOUT_BUITEN;
 const matParam = houtsoortParameter(MAT);
 const bevParam = bevMatParameter('varmforzinkad');
 

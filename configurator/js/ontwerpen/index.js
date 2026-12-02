@@ -20,7 +20,7 @@ import boomrondbank from './boomrondbank.js';
 import skistandaard from './skistandaard.js';
 import klappicknicktafel from './klappicknick.js';
 import kledingrek from './kledingrek.js';
-import bedframe from './bedframe.js';
+import { ontwerpen as bedden } from './bedframe.js';
 import { ontwerpen as tafels } from './tafels.js';
 import { ontwerpen as stoelen } from './stoelen.js';
 import { ontwerpen as kozijnen } from './kozijn.js';
@@ -36,7 +36,7 @@ import { ontwerpen as berging } from './berging.js';
 import tuinhuis from './tuinhuis.js';
 import { ontwerpen as overkapping } from './overkapping.js';
 import { ontwerpen as kas } from './kas.js';
-import { ontwerpen as klein } from './klein.js';
+import { ontwerpen as keuken } from './keuken.js';
 import { ontwerpen as meubels2 } from './meubels2.js';
 import { ontwerpen as sauna } from './sauna.js';
 import { ontwerpen as decoratie } from './decoratie.js';
@@ -55,8 +55,8 @@ export const ontwerpen = [
   ...kasten,
   ...kisten,
   ...rekken, kledingrek,
-  bedframe, stapelbed, ...vlonders, ...werkplaats, ...wand,
-  ...tuin, ...tuin2, ...berging, tuinhuis, ...overkapping, ...kas, ...klein, ...meubels2, ...sauna, ...decoratie, ...varianten,
+  ...bedden, stapelbed, ...vlonders, ...werkplaats, ...wand,
+  ...tuin, ...tuin2, ...berging, tuinhuis, ...overkapping, ...kas, ...keuken, ...meubels2, ...sauna, ...decoratie, ...varianten,
 ];
 
 /** Controleert bij het laden of elk ontwerp de velden heeft die de rest van de app verwacht. */

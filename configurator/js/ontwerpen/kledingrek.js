@@ -23,6 +23,7 @@ export default {
     const voet = '45x70', { t: tv, w: wv } = parseMaat(voet);
     const y0s = Math.max(3, sw / 2 - 30), R = Math.min(300, D / 2 - y0s - 10), h45 = 69 * Math.SQRT2;   // schoren aan de voet (bovenkant overlapt de staander 50 mm)
     for (const s of [1, -1]) {
+      b.begin('Zijframe', 'voetbalk, staander met 2 hoekijzers en schoren aan de voet');
       const x0 = s > 0 ? B / 2 - st : -B / 2;
       // voetbalk (staand, 70 hoog) onder de staander
       b.blok({ naam: 'Voetbalk', doorsnede: voet, afschuin: { richting: [0, 0, 1], maat: 25 },  min: [x0 + (st - tv) / 2, -D / 2, 0], max: [x0 + (st + tv) / 2, D / 2, wv] });
@@ -37,6 +38,7 @@ export default {
         b.schroef({ vanAchter: true, paar: true, pos: [s * (B / 2 + 21), sy * (y0s + 12), R - h45 / 2 - 12], dir: [-s, 0, 0], door: 21, ontvang: st, type: 'traskruv', label: 'schoor–staander (van binnenuit)' });
         b.schroef({ vanAchter: true, paar: true, pos: [s * (B / 2 + 21), sy * (y0s + R - wv / 2 - h45 / 2), wv / 2], dir: [-s, 0, 0], door: 21, ontvang: tv, type: 'traskruv', label: 'schoor–voetbalk (van binnenuit)' });
       }
+      b.eind();
     }
     // roede: rondhout tussen de staanders, door een gat ø28 of met schroef vanaf buiten
     const zr = H - 60;

@@ -55,12 +55,24 @@ export const zandbak = { // #32
     rand('Zitrand lang', [[-Xi, Yi], [Xi, Yi], [Xo, Yo], [-Xo, Yo]], [1, 0, 0], 2 * Xo);
     rand('Zitrand kort', [[-Xo, -Yo], [-Xi, -Yi], [-Xi, Yi], [-Xo, Yo]], [0, 1, 0], 2 * Yo);
     rand('Zitrand kort', [[Xo, -Yo], [Xo, Yo], [Xi, Yi], [Xi, -Yi]], [0, 1, 0], 2 * Yo);
+    // hoekbalkjes 45 × 45 binnen langs de bovenkant van de wanden (tussen de hoekpalen): de zitrand wordt van onderaf
+    // door het balkje geschroefd – geen schroef van boven in de zitting en geen lange schroef door de wandplank
     const nx = Math.max(2, Math.round(2 * X / 400)), ny = Math.max(2, Math.round(2 * Y / 400));
     for (const s of [1, -1]) {
-      for (let i = 0; i <= nx; i++) b.schroef({ vanAchter: true, pos: [-X + 120 + (i * (2 * X - 240)) / nx, s * (Y - t / 2), Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
-      for (let i = 0; i <= ny; i++) b.schroef({ vanAchter: true, pos: [s * (X - t / 2), -Y + 120 + (i * (2 * Y - 240)) / ny, Hw + t], dir: [0, 0, -1], door: t, ontvang: w, inslag: 40, type: 'trallskruv', label: 'zitrand–wand (+ lijm)' });
+      const yb = s > 0 ? Y - t - 45 : -Y + t, xb = s > 0 ? X - t - 45 : -X + t;
+      b.blok({ naam: 'Hoekbalkje lang', doorsnede: paal, min: [-X + t + 45, yb, Hw - 45], max: [X - t - 45, yb + 45, Hw], opmerking: 'binnen tegen de bovenste wandplank, bovenkant gelijk; lijmen en schroeven' });
+      b.blok({ naam: 'Hoekbalkje kort', doorsnede: paal, min: [xb, -Y + t + 45, Hw - 45], max: [xb + 45, Y - t - 45, Hw], opmerking: 'binnen tegen de bovenste wandplank, bovenkant gelijk; lijmen en schroeven' });
+      const xs = Array.from({ length: nx + 1 }, (_, i) => -X + 120 + (i * (2 * X - 240)) / nx), ys = Array.from({ length: ny + 1 }, (_, i) => -Y + 120 + (i * (2 * Y - 240)) / ny);
+      for (const x of xs) {
+        b.schroef({ pos: [x, s * (Y - t - 22.5), Hw - 45], dir: [0, 0, 1], door: 45, ontvang: t, inslag: 20, type: 'trallskruv', label: 'zitrand–hoekbalkje (van onderaf, + lijm)' });
+        b.schroef({ pos: [x + 40, s * (Y - t - 45), Hw - 22.5], dir: [0, s, 0], door: 45, ontvang: t, inslag: 20, type: 'trallskruv', label: 'hoekbalkje–wand (+ lijm)' });
+      }
+      for (const y of ys) {
+        b.schroef({ pos: [s * (X - t - 22.5), y, Hw - 45], dir: [0, 0, 1], door: 45, ontvang: t, inslag: 20, type: 'trallskruv', label: 'zitrand–hoekbalkje (van onderaf, + lijm)' });
+        b.schroef({ pos: [s * (X - t - 45), y + 40, Hw - 22.5], dir: [s, 0, 0], door: 45, ontvang: t, inslag: 20, type: 'trallskruv', label: 'hoekbalkje–wand (+ lijm)' });
+      }
     }
-    b.lijmen(4);
+    b.lijmen(8);
     // deksel: twee helften, planken over de breedte op twee klampen
     if (p.deksel) {
       const lp = '34x145', g = 5, zD = Hw + t;
