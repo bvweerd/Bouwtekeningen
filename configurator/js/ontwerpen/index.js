@@ -15,6 +15,7 @@ import tuinbank from './tuinbank.js';
 import loungebank from './loungebank.js';
 import { hoekloungebank } from './hoekbank.js';
 import tvmeubel from './tvmeubel.js';
+import salontafelklep from './salontafelklep.js';
 import schommelbank from './schommelbank.js';
 import ligbed from './ligbed.js';
 import stapelbed from './stapelbed.js';
@@ -55,7 +56,7 @@ export const ontwerpen = [
   werkbank,
   picknicktafel, klappicknicktafel, tuinbank, loungebank, hoekloungebank, ligbed, boomrondbank, skistandaard, ...kozijnen,
   schommelbank, plantenbak,
-  bijzettafel, tvmeubel,
+  bijzettafel, tvmeubel, salontafelklep,
   wijnrek, wandwijnrek, klapzaagbok,
   ...tafels, ...stoelen,
   ...kasten,

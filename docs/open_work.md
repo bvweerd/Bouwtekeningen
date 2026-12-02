@@ -6,7 +6,7 @@ ontwerpen staan onder "Nieuwe ontwerpen".
 
 ## Lopend
 
-- [ ] **Geen lange schroeven dwars door een hoge regel** (hoekbalkje-les, CLAUDE.md). Controle 11 in
+- [x] **Geen lange schroeven dwars door een hoge regel** (hoekbalkje-les, CLAUDE.md). Controle 11 in
       `analyse/controle.js` (`controle.langeSchroef`, nu `fout`); lijst: `node tools/langeschroeven.mjs` (leeg).
   - [x] boomrondbank (zitting op hoekbalkjes; rugleuning: planken vóór de stijlen, van achteren door een rugklamp),
         zandbak, bedframe, skistandaard, hoekloungebank (ook de tussenpoot naast de regel), fietsenrek (paal naast de
@@ -32,21 +32,21 @@ ontwerpen staan onder "Nieuwe ontwerpen".
 
 Doel: elk ontwerp ziet eruit als iets dat je bij een goede tuinmeubel- of meubelzaak zou kopen. Ronde 1 en 2 zijn
 gedaan (alle families bekeken met `tools/closeup.mjs`, bevindingen hersteld en als guard vastgelegd).
-- [ ] **Close-ups per familie** (`node tools/closeup.mjs <id …>`): elke schuine verbinding, elk uiteinde en elke hoek
-      van voor/opzij/onder; volgorde tafels/banken → kasten → kisten → tuin/buiten → deuren/ramen.
-- [ ] **Checklist luxe details per familie**: randen afgerond of afgeschuind, verstek waar kopse kanten zouden zien,
-      verborgen bevestiging, consistente plankbreedtes en spleten, plint/overstek bij kasten, sierdetail (afschuining,
-      kraal, schaduwvoeg) waar het past, grepen van hout of zwart beslag in stijl.
-- [ ] **Herstellen per bevinding**, eerst een guard in CLAUDE.md; tuinmeubels → kasten → kisten → overige. Na elke
-      familie: check, review-beelden, commit.
+- [x] **Ronde 3** (close-ups alle families): kisten kregen een plint rondom in verstek en hoeklatten over de kopse
+      kanten (guard kist-les, bouwsteen `hoeklatten`); plantenbak en zandbak ook hoeklatten (zandbak: wanden van
+      binnenuit door de hoekpalen); muurankers onzichtbaar onder het bovenste deel; droogrek met draagregels achter de
+      planken; rondhout als cilinder. Tafels/banken, kasten, buiten (pergola, houtopslag, fietsenrek, spalje,
+      vogelhuisje, insectenhotel) en deuren/ramen zonder bevindingen.
+- [ ] Volgende ronde: sierdetails waar het past (kraal, schaduwvoeg) en houten grepen als keuze naast zwart beslag.
 
 ## Nieuwe ontwerpen (ideeën)
 
 - [x] Wijnrek wandmodel, flessen schuin: `wandwijnrek` (balken 45 × 95 met halsgaten Ø32 onder 10–30°, flessen in
       3D als illustratie, elke staander met 2 verzonken muurschroeven).
 - [x] Mobiele zaagbok-set, inklapbaar: `klapzaagbok` (helften met 2 scharnieren op de nok, poten buiten, spreidlijn).
-- [ ] Salontafel met opbergvak/klep (★★, binnen; limfog 18/28 mm): vraagt een klep-bouwsteen (deel van het blad als
-      deksel op een romp onder het blad, of een valklep voor in het vak) – nog niet begonnen.
+- [x] Salontafel met opbergvak: `salontafelklep` (massief: zarge van 2 verlijmde planken, bodem van planken met
+      gerepte stroken tussen de poten, het blad als klep op klampen met scharnieren, gasveren en greepgat; bouwstenen
+      `hoekklos`, `deksel`, `greepgat`, `scharnier`).
 
 ## Wensen
 
