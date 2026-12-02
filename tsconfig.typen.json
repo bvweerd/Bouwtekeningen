@@ -3,6 +3,7 @@
   "extends": "./jsconfig.json",
   "include": [
     "configurator/js/typen.d.ts",
+    "configurator/js/kern/*.js",
     "configurator/js/model.js",
     "configurator/js/bereken.js",
     "configurator/js/catalogus.js",

@@ -6,23 +6,12 @@
 
 import { parseMaat } from './catalogus.js';
 import { beslagVorm } from './beslagvorm.js';
+import { add, sub, mul, dot, cross, len, norm, gem, binnen, omhullende } from './kern/geo.js';
 
 /** Scharnieren: binnen één groep (deur, deksel, raam) moeten ze op één draaias liggen. */
 const SCHARNIEREN = new Set(['gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn']);
 /** IJzerwaren die altijd een plaats op de tekening moeten hebben (via b.beslag). */
 const PLAATSGEBONDEN = new Set(['vinkel70', 'vinkel40', 'stolpsko', 'balksko', 'raamopener', 'gangjarn75', 'tgangjarn', 'dorrgangjarn', 'fonstergangjarn', 'spanjolett', 'stormhake', 'innerlas', 'ytterlas', 'dorrgrepp', 'overfallshake', 'skjutregel', 'hjul', 'krok', 'lyftogla', 'klapkonsol', 'ljuskopp', 'fotplatta', 'kantregel']);
-
-// ---------- vectoren ----------
-export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-export const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
-export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-export const len = (a) => Math.hypot(a[0], a[1], a[2]);
-export const norm = (a) => mul(a, 1 / len(a));
-export const gem = (pts) => mul(pts.reduce(add, [0, 0, 0]), 1 / pts.length);
-export const rad = (g) => (g * Math.PI) / 180;
-export const deg = (r) => (r * 180) / Math.PI;
 
 const EPS = 0.01;
 
@@ -96,24 +85,6 @@ function newell(pts) {
     n = add(n, [(a[1] - b[1]) * (a[2] + b[2]), (a[2] - b[2]) * (a[0] + b[0]), (a[0] - b[0]) * (a[1] + b[1])]);
   }
   return norm(n);
-}
-
-export function oppervlak(deel) {
-  let s = 0;
-  for (const v of deel.vlakken) {
-    let a = [0, 0, 0];
-    for (let i = 1; i < v.pts.length - 1; i++) a = add(a, cross(sub(v.pts[i], v.pts[0]), sub(v.pts[i + 1], v.pts[0])));
-    s += len(a) / 2;
-  }
-  return s; // mm²
-}
-
-export function grenzen(delen) {
-  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
-  for (const d of delen) for (const p of [...d.onder, ...d.boven]) for (let i = 0; i < 3; i++) {
-    min[i] = Math.min(min[i], p[i]); max[i] = Math.max(max[i], p[i]);
-  }
-  return { min, max, maat: sub(max, min) };
 }
 
 // ---------- Bouwer: API voor ontwerpen ----------
@@ -331,7 +302,7 @@ export class Bouwer {
     // paar: twee schroeven naast elkaar (regel: min. 2 per kruising), binnen beide onderdelen
     if (o.paar) {
       const { paar, ...r } = o, n = norm(o.dir);
-      const binnenD = (d, pt, tol = -3) => d.vlakken.every((v) => (pt[0] - v.c[0]) * v.n[0] + (pt[1] - v.c[1]) * v.n[1] + (pt[2] - v.c[2]) * v.n[2] <= tol);
+      const binnenD = (d, pt, tol = -3) => binnen(d, pt, tol);
       const op = (p, k) => p.map((v, i) => v + n[i] * k);
       const kop = this.delen.find((d) => d.soort !== 'bekleding' && binnenD(d, op(o.pos, 1), 0.3));
       const L = (o.door ?? 0) + (o.inslag ?? 20);
@@ -356,7 +327,7 @@ export class Bouwer {
     // Hij wordt van de andere kant gezet: door de ondergrond heen, met de punt ≥ 6 mm onder het zichtvlak.
     if (vanAchter) {
       const n = norm(dir), op = (k) => pos.map((v, i) => v + n[i] * k);
-      const binnenD = (d, pt) => d.vlakken.every((v) => (pt[0] - v.c[0]) * v.n[0] + (pt[1] - v.c[1]) * v.n[1] + (pt[2] - v.c[2]) * v.n[2] <= 0.3);
+      const binnenD = (d, pt) => binnen(d, pt, 0.3);
       const steun = this.delen.find((d) => d.soort !== 'bekleding' && binnenD(d, op(door + 2)) && !binnenD(d, op(door / 2)));
       if (steun) {
         let T = 2; while (T < 400 && binnenD(steun, op(door + T + 0.5))) T += 0.5;
@@ -455,11 +426,11 @@ export class Bouwer {
    *  tegen de muur staat. Het liggende blad ligt helemaal op het hout (nooit voor het deel uit): diep genoeg →
    *  hoekijzer 70, anders een klein hoekijzer 40; x schuift zo nodig naar het midden van het deel. */
   muuranker({ kant = 1, xs = null, aantal = 2, toelichting = 'aan de muur verankeren' }) {
-    const delen = this.delen.filter((d) => d.soort !== 'bekleding'), bb = (d) => { const p = [...d.onder, ...d.boven]; return [0, 1, 2].map((i) => [Math.min(...p.map((q) => q[i])), Math.max(...p.map((q) => q[i]))]); };
+    const delen = this.delen.filter((d) => d.soort !== 'bekleding'), bb = omhullende;
     const B = delen.map(bb), yW = kant > 0 ? Math.max(...B.map((b) => b[1][1])) : Math.min(...B.map((b) => b[1][0]));
     const x0 = Math.min(...B.map((b) => b[0][0])), x1 = Math.max(...B.map((b) => b[0][1]));
     const lijst = xs ?? Array.from({ length: aantal }, (_, i) => x0 + 80 + (i * (x1 - x0 - 160)) / Math.max(1, aantal - 1));
-    const inD = (d, p) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= -0.3);
+    const inD = (d, p) => binnen(d, p, -0.3);
     const gebruikt = [];
     for (const xw of lijst) {
       // kandidaten: delen die tegen de muur staan, hoogste bovenkant eerst; x eventueel naar het midden van het deel

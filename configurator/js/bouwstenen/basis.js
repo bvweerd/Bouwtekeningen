@@ -5,8 +5,7 @@
 //  - standaard van binnenuit geschroefd (door het hoekbalkje/de regel/paal heen), dus geen
 //    schroefkoppen in het zichtvlak;
 //  - schroeflengte zo dat de punt ≥ 6 mm onder het zichtvlak blijft.
-import { binnen } from '../controle.js';
-import { norm } from '../model.js';
+import { binnen, norm, knip } from '../kern/geo.js';
 import { parseMaat } from '../catalogus.js';
 import { verdeelPlanken } from '../ontwerpen/verdeel.js';
 
@@ -190,16 +189,7 @@ export function hoekklos(A, { van, tot, doelen, naam = 'Hoekklos', maat = '45x45
   return k;
 }
 
-/** Convexe veelhoek (2D) knippen met het halfvlak n·p <= c (Sutherland–Hodgman). */
-export function knip(poly, n, c) {
-  const uit = [], f = (p) => n[0] * p[0] + n[1] * p[1] - c;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
-    if (fa <= 1e-9) uit.push(a);
-    if ((fa < -1e-9 && fb > 1e-9) || (fa > 1e-9 && fb < -1e-9)) { const t = fa / (fa - fb); uit.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
-  }
-  return uit;
-}
+export { knip };   // knip staat in kern/geo.js; ontwerpen importeren hem ook via de bouwstenen
 
 /**
  * Schoor tussen twee klampen/regels in een vlak (Z-deur, staldeur, hek): de hartlijn loopt van de binnenhoek

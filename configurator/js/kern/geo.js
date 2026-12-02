@@ -1,0 +1,94 @@
+// Geometrie zonder afhankelijkheden: vectoren, punt-in-onderdeel, omhullende, oppervlakken en knippen.
+// Onderste laag van de architectuur (docs/architectuur-herontwerp.md §3): dit bestand importeert niets.
+//
+// Wereldassen: X = lengte meubel, Y = diepte, Z = omhoog. Eenheid mm.
+
+/** @typedef {import('../typen').Vec3} Vec3 */
+/** @typedef {import('../typen').Vec2} Vec2 */
+/** @typedef {import('../typen').Deel} Deel */
+
+// ---------- vectoren ----------
+/** @param {Vec3} a @param {Vec3} b @returns {Vec3} */
+export const add = (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+/** @param {Vec3} a @param {Vec3} b @returns {Vec3} */
+export const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+/** @param {Vec3} a @param {number} s @returns {Vec3} */
+export const mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
+/** @param {Vec3} a @param {Vec3} b */
+export const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+/** @param {Vec3} a @param {Vec3} b @returns {Vec3} */
+export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+/** @param {Vec3} a */
+export const len = (a) => Math.hypot(a[0], a[1], a[2]);
+/** @param {Vec3} a @returns {Vec3} */
+export const norm = (a) => mul(a, 1 / len(a));
+/** Zwaartepunt van een puntenwolk. @param {Vec3[]} pts @returns {Vec3} */
+export const gem = (pts) => mul(pts.reduce(add, [0, 0, 0]), 1 / pts.length);
+/** Graden → radialen. @param {number} g */
+export const rad = (g) => (g * Math.PI) / 180;
+/** Radialen → graden. @param {number} r */
+export const deg = (r) => (r * 180) / Math.PI;
+
+// ---------- punt en onderdeel ----------
+/**
+ * Ligt p in onderdeel d? Per zijvlak de afstand van p tot dat vlak (positief = buiten) ≤ tol.
+ * tol > 0 telt ook punten net buiten het oppervlak mee, tol < 0 eist dat p echt in het hout ligt.
+ * @param {Deel} d @param {Vec3} p @param {number} [tol]
+ */
+export function binnen(d, p, tol = 0.6) {
+  return d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= tol);
+}
+
+/** Als `binnen`, maar strikt kleiner (de tekeningen gebruiken dit voor het zichtbaarheidsonderzoek). */
+export function binnenStrikt(d, p, tol) {
+  return d.vlakken.every((v) => dot(sub(p, v.c), v.n) < tol);
+}
+
+/** As-parallelle omhullende van één onderdeel: [[xmin, xmax], [ymin, ymax], [zmin, zmax]]. @param {Deel} d */
+export function omhullende(d) {
+  const pts = [...d.onder, ...d.boven];
+  return [0, 1, 2].map((i) => [Math.min(...pts.map((p) => p[i])), Math.max(...pts.map((p) => p[i]))]);
+}
+
+/** As-parallelle omhullende van een lijst onderdelen. @param {Deel[]} delen */
+export function grenzen(delen) {
+  const min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+  for (const d of delen) for (const p of [...d.onder, ...d.boven]) for (let i = 0; i < 3; i++) {
+    min[i] = Math.min(min[i], p[i]); max[i] = Math.max(max[i], p[i]);
+  }
+  return { min, max, maat: sub(max, min) };
+}
+
+// ---------- oppervlakken ----------
+/** Totale buitenoppervlakte van een onderdeel in mm² (voor de afwerking). @param {Deel} deel */
+export function oppervlak(deel) {
+  let s = 0;
+  for (const v of deel.vlakken) {
+    let a = [0, 0, 0];
+    for (let i = 1; i < v.pts.length - 1; i++) a = add(a, cross(sub(v.pts[i], v.pts[0]), sub(v.pts[i + 1], v.pts[0])));
+    s += len(a) / 2;
+  }
+  return s;
+}
+
+/** Oppervlakte van een vlakke veelhoek (2D-punten) in mm², schoenveterformule. @param {Vec2[]} q */
+export function veelhoekOppervlak(q) {
+  let a = 0;
+  for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length]; a += x1 * y2 - x2 * y1; }
+  return Math.abs(a) / 2;
+}
+
+/** Houtvolume van een onderdeel in mm³ (profiel × dikte). @param {Deel} d */
+export const volume = (d) => veelhoekOppervlak(d.profiel) * d.t;
+
+// ---------- knippen ----------
+/** Convexe veelhoek (2D) knippen met het halfvlak n·p <= c (Sutherland–Hodgman). @param {Vec2[]} poly @param {Vec2} n @param {number} c */
+export function knip(poly, n, c) {
+  const uit = [], f = (p) => n[0] * p[0] + n[1] * p[1] - c;
+  for (let i = 0; i < poly.length; i++) {
+    const a = poly[i], b = poly[(i + 1) % poly.length], fa = f(a), fb = f(b);
+    if (fa <= 1e-9) uit.push(a);
+    if ((fa < -1e-9 && fb > 1e-9) || (fa > 1e-9 && fb < -1e-9)) { const t = fa / (fa - fb); uit.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+  }
+  return uit;
+}

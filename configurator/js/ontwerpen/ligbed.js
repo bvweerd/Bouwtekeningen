@@ -7,7 +7,7 @@
 //    valt achter een nokklos onder de rugregels (standen 20°, 40°, 60°); plat: beugel ligt op de grond
 import { parseMaat } from '../catalogus.js';
 import { verdeling } from '../bouwstenen/basis.js';
-import { rad } from '../model.js';
+import { rad } from '../kern/geo.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

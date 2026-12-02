@@ -4,7 +4,7 @@
 // kopgevels (raamwerk 45 × 70 met Z-schoor, T-scharnieren) en uitzetramen in het dak: een raam tussen
 // twee spanten op raveelregels, opgehangen aan een vaste kopregel, met automatische opener of stormhaak.
 // Assen: x = lengte (0 … L), y = breedte (0 … B), z = hoogte; nok in het midden langs x.
-import { norm, rad } from '../model.js';
+import { norm, rad, volume } from '../kern/geo.js';
 import { assen, schoor } from '../bouwstenen/basis.js';
 
 const MAT = {
@@ -430,8 +430,7 @@ export const kas = {
     let G = 0;
     for (const d of b.delen) {
       if (d.soort === 'bekleding') continue;
-      let a2 = 0; const q2 = d.profiel; for (let k = 0; k < q2.length; k++) { const [x1, y1] = q2[k], [x2, y2] = q2[(k + 1) % q2.length]; a2 += x1 * y2 - x2 * y1; }
-      G += ((Math.abs(a2) / 2) * d.t * 1e-9 * 530 * 9.81) / 1000;   // kN (douglas ± 530 kg/m³)
+      G += (volume(d) * 1e-9 * 530 * 9.81) / 1000;   // kN (douglas ± 530 kg/m³)
     }
     G += (m2 * 2.7 * 9.81) / 1000;
     const Aplan = ((L + 2 * PLAAT) * (B + 2 * ovR)) / 1e6;

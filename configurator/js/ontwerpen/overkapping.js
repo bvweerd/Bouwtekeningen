@@ -6,7 +6,7 @@
 // rabatdeur(en), elke wand (ook van de vleugel) open of dicht, enkel of dubbel beklede wanden (Zweeds rabat
 // 25/11 × 195), en een L-vorm (vleugel naar voren).
 // Assen: x = lengte (0 … L), y = diepte (voorkant 0, achterkant D; L-vleugel bij y < 0), z = hoogte.
-import { norm } from '../model.js';
+import { norm } from '../kern/geo.js';
 import { assen, schoor } from '../bouwstenen/basis.js';
 import { verdeelPlanken } from './verdeel.js';
 

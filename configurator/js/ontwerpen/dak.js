@@ -2,7 +2,7 @@
 // Q(s, x, h) geeft een punt in het dakvlak: s langs de helling (0 = hoge kant), x dwars, h loodrecht op het vlak.
 // Het profiel is een L: een lip over de dakrand en een flap die over de kopse kant van het dakbeschot valt,
 // zodat het water vrij van de boeiboord/windveer afdruppelt.
-import { norm } from '../model.js';
+import { norm } from '../kern/geo.js';
 
 /**
  * @param b       Bouwer

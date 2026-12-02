@@ -1,9 +1,9 @@
 // Kleine ontwerpen: kapstok, snijplankrek, dienblad, hoofdeinde, ski-rek,
 // laarzen-/handschoendroogrek, gereedschapswand, adventskandelaar, kerststal,
 // midzomerstang. Wandmodellen: muur op y = 0, het meubel steekt uit naar −y.
-import { binnen } from '../controle.js';
+import { binnen } from '../kern/geo.js';
 import { parseMaat } from '../catalogus.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 
 const plankjes = (a0, a1, w, g) => {                    // verdeel a0..a1 over planken van max. w breed
   const n = Math.max(1, Math.ceil((a1 - a0 + g) / (w + g) - 1e-6)), b = (a1 - a0 - (n - 1) * g) / n;

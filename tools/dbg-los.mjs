@@ -3,7 +3,7 @@
 import { zoek, draai } from './lib.mjs';
 const [id, pj = '{}', naam = ''] = process.argv.slice(2);
 const x = draai(zoek(id), JSON.parse(pj));
-const { binnen } = await import('../configurator/js/controle.js');
+const { binnen } = await import('../configurator/js/kern/geo.js');
 const delen = x.model.delen.filter((d) => d.soort !== 'bekleding');
 const bb = (d) => { const pts = [...d.onder, ...d.boven]; return [0, 1, 2].map((i) => [Math.round(Math.min(...pts.map((p) => p[i]))), Math.round(Math.max(...pts.map((p) => p[i])))]); };
 for (const d of delen) if (!naam || d.naam.includes(naam)) {

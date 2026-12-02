@@ -1,7 +1,7 @@
 // Wandmeubels: wandplank met houten consoles, kruidenrek / wandrek.
 // Muur ligt op y = 0, het meubel steekt uit naar -y.
 import { parseMaat } from '../catalogus.js';
-import { norm } from '../model.js';
+import { norm } from '../kern/geo.js';
 
 export const wandplank = { // #47
   id: 'wandplank', naam: 'Wandplank met consoles', sv: 'Vägghylla med konsoler', categorie: 'Woonkamer', buiten: false,

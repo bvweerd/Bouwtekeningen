@@ -7,7 +7,7 @@
 //  - aanslagklossen op voor- en achterpoot: de arm rust er in beide standen op
 import { parseMaat } from '../catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
-import { rad } from '../model.js';
+import { rad } from '../kern/geo.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

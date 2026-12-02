@@ -1,6 +1,6 @@
 // Herkenbare vormen voor ijzerwaren (alleen weergave): de positie/maat op de tekening komt van het
 // hoofdplaatje in b.beslag; hier komen er knoppen, pennen, beugels en ringen bij.
-import { add, sub, mul, norm, cross, dot } from './model.js';
+import { add, sub, mul, norm, cross, dot } from './kern/geo.js';
 
 const METAAL = '#4a4a4a', DONKER = '#2b2b2b';
 

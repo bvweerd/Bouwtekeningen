@@ -1,6 +1,6 @@
 // Werkplaats: zaagbok (schragen-paar).
 import { parseMaat } from '../catalogus.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 
 export const zaagbok = { // #29 / #83
   id: 'zaagbok', naam: 'Zaagbok / schraag', sv: 'Sågbock', categorie: 'Werkplaats', buiten: false,

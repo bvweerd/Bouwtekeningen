@@ -3,7 +3,7 @@
 //  Blad 2+: onderdelen met maten, hoeken en boorgaten + stuklijst + bevestiging
 //  Blad n: zaagplan, inkooplijst, kosten, montagestappen
 
-import { dot, sub, add, mul, norm } from './model.js';
+import { dot, sub, add, mul, norm, binnen, binnenStrikt } from './kern/geo.js';
 
 const W = 420, H = 297;
 const FONT = "font-family='Helvetica, Arial, sans-serif'";
@@ -140,7 +140,7 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     // verborgen? zit er (ander) hout tussen de naad en de kijker
     const mid = [0, 1, 2].map((i) => (n.min[i] + n.max[i]) / 2);
     let verborgen = false;
-    for (let k = 3; k < 1500 && !verborgen; k += 5) { const p = add(mid, mul(V.d, -k)); verborgen = delen.some((d) => d !== n.a && d !== n.b && d.soort !== 'bekleding' && d.vlakken.every((v) => dot(sub(p, v.c), v.n) < -0.5)); }
+    for (let k = 3; k < 1500 && !verborgen; k += 5) { const p = add(mid, mul(V.d, -k)); verborgen = delen.some((d) => d !== n.a && d !== n.b && d.soort !== 'bekleding' && binnenStrikt(d, p, -0.5)); }
     if (verborgen) continue;
     const [x1, y1, x2, y2] = w >= h ? [Math.min(...xs), (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...xs), (Math.min(...ys) + Math.max(...ys)) / 2] : [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys), (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys)];
     out += line(x1, y1, x2, y2, 0.7, "stroke='#2e8b57' stroke-opacity='0.85'");
@@ -152,9 +152,9 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
   }
   if (bevestiging) {
     // verborgen? kijk vanaf de kop richting kijker of er hout tussen zit
-    const binnenDeel = (p) => delen.some((d) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) < -0.5));
+    const binnenDeel = (p) => delen.some((d) => binnenStrikt(d, p, -0.5));
     const zichtbaar = (b) => { for (let k = 2; k < 1500; k += 4) if (binnenDeel(add(b.pos, mul(V.d, -k)))) return false; return true; };
-    for (const g of delen === res.model.delen ? res.model.gaten ?? [] : (res.model.gaten ?? []).filter((g) => delen.some((d) => d.vlakken.every((v) => dot(sub(add(g.pos, mul(g.dir, 2)), v.c), v.n) < 0.6)))) {
+    for (const g of delen === res.model.delen ? res.model.gaten ?? [] : (res.model.gaten ?? []).filter((g) => delen.some((d) => binnenStrikt(d, add(g.pos, mul(g.dir, 2)), 0.6)))) {
       if (Math.abs(dot(g.dir, V.d)) < 0.98) continue;
       const [x, y] = map(g.pos), r = Math.max(0.8, (g.d * s) / 2);
       out += `<circle cx='${f(x)}' cy='${f(y)}' r='${f(r)}' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>` + line(x - r * 0.7, y, x + r * 0.7, y, 0.12, "stroke='#1d6b3a'") + line(x, y - r * 0.7, x, y + r * 0.7, 0.12, "stroke='#1d6b3a'");
@@ -423,7 +423,7 @@ function beslagOpDeel(res, d) {
   const uit = [];
   for (const e of res.model.beslagen ?? []) {
     const p = sub(e.pos, mul(e.n, 1));
-    if (!d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= 0.8)) continue;
+    if (!binnen(d, p, 0.8)) continue;
     const B = [e.n[1] * e.as[2] - e.n[2] * e.as[1], e.n[2] * e.as[0] - e.n[0] * e.as[2], e.n[0] * e.as[1] - e.n[1] * e.as[0]];
     const [l, w] = e.maat;
     const hoeken = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, c]) => { const q = sub(add(e.pos, add(mul(e.as, (a * l) / 2), mul(B, (c * w) / 2))), d.oorsprong); return [dot(q, d.U), dot(q, d.V)]; });

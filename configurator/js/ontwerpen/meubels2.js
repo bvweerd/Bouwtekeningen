@@ -2,7 +2,7 @@
 // afkortzaagtafel.
 import { assen, hoekklos, schoor } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 
 const plankjes = (a0, a1, w, g) => {
   const n = Math.max(1, Math.ceil((a1 - a0 + g) / (w + g) - 1e-6)), b = (a1 - a0 - (n - 1) * g) / n;

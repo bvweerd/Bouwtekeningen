@@ -2,7 +2,7 @@
 // horizontale legplanken op klosjes (ladderrek, plantentrap) of sporten van rondhout
 // (handdoekenladder). Bovenregel achter voor stijfheid, bovenkant aan de muur zetten.
 import { parseMaat } from '../catalogus.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 
 const MAT_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

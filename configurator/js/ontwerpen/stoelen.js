@@ -2,7 +2,7 @@
 // loungestoel in Adirondack-stijl (zelfde constructie als de tuinbank, één zitplaats, brede armen).
 import { maakTafel } from './tafel.js';
 import { bankParameters, bankGroepen, bouwBank } from './bank.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 import { parseMaat } from '../catalogus.js';
 
 const zit = { P: 1000, naam: 'persoon 100 kg' };

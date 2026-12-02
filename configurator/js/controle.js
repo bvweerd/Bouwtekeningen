@@ -10,13 +10,11 @@
 //  8. een schroef loopt niet deels door de lucht
 //     (anders draait hij om de schroef en splijt hij); bouten tellen mee
 
-import { dot, sub, add, mul, cross, norm, len } from './model.js';
+import { dot, sub, add, mul, cross, norm, len, binnen, omhullende } from './kern/geo.js';
 
 const TOL = 0.6;
 
-export function binnen(d, p, tol = TOL) {
-  return d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= tol);
-}
+export { binnen };   // TOL (0,6) is ook de standaardtolerantie van binnen in kern/geo.js
 
 function assen(d) {
   const r = d.vlakken.map((v) => v.n);
@@ -43,7 +41,7 @@ export function doordringing(a, b) {
 }
 
 function bboxOverlap(a, b, marge = 1) {
-  const bb = (d) => { const pts = [...d.onder, ...d.boven]; return [0, 1, 2].map((i) => [Math.min(...pts.map((p) => p[i])), Math.max(...pts.map((p) => p[i]))]); };
+  const bb = omhullende;
   const A = a._bb ??= bb(a), B = b._bb ??= bb(b);
   return A.every(([lo, hi], i) => lo <= B[i][1] + marge && B[i][0] <= hi + marge);
 }
@@ -179,7 +177,7 @@ export function controleer(res) {
       if (!BEWEEG.test(g.naam) || /karm|vast raam|vaste/i.test(g.naam) || gezienNaam.has(g.naam)) continue;
       const delenG = res.model.delen.slice(g.start, g.eind).filter((d) => d.soort !== 'bekleding');
       if (!delenG.length) continue;
-      const bij = (p) => delenG.some((d) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= 6));
+      const bij = (p) => delenG.some((d) => binnen(d, p, 6));
       const ok = (res.model.beslagen ?? []).some((e) => GREEP.test(e.label) && bij(e.pos)) || (res.model.gaten ?? []).some((q) => GREEP.test(q.label ?? '') && bij(q.pos));
       if (!ok) { gezienNaam.add(g.naam); melding('fout', `Controle: ${g.naam} heeft geen greep, knop of handgat (wat open moet, moet je kunnen vastpakken).`); }
     }
@@ -280,7 +278,7 @@ export function verdubbelSchroeven(model) {
  */
 export function lijmnaden(model) {
   const delen = model.delen.filter((d) => d.soort !== 'bekleding');
-  const bb = (d) => { const pts = [...d.onder, ...d.boven]; return [0, 1, 2].map((i) => [Math.min(...pts.map((p) => p[i])), Math.max(...pts.map((p) => p[i]))]); };
+  const bb = omhullende;
   const contact = (a, b2) => {
     const A = bb(a), B = bb(b2);
     for (let k = 0; k < 3; k++) {

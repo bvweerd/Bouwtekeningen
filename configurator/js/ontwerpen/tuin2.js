@@ -1,8 +1,8 @@
 // Tuin, deel 2: zandbak, spaljé (plantenscherm), insectenhotel, kano-/kajakrek.
-import { rad, norm } from '../model.js';
+import { rad, norm, knip } from '../kern/geo.js';
 import { verdeelPlanken } from './verdeel.js';
 import { druiprand } from './dak.js';
-import { binnen as binnenDeel } from '../controle.js';
+import { binnen as binnenDeel } from '../kern/geo.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
@@ -10,18 +10,6 @@ const MAT = {
 };
 const matParam = { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MAT).map(([waarde, m]) => ({ waarde, label: m.label })) };
 const bevParam = { id: 'bevMat', label: 'Bevestiging', groep: 'Materiaal', type: 'keuze', standaard: 'varmforzinkad', opties: [{ waarde: 'varmforzinkad', label: 'C4 / thermisch verzinkt' }, { waarde: 'rvs_a2', label: 'RVS A2' }] };
-
-/** Knip een convexe veelhoek (2D-punten) af met het halfvlak n·p ≤ c. */
-function knip(poly, n, c) {
-  const uit = [];
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length];
-    const da = n[0] * a[0] + n[1] * a[1] - c, db = n[0] * b[0] + n[1] * b[1] - c;
-    if (da <= 0) uit.push(a);
-    if ((da < 0 && db > 0) || (da > 0 && db < 0)) { const t = da / (da - db); uit.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
-  }
-  return uit;
-}
 
 // ===================================================================== zandbak
 export const zandbak = { // #32

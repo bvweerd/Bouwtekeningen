@@ -1,7 +1,7 @@
 // Standaardkussens bij banken: een rij zitkussens (+ rugkussens) in 3D en in de bestellijst.
 // Werkt met een afbeelding van lokale coördinaten naar de wereld, zodat ook gedraaide zitvlakken
 // (hoekbank) en schuine ruggen (tuinbank, schommelbank) kunnen.
-import { norm } from '../model.js';
+import { norm } from '../kern/geo.js';
 
 export const MERKEN = {
   ikea: { naam: 'IKEA FRÖSÖN/DUVHOLMEN', zit: [620, 620, 100], rug: [620, 440, 140], idZit: 'ikea_zitkussen', idRug: 'ikea_rugkussen' },

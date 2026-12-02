@@ -1,5 +1,6 @@
 // Koppelt een ontwerp + parameters aan model, lijsten, controle en kosten.
-import { Bouwer, grenzen } from './model.js';
+import { Bouwer } from './model.js';
+import { grenzen, volume } from './kern/geo.js';
 import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten, parseVoorraad } from './lijsten.js';
 import { controleer, verdubbelSchroeven, verbergSchroeven, lijmnaden } from './controle.js';
 import { maakVerkoop } from './verkoop.js';
@@ -42,9 +43,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   const dichtheid = (g) => (/tryck|trall/.test(g) ? 600 : 480);
   res.gewicht = b.delen.reduce((t, d) => {
     if (d.soort === 'bekleding') return t + (d.kg ?? 0);   // bekleding: eigen gewicht (shingles), wielen/kaarsen/haken verwaarloosbaar
-    let a = 0; const q = d.profiel;
-    for (let i = 0; i < q.length; i++) { const [x1, y1] = q[i], [x2, y2] = q[(i + 1) % q.length]; a += x1 * y2 - x2 * y1; }
-    return t + (Math.abs(a) / 2) * d.t * 1e-9 * dichtheid(d.groep);
+    return t + volume(d) * 1e-9 * dichtheid(d.groep);
   }, 0);
   if (b.delen.length) b.infoRegel('Gewicht', `ca. ${Math.round(res.gewicht)} kg`);
   for (const k of b.kantel ?? []) {

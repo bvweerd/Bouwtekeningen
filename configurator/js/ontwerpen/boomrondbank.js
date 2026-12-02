@@ -5,7 +5,7 @@
 //    segmenten vallen samen op de regel; van onderaf door de regel geschroefd
 import { parseMaat } from '../catalogus.js';
 import { verdeling } from '../bouwstenen/basis.js';
-import { rad } from '../model.js';
+import { rad } from '../kern/geo.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

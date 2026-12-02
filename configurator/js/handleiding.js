@@ -4,7 +4,7 @@
 //  - stappen: afgeleid uit de bouwvolgorde van het model (samenstellingen via b.begin/b.eind, losse
 //    delen per soort); per stap een isometrie (eerdere delen grijs, nieuwe in houtkleur met
 //    positienummer) en de bevestigingsmiddelen van die stap met aantallen.
-import { dot, sub, add, mul } from './model.js';
+import { dot, sub, add, mul, binnen as binnenGeo } from './kern/geo.js';
 import { VIEWS, tekenVolgorde } from './tekening2d.js';
 
 const W = 210, H = 297, MAX_STAPPEN = 14;
@@ -16,7 +16,7 @@ const V = VIEWS.iso;
 const proj = (p) => [dot(p, V.r), dot(p, V.u)];
 const draai = (a) => [-a[0], -a[1], a[2]];
 const ACHTER = { ...V, r: draai(V.r), u: draai(V.u), d: draai(V.d) };   // zelfde isometrie, van achteren
-const binnen = (d, p, tol = -0.3) => d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= tol);
+const binnen = (d, p, tol = -0.3) => binnenGeo(d, p, tol);   // hier standaard echt ín het hout
 
 // ---------- stappen ----------
 const basis = (naam) => naam.replace(/\s*\(.*\)\s*$/, '').trim();   // "Deur (450 × 700)" → "Deur"

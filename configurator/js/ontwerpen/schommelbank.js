@@ -3,7 +3,7 @@
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { parseMaat } from '../catalogus.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 
 const MATERIAAL = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

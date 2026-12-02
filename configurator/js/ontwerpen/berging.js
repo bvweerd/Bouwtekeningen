@@ -3,7 +3,7 @@
 // voorkant) van råspont met onderlaag en shingles.
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
 import { druiprand } from './dak.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 import { assen, schoor } from '../bouwstenen/basis.js';
 
 const GROEPEN = ['tryckimpregnerat', 'panel', 'trall', 'snickeri'];   // regelwerk geïmpregneerd, bekleding ytterpanel, vloer trall

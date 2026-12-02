@@ -2,7 +2,7 @@
 import { verdeelPlanken } from './verdeel.js';
 import { druiprand } from './dak.js';
 import { parseMaat } from '../catalogus.js';
-import { rad, norm } from '../model.js';
+import { rad, norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 
 const MAT = {
