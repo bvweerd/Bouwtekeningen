@@ -34,38 +34,44 @@ export default {
     const V = (r, phi, z) => [r * Math.cos(phi), r * Math.sin(phi), z];
     const add = (a, c, f = 1) => a.map((v, i) => v + f * c[i]);
 
-    // ---- rugleuning aan de BINNENKANT (je zit met je rug naar de stam, kijkt naar buiten): per hoek twee
-    //      schuine halve stijlen 45x70 aan weerszijden van de naar binnen verlengde hoekregel (slotbouten);
-    //      rugplanken per segment ertussen, verticale eindvlakken, deuvels + lijm. De leuning helt naar de stam.
+    // ---- rugleuning aan de BINNENKANT (je zit met je rug naar de stam, kijkt naar buiten): per hoek twee schuine
+    //      halve stijlen 45x95 aan weerszijden van de naar binnen verlengde hoekregel (slotbouten), voorkant schuin
+    //      gezaagd; daarop per segmentkant een rugklamp 45x145 (samen een V om de hoek, verstek op de hoeklijn); de
+    //      rugplanken lopen vóór de klampen tot de hoeklijn (verstek, zoals de zitting) en worden van achteren door de
+    //      klamp geschroefd (rugleuning-les). De leuning helt naar de stam.
     const rug = !!p.rugleuning, beta = rad(p.rughoek ?? 12), tbR = Math.tan(beta);
     const sp = p.spleet, nR = Math.max(2, Math.floor((p.rughoogte - 60 + sp) / (wz + sp)));
     const sR = (i) => 60 / Math.cos(beta) + i * (wz + sp);  // langs de helling, vanaf de zitting
     const zTop = Hs + (sR(nR - 1) + wz) * Math.cos(beta);
-    const wrS = 70 / Math.cos(Math.atan(tbR / c30));        // horizontale breedte schuine stijl (langs de hoeklijn)
+    const cb = Math.cos(beta), sb = Math.sin(beta), KL = 45, KB = 145;   // rugklamp 45 × 145
+    const wrS = 95 / Math.cos(Math.atan(tbR / c30));        // horizontale breedte schuine stijl (langs de hoeklijn)
+    // apothema van de vlakken van de rug op hoogte z (a0 = voorkant rugplank op zithoogte): voorkant plank, achterkant
+    // klamp = voorkant stijl; de stijl (vlak naast de hoekregel, afstand d tot de hoeklijn) ligt met d = 22,5 vooraan
+    const rugVlakken = (a0) => {
+      const aF = (z) => a0 - (z - Hs) * tbR, aK = (z) => aF(z) - (tz + KL) / cb;
+      const rF = (z, d = 22.5) => (aK(z) - 0.5 * d) / c30;   // voorkant stijl langs de hoeklijn
+      return { aF, aK, rF, rBack: (z) => rF(z) - wrS };
+    };
     const zSb = zRb - 20;                                     // onderkant stijl
     // vrije ruimte voor de stam: zonder leuning = binnenkant zitting; met leuning = binnenkant leuning bovenaan
     // binnenste punt van de leuning (apothema) als functie van ri: bovenkant rugplank achter, binnenkant stijl
     // bovenaan en het binnenste eind van de hoekregel; alles schuift 1-op-1 mee met ri
     const binnenste = (ri0) => {
-      const a0 = ri0 - 36 - tz * tbR, aZ = (z) => a0 - (z - Hs) * tbR, rSz = (z) => (aZ(z) - 33.75) / c30 + 5;
-      const plank = aZ(zTop) - tz * Math.cos(beta);
-      const stijl = (rSz(zTop) - wrS) * c30 + 11.25;
-      const regel = (rSz(zRt) - wrS - 25) * c30;
-      return Math.min(plank, stijl, regel);
+      const v = rugVlakken(ri0 - 36 - tz * tbR);
+      return Math.min(v.aK(zTop), v.rBack(zTop) * c30 + 11.25, (v.rBack(zRt) - 25) * c30);
     };
     const ri = p.binnen / 2 + (rug ? p.binnen / 2 - binnenste(p.binnen / 2) : 0), ro = ri + p.zitdiepte;
     const pl = verdeling(ri, ro, wz, p.spleet, 'gelijk');
     const aF0 = ri - 36 - tz * tbR;                           // voorkant rug (apothema, kant van de zitter) op zithoogte
-    const aF = (z) => aF0 - (z - Hs) * tbR;                   // helt naar binnen (naar de stam)
-    const rS = (z) => (aF(z) - 33.75) / c30 + 5;             // zitterkant halve stijl langs de hoeklijn (stijl loopt naar binnen)
+    const { aF, rF, rBack } = rugVlakken(aF0);                // helt naar binnen (naar de stam)
     const rA0 = ri / c30 + 15, rB = ro / c30 - 25;          // regel langs de hoeklijn, onder de zitting
-    const rA = rug ? rS(zRt) - wrS - 25 : rA0;               // hoekregel verlengd tot achter (binnen) de stijlen
-    const pootMin = rug ? Math.max(rA0 + 30, rS(zSb) + 8) : rA0 + 30;
+    const rA = rug ? rBack(zRt) - 25 : rA0;               // hoekregel verlengd tot achter (binnen) de stijlen
+    const pootMin = rug ? Math.max(rA0 + 30, rF(zSb) + 8) : rA0 + 30;
     // hoekbalkjes 45 × 45 aan beide kanten van de hoekregel, bovenkant gelijk: de zitplanken worden van onderaf met
     // korte schroeven door het balkje vastgezet (niet met 160 mm door de hele regel – hoekbalkje-les). Aan de kant
     // van de poten (+q) loopt het balkje tussen de poten door; een plankeind boven een poot gaat schuin vanuit de poot.
     const poten = [[pootMin, pootMin + 95], [rB - 125, rB - 30]];
-    const rb0 = rug ? Math.max(rA, rS(zRt - 45) + 3) : rA;
+    const rb0 = rug ? Math.max(rA, rF(zRt - 45) + 3) : rA;
     const balkjes = {
       [-1]: [[rb0, rB]],
       [1]: [[rb0, poten[0][0]], [poten[0][1], poten[1][0]], [poten[1][1], rB]].filter(([a, c]) => c - a >= 60),
@@ -90,12 +96,17 @@ export default {
         }
         b.lijmen(1);
       }
-      if (rug) for (const kant of [1, -1]) {
-        const q0 = kant > 0 ? 22.5 : -67.5;
-        const S = (r, z) => add(V(r, phi, z), q, q0);
-        b.deel({ naam: 'Rugstijl', doorsnede: '45x70', poly: [S(rS(zSb) - wrS, zSb), S(rS(zSb), zSb), S(rS(zTop), zTop), S(rS(zTop) - wrS, zTop)], n: q, as: [-c[0] * Math.sin(Math.atan(tbR / c30)), -c[1] * Math.sin(Math.atan(tbR / c30)), Math.cos(Math.atan(tbR / c30))], lengte: (zTop - zSb) / Math.cos(Math.atan(tbR / c30)), opmerking: 'halve stijl naast de hoekregel; onder- en bovenkant horizontaal' });
+      if (rug) for (const sg of [1, -1]) {
+        // halve stijl: zijvlak tegen de hoekregel (d = 22,5), voorkant evenwijdig aan de rugklamp van zijn segment
+        // (aan de buitenkant d = 67,5 dus 26 mm verder naar binnen)
+        const dV = 0.5 * 45 / c30, S = (r, z, d) => add(V(r, phi, z), q, sg * d);
+        const zSt = zTop - sb * (tz + KL);                        // bovenkant gelijk met de achterkant van de klamp
+        const d0 = sg > 0 ? 22.5 : 67.5, poly = [[rBack(zSb), zSb], [rF(zSb, d0), zSb], [rF(zSt, d0), zSt], [rBack(zSt), zSt]].map(([r, z]) => S(r, z, d0));
+        const vs = sg > 0 ? -dV : dV, voor = c.map((x) => x * vs), nul = [0, 0, 0];
+        const tilt = Math.atan(tbR / c30);
+        b.deel({ naam: 'Rugstijl', doorsnede: '45x95', poly, n: q, as: [-c[0] * Math.sin(tilt), -c[1] * Math.sin(tilt), Math.cos(tilt)], verschuif: [nul, voor, voor, nul], lengte: (zSt - zSb) / Math.cos(tilt), opmerking: 'halve stijl naast de hoekregel; onder- en bovenkant horizontaal, voorkant 30° schuin (evenwijdig aan de rugklamp)' });
       }
-      if (rug) for (const z of [zRt - 40, zRb + 40]) b.bout({ pos: add(V(rS(z) - wrS / 2, phi, z), q, 67.5), dir: q.map((v) => -v), klem: 135, d: 10, label: 'rugstijl–hoekregel–rugstijl' });
+      if (rug) for (const z of [zRt - 40, zRb + 40]) b.bout({ pos: add(V(rBack(z) + 35, phi, z), q, 67.5), dir: q.map((v) => -v), klem: 135, d: 10, label: 'rugstijl–hoekregel–rugstijl' });
       b.eind();
     }
 
@@ -125,31 +136,32 @@ export default {
       }
     }
 
-    // ---- rugplanken ----
+    // ---- rugklampen en rugplanken ----
     if (rug) {
-      const cb = Math.cos(beta), sb = Math.sin(beta), dEnd = (tz * cb * 0.5) / c30;
+      const sTop = sR(nR - 1) + wz;
       for (let k = 0; k < 6; k++) {
         const ph = rad(60 * k + 30), nrm = [Math.cos(ph), Math.sin(ph), 0], tg = [-Math.sin(ph), Math.cos(ph), 0];
         const nB = [-cb * nrm[0], -cb * nrm[1], -sb];               // dikte naar binnen (naar de stam)
-        const mL = [-Math.sin(ph - rad(30)), Math.cos(ph - rad(30)), 0], mR = [-Math.sin(ph + rad(30)), Math.cos(ph + rad(30)), 0];
+        // punt op de hoeklijn-snede (verticaal vlak door de hoeklijn) aan eind e, op helling s2, k2 mm achter de voorkant
+        const Pe = (s2, e, k2) => { const z = Hs + s2 * cb - sb * k2, a = aF(Hs + s2 * cb) - cb * k2; return add(add([0, 0, z], nrm, a), tg, e * a * t30); };
+        const inw = (pt, e, d) => add(pt, tg, -e * d / c30);       // d mm (loodrecht) van de hoeklijn-snede af
+        const vEind = (e, k2) => tg.map((v) => -e * v * cb * k2 * t30);   // achterkant ligt dichter bij het hart: korter
+        const nul = [0, 0, 0];
+        // rugklamp per kant: in verstek op de hoeklijn, plat achter de planken, op de halve stijl geschroefd
+        for (const e of [-1, 1]) {
+          const s0k = sR(0), poly = [Pe(s0k, e, tz), Pe(sTop, e, tz), inw(Pe(sTop, e, tz), e, KB * c30), inw(Pe(s0k, e, tz), e, KB * c30)];
+          b.deel({ naam: 'Rugklamp', doorsnede: `${KL}x${KB}`, poly, n: nB, as: [0, 0, 1].map((_, i) => (i < 2 ? -tbR * nrm[i] : 1) / Math.hypot(tbR, 1)), verschuif: [vEind(e, KL), vEind(e, KL), nul, nul], lengte: sTop - s0k, hoekA: 30, hoekB: 30, opmerking: 'plat achter de rugplanken; één lange kant in verstek (30°, verticaal) op de hoeklijn' });
+          // schuin door de klamp (± 22 mm naar de hoeklijn): start zo dat hij midden in de stijl uitkomt
+          for (const s2 of [s0k + 35, sTop - 35]) b.schroef({ pos: inw(Pe(s2, e, tz), e, 45 + 0.5 * cb * KL), dir: nB, door: KL, ontvang: 60, inslag: 40, type: 'konstruktionsskruv5', label: 'rugklamp–rugstijl (vóór de planken)' });
+        }
         for (let i = 0; i < nR; i++) {
-          const P = (s2, e) => { const z = Hs + s2 * cb, a = aF(z), tE = a * t30 - 67.5 / c30; return add(add([0, 0, z], nrm, a), tg, e * tE); };
           const s0 = sR(i), s1 = s0 + wz;
-          const poly = [P(s0, -1), P(s0, 1), P(s1, 1), P(s1, -1)];
-          const vL = tg.map((v) => v * dEnd), vR = tg.map((v) => -v * dEnd);   // achterkant ligt dichter bij het hart: korter
-          b.deel({ naam: 'Rugplank', doorsnede: p.plank, poly, n: nB, as: tg, verschuif: [vL, vR, vR, vL], lengte: 2 * (aF(Hs + s0 * cb) * t30 - 67.5 / c30), hoekA: 30, hoekB: 30, opmerking: 'uiteinden verticaal 30° schuin (gelijk met de rugstijlen)' });
-          for (const f of [0.28, 0.72]) {
-            const s2 = s0 + f * wz;
-            for (const [e, m, v] of [[-1, mL, vL], [1, mR, vR]]) {
-              const eind = add(add(P(s2, e), nB, tz / 2), v, 0.5);
-              const inPlank = e < 0 ? m : m.map((x) => -x);
-              b.gat({ pos: add(eind, inPlank, 25), dir: inPlank.map((x) => -x), d: 10, L: 50, label: 'deuvel Ø10 × 50 + lijm (rugplank–rugstijl)' });
-            }
-          }
-          b.lijmen(2);
+          const poly = [Pe(s0, -1, 0), Pe(s0, 1, 0), Pe(s1, 1, 0), Pe(s1, -1, 0)];
+          b.deel({ naam: 'Rugplank', doorsnede: p.plank, poly, n: nB, as: tg, verschuif: [vEind(-1, tz), vEind(1, tz), vEind(1, tz), vEind(-1, tz)], lengte: 2 * aF(Hs + s0 * cb) * t30, hoekA: 30, hoekB: 30, opmerking: 'beide uiteinden 30° verstek (verticaal, op de hoeklijn)' });
+          // van achteren door de rugklamp (naast de stijl), 2 schroeven per uiteinde
+          for (const f of [0.3, 0.7]) for (const e of [-1, 1]) b.schroef({ pos: inw(Pe(s0 + f * wz, e, tz + KL), e, 85), dir: nB.map((v) => -v), door: KL, ontvang: tz, inslag: tz - 8, type: 'konstruktionsskruv5', label: 'rugplank–rugklamp (van achteren)' });
         }
       }
-      b.artikel('houtdeuvel', 6 * nR * 4, 'rugplanken in de rugstijlen');
       b.buiging({ naam: 'Rugplank (leunen)', L: 2 * (aF(Hs) * t30), t: tz, w: wz, n: 1, P: 400 });
       b.infoRegel('Rugleuning', `binnenkant (rug naar de stam): ${nR} planken per zijde, ${p.rughoek}° naar achter, bovenkant op ${Math.round(zTop)} mm`);
     }
@@ -168,10 +180,10 @@ export default {
     b.infoRegel('Opening', `${p.binnen} mm vrij ${rug ? 'tussen de leuningen' : 'tussen de zijden'}: stam max. ± ${Math.max(0, p.binnen - 300)} mm (15 cm groeiruimte rondom)`);
     b.infoRegel('Zitplaatsen', `${Math.max(6, Math.round((6 * 2 * ((ri + ro) / 2) * t30) / 550))}`);
     b.stap('Zaag per segment de zitplanken met 30° verstek aan beide uiteinden (lengte aan de lange kant, zie zaaglijst); zaag eerst een proefsegment.');
-    b.stap('Maak zes hoekframes: hoekregel met twee poten, boor Ø11 en zet vast met slotbouten.');
+    b.stap('Maak zes hoekframes: hoekregel met twee poten, boor Ø11 en zet vast met slotbouten. Lijm en schroef aan beide kanten een hoekbalkje 45 × 45 tegen de hoekregel, bovenkant gelijk (aan de kant van de poten tussen de poten door).');
     b.stap('Zet de frames rond de boom op tegels of stoeptegels (niet op de wortels graven), op de hoeken van een zeshoek; zet ze waterpas.');
-    b.stap('Leg per segment de planken: binnenste plank eerst, verstekvoeg precies op het hart van de hoekregel, spleet met afstandhouders. Schroef van onderaf door de hoekregels.');
-    if (rug) b.stap('Rugleuning (binnenkant, rug naar de boom): zet per hoek twee halve rugstijlen tegen het naar binnen verlengde deel van de hoekregel, schuin naar de stam (slotbouten erdoor). Zaag de rugplanken met verticale, 30° schuine uiteinden, boor per uiteinde 2 deuvelgaten Ø10 en lijm ze tussen de stijlen, van onder naar boven.');
+    b.stap('Leg per segment de planken: binnenste plank eerst, verstekvoeg precies op het hart van de hoekregel, spleet met afstandhouders. Schroef ze van onderaf door de hoekbalkjes (2 per uiteinde); boven een poot schuin vanuit de poot.');
+    if (rug) b.stap('Rugleuning (binnenkant, rug naar de boom): zet per hoek twee halve rugstijlen 45 × 95 tegen het naar binnen verlengde deel van de hoekregel, schuin naar de stam (slotbouten erdoor). Schroef op elke stijl een rugklamp 45 × 145 (verstek op de hoeklijn, samen een V). Zaag de rugplanken met 30° verstek zoals de zitting, leg ze vóór de klampen (verstekvoeg op de hoeklijn) en schroef ze van achteren door de klampen vast, van onder naar boven.');
     b.stap('Rond alle randen af en werk af met tuinolie.');
   },
 };

@@ -115,6 +115,10 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
 - **Banken**: rugleuning schuin (instelbaar, ± 12°); armleuningkasten lopen tot achter door, zitting en rug ertussen;
   armleuning en rug met afdekplank (hoekbank-les). Rugleuning aan de kant waar je rug zit (boomrondbank: tegen de
   stam, met groeiruimte) – boomrondbank-les.
+- **Rugplanken vóór de stijlen, van achteren geschroefd**: rugplanken lopen vóór de rugstijl of rugklamp langs (bij een
+  boombank in verstek op de hoeklijn, zoals de zitting) en worden van achteren door de klamp geschroefd – geen deuvels
+  in de kopse kant (buiten zwak), geen planken tussen de stijlen geklemd. Poot en regel: de poot náást de regel met
+  bouten, niet een lange schroef in de kopse kant van de poot (rugleuning-les).
 - **Kasten als romp**: zijkant begint even laag als de voorkant (onderregel); bodem en bovenblad lopen door; tussen
   de vakken een dichte tussenwand; deuren werken bij elk aantal kolommen (dressoir-les). **Open kast**: bovenin een
   voorregel tussen de staanders, gelijk met de voorkant; draaglatten 8 mm terug en voor-onder afgeschuind
