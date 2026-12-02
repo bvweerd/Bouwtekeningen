@@ -6,7 +6,8 @@
 //  - langsregels onder de zitting (voor/achter) en een lage regel tussen de voorpoten
 //  - optioneel armleuningen op verlengde voorpoten
 import { parseMaat } from '../kern/catalogus.js';
-import { assen, hoekbalkje, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
+import { assen, hoekbalkje, schuinVlak } from '../bouwstenen/basis.js';
+import { korbeel } from '../bouwstenen/schoor.js';
 import { rad, norm } from '../kern/geo.js';
 import { HOUT_BUITEN, afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
 
@@ -173,10 +174,24 @@ export function bouwBank(b, p) {
       // binnenkant armleuning gelijk met de binnenkant van de poten; steekt naar buiten uit
       const x0 = s > 0 ? X - tf : -X + tf - wa;
       b.blok({ naam: 'Armleuning', zicht: 'boven', doorsnede: p.armplank, afschuin: { richting: [0, -1, 0], maat: 20 }, min: [x0, yA0, zArm], max: [x0 + wa, yA1, zArm + ta] });
-      // van onderaf: hoekklos onder de overstekende armleuning, tegen de buitenkant van de poot
+      // onder de overstekende armleuning, tegen de buitenkant van de poot: bij een brede arm een korbeel 45 × 45
+      // (45° tegen poot en arm, dóór de korbeel geschroefd – Adirondack-detail), bij een smalle arm een armsteun met schuine onderkant
+      const ov = wa - tf;
       for (const y0 of [yPootV, yPootA]) {
-        const xk = s > 0 ? X : -X - 45;
-        hoekklos(assen(b), { van: [xk, y0, zArm - 70], tot: [xk + 45, y0 + Math.min(wf, 70), zArm], maat: Math.min(wf, 70) >= 70 ? '45x70' : '45x45', doelen: [{ dir: [-s, 0, 0], dikte: tf, label: 'klos–poot' }, { dir: [0, 0, 1], dikte: ta, label: 'klos–armleuning' }] });
+        if (ov >= 80) {
+          const r = ov - 10, yk = y0 + (wf - 45) / 2;
+          korbeel(b, { naam: 'Armsteun', maat: '45x45', hoek: [s > 0 ? X : -X, yk, zArm], paal: [0, 0, -1], balk: [s, 0, 0], r, n: [0, 1, 0], opmerking: 'beide uiteinden 45°, schuine kant afronden',
+            bevestiging: { a: 32, k: 24, paal: { ontvang: tf, inslag: 35, type: 'trallskruv', label: 'armsteun–poot (door de armsteun)' }, balk: { ontvang: ta, inslag: ta - 8, type: 'trallskruv', label: 'armsteun–armleuning (van onderaf)' } } });
+          continue;
+        }
+        // smalle arm: armsteun uit 45 × 70 met een schuine onderkant (45°), geen recht blokje
+        const xP = s > 0 ? X : -X, yk = y0 + (wf - 45) / 2, Q = (dx, z) => [xP + s * dx, yk, z];
+        const pts = [Q(0, zArm), Q(45, zArm), Q(45, zArm - 25), Q(0, zArm - 70)];
+        b.deel({ naam: 'Armsteun', doorsnede: '45x70', poly: s > 0 ? pts : [...pts].reverse(), n: [0, 1, 0], as: [0, 0, 1], lengte: 70, hoekB: 45, opmerking: 'onderkant 45° schuin (van 70 naar 25 mm), randen afronden' });
+        for (const dy of [12, 33]) {
+          b.schroef({ pos: [xP + s * 45, yk + dy, zArm - 13], dir: [-s, 0, 0], door: 45, ontvang: tf, inslag: 35, type: 'trallskruv', label: 'armsteun–poot' });
+          b.schroef({ pos: [xP + s * 14, yk + dy, zArm - 56], dir: [0, 0, 1], door: 56, ontvang: ta, inslag: ta - 8, type: 'trallskruv', label: 'armsteun–armleuning (van onderaf)' });
+        }
       }
     }
     b.infoRegel('Armleuning', `${zArm + ta - Hs} mm boven de zitting`);
@@ -226,7 +241,12 @@ export function bouwBank(b, p) {
   b.stap('Zet beide zijframes rechtop en verbind ze met de langsregels voor en achter (2 constructieschroeven per einde) en de onderregel tussen de voorpoten.' + (midden ? ' Plaats de middenregel onder de zitting.' : ''));
   b.stap(`Schroef de zitplanken op de regels (spleet ${sp} mm, begin vooraan met een overstek die gelijk loopt).`);
   b.stap('Schroef de rugplanken op de rugstijlen, van onder naar boven, met afstandhouders voor de spleet.');
-  if (p.armleuning) b.stap('Schroef de armleuningen op de verlengde voor- en achterpoten (binnenkant gelijk met de poten, steekt naar buiten uit).');
+  if (p.armleuning) {
+    const ovA = parseMaat(p.armplank).w - parseMaat(p.frame).t;
+    b.stap(ovA >= 80
+      ? 'Zaag per poot een armsteun uit 45 × 45 (beide uiteinden 45°, schuine kant afronden) en schroef hem tegen de buitenkant van de poot. Leg de armleuning erop (binnenkant gelijk met de poten) en schroef hem van onderaf door de armsteunen vast.'
+      : 'Zaag per poot een armsteun uit 45 × 70 met een schuine onderkant (45°) en schroef hem tegen de buitenkant van de poot. Leg de armleuning erop (binnenkant gelijk met de poten) en schroef hem van onderaf door de armsteunen vast.');
+  }
   b.stap('Rond alle randen af, schuur en werk af. Bouten na een paar weken natrekken.');
 }
 

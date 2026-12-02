@@ -115,6 +115,8 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   extra frame in het midden, niet steeds dikkere planken.
 - Ophanging zoals in de praktijk: kettingen aan het zitframe (oogbout door de regel) en dóór de armleuning; achter-oog
   hoger dan voor (schommelbank-les). Elk gat (oogbout, kettingdoorvoer, kabelgat) via `b.gat(...)` op de tekening.
+- **Armleuning die buiten de poot uitsteekt** rust op een armsteun: korbeel 45° (brede arm, Adirondack) of een steun
+  met 45° schuine onderkant (smalle arm) – geen recht blokje eronder (loungestoel-les).
 - **Banken**: rugleuning schuin (instelbaar, ± 12°); armleuningkasten lopen tot achter door, zitting en rug ertussen;
   armleuning en rug met afdekplank (hoekbank-les). Rugleuning aan de kant waar je rug zit (boomrondbank: tegen de
   stam, met groeiruimte) – boomrondbank-les.
