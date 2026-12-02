@@ -70,7 +70,7 @@ export function kaderdeur(A, {
 /**
  * Raamwerkdeur: deurstijlen over de volle hoogte, drie regels ertussen (onder, midden, boven) met twee schroeven
  * + lijm per kruising, en in elk vak een Z-schoor van onder aan de scharnierkant naar boven aan de slotkant, aan
- * beide uiteinden met twee schroeven door de stijl. De bekleding (rabat, kanaalplaat) doet het ontwerp.
+ * beide uiteinden met twee schroeven door de stijl (halverwege het contactvlak, ook bij een vlakke schoor). De bekleding (rabat, kanaalplaat) doet het ontwerp.
  *   u0/u1, z0/z1: het blad; v: achterkant van het raamwerk (het raamwerk ligt van v tot v + t); maat: '45x70' …
  * Geeft { regels: [[z0, z1], …], w (breedte stijl/regel), t } terug (de scharnieren horen ter hoogte van de regels).
  */
@@ -87,7 +87,9 @@ export function raamwerkdeur(A, { u0: ua, u1: ub, z0, z1, v = 0, maat, scharnier
   const xl = scharnierLinks ? ua + w : ub - w, xr = scharnierLinks ? ub - w : ua + w;
   for (let j = 0; j + 1 < regels.length; j++) {
     schoor(A, { naam: 'Deurschoor', maat, u0: xl, v0: regels[j][1], u1: xr, v1: regels[j + 1][0], vlak: v });
-    const zc1 = regels[j][1] + 60, zc2 = regels[j + 1][0] - 60;
+    // de schoor ligt tegen de stijl over (w/2)/cos φ boven de regel: de schroef in het midden daarvan
+    const phi = Math.atan2(regels[j + 1][0] - regels[j][1], Math.abs(xr - xl)), dz = (w / 4) / Math.cos(phi);
+    const zc1 = regels[j][1] + dz, zc2 = regels[j + 1][0] - dz;
     b.schroef({ paar: true, pos: A.p(scharnierLinks ? ua : ub, vm, zc1), dir: A.d(scharnierLinks ? 1 : -1, 0, 0), door: w, ontvang: 60, inslag: 50, type: 'konstruktionsskruv6', label: 'deurstijl–schoor' });
     b.schroef({ paar: true, pos: A.p(scharnierLinks ? ub : ua, vm, zc2), dir: A.d(scharnierLinks ? -1 : 1, 0, 0), door: w, ontvang: 60, inslag: 50, type: 'konstruktionsskruv6', label: 'deurstijl–schoor' });
   }

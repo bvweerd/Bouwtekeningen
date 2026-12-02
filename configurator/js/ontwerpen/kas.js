@@ -6,8 +6,9 @@
 // Assen: x = lengte (0 … L), y = breedte (0 … B), z = hoogte; nok in het midden langs x.
 import { norm, rad, volume } from '../kern/geo.js';
 import { assen } from '../bouwstenen/basis.js';
-import { schoor, korbeel } from '../bouwstenen/schoor.js';
+import { korbeel } from '../bouwstenen/schoor.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { raamwerkdeur } from '../bouwstenen/deur.js';
 
 const MAT = {
   douglas: { label: 'Douglas (onbehandeld)', groepen: ['douglas'] },
@@ -182,21 +183,7 @@ export const kas = {
         const z0 = 55, z1 = H - 48;
         const ua = dl + 1, ub = ua + deurBlad;                                      // kier 1 mm scharnierkant, 3 mm slotkant
         b.begin(`Kasdeur ${deurBlad} × ${Math.round(z1 - z0)}`, 'raamwerk 45 × 70 met Z-schoren, kanaalplaat 16 mm buiten op het raamwerk');
-        const D = '45x70';
-        for (const [u0, u1] of [[ua, ua + 70], [ub - 70, ub]]) A.blok('Deurstijl', D, [u0, 0, z0], [u1, 45, z1]);
-        const zm = Math.round((z0 + z1) / 2 - 35);
-        const regels = [[z0, z0 + 70], [zm, zm + 70], [z1 - 70, z1]];
-        for (const [r0, r1] of regels) {
-          A.blok('Deurregel', D, [ua + 70, 0, r0], [ub - 70, 45, r1], { opmerking: 'tussen de deurstijlen' });
-          for (const [u, d] of [[ua, 1], [ub, -1]]) b.schroef({ paar: true, pos: A.p(u, 22.5, (r0 + r1) / 2), dir: A.d(d, 0, 0), door: 70, ontvang: deurBlad - 140, inslag: 60, type: 'konstruktionsskruv6', label: 'deurstijl–deurregel (+ lijm)' });
-          b.lijmen(2);
-        }
-        for (let j = 0; j + 1 < regels.length; j++) {
-          schoor(A, { naam: 'Deurschoor', maat: D, u0: ua + 70, v0: regels[j][1], u1: ub - 70, v1: regels[j + 1][0], vlak: 0 });
-          const phi = Math.atan2(regels[j + 1][0] - regels[j][1], ub - ua - 140), dzS = (0.5 * 35) / Math.cos(phi);
-          b.schroef({ pos: A.p(ua, 22.5, regels[j][1] + dzS), dir: A.d(1, 0, 0), door: 70, ontvang: 60, inslag: 50, type: 'konstruktionsskruv6', label: 'deurstijl–schoor' });
-          b.schroef({ pos: A.p(ub, 22.5, regels[j + 1][0] - dzS), dir: A.d(-1, 0, 0), door: 70, ontvang: 60, inslag: 50, type: 'konstruktionsskruv6', label: 'deurstijl–schoor' });
-        }
+        const { regels } = raamwerkdeur(A, { u0: ua, u1: ub, z0, z1, v: 0, maat: '45x70', scharnierLinks: true });
         // kanaalplaat aan de binnenkant van het deurkader: buiten blijft het hout vlak (scharnieren, greep, sluiting)
         const xIn = xBuiten - g.nx * 45;
         b.bekleding({ naam: 'Kanaalplaat deur', poly: [[xIn, ua, z0], [xIn, ub, z0], [xIn, ub, z1], [xIn, ua, z1]], n: [-g.nx, 0, 0], as: [0, 1, 0], t: PLAAT, kleur: '#d9ecf2', doorzicht: 0.35, kg: ((ub - ua) * (z1 - z0) * 2.7) / 1e6 });
@@ -224,6 +211,7 @@ export const kas = {
     const P = (rechts, x, s, h) => { const y = yr - s * ca - h * sa, z = Ztop - s * sa + h * ca; return [x, rechts ? B - y : y, z]; };
     const dS = (rechts) => [0, rechts ? ca : -ca, -sa], nD = (rechts) => [0, rechts ? sa : -sa, ca];
     const sEave = (yr + ovR) / ca;                         // nok → onderrand dakplaat
+    const tieEvery = 2;                                    // dwarsverbinding (trekbalk) om het andere spant
     const Lv = p.raamLengte, sT = 160, sB = sT + Lv;
     const ramen = { false: new Set(), true: new Set() };   // per dakvlak: indices van vakken met raam
     if (p.ramen > 0) {
@@ -234,6 +222,18 @@ export const kas = {
       if (n > binnen.length) { b.aangepast(`${n} uitzetramen per dakvlak passen niet (${binnen.length} vakken zonder eindvak): ${binnen.length} gebruikt.`); n = binnen.length; }
       for (const k of kies(n, 0)) ramen.false.add(k);
       if (p.ramenDak === 'beide') for (const k of kies(n, n < binnen.length ? 0.5 : 0)) ramen.true.add(k);
+    }
+    // de onderste raveelregel van een raam hangt 95 mm onder het dakvlak; bij een lage helling en een lang raam zakt
+    // hij tot in de dwarsverbinding naast het spant. Die komt dan aan de kant van het spant zonder raam; hebben beide
+    // vakken een raam, dan vervalt het raam rechts van het spant.
+    const raveelInDwars = Ztop - sB * sa - 95 * ca < H + SD + 1;
+    const raamIn = (k) => ramen.false.has(k) || ramen.true.has(k);
+    const dwarsLinks = new Set();
+    if (raveelInDwars) for (let i = tieEvery; i < nV; i += tieEvery) {
+      if (!raamIn(i)) continue;
+      if (!raamIn(i - 1)) { dwarsLinks.add(i); continue; }
+      ramen.false.delete(i); ramen.true.delete(i);
+      b.aangepast(`Uitzetraam in vak ${i + 1} vervalt: de onderste raveelregel zou in de dwarsverbinding zakken (lage dakhelling, lang raam).`);
     }
     // ================= dak: spanten, nok, hanenbalken, dwarsverbindingen =================
     const spant = (x, rechts) => {
@@ -255,7 +255,6 @@ export const kas = {
     const zc1 = Ztop - dV - 60, zc0 = zc1 - SD;
     const yt = (z) => yr - (Ztop - z) / ta;                 // bovenkant spant op hoogte z (links)
     const yuL = (z) => (z <= H ? bS : yr - (Ztop - dV - z) / ta);   // onderkant spant op hoogte z
-    const tieEvery = 2;
     for (const [i, x] of xs.entries()) {
       const eind = i === 0 || i === xs.length - 1;
       b.begin(eind ? 'Eindspant' : 'Spant', 'twee dakspanten tegen de nokbalk' + (eind ? '' : ', hanenbalk ertussen'));
@@ -278,13 +277,13 @@ export const kas = {
       b.eind();
       // dwarsverbinding (trekbalk) op de bovenregels, om het andere spant
       if (!eind && i % tieEvery === 0) {
-        const xd = x + 45, top = H + SD;
+        const links = dwarsLinks.has(i), xd = links ? x - 45 : x + 45, top = H + SD;
         let pts;
         if (zt(0) >= top) pts = [[0, H], [B, H], [B, top], [0, top]];
         else { const y1 = yt(top); pts = [[0, H], [B, H], [B, zt(0)], [B - y1, top], [y1, top], [0, zt(0)]]; }
         b.deel({ naam: 'Dwarsverbinding', doorsnede: S, poly: pts.map(([y, z]) => [xd, y, z]), n: [1, 0, 0], as: [0, 1, 0], lengte: B, opmerking: 'op de bovenregels, naast de spant; uiteinden gelijk met de buitenkant' });
         for (const rechts of [false, true]) {
-          for (const [y, z] of [[60, H + 60], [110, H + 110]]) b.bout({ pos: [xd + 45, rechts ? B - y : y, z], dir: [-1, 0, 0], klem: 90, d: 10, label: 'dwarsverbinding–spant' });
+          for (const [y, z] of [[60, H + 60], [110, H + 110]]) b.bout({ pos: [links ? xd : xd + 45, rechts ? B - y : y, z], dir: [links ? 1 : -1, 0, 0], klem: 90, d: 10, label: 'dwarsverbinding–spant' });
           const yy = rechts ? B - 72.5 : 72.5, ztop = Math.min(top, zt(72.5));
           b.schroef({ pos: [xd + 22.5, yy, ztop], dir: [0, 0, -1], door: ztop - H, ontvang: 45, inslag: 40, type: kskr(ztop - H + 40), label: 'dwarsverbinding–bovenregel' });
         }
@@ -365,7 +364,7 @@ export const kas = {
     // de dakplaat rust erop en de wandplaat wordt eraan vastgezet (geen open spleet onder de dakvoet)
     const tieOp = (i) => i > 0 && i < xs.length - 1 && i % tieEvery === 0;
     for (const rechts of [false, true]) for (let k = 0; k < nV; k++) {
-      const xa = xs[k] + 45 + (tieOp(k) ? 45 : 0), xb = xs[k + 1];
+      const xa = xs[k] + 45 + (tieOp(k) && !dwarsLinks.has(k) ? 45 : 0), xb = xs[k + 1] - (dwarsLinks.has(k + 1) ? 45 : 0);
       if (xb - xa < 50) continue;
       const yv = rechts ? B : 0, nn = [0, rechts ? -1 : 1, 0];
       const zb = Math.max(H, zt(0) + 45 * ta - SD), h0 = zt(0) - zb, h1 = h0 + 45 * ta;

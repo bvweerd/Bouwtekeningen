@@ -1,10 +1,10 @@
 // Groep 2: C-bijzettafel, wandklaptafel (balkon), palletbank, containerberging,
 // afkortzaagtafel.
 import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
-import { schoor } from '../bouwstenen/schoor.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
 import { rad, norm } from '../kern/geo.js';
 import { afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
+import { kaderdeur } from '../bouwstenen/deur.js';
 
 const plankjes = (a0, a1, w, g) => {
   const n = Math.max(1, Math.ceil((a1 - a0 + g) / (w + g) - 1e-6)), b = (a1 - a0 - (n - 1) * g) / n;
@@ -204,20 +204,8 @@ export const containerberging = { // #26
     for (let k = 0; k < n; k++) {
       b.begin('Deur', 'latten met een kader (stijlen, regels, schoor) aan de buitenkant');
       const xa = AS[k][1] + 3, xb = AS[k + 1][0] - 3, zd0 = 60, zd1 = zB(yv) - 5;
-      for (const [x0, x1] of plankjes(xa, xb, 95, 8)) b.blok({ naam: 'Deurlat', doorsnede: lat, min: [x0, yv - 22, zd0], max: [x1, yv, zd1], rip: rip(x1 - x0, 95), ripSneden: 1 });
-      // kader: stijlen over de volle hoogte, regels ertussen, schoor van hoek tot hoek (past met twee zaagsneden)
-      const yk = yv - 44, ks = 95, xi0 = xa + ks, xi1 = xb - ks, zk = [zd0, zd1 - ks];
-      const vast = (lo0, hi0, zs) => { for (const [x0, x1] of plankjes(xa, xb, 95, 8)) { const lo = Math.max(x0, lo0) + 12, hi = Math.min(x1, hi0) - 12; if (hi >= lo) for (const z of zs) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ paar: true, pos: [xm, yv, z], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurlat–kader (van binnen)' }); } };
-      for (const [x0, x1] of [[xa, xi0], [xi1, xb]]) { b.blok({ naam: 'Deurstijl', doorsnede: lat, min: [x0, yk, zd0], max: [x1, yk + 22, zd1], opmerking: 'kader: over de volle hoogte' }); vast(x0, x1, [zd0 + 120, (zd0 + zd1) / 2, zd1 - 120]); }
-      for (const z of zk) { b.blok({ naam: 'Deurregel', doorsnede: lat, min: [xi0, yk, z], max: [xi1, yk + 22, z + ks], opmerking: 'kader: tussen de stijlen' }); vast(xi0, xi1, [z + ks / 2]); }
-      const xl = xi0, xr = xi1, z0 = zk[0] + ks, z1 = zk[1];
-      const { hart } = schoor(assen(b), { naam: 'Deurschoor', maat: lat, u0: xl, v0: z0, u1: xr, v1: z1, vlak: yk, opmerking: 'elk eind twee zaagsneden: langs de regel en langs de stijl – past precies in de hoek' });
-      for (const [x0, x1] of plankjes(xa, xb, 95, 8)) {
-        const xm = Math.min(Math.max((x0 + x1) / 2, xl + 70), xr - 70), zc = hart(xm);
-        if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurlat–schoor (van binnen)' });
-      }
-      b.beslag({ id: 'overfallshake', pos: [xb, yk, (zd0 + zd1) / 2], n: [0, -1, 0], as: [1, 0, 0], maat: [160, 35, 4], label: 'overvalsluiting', toelichting: 'deurtjes dicht (of een knevel)' });
-      for (const z of zk) b.beslag({ id: 'tgangjarn', pos: [xa + 150, yk, z + ks / 2], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xa, yk, z + ks / 2], maat: [300, 40, 3], label: 'T-scharnier', toelichting: 'deur aan de voorpaal, op de regels' });
+      const { yF } = kaderdeur(assen(b), { u0: xa, u1: xb, z0: zd0, z1: zd1, v: yv, maat: lat, planken: plankjes(xa, xb, 95, 8), plankNaam: 'Deurlat', scharnierToelichting: 'deur aan de voorpaal, op de regels' });
+      b.beslag({ id: 'overfallshake', pos: [xb, yF, (zd0 + zd1) / 2], n: [0, -1, 0], as: [1, 0, 0], maat: [160, 35, 4], label: 'overvalsluiting', toelichting: 'deurtjes dicht (of een knevel)' });
       b.eind();
       b.begin('Deksel', 'latten op twee klampen, scharnieren achter');
       // deksel: latten dwars in het hellende vlak, op twee klampen
