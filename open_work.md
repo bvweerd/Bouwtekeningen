@@ -38,6 +38,27 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       (alleen waar eronder ruimte is voor de hand, anders gele melding).
 - [x] Fijner beslag: schroefkoppen op hoekijzers, scharnieren, grendels, sloten en grepen.
 
+### Review afwerkingskwaliteit en luxe uitstraling (gepland, december 2026)
+Aanleiding: de schoor onder de kraftskiva-tafel sloot niet aan (punt onder de drager) – inmiddels opgelost.
+Doel: elk ontwerp ziet eruit als iets dat je zou kopen bij een goede tuinmeubel- of meubelzaak.
+
+1. [ ] **Automatisch zoeken** (`tools/afwerking.mjs`, alle ontwerpen):
+   - [ ] uitstekende punten/stompjes: hoekpunten van schuine delen die > 3 mm voorbij het deel steken waar ze
+         tegenaan zitten (schoren, korbelen, regelkoppen);
+   - [ ] scherpe kopse kanten in zicht (bovenkant/voorkant) zonder afschuining of afronding;
+   - [ ] ongelijke spleten tussen planken in één vlak, ongelijke overstekken rondom;
+   - [ ] schroefkoppen in zichtvlakken (bestaande `zicht.mjs`) en beslag buiten het hout (controle regel 10).
+2. [ ] **Close-ups** (`tools/closeup.mjs`): per ontwerp automatisch ingezoomd op elke schuine verbinding, elk
+       uiteinde en elke hoek, van voor/opzij/onder; per familie doorkijken (tafels/banken → kasten → kisten → tuin/
+       buiten → deuren/ramen).
+3. [ ] **Checklist luxe details per familie**: randen afgerond of afgeschuind, verstek waar kopse kanten zouden
+       zien, verborgen bevestiging, consistente plankbreedtes en spleten, plint/overstek bij kasten, sierdetail
+       (afschuining, kraal, schaduwvoeg) waar het past, grepen van hout of zwart beslag in stijl.
+4. [ ] **Online vergelijken** met hoogwaardige producten per familie (Skargaarden, Byggmax/Bauhaus premium, IKEA
+       ÄPPLARÖ/ASKHOLMEN, Pinterest-bouwplannen) en gangbare details overnemen.
+5. [ ] **Herstellen per bevinding** met eerst een guard in CLAUDE.md; volgorde: tuinmeubels (meest in zicht) →
+       kasten → kisten → overige. Na elke familie: check, review-beelden, commit.
+
 ### Wensen (december 2026)
 - [x] **Prijzen ook in euro**: keuze kr/€ in de kop van de configurator, instelbare koers (`valuta.js`);
       verkoopinstellingen (uurtarief) blijven in kr.
