@@ -30,14 +30,18 @@ import { ontwerpen as rekken } from './rekken.js';
 import { ontwerpen as vlonders } from './vlonder.js';
 import { ontwerpen as werkplaats } from './werkplaats.js';
 import { ontwerpen as wand } from './wand.js';
-import { ontwerpen as tuin } from './tuin.js';
-import { ontwerpen as tuin2 } from './tuin2.js';
+import { ontwerpen as tuinopslag } from './tuinopslag.js';
+import { ontwerpen as pergolas } from './pergola.js';
+import { ontwerpen as dieren } from './dieren.js';
+import zandbak from './zandbak.js';
 import { ontwerpen as berging } from './berging.js';
 import tuinhuis from './tuinhuis.js';
 import { ontwerpen as overkapping } from './overkapping/index.js';
 import { ontwerpen as kas } from './kas/index.js';
 import { ontwerpen as keuken } from './keuken.js';
-import { ontwerpen as meubels2 } from './meubels2.js';
+import { ontwerpen as kleinetafels } from './kleinetafels.js';
+import palletbank from './palletbank.js';
+import containerberging from './containerberging.js';
 import { ontwerpen as sauna } from './sauna.js';
 import { ontwerpen as decoratie } from './decoratie.js';
 import { ontwerpen as varianten } from './varianten.js';
@@ -56,7 +60,7 @@ export const ontwerpen = [
   ...kisten,
   ...rekken, kledingrek,
   ...bedden, stapelbed, ...vlonders, ...werkplaats, ...wand,
-  ...tuin, ...tuin2, ...berging, tuinhuis, ...overkapping, ...kas, ...keuken, ...meubels2, ...sauna, ...decoratie, ...varianten,
+  tuinopslag[0], tuinopslag[1], pergolas[0], dieren[0], zandbak, pergolas[1], dieren[1], tuinopslag[2], ...berging, tuinhuis, ...overkapping, ...kas, ...keuken, ...kleinetafels, palletbank, containerberging, ...sauna, ...decoratie, ...varianten,
 ];
 
 /** Controleert bij het laden of elk ontwerp de velden heeft die de rest van de app verwacht. */

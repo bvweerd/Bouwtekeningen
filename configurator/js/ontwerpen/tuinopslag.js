@@ -1,15 +1,11 @@
-// Tuinconstructies: fietsenrek, houtopslag (vedförråd), pergola, vogelhuisje.
+// Tuinopslag: fietsenrek, houtopslag (vedförråd) en kano-/kajakrek.
 import { verdeelPlanken } from '../bouwstenen/verdeel.js';
-import { druiprand, dakbeschot, dakbedekking } from '../bouwstenen/dak.js';
+import { dakbedekking, dakbeschot, druiprand } from '../bouwstenen/dak.js';
 import { parseMaat } from '../kern/catalogus.js';
-import { rad, norm } from '../kern/geo.js';
+import { norm, rad } from '../kern/geo.js';
 import { assen, hoekklos, schuinVlak } from '../bouwstenen/basis.js';
 import { korbeel } from '../bouwstenen/schoor.js';
-import { afwerkingParameter, bevMatParameter, houtsoortParameter, HOUT_BUITEN } from '../bouwstenen/parameters.js';
-
-const MAT = HOUT_BUITEN;
-const matParam = houtsoortParameter(MAT);
-const bevParam = bevMatParameter('varmforzinkad');
+import { HOUT_BUITEN, HOUT_BUITEN_PANEL, afwerkingParameter, bevMatParameter, getal, houtsoortParameter } from '../bouwstenen/parameters.js';
 
 // ===================================================================== fietsenrek
 export const fietsenrek = { // #37
@@ -20,10 +16,10 @@ export const fietsenrek = { // #37
     { id: 'afstand', label: 'Hart-op-hart', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 350, max: 600, stap: 10, standaard: 400, hint: 'met stuur naast elkaar: ± 400; afwisselend hoog/laag: 350' },
     { id: 'gleuf', label: 'Breedte wielgleuf', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 45, max: 80, stap: 5, standaard: 60, hint: 'mountainbike 70–80' },
     { id: 'hoogte', label: 'Hoogte achterregel', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 550, stap: 10, standaard: 400, hint: 'kinderfietsen ± 300' },
-    matParam, bevParam,
+    houtsoortParameter(HOUT_BUITEN), bevMatParameter('varmforzinkad'),
     afwerkingParameter('geen'),
   ],
-  groepen: (p) => MAT[p.materiaal].groepen,
+  groepen: (p) => HOUT_BUITEN[p.materiaal].groepen,
   bouw(p, b) {
     const n = p.fietsen, a = p.afstand, g = p.gleuf, H = p.hoogte;
     const L = (n - 1) * a + 2 * (g / 2 + 45) + 2 * 160;   // buitenkant eindregels
@@ -75,8 +71,6 @@ export const fietsenrek = { // #37
     b.stap(`Teken de gleuven af (${g} mm, hart-op-hart ${a} mm) en schroef de wangen van onderaf door de onderregels.`);
   },
 };
-
-
 // ===================================================================== houtopslag
 export const houtopslag = { // #27
   id: 'houtopslag', naam: 'Houtopslag (vedförråd)', sv: 'Vedförråd', categorie: 'Tuin & terras', buiten: true,
@@ -88,10 +82,10 @@ export const houtopslag = { // #27
     { id: 'helling', label: 'Dakhelling', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 5, max: 20, stap: 1, standaard: 10 },
     { id: 'sneeuw', label: 'Sneeuwlast', groep: 'Afmetingen', type: 'getal', eenheid: 'kN/m²', min: 1, max: 5.5, stap: 0.5, standaard: 2.5, hint: 'Zuid-Zweden 1,5–2,5 · Midden 2,5–3,5 · Noorden 3,5–5,5 (Boverket)' },
     { id: 'zijwanden', label: 'Zijwanden van latten', groep: 'Afmetingen', type: 'vink', standaard: true },
-    matParam, bevParam,
+    houtsoortParameter(HOUT_BUITEN), bevMatParameter('varmforzinkad'),
     afwerkingParameter('geen'),
   ],
-  groepen: (p) => MAT[p.materiaal].groepen,
+  groepen: (p) => HOUT_BUITEN[p.materiaal].groepen,
   bouw(p, b) {
     const L = p.lengte, D = p.diepte, Hv = p.hoogte;
     const paal = '70x70', pw = 70, bovenbalk = '45x145', spoor = '45x95', vloerbalk = '45x95';
@@ -195,148 +189,77 @@ export const houtopslag = { // #27
     b.stap('Schroef de wandlatten met 25 mm spleet aan de achter- (en zij)kant – ventilatie houdt het hout droog.');
   },
 };
-
-// ===================================================================== pergola
-export const pergola = { // #35
-  id: 'pergola', naam: 'Pergola', sv: 'Pergola', categorie: 'Tuin & terras', buiten: true,
-  beschrijving: 'Vrijstaande pergola: palen 95×95, twee bovenbalken 45×195, liggers 45×145 erop, korbelen (schoren) van 45° tegen scheefstand.',
+// ===================================================================== kano-/kajakrek
+export const kanorek = { // #40
+  id: 'kanorek', naam: 'Kano-/kajakrek', sv: 'Kajakställ', categorie: 'Tuin & terras', buiten: true,
+  beschrijving: 'Vrijstaand rek van twee A-frames met draagarmen aan beide kanten (2 boten per niveau) en een nokbalk. Armen bekleden met oude vloerbedekking of schuim.',
   parameters: [
-    { id: 'lengte', label: 'Lengte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 2000, max: 5000, stap: 50, standaard: 3000 },
-    { id: 'diepte', label: 'Diepte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1800, max: 3600, stap: 50, standaard: 2800 },
-    { id: 'hoogte', label: 'Vrije hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 2100, max: 2700, stap: 10, standaard: 2300 },
-    { id: 'liggerAfstand', label: 'Afstand liggers', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 300, max: 800, stap: 10, standaard: 500 },
-    matParam, bevParam,
+    { id: 'afstand', label: 'Afstand A-frames', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1000, max: 2400, stap: 50, standaard: 1600, hint: '± 1/3 van de bootlengte' },
+    { id: 'hoogte', label: 'Hoogte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1200, max: 2200, stap: 50, standaard: 1700 },
+    { id: 'niveaus', label: 'Niveaus', groep: 'Afmetingen', type: 'getal', min: 1, max: 3, stap: 1, standaard: 2 },
+    { id: 'uitsteek', label: 'Lengte arm (voorbij de poot)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 400, max: 700, stap: 10, standaard: 550, hint: 'kajak ± 600 breed, kano ± 900' },
+    houtsoortParameter(HOUT_BUITEN_PANEL), bevMatParameter('varmforzinkad'),
     afwerkingParameter('geen'),
   ],
-  groepen: (p) => MAT[p.materiaal].groepen,
+  groepen: (p) => HOUT_BUITEN_PANEL[p.materiaal].groepen,
   bouw(p, b) {
-    const L = p.lengte, D = p.diepte, Hv = p.hoogte;
-    const paal = '95x95', pw = 95, balk = '45x195', ligger = '45x145', schoor = '45x95';
-    const zP = Hv;                                           // bovenkant palen = onderkant balk
-    const nVeld = Math.max(1, Math.ceil((L - 2 * pw) / 3200));
-    const xs = Array.from({ length: nVeld + 1 }, (_, i) => -L / 2 + 300 + (i * (L - 600 - pw)) / nVeld);
-    const ys = [-D / 2 + 300, D / 2 - 300 - pw];
-    for (const x0 of xs) for (const y0 of ys) b.blok({ naam: 'Paal', doorsnede: paal, min: [x0, y0, 0], max: [x0 + pw, y0 + pw, zP] });
-    for (const y0 of ys) {
-      const yb = y0 + (pw - 45) / 2;
-      b.blok({ naam: 'Bovenbalk', doorsnede: balk, afschuin: { richting: [0, 0, -1], maat: 60 },  min: [-L / 2, yb, zP], max: [L / 2, yb + 45, zP + 195], opmerking: 'uiteinden schuin of rond afwerken' });
-      for (const x0 of xs) b.schroef({ pos: [x0 + pw / 2, yb + 22.5, zP + 195], dir: [0, 0, -1], door: 195, ontvang: 300, inslag: 5, type: 'konstruktionsskruv6', label: 'balk–paal' });
-      for (const x0 of xs) for (const [yy, e] of [[yb, -1], [yb + 45, 1]]) b.hoekijzer({ c: [x0 + pw / 2, yy, zP], nA: [0, 0, 1], nB: [0, e, 0], toelichting: 'balk–paal (2 per paal)' });
-      // korbelen in het XZ-vlak naar beide kanten van elke paal (waar de balk doorloopt)
-      for (const x0 of xs) for (const kant of [-1, 1]) {
-        const xFace = kant > 0 ? x0 + pw : x0;
-        if ((kant < 0 && xFace - 600 < -L / 2) || (kant > 0 && xFace + 600 > L / 2)) continue;
-        const reach = 500, bs = 95, h45 = bs * Math.SQRT2;
-        const zt = zP;                                        // onderkant balk
-        const P = (dx, z) => [xFace + kant * dx, yb, z];
-        korbeel(b, { naam: 'Korbeel (schoor)', maat: schoor, hoek: P(0, zt), paal: [0, 0, -1], balk: [kant, 0, 0], r: reach, n: [0, 1, 0], opmerking: 'één uiteinde verticaal, één horizontaal' });
-        b.schroef({ pos: [kant > 0 ? x0 : x0 + pw, yb + 22.5, zt - reach + h45 / 2], dir: [kant, 0, 0], door: pw, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'paal–korbeel' });
-        b.beslag({ id: 'vinkel70', pos: [xFace + kant * (reach - h45 / 2), yb + 45, zt - 10], n: [0, 1, 0], as: [kant, 0, 0], maat: [70, 40, 3], label: 'hoekijzer 70 (plat)', toelichting: 'korbeel bovenaan aan de balk' });
-      }
-    }
-    // dwarsregel per palenrij (portaal) + korbelen in het dwarsvlak: stijfheid in de diepte
-    const yi0 = ys[0] + pw, yi1 = ys[1];
-    for (const x0 of xs) {
-      const xr = x0 + (pw - 45) / 2, zd = zP - 145;
-      b.blok({ naam: 'Dwarsregel', doorsnede: ligger, min: [xr, yi0, zd], max: [xr + 45, yi1, zP] });
-      for (const [yy, d] of [[ys[0], 1], [ys[1] + pw, -1]]) for (const dz of [-35, 35]) b.schroef({ pos: [x0 + pw / 2, yy, zd + 72.5 + dz], dir: [0, d, 0], door: pw, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'paal–dwarsregel' });
-      for (const kant of [1, -1]) {
-        const yFace = kant > 0 ? yi0 : yi1;
-        const reach = 450, bs = 95, h45 = bs * Math.SQRT2;
-        const Q = (dy, z) => [xr, yFace + kant * dy, z];
-        korbeel(b, { naam: 'Korbeel dwars', maat: schoor, hoek: Q(0, zd), paal: [0, 0, -1], balk: [0, kant, 0], r: reach, n: [1, 0, 0], opmerking: 'één uiteinde verticaal, één horizontaal' });
-        b.schroef({ pos: [xr + 22.5, kant > 0 ? ys[0] : ys[1] + pw, zd - reach + h45 / 2], dir: [0, kant, 0], door: pw, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'paal–korbeel' });
-        b.beslag({ id: 'vinkel70', pos: [xr + 45, yFace + kant * (reach - h45 / 2), zd - 10], n: [1, 0, 0], as: [0, kant, 0], maat: [70, 40, 3], label: 'hoekijzer 70 (plat)', toelichting: 'korbeel bovenaan aan de dwarsregel' });
-      }
-    }
-    // liggers dwars op de balken
-    const nL = Math.max(2, Math.floor((L - 45) / p.liggerAfstand) + 1);
-    for (let i = 0; i < nL; i++) {
-      const x0 = -L / 2 + (i * (L - 45)) / (nL - 1);
-      b.blok({ naam: 'Ligger', doorsnede: ligger, afschuin: { richting: [0, 0, -1], maat: 45 },  min: [x0, -D / 2, zP + 195], max: [x0 + 45, D / 2, zP + 195 + 145], opmerking: 'uiteinden schuin of rond afwerken' });
-      for (const y0 of ys) b.schroef({ pos: [x0 + 22.5, y0 + pw / 2, zP + 340], dir: [0, 0, -1], door: 145, ontvang: 195, inslag: 50, type: 'konstruktionsskruv6', label: 'ligger–balk' });
-    }
-    const veld = (L - 600 - pw) / nVeld;
-    b.buiging({ naam: 'Bovenbalk (liggers + 1 persoon onderhoud)', L: veld, t: 195, w: 45, n: 1, P: 1000 });
-    b.buiging({ naam: 'Ligger (overspanning + uitkraging)', L: D - 600 - pw, t: 145, w: 45, n: 1, P: 1000 });
-    b.melding('info', 'Palen op betonpoeren of grondschroeven met paalvoet (stolpsko). Een pergola vangt veel wind als er klimplanten of doek op komen – korbelen niet weglaten.');
-    b.maat('voor', [-L / 2, 0, 0], [L / 2, 0, 0], 'h', 'onder', 0);
-    b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, zP + 340], 'v', 'links', 0);
-    b.maat('voor', [-L / 2, 0, 0], [-L / 2, 0, zP], 'v', 'links', 1);
-    b.maat('zij', [0, -D / 2, 0], [0, D / 2, 0], 'h', 'onder', 0);
-    b.infoRegel('Buitenmaat (L × D × H)', `${L} × ${D} × ${zP + 340} mm`);
-    b.stap('Zet de palen waterpas en in lijn op poeren of grondschroeven.');
-    b.stap('Leg de bovenbalken op de palen, schroef vast en zet extra vast met hoekbeslag.');
-    b.stap('Schroef de dwarsregels tussen de palen en monteer de korbelen (45°) tussen paal en balk/dwarsregel – in beide richtingen.');
-    b.stap('Leg de liggers op gelijke afstand en schroef ze van bovenaf op de balken.');
-  },
-};
-
-// ===================================================================== vogelhuisje
-export const vogelhuisje = { // #33
-  id: 'vogelhuisje', naam: 'Vogelhuisje / nestkast', sv: 'Fågelholk', categorie: 'Tuin & terras', buiten: true,
-  beschrijving: 'Nestkast met schuin dak voor mezen, van onbehandelde planken. Gat volgens vogelsoort.',
-  parameters: [
-    { id: 'soort', label: 'Vogel', groep: 'Afmetingen', type: 'keuze', standaard: 'talgoxe', opties: [{ waarde: 'blames', label: 'Pimpelmees (gat ø28)' }, { waarde: 'talgoxe', label: 'Koolmees (gat ø32)' }, { waarde: 'sparv', label: 'Huismus / spreeuw (gat ø45)' }] },
-    { id: 'dakhelling', label: 'Dakhelling', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 8, max: 25, stap: 1, standaard: 15 },
-    afwerkingParameter('geen'),
-  ],
-  groepen: () => ['panel', 'konstruktionsvirke'],
-  bevMat: () => 'rvs_a2',
-  bouw(p, b) {
-    const t = 22, w = 145, plank = '22x145';
-    const gat = p.soort === 'blames' ? 28 : p.soort === 'talgoxe' ? 32 : 45;
-    const D = p.soort === 'sparv' ? 140 : 120;               // binnendiepte
-    const Bi = w - 2 * t;                                     // binnenbreedte 101
-    const hf = p.soort === 'sparv' ? 300 : 250;               // hoogte voorkant (bovenkant)
-    const a = rad(p.dakhelling), tan = Math.tan(a), ct = Math.cos(a), st = Math.sin(a);
-    const yF = -D / 2 - t, yB = D / 2 + t;
-    // onderkant dak: rust op de voorbovenkant van de voorkant en loopt op naar achter
-    const r = (y) => hf + (y - yF) * tan;
-    // voorkant en achterkant over de volle breedte; bovenkant schuin zodat het dak sluit
-    b.deel({ naam: 'Voorkant', doorsnede: plank, poly: [[-w / 2, yF, 0], [w / 2, yF, 0], [w / 2, yF, hf], [-w / 2, yF, hf]], n: [0, 1, 0], as: [0, 0, 1], lengte: hf, opmerking: `invlieggat ø${gat} op ${hf - 70} mm (hart); binnenkant onder het gat opkrassen` });
-    b.deel({ naam: 'Achterkant', doorsnede: plank, poly: [[-w / 2, D / 2, 0], [w / 2, D / 2, 0], [w / 2, D / 2, r(D / 2)], [-w / 2, D / 2, r(D / 2)]], n: [0, 1, 0], as: [0, 0, 1], lengte: r(D / 2), opmerking: 'bovenkant schuin onder de dakhelling' });
+    const Lr = p.afstand, H = p.hoogte, poot = '45x95', arm = '45x95', nok = '45x145';
+    const a = rad(15), ta = Math.tan(a), ca = Math.cos(a);
+    const d = 95 / (2 * ca), yT = d, yF = yT + H * ta;
+    const yc = (z) => yF + (yT - yF) * (z / H);
+    const zArm = Array.from({ length: p.niveaus }, (_, i) => H - 300 - i * 450);
+    if (zArm[zArm.length - 1] < 350) { b.melding('fout', 'Te veel niveaus voor deze hoogte (450 mm tussen de armen).'); b.afbreken(); return; }
     for (const s of [1, -1]) {
-      const x0 = s > 0 ? Bi / 2 : -Bi / 2 - t;
-      const poly = [[x0, -D / 2, 0], [x0, D / 2, 0], [x0, D / 2, r(D / 2)], [x0, -D / 2, r(-D / 2)]];
-      b.deel({ naam: s > 0 ? 'Zijkant' : 'Zijkant (opent, schoonmaken)', doorsnede: plank, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: r(D / 2), hoekA: p.dakhelling, hoekB: 0, opmerking: s > 0 ? 'bovenkant schuin onder de dakhelling' : 'draait om 2 spijkers bovenaan, onderaan een haakje', rip: D, ripSneden: 1 });
-      for (const [y, d] of [[yF, 1], [yB, -1]]) for (const z of [40, r(-D / 2) - 40]) {
-        if (s < 0 && z === 40) continue;                      // scharnierende zijkant: alleen bovenaan
-        b.schroef({ pos: [s * (Bi / 2 + t / 2), y, z], dir: [0, d, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: s > 0 ? 'voor/achter–zijkant' : 'scharnierspijker (zijkant opent)' });
+      const x0 = s > 0 ? Lr / 2 - 45 : -Lr / 2;            // poten
+      const xa = s > 0 ? Lr / 2 : -Lr / 2 - 45;            // armen aan de buitenkant
+      for (const sy of [1, -1]) {
+        const poly = [[x0, sy * (yF + d), 0], [x0, sy * (yF - d), 0], [x0, sy * (yT - d), H], [x0, sy * (yT + d), H]];
+        b.deel({ naam: 'Poot', doorsnede: poot, poly, n: [1, 0, 0], as: norm([0, sy * (yT - yF), H]), lengte: H / ca + 95 * ta, hoekA: 15, hoekB: 15, opmerking: 'beide uiteinden parallel, horizontaal in het werk' });
+      }
+      for (const z0 of zArm) {
+        const e = yc(z0) + d + p.uitsteek;
+        // arm met schuin afgezaagde onderhoeken aan de uiteinden
+        b.deel({ naam: 'Draagarm', doorsnede: arm, poly: [[xa, -e, z0 + 45], [xa, -e + 50, z0], [xa, e - 50, z0], [xa, e, z0 + 45], [xa, e, z0 + 95], [xa, -e, z0 + 95]], n: [1, 0, 0], as: [0, 1, 0], lengte: 2 * e, opmerking: 'onderhoeken schuin, bovenkant afronden' });
+        for (const sy of [1, -1]) for (const dz of [25, 70]) b.bout({ pos: [s * (Lr / 2 + 45), sy * yc(z0 + dz), z0 + dz], dir: [-s, 0, 0], klem: 90, d: 10, label: 'arm–poot' });
+        // stopklos op het uiteinde
+        for (const sy of [1, -1]) {
+          b.blok({ naam: 'Stopklos', doorsnede: '45x45', afschuin: { richting: [0, 0, 1], maat: 10 },  min: [xa, sy > 0 ? e - 45 : -e, z0 + 95], max: [xa + 45, sy > 0 ? e : -e + 45, z0 + 140], opmerking: 'afronden' });
+          b.schroef({ pos: [xa + 22.5, sy * (e - 22.5), z0 + 140], dir: [0, 0, -1], door: 45, ontvang: 95, inslag: 50, type: 'konstruktionsskruv6', label: 'stopklos–arm' });
+        }
       }
     }
-    b.blok({ naam: 'Bodem', doorsnede: plank, min: [-Bi / 2, -D / 2, 5], max: [Bi / 2, D / 2, 5 + t], opmerking: '5 mm hoger (druiprand), 4 afwateringsgaatjes ø6', rip: Bi, ripSneden: 1 });
-    b.schroef({ paar: true, pos: [Bi / 2 + t, 0, 5 + t / 2], dir: [-1, 0, 0], door: t, ontvang: Bi, inslag: 20, type: 'traskruv', label: 'zijkant–bodem' });
-    for (const y of [yF, yB]) b.schroef({ paar: true, pos: [0, y, 5 + t / 2], dir: [0, y < 0 ? 1 : -1, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: 'voor/achter–bodem' });
-    // dak: twee planken 22×95 naast elkaar (30 mm overstek opzij), 60 mm overstek voor, met een strook dakleer
-    const ya = yF - 60, ye = D / 2 + t;
-    const d = [0, ct, st], nrm = [0, -st, ct];
-    const P0 = [0, ya, r(ya)], Ls = (ye - ya) / ct, xd = w / 2 + 30;
-    const Q = schuinVlak(P0, d, nrm);
-    for (const [x0, x1] of [[-xd, 0], [0, xd]]) b.deel({ naam: 'Dakplank', doorsnede: '22x95', poly: [Q(0, x0), Q(0, x1), Q(Ls, x1), Q(Ls, x0)], n: nrm, as: [0, ct, st], lengte: Ls, hoekA: p.dakhelling, hoekB: p.dakhelling, rip: xd < 94.99 ? xd : undefined, ripSneden: 1, opmerking: 'naad wordt afgedekt met dakleer' });
-    dakbedekking(b, Q, { soort: 'dakleer', s0: -5, s1: Ls, x0: -xd - 5, x1: xd + 5, h: t, n: nrm });
-    // dakleer rondom 15 mm omgevouwen over de kopse kanten (werkt als druiprand)
-    druiprand(b, Q, { s0: -5, s1: Ls, x0: -xd - 5, x1: xd + 5, hTop: t + 2, flap: 17, randen: ['begin', 'eind', 'links', 'rechts'], dir: d, artikel: false, label: 'Dakleer (omgevouwen rand)' });
-    for (const x of [-w / 2 + t / 2, -w / 4, w / 4, w / 2 - t / 2]) for (const y of [yF + t / 2, D / 2 + t / 2]) b.schroef({ pos: Q((y - ya) / ct, x, t), dir: [0, st, -ct], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achterkant' });
-    // invlieggat (zichtbaar in 3D) en ophanglat achter
-    const zg = hf - 70, R = gat / 2;
-    b.bekleding({ naam: 'Invlieggat', poly: Array.from({ length: 16 }, (_, i) => [R * Math.cos((i * Math.PI) / 8), yF, zg + R * Math.sin((i * Math.PI) / 8)]), n: [0, -1, 0], as: [1, 0, 0], t: 1, kleur: '#1d1a17' });
-    const zl0 = -100, zl1 = r(ye) + 100;
-    b.blok({ naam: 'Ophanglat', doorsnede: '22x95', min: [-47.5, ye, zl0], max: [47.5, ye + t, zl1], opmerking: 'boven en onder een gat voor een RVS-schroef of boomband' });
-    for (const z of [40, r(D / 2) - 40]) b.schroef({ pos: [0, ye + t, z], dir: [0, -1, 0], door: t, ontvang: t, inslag: 18, type: 'traskruv', label: 'ophanglat–achterkant' });
-    b.melding('info', 'Hang de nestkast op 2–4 m hoogte, met de opening naar het oosten/zuidoosten, uit de volle zon en wat voorover hellend. Geen zitstokje (helpt rovers). Maak hem elk najaar schoon via de draaiende zijkant. Niet impregneren of verven aan de binnenkant.');
-    b.maat('zij', [0, ya, 0], [0, ye + t, 0], 'h', 'onder', 0);
-    b.maat('voor', [-xd, 0, 0], [xd, 0, 0], 'h', 'onder', 0);
-    b.maat('voor', [-w / 2, 0, 0], [-w / 2, 0, hf], 'v', 'links', 0);
-    b.maat('voor', [w / 2, 0, 0], [w / 2, 0, zg], 'v', 'rechts', 0);
-    b.infoRegel('Buitenmaat (B × D × H)', `${2 * xd} × ${Math.round(ye + t - ya)} × ${Math.round(r(ye) + t * ct)} mm`);
-    b.infoRegel('Binnenmaat', `${Bi} × ${D} mm (bodem), gat ø${gat} op ${zg} mm`);
-    b.stap('Zaag voor- en achterkant, zijkanten (bovenkant schuin), bodem en dakplanken uit onbehandelde planken.');
-    b.stap(`Boor het invlieggat ø${gat} met een gatenzaag; kras de binnenkant onder het gat op zodat de jongen eruit kunnen klimmen.`);
-    b.stap('Schroef voor- en achterkant op de vaste zijkant en de bodem (5 mm hoger, afwateringsgaatjes). Zet de andere zijkant met 2 spijkers bovenaan vast zodat hij kan draaien; onderaan een haakje.');
-    b.stap('Schroef de dakplanken erop en leg er een strook dakleer over (naad afdekken, omvouwen en vastnieten). Schroef de ophanglat op de achterkant.');
+    // nokbalk op de toppen, uiteinden schuin
+    const Xn = Lr / 2 + 45 + 120;
+    b.deel({ naam: 'Nokbalk', doorsnede: nok, poly: [[-Xn + 80, -22.5, H], [Xn - 80, -22.5, H], [Xn, -22.5, H + 80], [Xn, -22.5, H + 145], [-Xn, -22.5, H + 145], [-Xn, -22.5, H + 80]], n: [0, 1, 0], as: [1, 0, 0], lengte: 2 * Xn, opmerking: 'onderhoeken van de uiteinden schuin afzagen' });
+    for (const s of [1, -1]) for (const sy of [1, -1]) b.beslag({ id: 'vinkel70', pos: [s * (Lr / 2 - 22.5), sy * 22.5, H + 20], n: [0, sy, 0], as: [0, 0, 1], maat: [70, 40, 3], label: 'hoekijzer 70', toelichting: 'nokbalk op de poten (2 per A-frame)' });
+    for (const s of [1, -1]) for (const sy of [1, -1]) b.schroef({ pos: [s * (Lr / 2 - 22.5), sy * 15, H + 145], dir: [0, 0, -1], door: 145, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'nokbalk–poot' });
+    // langsregels laag tussen de A-frames (stijfheid in de lengte)
+    const zl = 300;
+    for (const sy of [1, -1]) {
+      const y = sy * yc(zl + 47.5);
+      b.blok({ naam: 'Langsregel', doorsnede: '45x95', min: [-Lr / 2 + 45, y - 22.5, zl], max: [Lr / 2 - 45, y + 22.5, zl + 95] });
+      for (const s of [1, -1]) for (const dz of [25, 70]) b.schroef({ pos: [s * Lr / 2, y, zl + dz], dir: [-s, 0, 0], door: 45, ontvang: 300, inslag: 80, type: 'konstruktionsskruv6', label: 'poot–langsregel' });
+    }
+    b.buiging({ naam: 'Draagarm (boot 30 kg per kant)', L: p.uitsteek + d, t: 95, w: 45, n: 1, P: 1.5 * 150, soort: 'uitkraging' });
+    const armLast = yc(zArm[0]) + d + p.uitsteek / 2 - (yF + d);   // boot buiten de voet?
+    if (armLast > 0) b.kantel({ naam: 'boot aan één kant op het bovenste niveau', P: 300, armLast, armGewicht: yF + d, extraKg: 0, advies: 'Grotere spreiding, kortere armen of het rek verankeren.' });
+    b.melding('info', 'Bekleed de armen met oude vloerbedekking, pijpisolatie of schuim zodat de boot niet beschadigt. Leg kajaks met de romp naar boven of op hun zij.');
+    b.maat('voor', [-Xn, 0, H + 145], [Xn, 0, H + 145], 'h', 'boven', 0);
+    b.maat('voor', [-Lr / 2, 0, 0], [Lr / 2, 0, 0], 'h', 'onder', 0);
+    b.maat('voor', [-Lr / 2, 0, 0], [-Lr / 2, 0, H + 145], 'v', 'links', 0);
+    b.maat('zij', [0, -(yF + d), 0], [0, yF + d, 0], 'h', 'onder', 0);
+    const e0 = yc(zArm[0]) + d + p.uitsteek;
+    b.maat('zij', [0, -e0, zArm[0] + 95], [0, e0, zArm[0] + 95], 'h', 'boven', 0);
+    b.infoRegel('Buitenmaat', `${Math.round(2 * Xn)} × ${Math.round(2 * Math.max(e0, yF + d))} × ${H + 145} mm`);
+    b.infoRegel('Plaatsen', `${2 * p.niveaus} boten (2 per niveau)`);
+    b.stap('Zaag de poten (beide uiteinden 15°), draagarmen (onderhoeken schuin), stopklossen, langsregels en nokbalk.');
+    b.stap('Leg per A-frame twee poten op de grond, leg de draagarmen erop op de juiste hoogte en boor Ø11 voor de slotbouten (2 per kruising).');
+    b.stap('Zet de A-frames overeind, schroef de langsregels ertussen en zet de nokbalk op de toppen (schroeven + hoekbeslag).');
+    b.stap('Schroef de stopklossen op de armen en bekleed de armen.');
   },
 };
 
 /** De ontwerpen in dit bestand (voor het register in index.js). */
-export const ontwerpen = [fietsenrek, houtopslag, pergola, vogelhuisje];
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [fietsenrek, houtopslag, kanorek];

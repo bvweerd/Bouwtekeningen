@@ -17,6 +17,18 @@ export const HOUT_BUITEN = {
   gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 
+/** Buiten met bekleding (ytterpanel): geïmpregneerd of onbehandeld, panel in beide (zandbak, spaljé, insectenhotel, kanorek). */
+export const HOUT_BUITEN_PANEL = {
+  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
+};
+
+/** Als HOUT_BUITEN_PANEL, maar onbehandeld ook met trall (palletbank, containerberging, kleine tafels, afkortzaagtafel). */
+export const HOUT_BUITEN_TRALL = {
+  tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven)', groepen: ['konstruktionsvirke', 'panel', 'trall', 'trall_gran', 'lakt'] },
+};
+
 /** Keuze van de houtsoort uit een tabel {waarde: {label, groepen}}; het ontwerp leest de groepen met tabel[p.materiaal]. */
 export function houtsoortParameter(tabel = HOUT_BUITEN, standaard = 'tryck', extra = {}) {
   return { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard, opties: Object.entries(tabel).map(([waarde, m]) => ({ waarde, label: m.label })), ...extra };
