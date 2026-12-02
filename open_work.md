@@ -31,10 +31,9 @@ guards (CLAUDE.md), dan opbouwen uit bouwstenen, dan `node tools/review.mjs <id>
       (bv. Cloudflare Access of GitHub Pages achter een proxy) of de verkooplogica uit de publieke code halen.
 - [x] **Galerij**: `galerij/index.html` met een 3D-beeld per ontwerp, per categorie, met prijs en gewicht
       (`node tools/galerij.mjs` maakt de beelden opnieuw).
-- [ ] **Combi's met standaardkussens**: ontwerpen afstemmen op kussenmaten van IKEA (bv. FRÖSÖN/DUVHOLMEN
-      buitenkussens: zitkussen 62×62, 116×45, rugkussen 62×44) of een andere stabiele fabrikant
-      (Hornbach/Jysk); keuzelijst "kussen" bij banken/loungesets die zitdiepte, zitbreedte per vak en
-      rughoogte op het kussen afstemt, en het kussen in de inkooplijst + 3D (als bekleding).
+- [x] **Combi's met standaardkussens** (tuinbank, loungebank, loungestoel): optie "Kussens: IKEA
+      FRÖSÖN/DUVHOLMEN" (zit 62 × 62, rug 62 × 44 cm) – lengte en zitdiepte worden afgestemd, kussens in 3D
+      en in de inkooplijst. Nog te doen: hoek-loungebank, palletbank, schommelbank; tweede merk (Jysk).
 - [x] **Zelfstaand skirek** (`skistandaard`): eindframes met korbelen in beide
       richtingen, ligger met uitsparingen/pennen voor ski's en stokken, optioneel dakje.
 - [x] **Geschat totaalgewicht** in de inkooplijst (staat ook in de info en de galerij).

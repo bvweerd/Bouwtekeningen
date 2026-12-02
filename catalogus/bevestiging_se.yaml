@@ -107,6 +107,8 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   verktygskrok: {naam_nl: "Gereedschapshaak / S-haak voor latwand", naam_sv: "Verktygskrok", prijs_st: 15, opmerking: "indicatief"}
   ljuskopp:     {naam_nl: "Kaarsenhouder (metalen manchet) voor kandelaar", naam_sv: "Ljusmanschett / ljushållare metall", prijs_st: 25, opmerking: "indicatief"}
   hjul:         {naam_nl: "Zwenkwiel 50 mm met rem", naam_sv: "Länkhjul 50 mm med broms", prijs_st: 69, opmerking: "indicatief"}
+  ikea_zitkussen: {naam_nl: "Zitkussen buiten 62 × 62 cm (IKEA FRÖSÖN hoes + DUVHOLMEN binnenkussen)", naam_sv: "FRÖSÖN/DUVHOLMEN sittdyna utomhus 62x62", prijs_st: 449, opmerking: "indicatief, ikea.se"}
+  ikea_rugkussen: {naam_nl: "Rugkussen buiten 62 × 44 cm (IKEA FRÖSÖN hoes + DUVHOLMEN binnenkussen)", naam_sv: "FRÖSÖN/DUVHOLMEN ryggdyna utomhus 62x44", prijs_st: 399, opmerking: "indicatief, ikea.se"}
   klapkonsol:   {naam_nl: "Klapconsole (opklapbaar), 300 mm, per stuk", naam_sv: "Hyllkonsol fällbar 300 mm", prijs_st: 149, opmerking: "indicatief"}
 
 overig:

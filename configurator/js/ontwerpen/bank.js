@@ -22,6 +22,7 @@ export function bankParameters(std) {
     { id: 'rughoek', label: 'Rughoek', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 95, max: 120, stap: 1, standaard: std.rughoek, hint: 'hoek tussen zitting en rug; lounge ± 110°' },
     { id: 'rughoogte', label: 'Hoogte rugleuning', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 250, max: 650, stap: 10, standaard: std.rughoogte, hint: 'gemeten langs de rug, vanaf de zitting' },
     { id: 'armleuning', label: 'Armleuningen', groep: 'Afmetingen', type: 'vink', standaard: std.armleuning },
+    { id: 'kussens', label: 'Kussens', groep: 'Afmetingen', type: 'keuze', standaard: std.kussens ?? 'geen', opties: [{ waarde: 'geen', label: 'geen (vrije maten)' }, { waarde: 'ikea', label: 'IKEA FRÖSÖN/DUVHOLMEN 62 × 62 (+ rug 62 × 44)' }], hint: 'lengte en zitdiepte worden afgestemd op de kussens' },
     { id: 'materiaal', label: 'Houtsoort', groep: 'Materiaal', type: 'keuze', standaard: 'tryck', opties: Object.entries(MATERIAAL).map(([waarde, m]) => ({ waarde, label: m.label })) },
     { id: 'zitplank', label: 'Zit- en rugplanken', groep: 'Materiaal', type: 'keuze', standaard: std.zitplank, opties: ['28x120', '28x145', '34x145', '45x95', '45x120', '45x145'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' })) },
     { id: 'spleet', label: 'Spleet tussen planken', groep: 'Materiaal', type: 'getal', eenheid: 'mm', min: 4, max: 15, stap: 1, standaard: 8 },
@@ -34,7 +35,11 @@ export function bankParameters(std) {
 
 export const bankGroepen = (p) => MATERIAAL[p.materiaal].groepen;
 
+// Standaardkussens (IKEA FRÖSÖN/DUVHOLMEN, buiten): zitkussen 62 × 62 × ± 10, rugkussen 62 × 44 × ± 14 cm
+export const KUSSEN = { b: 620, d: 620, h: 100, rugH: 440, rugT: 140, speling: 10 };
+
 export function bouwBank(b, p) {
+  if (p.kussens === 'ikea') p = kussenMaten(b, p);
   const { t: tz, w: wz } = parseMaat(p.zitplank);
   const { t: tf, w: wf } = parseMaat(p.frame);
   const L = p.lengte, Hs = p.zithoogte, sp = p.spleet;
@@ -167,6 +172,23 @@ export function bouwBank(b, p) {
     b.infoRegel('Armleuning', `${zArm + ta - Hs} mm boven de zitting`);
   }
 
+  // ---- kussens (alleen in 3D en in de inkooplijst) ----
+  if (p.kussens === 'ikea') {
+    const Xk = p.armleuning ? X - tf : X, nK = Math.round((2 * Xk - KUSSEN.speling) / KUSSEN.b);
+    const zz = Hs, yKA = Math.min(yA, yV + KUSSEN.d);
+    for (let i = 0; i < nK; i++) {
+      const x0 = -Xk + KUSSEN.speling / 2 + i * KUSSEN.b + 3, x1 = x0 + KUSSEN.b - 6;
+      b.bekleding({ naam: 'Zitkussen', poly: [[x0, yV, zz], [x1, yV, zz], [x1, yKA, zz], [x0, yKA, zz]], n: [0, 0, 1], as: [1, 0, 0], t: KUSSEN.h, kleur: '#c9c1ad', kg: 1.5 });
+      // rugkussen tegen de rugplanken, boven het zitkussen
+      const sa = (KUSSEN.h + 20) / cb, se = sa + KUSSEN.rugH;
+      const R = (s2, x) => [x, voorvlak(z0) + s2 * d[1] + nVoor[1] * tz, z0 + s2 * d[2] + nVoor[2] * tz];
+      b.bekleding({ naam: 'Rugkussen', poly: [R(sa, x0), R(sa, x1), R(se, x1), R(se, x0)], n: nVoor, as: [1, 0, 0], t: KUSSEN.rugT, kleur: '#bfb7a2', kg: 1.0 });
+    }
+    b.artikel('ikea_zitkussen', nK, 'FRÖSÖN-hoes + DUVHOLMEN-binnenkussen');
+    b.artikel('ikea_rugkussen', nK, 'FRÖSÖN-hoes + DUVHOLMEN-binnenkussen');
+    b.infoRegel('Kussens', `${nK}× zitkussen 62 × 62 + ${nK}× rugkussen 62 × 44 (IKEA FRÖSÖN/DUVHOLMEN)`);
+  }
+
   // ---- sterkte & stabiliteit ----
   const veld = midden ? xRegel + tf / 2 : 2 * (xRegel + tf / 2);
   b.buiging({ naam: 'Zitplanken (1 persoon midden)', L: veld, t: tz, w: wz, n: 2, P: 1000 });
@@ -197,4 +219,19 @@ export function bouwBank(b, p) {
   b.stap('Schroef de rugplanken op de rugstijlen, van onder naar boven, met afstandhouders voor de spleet.');
   if (p.armleuning) b.stap('Schroef de armleuningen op de verlengde voor- en achterpoten (binnenkant gelijk met de poten, steekt naar buiten uit).');
   b.stap('Rond alle randen af, schuur en werk af. Bouten na een paar weken natrekken.');
+}
+
+/** Lengte en zitdiepte afstemmen op een rij standaardkussens (met een gele melding als dat iets verandert). */
+function kussenMaten(b, p) {
+  const { t: tf } = parseMaat(p.frame), arm = p.armleuning ? 2 * tf : 0;
+  const n = Math.max(1, Math.round((p.lengte - arm - KUSSEN.speling) / KUSSEN.b));
+  const L = n * KUSSEN.b + KUSSEN.speling + arm;
+  const { w: wz } = parseMaat(p.zitplank), sp = p.spleet;
+  // zitting minstens zo diep als het kussen (planken: hele aantallen, zie bouwBank)
+  let nz = Math.max(2, Math.round((p.zitdiepte + sp) / (wz + sp)));
+  while (nz * wz + (nz - 1) * sp < KUSSEN.d + 5) nz++;
+  const Dz = nz * wz + (nz - 1) * sp;
+  const uit = { ...p, lengte: L, zitdiepte: Dz };
+  if (Math.abs(L - p.lengte) > 1 || Math.abs(Dz - p.zitdiepte) > (wz + sp) / 2) b.aangepast(`Afgestemd op ${n} kussen${n > 1 ? 's' : ''} van 62 × 62 cm: lengte ${L} mm, zitdiepte ${Math.round(Dz)} mm.`);
+  return uit;
 }
