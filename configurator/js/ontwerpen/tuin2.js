@@ -1,7 +1,7 @@
 // Tuin, deel 2: zandbak, spaljé (plantenscherm), insectenhotel, kano-/kajakrek.
 import { rad, norm, knip } from '../kern/geo.js';
-import { verdeelPlanken } from './verdeel.js';
-import { druiprand } from './dak.js';
+import { verdeelPlanken } from '../bouwstenen/verdeel.js';
+import { druiprand } from '../bouwstenen/dak.js';
 import { binnen as binnenDeel } from '../kern/geo.js';
 
 const MAT = {

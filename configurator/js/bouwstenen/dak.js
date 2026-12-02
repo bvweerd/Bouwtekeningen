@@ -5,9 +5,9 @@
 import { norm } from '../kern/geo.js';
 
 /**
- * @param b       Bouwer
- * @param Q       (s, x, h) → punt
- * @param opt     { s0, s1, x0, x1, hTop, flap, randen: ['begin','eind','links','rechts'], dir, artikel }
+ * @param {any} b      Bouwer
+ * @param {any} Q      (s, x, h) → punt
+ * @param {any} opt    { s0, s1, x0, x1, hTop, flap, randen: ['begin','eind','links','rechts'], dir, artikel }
  *                begin = rand bij s0, eind = rand bij s1 (welke de lage kant is hangt van het ontwerp af)
  *                dir: richting langs de helling (eenheidsvector, van s0 naar s1), voor de normaal van de lage rand
  */

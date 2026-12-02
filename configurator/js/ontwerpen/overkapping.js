@@ -8,7 +8,7 @@
 // Assen: x = lengte (0 … L), y = diepte (voorkant 0, achterkant D; L-vleugel bij y < 0), z = hoogte.
 import { norm } from '../kern/geo.js';
 import { assen, schoor } from '../bouwstenen/basis.js';
-import { verdeelPlanken } from './verdeel.js';
+import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 
 const GROEPEN = ['douglas'];
 const P = 150;                         // staander 150 × 150

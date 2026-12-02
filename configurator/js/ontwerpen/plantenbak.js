@@ -1,7 +1,7 @@
 // Plantenbak / moestuinbak (odlingslåda): liggende planken rond hoekpalen,
 // tussenpalen bij lange zijden, optioneel verhoogd op poten met latten-bodem.
 import { assen, hoekklos } from '../bouwstenen/basis.js';
-import { verdeelPlanken } from './verdeel.js';
+import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../catalogus.js';
 
 const MATERIAAL = {

@@ -4,7 +4,7 @@
 import { parseMaat } from '../catalogus.js';
 import { binnen } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
-import { bladParameters, bladDikte, bouwBlad } from './blad.js';
+import { bladParameters, bladDikte, bouwBlad } from '../bouwstenen/blad.js';
 
 const MATERIAAL_BUITEN = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['trall', 'tryckimpregnerat'] },

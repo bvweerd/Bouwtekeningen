@@ -1,7 +1,7 @@
 // Bedframe met lattenbodem: zijbalken en kopbalken 45×145 tussen vier poten,
 // middenbalk met middenpoten, latregels aan de binnenkant, latten 34×70,
 // optioneel hoofdeinde van verticale planken op verlengde hoofdpoten.
-import { verdeelPlanken } from './verdeel.js';
+import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../catalogus.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 

@@ -1,8 +1,8 @@
 // Werkbank: poten met regels die aan de buitenkant op de poten geschroefd
 // worden (sterk, eenvoudig), tussenregels onder het blad, optionele onderplank.
-import { verdeelPlanken } from './verdeel.js';
+import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 import { parseMaat } from '../catalogus.js';
-import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from './blad.js';
+import { bladParameters, bladDikte, bouwBlad, opBlad, plankMiddens } from '../bouwstenen/blad.js';
 
 export default {
   id: 'werkbank',

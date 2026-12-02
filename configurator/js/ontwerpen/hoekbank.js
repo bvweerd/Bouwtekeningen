@@ -14,7 +14,7 @@ import { binnen } from '../kern/geo.js';
 import { norm } from '../kern/geo.js';
 import { assen, hoekklos } from '../bouwstenen/basis.js';
 import { kussenParameter, kussenRij } from '../bouwstenen/kussens.js';
-import { verdeelPlanken } from './verdeel.js';
+import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 
 const MAT = {
   tryck: { label: 'Geïmpregneerd (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'trall'] },

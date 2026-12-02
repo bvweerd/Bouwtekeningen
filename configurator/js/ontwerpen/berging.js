@@ -2,7 +2,7 @@
 // Z-deuren aan de voorkant en een lessenaarsdak (hoog tegen de muur, laag aan de
 // voorkant) van råspont met onderlaag en shingles.
 // Assen: x = breedte, y = diepte (voorkant −, muur +), z = hoogte.
-import { druiprand } from './dak.js';
+import { druiprand } from '../bouwstenen/dak.js';
 import { rad, norm } from '../kern/geo.js';
 import { assen, schoor } from '../bouwstenen/basis.js';
 

@@ -7,7 +7,7 @@
 //  - schroeflengte zo dat de punt ≥ 6 mm onder het zichtvlak blijft.
 import { binnen, norm, knip } from '../kern/geo.js';
 import { parseMaat } from '../catalogus.js';
-import { verdeelPlanken } from '../ontwerpen/verdeel.js';
+import { verdeelPlanken } from './verdeel.js';
 
 const dot = (a, c) => a[0] * c[0] + a[1] * c[1] + a[2] * c[2];
 

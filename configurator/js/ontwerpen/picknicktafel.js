@@ -1,7 +1,7 @@
 // Klassieke picknicktafel met vaste banken (A-frame poten, slotbouten).
 import { parseMaat } from '../catalogus.js';
 import { rad, norm } from '../kern/geo.js';
-import { bladParameters, bouwBlad } from './blad.js';
+import { bladParameters, bouwBlad } from '../bouwstenen/blad.js';
 import { knip } from '../bouwstenen/basis.js';
 
 const MATERIAAL = {

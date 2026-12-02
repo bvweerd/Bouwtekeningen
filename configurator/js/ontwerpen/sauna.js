@@ -1,7 +1,7 @@
 // Saunabank (bastulave): bovenbank en optionele onderbank/opstap op spanten van
 // regelwerk, zitlatten van harsvrij espen (asp) met spleet, schroeven van onderaf.
 // Muur op y = 0, de bank steekt uit naar −y.
-import { verdeelPlanken } from './verdeel.js';
+import { verdeelPlanken } from '../bouwstenen/verdeel.js';
 
 const getal = (id, label, min, max, std, extra = {}) => ({ id, label, groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min, max, stap: 10, standaard: std, ...extra });
 
