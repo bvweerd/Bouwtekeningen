@@ -55,33 +55,40 @@ export default {
     const ysMid = Array.from({ length: nKort }, (_, i) => -yi + pp + ((i + 1) * (2 * (yi - pp))) / (nKort + 1) - pp / 2);
     const paalH = H;
     const palen = []; // voor bodemregels: x-bereiken langs de lange zijden
-    for (const sx of [1, -1]) for (const sy of [1, -1]) {
-      const x0 = sx > 0 ? xi - pp : -xi, y0 = sy > 0 ? yi - pp : -yi;
-      b.blok({ naam: p.verhoogd ? 'Poot (hoek)' : 'Hoekpaal', doorsnede: p.paal, min: [x0, y0, 0], max: [x0 + pp, y0 + pp, paalH] });
-    }
-    for (const x0 of xsMid) for (const sy of [1, -1]) {
-      const y0 = sy > 0 ? yi - pp : -yi;
-      b.blok({ naam: p.verhoogd ? 'Poot (midden)' : 'Tussenpaal', doorsnede: p.paal, min: [x0, y0, 0], max: [x0 + pp, y0 + pp, paalH] });
-      palen.push(x0);
-    }
-    for (const y0 of ysMid) for (const sx of [1, -1]) {
-      const x0 = sx > 0 ? xi - pp : -xi;
-      b.blok({ naam: p.verhoogd ? 'Poot (midden)' : 'Tussenpaal', doorsnede: p.paal, min: [x0, y0, 0], max: [x0 + pp, y0 + pp, paalH] });
-    }
-
-    // ---- planken ----
     const paalXlang = [xi - pp / 2, -(xi - pp / 2), ...xsMid.map((x) => x + pp / 2)];
     const paalYkort = [yi - pp / 2, -(yi - pp / 2), ...ysMid.map((y) => y + pp / 2)];
     const nSchroef = w >= 95 ? [0.27, 0.73] : [0.5];
+    const naamMidden = p.verhoogd ? 'Poot (midden)' : 'Tussenpaal';
+    // ---- eerst de twee korte zijden: hoekpalen (+ tussenpalen) met de korte zijplanken ----
+    for (const s of [1, -1]) {
+      b.begin('Korte zijde', `2 ${p.verhoogd ? 'poten' : 'hoekpalen'}${nKort ? ' + tussenpaal' : ''} met ${p.rijen} korte zijplanken, van binnenuit geschroefd`);
+      for (const sy of [1, -1]) {
+        const x0 = s > 0 ? xi - pp : -xi, y0 = sy > 0 ? yi - pp : -yi;
+        b.blok({ naam: p.verhoogd ? 'Poot (hoek)' : 'Hoekpaal', doorsnede: p.paal, min: [x0, y0, 0], max: [x0 + pp, y0 + pp, paalH] });
+      }
+      for (const y0 of ysMid) {
+        const x0 = s > 0 ? xi - pp : -xi;
+        b.blok({ naam: naamMidden, doorsnede: p.paal, min: [x0, y0, 0], max: [x0 + pp, y0 + pp, paalH] });
+      }
+      for (let r = 0; r < p.rijen; r++) {
+        const z = z0 + r * w, x0 = s > 0 ? xi : -L / 2;
+        b.blok({ naam: 'Zijplank kort', zicht: 'voor', doorsnede: p.plank, min: [x0, -yi, z], max: [x0 + t, yi, z + w] });
+        for (const y of paalYkort) for (const f of nSchroef) b.schroef({ vanAchter: true, pos: [s * L / 2, y, z + f * w], dir: [-s, 0, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
+      }
+      b.eind();
+    }
+    // ---- dan de tussenpalen in de lange zijden en de lange zijplanken eraan ----
+    for (const x0 of xsMid) for (const sy of [1, -1]) {
+      const y0 = sy > 0 ? yi - pp : -yi;
+      b.blok({ naam: naamMidden, doorsnede: p.paal, min: [x0, y0, 0], max: [x0 + pp, y0 + pp, paalH] });
+      palen.push(x0);
+    }
     for (let r = 0; r < p.rijen; r++) {
       const z = z0 + r * w;
       for (const s of [1, -1]) {
         const y0 = s > 0 ? yi : -B / 2;
         b.blok({ naam: 'Zijplank lang', zicht: 'voor', doorsnede: p.plank, min: [-L / 2, y0, z], max: [L / 2, y0 + t, z + w] });
         for (const x of paalXlang) for (const f of nSchroef) b.schroef({ vanAchter: true, pos: [x, s * B / 2, z + f * w], dir: [0, -s, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
-        const x0 = s > 0 ? xi : -L / 2;
-        b.blok({ naam: 'Zijplank kort', zicht: 'voor', doorsnede: p.plank, min: [x0, -yi, z], max: [x0 + t, yi, z + w] });
-        for (const y of paalYkort) for (const f of nSchroef) b.schroef({ vanAchter: true, pos: [s * L / 2, y, z + f * w], dir: [-s, 0, 0], door: t, ontvang: pp, type: schroefType, label: 'zijplank–paal' });
       }
     }
 

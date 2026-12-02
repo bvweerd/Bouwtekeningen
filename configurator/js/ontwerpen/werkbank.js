@@ -58,10 +58,10 @@ export default {
     if (X - wl - tr < 150 || Y - tr - tl < 40) { b.melding('fout', 'Werkbank te klein voor deze poten en regels.'); b.afbreken(); return; }
 
     // ---- poten ----
-    for (const sx of [1, -1]) for (const sy of [1, -1]) {
+    const poten = (sx) => { for (const sy of [1, -1]) {
       const x0 = sx > 0 ? X - wl : -X, y0 = sy > 0 ? Y - tr - tl : -(Y - tr);
       b.blok({ naam: 'Poot', doorsnede: p.poot, min: [x0, y0, 0], max: [x0 + wl, y0 + tl, hp] });
-    }
+    } };
 
     // ---- regels (boven en onder) ----
     const zb = 150;
@@ -70,7 +70,16 @@ export default {
     const nMid = Math.max(0, Math.ceil(span / 800) - 1);
     const midX = Array.from({ length: nMid }, (_, i) => -xInner + ((i + 1) * span) / (nMid + 1) - tr / 2);
     const bovenRegels = []; // [x0,x1,y0,y1] voetafdruk voor bladschroeven
-    const niveau = (z0, naamL, naamK, metMidden) => {
+    // korte regel van zijframe s: tegen de binnenkant van de poten, door de poot heen geschroefd
+    const kort = (s, z0, naamK, metMidden) => {
+      const x0 = s > 0 ? xInner : -xInner - tr;
+      b.blok({ naam: naamK, doorsnede: p.regel, min: [x0, -(Y - tr), z0], max: [x0 + tr, Y - tr, z0 + wr] });
+      if (metMidden) bovenRegels.push([x0, x0 + tr, -(Y - tr), Y - tr]);
+      for (const sy of [1, -1]) for (const dz of [-0.25, 0.25])
+        b.schroef({ pos: [s * X, sy * (Y - tr - tl / 2), z0 + wr / 2 + dz * wr], dir: [-s, 0, 0], door: wl, ontvang: tr, inslag: 40, type: 'konstruktionsskruv6', label: 'poot–korte regel' });
+    };
+    // lange regels aan de buitenkant op de poten, ook in de kopse kant van de korte regels geschroefd
+    const lang = (z0, naamL, metMidden) => {
       for (const s of [1, -1]) {
         const y0 = s > 0 ? Y - tr : -Y;
         b.blok({ naam: naamL, doorsnede: p.regel, min: [-X, y0, z0], max: [X, y0 + tr, z0 + wr], opmerking: 'op de poten geschroefd (buitenkant)' });
@@ -78,13 +87,9 @@ export default {
         // lange regel → poot: 2 schroeven per kruising
         for (const sx of [1, -1]) for (const dz of [-0.25, 0.25])
           b.schroef({ pos: [sx * (X - wl / 2), s * Y, z0 + wr / 2 + dz * wr], dir: [0, -s, 0], door: tr, ontvang: tl, type: 'konstruktionsskruv6', label: 'lange regel–poot' });
-        // korte regel tussen de lange regels, tegen de binnenkant van de poten
-        const x0 = s > 0 ? xInner : -xInner - tr;
-        b.blok({ naam: naamK, doorsnede: p.regel, min: [x0, -(Y - tr), z0], max: [x0 + tr, Y - tr, z0 + wr] });
-        if (metMidden) bovenRegels.push([x0, x0 + tr, -(Y - tr), Y - tr]);
-        for (const sy of [1, -1]) for (const dz of [-0.25, 0.25]) {
-          b.schroef({ pos: [s * X, sy * (Y - tr - tl / 2), z0 + wr / 2 + dz * wr], dir: [-s, 0, 0], door: wl, ontvang: tr, inslag: 40, type: 'konstruktionsskruv6', label: 'poot–korte regel' });
-          b.schroef({ pos: [x0 + tr / 2, sy * Y, z0 + wr / 2 + dz * wr], dir: [0, -sy, 0], door: tr, ontvang: 80, type: 'konstruktionsskruv6', label: 'lange regel–korte regel' });
+        for (const sx of [1, -1]) for (const dz of [-0.25, 0.25]) {
+          const x0 = sx > 0 ? xInner : -xInner - tr;
+          b.schroef({ pos: [x0 + tr / 2, s * Y, z0 + wr / 2 + dz * wr], dir: [0, -s, 0], door: tr, ontvang: 80, type: 'konstruktionsskruv6', label: 'lange regel–korte regel' });
         }
       }
       if (metMidden) for (const x0 of midX) {
@@ -94,8 +99,16 @@ export default {
           b.schroef({ pos: [x0 + tr / 2, sy * Y, z0 + wr / 2 + dz * wr], dir: [0, -sy, 0], door: tr, ontvang: 80, type: 'konstruktionsskruv6', label: 'lange regel–tussenregel' });
       }
     };
-    niveau(hp - wr, 'Lange regel boven', 'Korte regel boven', true);
-    if (p.onderplank) niveau(zb, 'Lange regel onder', 'Korte regel onder', false);
+    // eerst de twee zijframes (2 poten + korte regel boven [+ onder]), dan de lange regels
+    for (const sx of [1, -1]) {
+      b.begin('Zijframe', `2 poten + korte regel boven${p.onderplank ? ' en onder' : ''}, door de poot geschroefd`);
+      poten(sx);
+      kort(sx, hp - wr, 'Korte regel boven', true);
+      if (p.onderplank) kort(sx, zb, 'Korte regel onder', false);
+      b.eind();
+    }
+    lang(hp - wr, 'Lange regel boven', true);
+    if (p.onderplank) lang(zb, 'Lange regel onder', false);
 
     // ---- blad vastschroeven op de regels ----
     // dun blad (plaat, planken ≤ 28 mm): niet 95 mm door de regel, maar van onderaf door een hoekbalkje (grenen

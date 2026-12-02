@@ -40,27 +40,23 @@ export default {
     const Hp = z0 + (R - 1) * pitchZ + lw + lig.t + zak + FLES.d / 2 + 25;   // ruimte voor de bovenste fles
     const Htot = Math.round(Hp);
 
-    // ---- staanders ----
-    for (const sx of [1, -1]) for (const sy of [1, -1]) {
-      const x0 = sx > 0 ? X - pt : -X, y0 = sy > 0 ? D / 2 - pw : -D / 2;
-      b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, y0, 0], max: [x0 + pt, y0 + pw, Htot] });
-    }
-    // ---- per rij: regel voor + achter, liggers erop ----
+    // ---- voor- en achterframe: 2 staanders + per rij een regel (lijm + schroef); daarna de liggers erop ----
     const yV = -D / 2 + pw, yA = D / 2 - pw;            // binnenkant staanders
     const xs = Array.from({ length: k + 1 }, (_, i) => -Wi / 2 + lig.w / 2 + i * vak);
-    for (let r = 0; r < R; r++) {
-      const zr = z0 + r * pitchZ;
-      b.blok({ naam: 'Regel voor', doorsnede: p.lat, min: [-X, yV, zr], max: [X, yV + lt, zr + lw] });
-      b.blok({ naam: 'Regel achter', doorsnede: p.lat, min: [-X, yA - lt, zr], max: [X, yA, zr + lw] });
+    for (const sy of [-1, 1]) {
+      b.begin(sy < 0 ? 'Voorframe' : 'Achterframe', `2 staanders + ${R} regels aan de binnenkant (lijm + schroef)`);
       for (const sx of [1, -1]) {
-        b.schroef({ pos: [sx * (X - pt / 2), yV + lt, zr + lw / 2], dir: [0, -1, 0], door: lt, ontvang: pw, type: 'traskruv', label: 'regel–staander (+ lijm)' });
-        b.schroef({ pos: [sx * (X - pt / 2), yA - lt, zr + lw / 2], dir: [0, 1, 0], door: lt, ontvang: pw, type: 'traskruv', label: 'regel–staander (+ lijm)' });
+        const x0 = sx > 0 ? X - pt : -X, y0 = sy > 0 ? D / 2 - pw : -D / 2;
+        b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, y0, 0], max: [x0 + pt, y0 + pw, Htot] });
       }
-      for (const x of xs) {
-        b.blok({ naam: 'Ligger', doorsnede: lig.maat, min: [x - lig.w / 2, yV, zr + lw], max: [x + lig.w / 2, yA, zr + lw + lig.t], opmerking: 'voorkant afronden' });
-        for (const y of [yV + lt / 2, yA - lt / 2]) b.schroef({ pos: [x, y, zr + lw + lig.t], dir: [0, 0, -1], door: lig.t, ontvang: lw, inslag: 20, type: 'traskruv', label: 'ligger–regel (voorboren)' });
+      for (let r = 0; r < R; r++) {
+        const zr = z0 + r * pitchZ;
+        if (sy < 0) b.blok({ naam: 'Regel voor', doorsnede: p.lat, min: [-X, yV, zr], max: [X, yV + lt, zr + lw] });
+        else b.blok({ naam: 'Regel achter', doorsnede: p.lat, min: [-X, yA - lt, zr], max: [X, yA, zr + lw] });
+        for (const sx of [1, -1]) b.schroef({ pos: [sx * (X - pt / 2), sy < 0 ? yV + lt : yA - lt, zr + lw / 2], dir: [0, sy, 0], door: lt, ontvang: pw, type: 'traskruv', label: 'regel–staander (+ lijm)' });
+        b.lijmen(2);
       }
-      b.lijmen(4);
+      b.eind();
     }
     // ---- zijlatten (stijfheid in de diepte); bovenste gelijk met de bovenkant ----
     const zZij = [20, Htot - lw];
@@ -70,6 +66,14 @@ export default {
       b.blok({ naam: 'Zijlat', doorsnede: p.lat, min: [x0, -D / 2, z], max: [x0 + lt, D / 2, z + lw] });
       for (const sy of [1, -1]) b.schroef({ pos: [sx * (X + lt), sy * (D / 2 - pw / 2), z + lw / 2], dir: [-sx, 0, 0], door: lt, ontvang: pt, type: 'traskruv', label: 'zijlat–staander (+ lijm)' });
       b.lijmen(2);
+    }
+    // ---- liggers op de regels (na de zijlatten: het rek staat dan al haaks) ----
+    for (let r = 0; r < R; r++) {
+      const zr = z0 + r * pitchZ;
+      for (const x of xs) {
+        b.blok({ naam: 'Ligger', doorsnede: lig.maat, min: [x - lig.w / 2, yV, zr + lw], max: [x + lig.w / 2, yA, zr + lw + lig.t], opmerking: 'voorkant afronden' });
+        for (const y of [yV + lt / 2, yA - lt / 2]) b.schroef({ pos: [x, y, zr + lw + lig.t], dir: [0, 0, -1], door: lig.t, ontvang: lw, inslag: 20, type: 'traskruv', label: 'ligger–regel (voorboren)' });
+      }
     }
     // ---- bovenblad van planken (dwars, 10 mm overstek rondom) ----
     const Lt = 2 * (X + lt) + 20, Dt = D + 20, nb = Math.ceil((Dt + 3) / (95 + 3)), bw = Math.floor((Dt - (nb - 1) * 3) / nb);

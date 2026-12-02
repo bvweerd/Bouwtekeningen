@@ -86,14 +86,14 @@ function bouwTafel(p, b, preset) {
   if (hp - wz < 100) { b.melding('fout', 'Te laag voor deze zarge.'); b.afbreken(); return; }
 
   const zW = preset.wielen ? 75 : 0;                   // zwenkwielen Ø50: ± 75 mm bouwhoogte
-  for (const sx of [1, -1]) for (const sy of [1, -1]) {
+  const poten = (sx) => { for (const sy of [1, -1]) {
     const x0 = sx > 0 ? xo - px : -xo, y0 = sy > 0 ? yo - py : -yo;
     b.blok({ naam: 'Poot', doorsnede: p.poot, min: [x0, y0, zW], max: [x0 + px, y0 + py, hp] });
     if (zW) {
       const xc = x0 + px / 2, yc = y0 + py / 2, r = Math.min(px, py) / 2 - 2;
       b.beslag({ id: 'hjul', pos: [xc, yc, zW], n: [0, 0, -1], as: [1, 0, 0], maat: [2 * r, 2 * r, 6], kleur: '#2b2b2b', label: 'zwenkwiel Ø50', toelichting: '2 met rem; plaat met 4 schroeven onder de poot' });
     }
-  }
+  } };
   if (zW) {
     b.infoRegel('Wielen', '4 zwenkwielen Ø50 (2 met rem)');
   }
@@ -101,7 +101,8 @@ function bouwTafel(p, b, preset) {
   const lx = 2 * xo - 2 * px, ly = 2 * yo - 2 * py;
   const klosTekst = (metBlad) => `hoekklossen aan de binnenzijde${metBlad ? ' + hoekbalkje onder het blad' : ''} (lijmen en schroeven)`;
   const A = assen(b, {});
-  const zarge = (z0, maat, naam, metBlad) => {
+  // wat = 1 of -1: de korte zarge van dat zijframe; 'lang': de twee lange zarges tussen de zijframes
+  const zarge = (z0, maat, naam, metBlad, wat) => {
     const { t, w } = parseMaat(maat);
     // terugsprong: max 5 mm, maar de regel moet binnen de poot blijven (anders botsen de hoeken)
     const terug = Math.max(0, Math.min(5, Math.min(px, py) - t));
@@ -115,23 +116,28 @@ function bouwTafel(p, b, preset) {
     };
     // onder het blad lopen de hoekbalkjes van poot tot poot door; de hoekklossen eindigen eronder
     const HB = buiten ? HOEKBALKJE.buiten : HOEKBALKJE.binnen, zk = z0 + w - (metBlad ? HB.h : 0);
-    for (const s of [1, -1]) {
+    for (const s of wat === 'lang' ? [1, -1] : [wat]) {
+      const lang = wat === 'lang';
       const y0 = s > 0 ? yo - terug - t : -yo + terug;
-      b.blok({ naam, doorsnede: maat, min: [-lx / 2, y0, z0], max: [lx / 2, y0 + t, z0 + w], opmerking: klosTekst(metBlad) });
+      if (lang) b.blok({ naam, doorsnede: maat, min: [-lx / 2, y0, z0], max: [lx / 2, y0 + t, z0 + w], opmerking: klosTekst(metBlad) });
       const x0 = s > 0 ? xo - terug - t : -xo + terug;
-      b.blok({ naam: naam + ' kort', doorsnede: maat, min: [x0, -ly / 2, z0], max: [x0 + t, ly / 2, z0 + w], opmerking: klosTekst(metBlad) });
+      if (!lang) b.blok({ naam: naam + ' kort', doorsnede: maat, min: [x0, -ly / 2, z0], max: [x0 + t, ly / 2, z0 + w], opmerking: klosTekst(metBlad) });
       const yIn = s > 0 ? y0 : y0 + t, xIn = s > 0 ? x0 : x0 + t;
       const kdY = Math.min(45, py - t - terug), kdX = Math.min(45, px - t - terug);
       for (const e of [1, -1]) {
-        if (metBlad) zRects.push([[e * (lx / 2 - 45), yIn - s * kdY], [e * lx / 2, yIn]].map((q, i, a) => [0, 1].map((k) => (i ? Math.max : Math.min)(a[0][k], a[1][k]))),
-          [[xIn - s * kdX, e * (ly / 2 - 45)], [xIn, e * ly / 2]].map((q, i, a) => [0, 1].map((k) => (i ? Math.max : Math.min)(a[0][k], a[1][k]))));
-        klos([e * (lx / 2 - 45), yIn - s * kdY, z0], [e * lx / 2, yIn, zk],
-          [{ dir: [0, s, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [e, 0, 0], dikte: px, label: 'klos–poot' }]);
-        klos([xIn - s * kdX, e * (ly / 2 - 45), z0], [xIn, e * ly / 2, zk],
-          [{ dir: [s, 0, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [0, e, 0], dikte: py, label: 'klos–poot' }]);
+        const rect = (q0, q1) => [[Math.min(q0[0], q1[0]), Math.min(q0[1], q1[1])], [Math.max(q0[0], q1[0]), Math.max(q0[1], q1[1])]];
+        if (lang) {
+          if (metBlad) zRects.push(rect([e * (lx / 2 - 45), yIn - s * kdY], [e * lx / 2, yIn]));
+          klos([e * (lx / 2 - 45), yIn - s * kdY, z0], [e * lx / 2, yIn, zk],
+            [{ dir: [0, s, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [e, 0, 0], dikte: px, label: 'klos–poot' }]);
+        } else {
+          if (metBlad) zRects.push(rect([xIn - s * kdX, e * (ly / 2 - 45)], [xIn, e * ly / 2]));
+          klos([xIn - s * kdX, e * (ly / 2 - 45), z0], [xIn, e * ly / 2, zk],
+            [{ dir: [s, 0, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [0, e, 0], dikte: py, label: 'klos–poot' }]);
+        }
       }
       if (metBlad) {
-        zRects.push([[-lx / 2, y0], [lx / 2, y0 + t]], [[x0, -ly / 2], [x0 + t, ly / 2]]);
+        zRects.push(lang ? [[-lx / 2, y0], [lx / 2, y0 + t]] : [[x0, -ly / 2], [x0 + t, ly / 2]]);
         // doorlopend hoekbalkje aan de binnenkant van elke zarge, bovenkant gelijk, van poot tot poot over de
         // hoekklossen heen (bouwsteen hoekbalkje): het blad wordt er van onderaf door geschroefd, 2 schroeven per
         // plank – geen losse klosjes, en ook de planken boven de hoeken liggen op een balkje
@@ -148,7 +154,8 @@ function bouwTafel(p, b, preset) {
           for (const x of c.sort((p1, p2) => p1 - p2)) if (!uit.length || x - uit[uit.length - 1] >= 62) uit.push(x);
           return uit;
         };
-        if (lx >= 40) {
+        // de hoekbalkjes komen pas na de lange zarges: ze lopen van poot tot poot over de hoekklossen
+        if (lang && lx >= 40) {
           const hb = hoekbalkje(A, { naam: 'Hoekbalkje zarge', u0: -lx / 2, u1: lx / 2, v: yIn, kant: -s, z: z0 + w, buiten, ontvang: t, label: 'hoekbalkje–zarge (+ lijm)' });
           const yk = yIn - s * HB.b / 2;
           bRects.push([[-lx / 2, Math.min(yIn, yIn - s * HB.b)], [lx / 2, Math.max(yIn, yIn - s * HB.b)]]);
@@ -156,7 +163,7 @@ function bouwTafel(p, b, preset) {
         }
         // het korte balkje stopt tegen de lange balkjes als die tot over de korte zarge reiken (dunne poot)
         const hy = px < terug + t + HB.b ? Math.min(ly / 2, yo - terug - t - HB.b) : ly / 2;
-        if (2 * hy >= 40) {
+        if (lang && 2 * hy >= 40) {
           const hb = hoekbalkje(assen(b, { u: [0, 1, 0], v: [1, 0, 0] }), { naam: 'Hoekbalkje zarge kort', u0: -hy, u1: hy, v: xIn, kant: -s, z: z0 + w, buiten, ontvang: t, label: 'hoekbalkje–zarge (+ lijm)' });
           const xk = xIn - s * HB.b / 2;
           bRects.push([[Math.min(xIn, xIn - s * HB.b), -hy], [Math.max(xIn, xIn - s * HB.b), hy]]);
@@ -166,7 +173,20 @@ function bouwTafel(p, b, preset) {
     }
   };
   const zRects = [], bRects = [];
-  zarge(hp - wz, p.zarge, 'Zarge', true);
+  // onderregel (bij een onderplank): maat en hoogte vooraf, want de korte onderregel hoort bij het zijframe
+  const regelOnder = zwaar ? '45x45' : '21x43', latOnder = buiten ? '28x120' : zwaar ? '22x145' : '21x95';
+  const zrOnder = Math.min(preset.onderplankHoogte ?? 120, hp * 0.25);
+  const metOnder = p.onderplank && zrOnder + parseMaat(regelOnder).w + parseMaat(latOnder).t <= hp - wz - 40;
+  if (p.onderplank && !metOnder) b.melding('let op', 'Geen ruimte voor een onderplank onder de zarge (te laag) – weggelaten.');
+  // eerst de twee zijframes (2 poten + korte zarge [+ korte onderregel] met hoekklossen), dan de lange zarges
+  for (const sx of [1, -1]) {
+    b.begin('Zijframe', `2 poten + korte zarge${metOnder ? ' + korte onderregel' : ''}, hoekklossen gelijmd en geschroefd`);
+    poten(sx);
+    zarge(hp - wz, p.zarge, 'Zarge', true, sx);
+    if (metOnder) zarge(zrOnder, regelOnder, 'Onderregel', false, sx);
+    b.eind();
+  }
+  zarge(hp - wz, p.zarge, 'Zarge', true, 'lang');
   // delen van het blad die tussen de vaste schroefposities vallen (smalle plank, plank boven de hoek, klein blad):
   // van onderaf door het hoekbalkje eronder, en alleen als er geen balkje onder ligt door de zarge (verzonken gat,
   // Bouwer.vanAchter) – nooit een schroefkop in het blad
@@ -194,15 +214,12 @@ function bouwTafel(p, b, preset) {
   }
 
   // ---- onderplank ----
-  if (p.onderplank) onderplank();
+  if (metOnder) onderplank();
   function onderplank() {
-    const regel = zwaar ? '45x45' : '21x43';
+    const regel = regelOnder, lat = latOnder, zr = zrOnder;
     const { w: wr } = parseMaat(regel);
-    const lat = buiten ? '28x120' : zwaar ? '22x145' : '21x95';
     const { t: ts, w: ws } = parseMaat(lat);
-    const zr = Math.min(preset.onderplankHoogte ?? 120, hp * 0.25);
-    if (zr + wr + ts > hp - wz - 40) { b.melding('let op', 'Geen ruimte voor een onderplank onder de zarge (te laag) – weggelaten.'); return; }
-    zarge(zr, regel, 'Onderregel', false);
+    zarge(zr, regel, 'Onderregel', false, 'lang');
     const zTop = zr + wr;
     const binnenX = 2 * xo - 2 * px;
     const g = buiten ? 8 : 5;                                  // spleet tussen de latten

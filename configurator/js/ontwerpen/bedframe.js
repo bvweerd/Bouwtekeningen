@@ -35,24 +35,28 @@ export const bedframe = {
     const zRegelTop = zLat - tl, zRegelBot = zRegelTop - 45;
     if (zBalkBot < 60) { b.melding('fout', 'Bed te laag voor balken van 145 mm.'); b.afbreken(); return; }
     const hHoofd = p.hoofdeinde ? p.hoofdHoogte : zBalkTop;
-    // poten in de hoeken, binnen de balken
-    for (const sx of [1, -1]) for (const sy of [1, -1]) {
-      const x0 = sx > 0 ? Xi - pt : -Xi, y0 = sy > 0 ? Yi - pt : -Yi;
+    // eerst de twee kopframes: 2 poten (binnen de balken) + kopbalk aan de buitenkant, van binnenuit geschroefd
+    const zMidden = (dz) => (zBalkTop + zBalkBot) / 2 + dz * wb;
+    for (const sx of [-1, 1]) {
       const hoofd = sx < 0;                                // hoofdeinde aan -X
-      b.blok({ naam: hoofd && p.hoofdeinde ? 'Poot hoofdeinde' : 'Poot', doorsnede: p.poot, min: [x0, y0, 0], max: [x0 + pt, y0 + pt, hoofd ? hHoofd : zBalkTop] });
+      b.begin(hoofd ? 'Kopframe hoofdeinde' : 'Kopframe voeteneinde', `2 poten${hoofd && p.hoofdeinde ? ' (doorlopend tot het hoofdeinde)' : ''} + kopbalk, van binnenuit door de poot geschroefd`);
+      for (const sy of [1, -1]) {
+        const x0 = sx > 0 ? Xi - pt : -Xi, y0 = sy > 0 ? Yi - pt : -Yi;
+        b.blok({ naam: hoofd && p.hoofdeinde ? 'Poot hoofdeinde' : 'Poot', doorsnede: p.poot, min: [x0, y0, 0], max: [x0 + pt, y0 + pt, hoofd ? hHoofd : zBalkTop] });
+      }
+      const x0 = sx > 0 ? Xi : -Xo;
+      b.blok({ naam: 'Kopbalk', doorsnede: balk, min: [x0, -Yi, zBalkBot], max: [x0 + tb, Yi, zBalkTop] });
+      for (const e of [1, -1]) for (const dz of [-0.25, 0.25])
+        b.schroef({ pos: [sx * (Xi - pt), e * (Yi - pt / 2), zMidden(dz)], dir: [sx, 0, 0], door: pt, ontvang: tb, inslag: 35, type: 'konstruktionsskruv6', label: 'poot–kopbalk (van binnenuit)' });
+      b.eind();
     }
-    // zijbalken (langs X) en kopbalken (langs Y) aan de buitenkant van de poten
+    // dan de zijbalken (langs X) aan de buitenkant van de poten
     for (const s of [1, -1]) {
       const y0 = s > 0 ? Yi : -Yo;
       b.blok({ naam: 'Zijbalk', doorsnede: balk, min: [-Xo, y0, zBalkBot], max: [Xo, y0 + tb, zBalkTop] });
-      const x0 = s > 0 ? Xi : -Xo;
-      b.blok({ naam: 'Kopbalk', doorsnede: balk, min: [x0, -Yi, zBalkBot], max: [x0 + tb, Yi, zBalkTop] });
-      for (const e of [1, -1]) for (const dz of [-0.25, 0.25]) {
-        const z = (zBalkTop + zBalkBot) / 2 + dz * wb;
-        // van binnenuit door de poot in de balk: geen schroefkop aan de buitenkant
-        b.schroef({ pos: [e * (Xi - pt / 2), s * (Yi - pt), z], dir: [0, s, 0], door: pt, ontvang: tb, inslag: 35, type: 'konstruktionsskruv6', label: 'poot–zijbalk (van binnenuit)' });
-        b.schroef({ pos: [s * (Xi - pt), e * (Yi - pt / 2), z], dir: [s, 0, 0], door: pt, ontvang: tb, inslag: 35, type: 'konstruktionsskruv6', label: 'poot–kopbalk (van binnenuit)' });
-      }
+      // van binnenuit door de poot in de balk: geen schroefkop aan de buitenkant
+      for (const e of [1, -1]) for (const dz of [-0.25, 0.25])
+        b.schroef({ pos: [e * (Xi - pt / 2), s * (Yi - pt), zMidden(dz)], dir: [0, s, 0], door: pt, ontvang: tb, inslag: 35, type: 'konstruktionsskruv6', label: 'poot–zijbalk (van binnenuit)' });
       // latregel aan de binnenkant van de zijbalk, tussen de poten
       const yr = s > 0 ? Yi - 45 : -Yi;
       b.blok({ naam: 'Latregel', doorsnede: latregel, min: [-(Xi - pt), yr, zRegelBot], max: [Xi - pt, yr + 45, zRegelTop] });
