@@ -5,7 +5,7 @@
 //    delen per soort); per stap een isometrie (eerdere delen grijs, nieuwe in houtkleur met
 //    positienummer) en de bevestigingsmiddelen van die stap met aantallen.
 import { dot, sub, add, mul, binnen as binnenGeo } from '../kern/geo.js';
-import { VIEWS, tekenVolgorde } from './tekening2d.js';
+import { VIEWS, tekenVolgorde } from './aanzicht.js';
 import { isHout, houtDelen, beslagDelen, alleVormen } from '../kern/model.js';
 import { A4, f, tekst, alsBladen, uitvoerOpties, idTeller } from './svg.js';
 

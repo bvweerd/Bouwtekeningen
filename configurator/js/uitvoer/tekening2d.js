@@ -3,25 +3,18 @@
 //  Blad 2+: onderdelen met maten, hoeken en boorgaten + stuklijst + bevestiging
 //  Blad n: zaagplan, inkooplijst, kosten, montagestappen
 
-import { dot, sub, add, mul, norm, binnen, binnenStrikt } from '../kern/geo.js';
+import { dot, sub, add, mul, binnen, binnenStrikt } from '../kern/geo.js';
+import { VIEWS, proj, tekenVolgorde, verborgen } from './aanzicht.js';
 import { geld } from '../valuta.js';
 import { isHout, alleVormen, inVolgorde } from '../kern/model.js';
 import { A3, f, nl, rnd, tekst, lijn as line, rechthoek as rect, ombreek as wrap, alsBladen, svgBlad, TOTAAL, uitvoerOpties } from './svg.js';
 
 const { W, H } = A3;
 
-export const VIEWS = {
-  voor: { d: [0, 1, 0], r: [1, 0, 0], u: [0, 0, 1], titel: 'VOORAANZICHT' },
-  zij: { d: [1, 0, 0], r: [0, -1, 0], u: [0, 0, 1], titel: 'ZIJAANZICHT (LINKS)' },
-  boven: { d: [0, 0, -1], r: [1, 0, 0], u: [0, 1, 0], titel: 'BOVENAANZICHT' },
-  iso: { d: norm([-1, 1, -1]), r: norm([1, 1, 0]), u: norm([-1, 1, 2]), titel: 'ISOMETRIE' },
-};
 const SCHALEN = [1, 2, 2.5, 5, 10, 15, 20, 25, 50];
 
 /** Tekst op de werktekening (standaard 2,8 mm). */
 const txt = (x, y, s, o = {}) => tekst(x, y, s, { size: 2.8, ...o });
-
-const proj = (p, V) => [dot(p, V.r), dot(p, V.u)];
 
 function modelBBox(delen, V, extra = []) {
   let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
@@ -30,83 +23,6 @@ function modelBBox(delen, V, extra = []) {
     a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b);
   }
   return { a0, a1, b0, b1, wa: a1 - a0, hb: b1 - b0 };
-}
-
-// ---------- tekenvolgorde (schildersalgoritme met scheidingsvlakken) ----------
-// Voor twee convexe, niet-overlappende delen bestaat er een vlak (een zijvlak
-// van een van beide) dat ze scheidt. Het deel aan de kant van de kijker wordt
-// later getekend. Daarna topologisch sorteren; bij een cyclus valt het terug op diepte.
-function omhulling(pts) { // convexe omhulling 2D (monotone chain)
-  const p = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const kr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const lo = [], hi = [];
-  for (const q of p) { while (lo.length >= 2 && kr(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
-  for (const q of p.slice().reverse()) { while (hi.length >= 2 && kr(hi[hi.length - 2], hi[hi.length - 1], q) <= 0) hi.pop(); hi.push(q); }
-  return lo.slice(0, -1).concat(hi.slice(0, -1));
-}
-
-function overlap2D(A, B, eps = 0.5) { // scheidende-as-test; geeft overlapdiepte (0 = los)
-  let min = Infinity;
-  for (const P of [A, B]) for (let i = 0; i < P.length; i++) {
-    const a = P[i], b = P[(i + 1) % P.length];
-    const n = [a[1] - b[1], b[0] - a[0]]; const l = Math.hypot(...n) || 1;
-    const pa = A.map((q) => (q[0] * n[0] + q[1] * n[1]) / l), pb = B.map((q) => (q[0] * n[0] + q[1] * n[1]) / l);
-    const o = Math.min(Math.max(...pa), Math.max(...pb)) - Math.max(Math.min(...pa), Math.min(...pb));
-    if (o <= eps) return 0;
-    min = Math.min(min, o);
-  }
-  return min;
-}
-
-export function tekenVolgorde(delen, V) {
-  const n = delen.length;
-  const info = delen.map((d) => {
-    const pts = [...d.onder, ...d.boven];
-    const pr = pts.map((p) => proj(p, V));
-    return {
-      pts, diepte: dot(d.midden, V.d), hull: omhulling(pr),
-      a0: Math.min(...pr.map((q) => q[0])), a1: Math.max(...pr.map((q) => q[0])),
-      b0: Math.min(...pr.map((q) => q[1])), b1: Math.max(...pr.map((q) => q[1])),
-    };
-  });
-  const voor = (i, j) => { // 1: j ligt vóór i (j later tekenen), -1: andersom, 0: onbekend
-    for (const [A, B, sg] of [[i, j, 1], [j, i, -1]]) {
-      for (const fv of delen[A].vlakken) {
-        if (info[B].pts.every((p) => dot(sub(p, fv.c), fv.n) >= -0.5)) {
-          const kijkerBuiten = dot(fv.n, V.d) < 0;
-          return (kijkerBuiten ? 1 : -1) * sg;
-        }
-      }
-    }
-    return 0;
-  };
-  const na = Array.from({ length: n }, () => []);
-  const inGraad = new Array(n).fill(0);
-  const gewicht = Array.from({ length: n }, () => []); // inkomende eisen met overlapdiepte
-  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
-    const a = info[i], b = info[j];
-    if (a.a1 <= b.a0 + 1e-6 || b.a1 <= a.a0 + 1e-6 || a.b1 <= b.b0 + 1e-6 || b.b1 <= a.b0 + 1e-6) continue;
-    const w = overlap2D(a.hull, b.hull);
-    if (!w) continue;
-    const r = voor(i, j);
-    if (r > 0) { na[i].push(j); inGraad[j]++; gewicht[j].push([i, w]); } else if (r < 0) { na[j].push(i); inGraad[i]++; gewicht[i].push([j, w]); }
-  }
-  const klaar = new Array(n).fill(false), volg = [];
-  for (let k = 0; k < n; k++) {
-    let kies = -1;
-    for (let i = 0; i < n; i++) if (!klaar[i] && inGraad[i] === 0 && (kies < 0 || info[i].diepte > info[kies].diepte)) kies = i;
-    if (kies < 0) { // kring: breek de zwakste eisen (kleinste zichtbare overlap)
-      tekenVolgorde.cycli = (tekenVolgorde.cycli ?? 0) + 1;
-      let beste = Infinity;
-      for (let i = 0; i < n; i++) if (!klaar[i]) {
-        const g = gewicht[i].filter(([k]) => !klaar[k]).reduce((t, [, w]) => t + w, 0);
-        if (g < beste - 1e-9 || (Math.abs(g - beste) < 1e-9 && info[i].diepte > info[kies].diepte)) { beste = g; kies = i; }
-      }
-    }
-    klaar[kies] = true; volg.push(delen[kies]);
-    for (const j of na[kies]) inGraad[j]--;
-  }
-  return volg;
 }
 
 // ---------- aanzicht ----------
@@ -132,9 +48,7 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     if (Math.min(w, h) > 0.3 || Math.max(w, h) < 1) continue;
     // verborgen? zit er (ander) hout tussen de naad en de kijker
     const mid = [0, 1, 2].map((i) => (n.min[i] + n.max[i]) / 2);
-    let verborgen = false;
-    for (let k = 3; k < 1500 && !verborgen; k += 5) { const p = add(mid, mul(V.d, -k)); verborgen = delen.some((d) => d !== n.a && d !== n.b && isHout(d) && binnenStrikt(d, p, -0.5)); }
-    if (verborgen) continue;
+    if (verborgen(n, mid, V, delen, { start: 3, stap: 5, filter: (d) => d !== n.a && d !== n.b && isHout(d) })) continue;
     const [x1, y1, x2, y2] = w >= h ? [Math.min(...xs), (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...xs), (Math.min(...ys) + Math.max(...ys)) / 2] : [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys), (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...ys)];
     out += line(x1, y1, x2, y2, 0.7, "stroke='#2e8b57' stroke-opacity='0.85'");
   }
@@ -145,8 +59,7 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
   }
   if (bevestiging) {
     // verborgen? kijk vanaf de kop richting kijker of er hout tussen zit
-    const binnenDeel = (p) => delen.some((d) => binnenStrikt(d, p, -0.5));
-    const zichtbaar = (b) => { for (let k = 2; k < 1500; k += 4) if (binnenDeel(add(b.pos, mul(V.d, -k)))) return false; return true; };
+    const zichtbaar = (b) => !verborgen(b, b.pos, V, delen, { start: 2, stap: 4 });
     for (const g of geheel ? res.model.gaten ?? [] : (res.model.gaten ?? []).filter((g) => delen.some((d) => binnenStrikt(d, add(g.pos, mul(g.dir, 2)), 0.6)))) {
       if (Math.abs(dot(g.dir, V.d)) < 0.98) continue;
       const [x, y] = map(g.pos), r = Math.max(0.8, (g.d * s) / 2);

@@ -12,6 +12,7 @@
     "configurator/js/valuta.js",
     "configurator/js/bouwstenen/*.js",
     "configurator/js/uitvoer/svg.js",
+    "configurator/js/uitvoer/aanzicht.js",
     "configurator/js/app/params.js",
     "configurator/js/app/opmaak.js",
     "configurator/js/app/afgeleid.js",
