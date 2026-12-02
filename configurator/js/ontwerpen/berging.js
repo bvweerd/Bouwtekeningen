@@ -17,6 +17,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     { id: 'hoogte', label: 'Hoogte voorkant (bovenkant dakrand)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 1850, max: 2300, stap: 10, standaard: 2000 },
     { id: 'dakhelling', label: 'Dakhelling', groep: 'Afmetingen', type: 'getal', eenheid: '°', min: 14, max: 30, stap: 1, standaard: 18, hint: 'shingles: minimaal 14°' },
     { id: 'deuren', label: 'Deuren', groep: 'Indeling', type: 'keuze', standaard: '2', opties: [{ waarde: '1', label: '1 deur' }, { waarde: '2', label: '2 deuren (dubbel)' }, { waarde: '3', label: '3 deuren (dubbel + enkel, tussenstijl)' }, { waarde: '4', label: '4 deuren (2 × dubbel, tussenstijl)' }], hint: 'per deur 350–1000 mm breed; anders wordt het dichtstbijzijnde passende aantal gekozen' },
+    { id: 'deurKader', label: 'Kader van de deuren', groep: 'Indeling', type: 'keuze', standaard: 'buiten', opties: [{ waarde: 'buiten', label: 'buiten (zichtbaar kader met schoren)' }, { waarde: 'binnen', label: 'binnen (buiten vlakke planken)' }], hint: 'stijlen, regels en schoren aan de buiten- of binnenkant van de deuren' },
     { id: 'legplanken', label: 'Legplanken', groep: 'Indeling', type: 'getal', min: 0, max: 5, stap: 1, standaard: 3 },
     { id: 'raam', label: 'Raam in de zijkant', groep: 'Indeling', type: 'keuze', standaard: 'geen', opties: [{ waarde: 'geen', label: 'geen' }, { waarde: 'rechts', label: 'rechts' }, { waarde: 'links', label: 'links' }, { waarde: 'beide', label: 'beide zijkanten' }], hint: 'vast raam tussen de stijlen, vanaf ± 550 mm diepte' },
     { id: 'achterwand', label: 'Eigen achterwand', groep: 'Indeling', type: 'vink', standaard: true, hint: 'aanbevolen: gevel blijft droog en geventileerd' },
@@ -40,11 +41,15 @@ export const berghok = { // #26-variant: berging tegen de garage
     // openingen: per opening 1 of 2 deuren, tussenstijlen ertussen
     // aantal deuren: per deur 350–850 mm; past de keuze niet, kies het dichtstbijzijnde aantal dat wel past
     let nDeur = +p.deuren;
-    const past = (n) => B / n >= 350 && B / n <= 1000;
+    // deurbreedte na aftrek van de aanslagstijlen (2 × 98 aan de buitenkant, 145 per tussenstijl) en kieren
+    const deurB = (n) => (B - 196 - (Math.ceil(n / 2) - 1) * 145 - 6 * n) / n;
+    // kader binnen: het kader moet ook vrij blijven van de deuraanslagen, dus iets bredere deuren nodig
+    const bMin = p.deurKader === 'binnen' ? 420 : 350;
+    const past = (n) => deurB(n) >= bMin && deurB(n) <= 1000;
     if (!past(nDeur)) {
       const kandidaten = [1, 2, 3, 4].filter(past);
       const nieuw = kandidaten.length ? kandidaten.reduce((a, c) => (Math.abs(c - nDeur) < Math.abs(a - nDeur) ? c : a)) : (B / 4 > 1000 ? 4 : 1);
-      b.aangepast(`${nDeur} ${nDeur === 1 ? 'deur wordt' : 'deuren worden'} ${Math.round(B / nDeur)} mm breed (350–1000 mm is goed): ${nieuw} ${nieuw === 1 ? 'deur' : 'deuren'} gebruikt.`);
+      b.aangepast(`${nDeur} ${nDeur === 1 ? 'deur wordt' : 'deuren worden'} ${Math.round(deurB(nDeur))} mm breed (${bMin}–1000 mm is goed): ${nieuw} ${nieuw === 1 ? 'deur' : 'deuren'} gebruikt.`);
       nDeur = nieuw;
     }
     const m = Math.ceil(nDeur / 2);
@@ -238,46 +243,87 @@ export const berghok = { // #26-variant: berging tegen de garage
     const zD0 = zS - 40, gat = 3;
     const bladen = [];                                  // [xa, xb, scharnier links?]
     for (let k = 0; k < m; k++) {
-      const sa = k === 0 ? -X : xc[k - 1] + gat / 2, sb = k === m - 1 ? X : xc[k] - gat / 2;
+      // naast elke deur een aanslagstijl voor het korte blad van de scharnieren: 98 aan de buitenkanten,
+      // 145 breed over een tussenstijl (scharnieren van twee deuren naast elkaar)
+      const sa = k === 0 ? -X + 98 + gat : xc[k - 1] + 72.5 + gat, sb = k === m - 1 ? X - 98 - gat : xc[k] - 72.5 - gat;
       const twee = !(nDeur % 2 === 1 && k === m - 1);
-      if (twee) { const w = (sb - sa - gat) / 2; bladen.push([sa, sa + w, true, true], [sb - w, sb, false, true]); }
-      else bladen.push([sa, sb, true, false]);
+      if (twee) { const w = (sb - sa - gat) / 2; bladen.push([sa, sa + w, true, true, k], [sb - w, sb, false, true, k]); }
+      else bladen.push([sa, sb, true, false, k]);
     }
-    for (const [xa, xb, scharnierLinks, paar] of bladen) {
-      b.begin(`Deur (scharnier ${scharnierLinks ? 'links' : 'rechts'}, ${Math.round(xb - xa)} breed)`, 'Z-deur: planken met klampen en schoor aan de buitenkant');
+    const kBinnen = p.deurKader === 'binnen';
+    // aanslagstijlen: staande planken op de voorstijlen/tussenstijlen, in het vlak van de scharnieren (kader buiten:
+    // 2 lagen, kader binnen: 1 laag); het korte blad van elk T-scharnier wordt hierop geschroefd. Erachter een
+    // deuraanslag (lat in de opening) waar de gesloten deur tegenaan valt.
+    const zA0 = zD0, zA1 = zDeurTop, aanslagen = [];
+    for (const s2 of [-1, 1]) aanslagen.push({ xa: s2 < 0 ? -X + 3 : X - 98, xb: s2 < 0 ? -X + 98 : X - 3, xv: s2 < 0 ? [-X - 22, -X + 98] : [X - 98, X + 22], xs: s2 * (X - 22.5), lat: s2 < 0 ? [[-X + 45, -X + 140]] : [[X - 140, X - 45]] });
+    for (const x of xc) aanslagen.push({ xa: x - 72.5, xb: x + 72.5, xv: [x - 72.5, x + 72.5], xs: x, lat: [[x - 117.5, x - 22.5], [x + 22.5, x + 117.5]] });
+    const nA = Math.max(3, Math.ceil((zA1 - zA0) / 500) + 1), zsA = Array.from({ length: nA }, (_, i) => zA0 + 80 + (i * (zA1 - zA0 - 160)) / (nA - 1));
+    for (const a2 of aanslagen) {
+      b.blok({ naam: 'Aanslagstijl', doorsnede: a2.xb - a2.xa > 100 ? '22x145' : bekl, min: [a2.xa, yv - 22, zA0], max: [a2.xb, yv, zA1], opmerking: 'scharnierplank: kort blad van de T-scharnieren' });
+      if (!kBinnen) {
+        const d = b.blok({ naam: 'Aanslagstijl voor', doorsnede: a2.xv[1] - a2.xv[0] > 130 ? '22x145' : '22x120', min: [a2.xv[0], yv - 44, zA0], max: [a2.xv[1], yv - 22, zA1], opmerking: 'tweede laag (zelfde vlak als het deurkader), op de eerste gelijmd' });
+        b.lijmLijn([a2.xa, yv - 22, zA0], [a2.xa, yv - 22, zA1]); void d;
+      }
+      for (const z of zsA) b.schroef({ paar: true, pos: [a2.xs, kBinnen ? yv - 22 : yv - 44, z], dir: [0, 1, 0], door: kBinnen ? 22 : 44, ontvang: 70, inslag: 40, type: 'traskruv', label: `aanslagstijl–${a2.xs === 0 || xc.includes(a2.xs) ? 'tussenstijl' : 'voorstijl'}` });
+      for (const [l0, l1] of a2.lat) {
+        b.blok({ naam: 'Deuraanslag', doorsnede: bekl, min: [l0, yv, zV + 80], max: [l1, yv + 22, zDb], opmerking: 'lat in de opening: de gesloten deur valt hiertegen' });
+        for (const z of [zV + 200, (zV + zDb) / 2, zDb - 120]) b.schroef({ paar: true, pos: [(l0 + l1) / 2 + (l0 < a2.xs ? 10 : -10), yv + 22, z], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deuraanslag–aanslagstijl (van binnen)' });
+      }
+    }
+    b.lijm += aanslagen.length;
+    const latEind = aanslagen.flatMap((a2) => a2.lat);
+    for (const [xa, xb, scharnierLinks, paar, k] of bladen) {
+      b.begin(`Deur (scharnier ${scharnierLinks ? 'links' : 'rechts'}, ${Math.round(xb - xa)} breed)`, `kaderdeur: planken met stijlen, regels en schoren aan de ${kBinnen ? 'binnenkant' : 'buitenkant'}`);
       for (const [x0, x1] of plankjes(xa, xb, 2)) {
         b.blok({ naam: 'Deurplank', doorsnede: bekl, rip: x1 - x0 < 94.99 ? x1 - x0 : undefined, ripSneden: 1, min: [x0, yv - 22, zD0], max: [x1, yv, zDeurTop] });
       }
-      // klampen en schoren aan de buitenkant (zichtbare Z-deur, zoals bij Zweedse bergingen). Hoge deur: drie
-      // klampen over de volle breedte (onder, midden, boven) en twee schoren, elk tussen twee klampen – zo zit
-      // elk scharnier op een klamp, alle drie in één vlak en op één draaias
-      const xi0 = xa + 40, xi1 = xb - 40, yk = yv - 44;
-      const zKo = zD0 + 150, zKb = zDeurTop - 150 - 95, hoog = zDeurTop - zD0 > 1600;
-      const zK = hoog ? [zKo, Math.round((zKo + zKb) / 2), zKb] : [zKo, zKb];
-      for (const z of zK) {
-        b.blok({ naam: 'Deurklamp', doorsnede: bekl, min: [xi0, yk, z], max: [xi1, yk + 22, z + 95], opmerking: 'over de volle breedte van de deur, randen afronden' });
-        for (const [x0, x1] of plankjes(xa, xb, 2)) { const lo = Math.max(x0, xi0) + 12, hi = Math.min(x1, xi1) - 12; if (hi >= lo) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ paar: true, pos: [xm, yv, z + 47.5], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: 'deurplank–klamp (van binnen)' }); }
+      // kader aan de buitenkant (zichtbaar, zoals bij Zweedse bergingen): stijlen aan beide kanten over de volle
+      // hoogte, regels ertussen (onder, [midden,] boven) en in elk vak een schoor van hoek tot hoek – die past met
+      // twee zaagsneden precies tussen regel en stijl. Elk scharnier zit op een regel (één vlak, één draaias).
+      // kader buiten: over het hele blad; kader binnen: binnen de deuropening (vrij van stijlen, vloer en deurbalk)
+      const ks = 95, [o0, o1] = opening(k);
+      const vrijL = Math.max(o0 + 5, ...latEind.filter(([l0, l1]) => l0 < xa + 50 && l1 > xa).map(([, l1]) => l1 + 3));
+      const vrijR = Math.min(o1 - 5, ...latEind.filter(([l0, l1]) => l1 > xb - 50 && l0 < xb).map(([l0]) => l0 - 3));
+      const kx0 = kBinnen ? Math.max(xa, vrijL) : xa, kx1 = kBinnen ? Math.min(xb, vrijR) : xb;
+      const kz0 = kBinnen ? zV + 5 : zD0, kz1 = kBinnen ? zDb - 5 : zDeurTop;
+      const yk = kBinnen ? yv : yv - 44, xi0 = kx0 + ks, xi1 = kx1 - ks, yF = kBinnen ? yv - 22 : yk;   // yF: voorvlak voor het beslag
+      const ySchroef = kBinnen ? yv + 22 : yv, wat = kBinnen ? 'kader–deurplank (van binnen)' : 'deurplank–kader (van binnen)';
+      const hoog = kz1 - kz0 > 1600;
+      const zK = hoog ? [kz0, Math.round((kz0 + kz1 - ks) / 2), kz1 - ks] : [kz0, kz1 - ks];
+      const vastDoorPlanken = (lo0, hi0, zs) => {
+        for (const [x0, x1] of plankjes(xa, xb, 2)) {
+          const lo = Math.max(x0, lo0) + 12, hi = Math.min(x1, hi0) - 12;
+          if (hi >= lo) for (const z of zs) for (const xm of hi - lo >= 30 ? [lo + 5, hi - 5] : [(lo + hi) / 2]) b.schroef({ paar: true, pos: [xm, ySchroef, z], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 13, type: 'traskruv', label: wat });
+        }
+      };
+      for (const [x0, x1] of [[kx0, xi0], [xi1, kx1]]) {
+        b.blok({ naam: 'Deurstijl', doorsnede: bekl, min: [x0, yk, kz0], max: [x1, yk + 22, kz1], opmerking: 'kader: over de volle hoogte, randen afronden' });
+        const n = Math.max(2, Math.ceil((kz1 - kz0 - 200) / 450) + 1);
+        vastDoorPlanken(x0, x1, Array.from({ length: n }, (_, i) => kz0 + 120 + (i * (kz1 - kz0 - 240)) / (n - 1)));
       }
-      // schoren: elk van onder aan de scharnierkant naar boven aan de slotkant (drukstaaf), tussen twee klampen
+      for (const z of zK) {
+        b.blok({ naam: 'Deurregel', doorsnede: bekl, min: [xi0, yk, z], max: [xi1, yk + 22, z + ks], opmerking: 'kader: tussen de stijlen, randen afronden' });
+        vastDoorPlanken(xi0, xi1, [z + ks / 2]);
+      }
+      // schoren: elk van onder aan de scharnierkant naar boven aan de slotkant (drukstaaf), in de hoeken van het vak
       const xl = scharnierLinks ? xi0 : xi1, xr = scharnierLinks ? xi1 : xi0;
       for (let i = 0; i + 1 < zK.length; i++) {
-        const z0 = zK[i] + 95, z1 = zK[i + 1];
-        // vlakke snede op de klamp + korte neus (bouwsteen schoor), geen puntcontact
-        const { hart } = schoor(assen(b), { naam: 'Deurschoor', maat: bekl, u0: xl, v0: z0, u1: xr, v1: z1, vlak: yk });
+        const z0 = zK[i] + ks, z1 = zK[i + 1];
+        const { hart } = schoor(assen(b), { naam: 'Deurschoor', maat: bekl, u0: xl, v0: z0, u1: xr, v1: z1, vlak: yk, opmerking: 'elk eind twee zaagsneden: langs de regel en langs de stijl – past precies in de hoek' });
         // van binnenuit door elke deurplank in de schoor
         for (const [x0, x1] of plankjes(xa, xb, 2)) {
-          const xm = Math.min(Math.max((x0 + x1) / 2, Math.min(xl, xr) + 70), Math.max(xl, xr) - 70), zc = hart(xm);
-          if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, yv, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: 16, type: 'traskruv', label: 'deurplank–schoor (van binnen)' });
+          const mg = Math.min(70, Math.abs(xr - xl) / 3), xm = Math.min(Math.max((x0 + x1) / 2, Math.min(xl, xr) + mg), Math.max(xl, xr) - mg), zc = hart(xm);
+          if (xm > x0 + 10 && xm < x1 - 10) for (const dz of [-22, 22]) b.schroef({ pos: [xm, ySchroef, zc + dz], dir: [0, -1, 0], door: 22, ontvang: 22, inslag: kBinnen ? 13 : 16, type: 'traskruv', label: kBinnen ? 'schoor–deurplank (van binnen)' : 'deurplank–schoor (van binnen)' });
         }
       }
-      // T-scharnieren over elke klamp (lang blad op de klamp, kort blad op de stijl), greep aan de slotkant
+      // T-scharnieren op elke regel (lang blad over stijl en regel, kort blad op de stijl van het berghok), greep op de slotstijl
       const xe = scharnierLinks ? xa : xb, sgn = scharnierLinks ? 1 : -1;
-      for (const z of zK) b.beslag({ id: 'tgangjarn', pos: [xe + sgn * 100, yk, z + 47.5], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yk, z + 47.5], maat: [300, 40, 3], label: 'T-scharnier', toelichting: hoog ? 'op de drie klampen, op stijl of tussenstijl' : 'over de klampen, op stijl of tussenstijl' });
-      b.beslag({ id: 'dorrgrepp', pos: [scharnierLinks ? xb - 70 : xa + 70, yv - 22, zD0 + 1000], n: [0, -1, 0], as: [0, 0, 1], maat: [150, 25, 4], label: 'deurgreep' });
+      for (const z of zK) b.beslag({ id: 'tgangjarn', pos: [xe + sgn * 150, yF, z + ks / 2], n: [0, -1, 0], as: [1, 0, 0], draaias: [0, 0, 1], pen: [xe, yF, z + ks / 2], maat: [300, 40, 3], label: 'T-scharnier', toelichting: hoog ? 'op de drie regels, op stijl of tussenstijl' : 'op de regels, op stijl of tussenstijl' });
+      b.beslag({ id: 'dorrgrepp', pos: [scharnierLinks ? xb - ks / 2 : xa + ks / 2, yF, zD0 + 1000], n: [0, -1, 0], as: [0, 0, 1], maat: [150, 25, 4], label: 'deurgreep' });
       // hangslotbeugel op de slotkant (bij een paar: op de rechterdeur, over de naad); de vaste deur van een paar
       // krijgt binnen twee schuifgrendels (boven en onder)
-      if (!paar || !scharnierLinks) b.beslag({ id: 'overfallshake', pos: [scharnierLinks ? xb : xa, yv - 22, zD0 + 1150], n: [0, -1, 0], as: [1, 0, 0], maat: [180, 40, 4], label: 'overvalsluiting', toelichting: 'met hangslot, één per opening' });
-      if (paar && scharnierLinks) for (const z of [zD0 + 120, zDeurTop - 120]) b.beslag({ id: 'skjutregel', pos: [xb - 40, yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'schuifgrendel', toelichting: 'vaste deur van elk paar boven en onder vastzetten' });
+      if (!paar || !scharnierLinks) b.beslag({ id: 'overfallshake', pos: [scharnierLinks ? xb : xa, yF, zD0 + 1150], n: [0, -1, 0], as: [1, 0, 0], maat: [180, 40, 4], label: 'overvalsluiting', toelichting: 'met hangslot, één per opening' });
+      if (paar && scharnierLinks) for (const z of [zD0 + 120, zDeurTop - 120]) b.beslag({ id: 'skjutregel', pos: [xb - 40, kBinnen && xb - 40 > xi1 ? yv + 22 : yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'schuifgrendel', toelichting: 'vaste deur van elk paar boven en onder vastzetten' });
       b.eind();
     }
 
@@ -316,7 +362,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     b.melding('info', 'Tegen een gebouw: kijk bij de gemeente of een bygglov of anmälan nodig is (afhankelijk van grootte en plaats).');
 
     // ================= afwerking: alleen wat je ziet schilderen =================
-    const buitenkant = { Zijbekleding: 0.6, Achterbekleding: 0.6, 'Voorbekleding boven': 0.6, Boeiboord: 0.6, Windveer: 0.6, Deurplank: 1, Deurklamp: 1, Deurschoor: 1 };
+    const buitenkant = { Zijbekleding: 0.6, Achterbekleding: 0.6, 'Voorbekleding boven': 0.6, Boeiboord: 0.6, Windveer: 0.6, Deurplank: 1, Deurstijl: 1, Deurregel: 1, Deurschoor: 1 };
     for (const d of b.delen) { if (d.naam in buitenkant) d.afwerkFactor = buitenkant[d.naam]; else d.afwerken = false; }
     b.infoRegel('Schilderwerk', 'bekleding (buitenkant + kopse kanten), deuren, boeiboord en windveren; regelwerk en vloer geïmpregneerd/onbehandeld');
 
@@ -343,7 +389,7 @@ export const berghok = { // #26-variant: berging tegen de garage
     b.stap('Schroef het dakbeschot (råspont) op de spanten, met de messing naar boven (nok). Monteer boeiboord en windveren.');
     b.stap('Dak: druiplijst langs voorkant en zijkanten, onderlaag (YAP 2200) evenwijdig aan de voorrand met 10 cm overlap, vastnagelen. Shingles: begin met een startrij langs de voorrand, dan rij voor rij omhoog, 4 nagels per strook. Werk de bovenkant tegen de gevel af met een strook onderlaag die 10 cm tegen de gevel omhoog loopt, afgedekt met een muurlijst.');
     b.stap('Bekleed zijkanten en achterwand met verticale rabatdelen (3 mm spleet, onderkant 30 mm boven de grond, schuin afgezaagd tegen de windveer).');
-    b.stap(`Maak de ${nDeur === 1 ? 'deur' : 'deuren'}: planken met aan de buitenkant klampen over de volle breedte (bij een hoge deur drie: onder, midden, boven) en daartussen schoren die van onder aan de scharnierkant naar boven aan de slotkant lopen; schroef van binnenuit door de planken in de klampen. Schilder de Z eventueel in een contrastkleur (wit). Hang ze op met T-scharnieren, monteer greep, overvalsluiting${nDeur >= 2 ? ' en schuifgrendels op de vaste deur van elk paar' : ''}.`);
+    b.stap(`Maak de ${nDeur === 1 ? 'deur' : 'deuren'}: planken met aan de buitenkant een kader: twee stijlen over de volle hoogte, regels ertussen (bij een hoge deur drie: onder, midden, boven) en in elk vak een schoor van onder aan de scharnierkant naar boven aan de slotkant, aan elk eind met twee zaagsneden passend in de hoek tussen regel en stijl (afschrijven op de deur); schroef van binnenuit door de planken in de klampen. Schilder de Z eventueel in een contrastkleur (wit). Hang ze op met T-scharnieren, monteer greep, overvalsluiting${nDeur >= 2 ? ' en schuifgrendels op de vaste deur van elk paar' : ''}.`);
     if (nL > 0) b.stap('Schroef binnen per legplank een regel tussen de voor- en tussenstijlen en een draaglat op de achterstijlen, en leg de legplanken erop (planken in de diepte).');
     b.stap('Schilder alles met lijnoliehoudende verf (bv. Falu rödfärg of lijnolieverf), 2 lagen; kopse kanten extra.');
   },

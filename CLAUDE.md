@@ -104,6 +104,10 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
   (`draaias`, `pen` bij `b.beslag`). Elk scharnier zit op een klamp/regel: een Z-deur met drie scharnieren
   krijgt drie klampen over de volle breedte (onder, midden, boven) met een schoor tussen elk paar – geen
   losse opvulklosjes (berghokdeur-les).
+- **Beide bladen van een scharnier zitten ergens op vast**: het lange blad op de deur (regel/klamp), het korte
+  blad op een vast deel van het meubel/hok in hetzelfde vlak – aanslagstijl, hoekplank of tussenstijl naast de
+  deur. Een deur loopt dus nooit tot de buitenrand door als daar niets is om het scharnier aan te schroeven
+  (berghok-scharnier-les).
 - [auto] **Wat open moet, kun je vastpakken**: elke deur, deksel, klep, la of draaiend raam heeft een greep,
   kruk, knop, sluiting of een handgat (greepgat 2× Ø30, ertussen uitzagen) – controle regel 9 (handvat-les).
 - **Een deur met slot krijgt een slotkast**: insteekslot (låshus/låskista) als cassette in de slotkant
@@ -161,9 +165,11 @@ voordat je een ontwerp oplevert; waar mogelijk zijn ze ook geautomatiseerd.
 - [auto] **Handleiding past op de pagina**: niets buiten het blad of het kader van een stap, en niets stil
   weggelaten (lange lijsten lopen door op een volgend blad of krijgen "+ n meer") – `node tools/handleidingcheck.mjs`
   (alle ontwerpen, ± 2 min) na elke wijziging aan `handleiding.js` of aan stappen/samenstellingen (handleiding-past-les).
-- **Schuine verbindingen sluiten vlak aan**: een schoor drukt met een vlakke snede op de klamp/regel waar hij
-  tegen steunt (plus een korte haakse neus gelijk met het eind), nooit met een punt; korbelen haaks op paal én
-  balk afgezaagd. Z-deuren via bouwsteen `schoor` in `bouwstenen/basis.js` (schuine-verbinding-les).
+- **Schuine stukken passen in de hoek**: een schoor zit tussen regel en stijl en is aan elk eind met twee
+  zaagsneden afgekort (één langs de regel, één langs de stijl), zodat hij met beide vlakken volledig aanligt –
+  geen punt, geen vrij uitstekende neus. Z-deuren daarom met een kader: stijlen aan beide kanten, regels
+  ertussen (onder, [midden,] boven), schoren van hoek tot hoek (bouwsteen `schoor`); korbelen haaks op paal én
+  balk afgezaagd (schuine-verbinding-les).
 
 **Uitstraling (verzorgd, niet basic)**
 - Voorkeur massief vuren (planken en balken), plaatmateriaal alleen als optie.
