@@ -4,15 +4,14 @@
 //  - stappen: afgeleid uit de bouwvolgorde van het model (samenstellingen via b.begin/b.eind, losse
 //    delen per soort); per stap een isometrie (eerdere delen grijs, nieuwe in houtkleur met
 //    positienummer) en de bevestigingsmiddelen van die stap met aantallen.
-import { dot, sub, add, mul, binnen as binnenGeo } from './kern/geo.js';
+import { dot, sub, add, mul, binnen as binnenGeo } from '../kern/geo.js';
 import { VIEWS, tekenVolgorde } from './tekening2d.js';
-import { isHout, houtDelen, beslagDelen, alleVormen } from './kern/model.js';
+import { isHout, houtDelen, beslagDelen, alleVormen } from '../kern/model.js';
+import { A4, f, tekst, alsBladen } from './svg.js';
 
-const W = 210, H = 297, MAX_STAPPEN = 14;
-const FONT = "font-family='Helvetica, Arial, sans-serif'";
-const f = (x) => (Math.round(x * 100) / 100).toString();
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const txt = (x, y, s, { size = 3, anchor = 'start', weight = 'normal', fill = '#111' } = {}) => `<text x='${f(x)}' y='${f(y)}' font-size='${size}' text-anchor='${anchor}' font-weight='${weight}' fill='${fill}' ${FONT}>${esc(s)}</text>`;
+const { W, H } = A4, MAX_STAPPEN = 14;
+/** Tekst in de handleiding (standaard 3 mm, nooit gedraaid). */
+const txt = (x, y, s, { size = 3, anchor = 'start', weight = 'normal', fill = '#111' } = {}) => tekst(x, y, s, { size, anchor, weight, fill });
 const V = VIEWS.iso;
 const proj = (p) => [dot(p, V.r), dot(p, V.u)];
 const draai = (a) => [-a[0], -a[1], a[2]];
@@ -285,7 +284,7 @@ function icoon(e, x, y) {
 const lijmIcoon = (x, y) => `<rect x='${f(x)}' y='${f(y - 5)}' width='5' height='8' rx='1' fill='#f3f3f3' stroke='#333' stroke-width='0.25'/><polygon points='${f(x + 1.5)},${f(y - 5)} ${f(x + 2.5)},${f(y - 8)} ${f(x + 3.5)},${f(y - 5)}' fill='#333'/>` + txt(x + 2.5, y + 1.5, 'D3', { size: 1.8, anchor: 'middle' });
 
 function kop(nr, totaal) {
-  return `<rect x='0' y='0' width='${W}' height='${H}' fill='#fff'/>` + txt(W - 10, H - 8, `${nr}/${totaal}`, { size: 3, anchor: 'end', fill: '#666' });
+  return `<rect x='0' y='0' width='${W}' height='${H}' fill='#fff'/>` + txt(A4.nummer.x, A4.nummer.y, `${nr}/${totaal}`, { size: 3, anchor: 'end', fill: '#666' });
 }
 
 // ---------- bladen ----------
@@ -353,7 +352,7 @@ export function maakHandleiding(res) {
   }
 
   // stappen: 4 per blad
-  const cel = [[10, 12], [107, 12], [10, 152], [107, 152]], cw = 93, chh = 136;
+  const cel = A4.cellen, cw = A4.cel.w, chh = A4.cel.h;
   let geplaatst = [], beslagTot = [];
   for (let k = 0; k < stappen.length; k += 4) {
     let o = '';
@@ -426,6 +425,5 @@ export function maakHandleiding(res) {
     });
     bladen.push(o);
   }
-  const T = bladen.length;
-  return bladen.map((inner, i) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' width='${W}mm' height='${H}mm'>${kop(i + 1, T)}${inner}</svg>`);
+  return alsBladen(bladen, A4, { kop });
 }

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { zoek, draai, ROOT } from './lib.mjs';
 import { startBrowser, leesParams } from './server.mjs';
-const { maakHandleiding, maakStappen } = await import(pathToFileURL(path.join(ROOT, 'configurator/js/handleiding.js')).href);
+const { maakHandleiding, maakStappen } = await import(pathToFileURL(path.join(ROOT, 'configurator/js/uitvoer/handleiding.js')).href);
 const [id, q = ''] = process.argv.slice(2);
 const o = zoek(id), p = leesParams(o, q);
 const x = draai(o, p);

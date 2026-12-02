@@ -3,10 +3,12 @@
 //  Blad 2+: onderdelen met maten, hoeken en boorgaten + stuklijst + bevestiging
 //  Blad n: zaagplan, inkooplijst, kosten, montagestappen
 
-import { dot, sub, add, mul, norm, binnen, binnenStrikt } from './kern/geo.js';
+import { dot, sub, add, mul, norm, binnen, binnenStrikt } from '../kern/geo.js';
+import { geld as kr } from '../valuta.js';
+import { isHout, alleVormen, inVolgorde } from '../kern/model.js';
+import { A3, f, nl, rnd, tekst, lijn as line, rechthoek as rect, ombreek as wrap, alsBladen, svgBlad, TOTAAL } from './svg.js';
 
-const W = 420, H = 297;
-const FONT = "font-family='Helvetica, Arial, sans-serif'";
+const { W, H } = A3;
 
 export const VIEWS = {
   voor: { d: [0, 1, 0], r: [1, 0, 0], u: [0, 0, 1], titel: 'VOORAANZICHT' },
@@ -16,19 +18,8 @@ export const VIEWS = {
 };
 const SCHALEN = [1, 2, 2.5, 5, 10, 15, 20, 25, 50];
 
-const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-const f = (x) => (Math.round(x * 100) / 100).toString();
-const nl = (x) => String(x).replace('.', ',');
-const rnd = (x) => Math.round(x);
-import { geld as kr } from './valuta.js';
-import { isHout, alleVormen, inVolgorde } from './kern/model.js';
-
-function txt(x, y, s, { size = 2.8, anchor = 'start', weight = 'normal', rot = 0, fill = '#111' } = {}) {
-  const tr = rot ? ` transform='rotate(${rot} ${f(x)} ${f(y)})'` : '';
-  return `<text x='${f(x)}' y='${f(y)}' font-size='${size}' text-anchor='${anchor}' font-weight='${weight}' fill='${fill}' ${FONT}${tr}>${esc(s)}</text>`;
-}
-const line = (x1, y1, x2, y2, sw = 0.25, extra = '') => `<line x1='${f(x1)}' y1='${f(y1)}' x2='${f(x2)}' y2='${f(y2)}'${extra.includes('stroke=') ? '' : " stroke='#111'"} stroke-width='${sw}' ${extra}/>`;
-const rect = (x, y, w, h, extra = "fill='none' stroke='#111' stroke-width='0.3'") => `<rect x='${f(x)}' y='${f(y)}' width='${f(w)}' height='${f(h)}' ${extra}/>`;
+/** Tekst op de werktekening (standaard 2,8 mm). */
+const txt = (x, y, s, o = {}) => tekst(x, y, s, { size: 2.8, ...o });
 
 const proj = (p, V) => [dot(p, V.r), dot(p, V.u)];
 
@@ -211,11 +202,12 @@ function maatlijn(A, B, richting, zijde, niveau, bb, waarde, tekst) {
   return out;
 }
 
-function kader(blad, totaal) {
-  return rect(0, 0, W, H, "fill='#fff' stroke='none'") + rect(10, 10, W - 20, H - 20, "fill='none' stroke='#111' stroke-width='0.5'");
+function kader() {
+  const k = A3.kader;
+  return rect(0, 0, W, H, "fill='#fff' stroke='none'") + rect(k, k, W - 2 * k, H - 2 * k, "fill='none' stroke='#111' stroke-width='0.5'");
 }
 
-function titelblok(res, x, y, w, h, { blad, totaal, schaal, titel }) {
+function titelblok(res, { x, y, w, h }, { blad, totaal, schaal, titel }) {
   const o = res.ontwerp;
   const datum = new Date().toISOString().slice(0, 10);
   const info = res.model.info.find((i) => i.label.startsWith('Buitenmaat'))?.waarde ?? '';
@@ -248,9 +240,8 @@ function bladOverzicht(res, blad, totaal) {
   const delen = alleVormen(res.model);
   const kp = (res.model.kettingen ?? []).flat();          // kettingen moeten ook op het blad passen
   const bv = modelBBox(delen, VIEWS.voor, kp), bz = modelBBox(delen, VIEWS.zij, kp), bt = modelBBox(delen, VIEWS.boven, kp);
-  const M = 24; // ruimte voor maatlijnen
-  const x0 = 18, x1 = 404, y0 = 16, ymid = 152, y1 = 283;
-  const gapX = 6;
+  const M = A3.maatruimte;
+  const { x0, x1, y0, ymid, y1, gapX } = A3.veld;
   const totW = x1 - x0 - gapX;
   let voorW = Math.max(totW * 0.5, Math.min(totW - 150, (totW * bv.wa) / (bv.wa + bz.wa)));
   const zijW = totW - voorW;
@@ -271,7 +262,7 @@ function bladOverzicht(res, blad, totaal) {
   const bbP = (b, [ox, oy]) => ({ x0: ox + b.a0 * s, x1: ox + b.a1 * s, y0: oy - b.b1 * s, y1: oy - b.b0 * s });
   const bbs = { voor: bbP(bv, pos.voor), zij: bbP(bz, pos.zij), boven: bbP(bt, pos.boven) };
 
-  let out = kader(blad, totaal);
+  let out = kader();
   for (const v of ['voor', 'zij', 'boven']) {
     out += aanzicht(res, VIEWS[v], s, ...pos[v]);
     const bb = bbs[v];
@@ -294,7 +285,7 @@ function bladOverzicht(res, blad, totaal) {
   out += line(12, ymid, x0 + voorW + gapX / 2, ymid, 0.15, "stroke-dasharray='1.5 1'");
 
   // isometrie + positienummers
-  const isoX0 = x0 + voorW + gapX, isoX1 = x1, isoY0 = ymid + 2, isoY1 = 236;
+  const isoX0 = x0 + voorW + gapX, isoX1 = x1, isoY0 = ymid + 2, isoY1 = A3.veld.isoY1;
   const bi = modelBBox(delen, VIEWS.iso, kp);
   const si = Math.min((isoX1 - isoX0 - 20) / bi.wa, (isoY1 - isoY0 - 14) / bi.hb);
   const oxI = (isoX0 + isoX1) / 2 - ((bi.a0 + bi.a1) / 2) * si, oyI = (isoY0 + isoY1) / 2 + ((bi.b0 + bi.b1) / 2) * si + 2;
@@ -320,15 +311,15 @@ function bladOverzicht(res, blad, totaal) {
   if ((res.model.gaten ?? []).length) out += `<circle cx='70' cy='282.5' r='1' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>` + txt(72.5, 283.4, 'boorgat (oogbout, doorvoer)', { size: 2.2 });
   const nLijm = (res.model.lijmnaden ?? []).length + (res.model.lijmLijnen ?? []).length;
   if (nLijm) out += line(112, 282.5, 118, 282.5, 0.7, "stroke='#2e8b57'") + txt(120, 283.4, `lijmnaad (${nLijm}×)`, { size: 2.2 });
-  out += titelblok(res, 256, 238, 148, 46, { blad, totaal, schaal: `1:${nl(d)}`, titel: 'Overzicht' });
-  return svgDoc(out);
+  out += titelblok(res, A3.titelblok, { blad, totaal, schaal: `1:${nl(d)}`, titel: 'Overzicht' });
+  return out;
 }
 
 // ---------- deeltekening per samenstelling ----------
 function bladSamenstelling(res, sam, blad) {
   const delen = inVolgorde(res.model, [...sam.delen, ...(sam.vormen ?? [])]), opt = { delen, bev: sam.bev, kettingen: false };
   const bv = modelBBox(delen, VIEWS.voor), bz = modelBBox(delen, VIEWS.zij), bt = modelBBox(delen, VIEWS.boven);
-  const M = 24, x0 = 18, x1 = 404, y0 = 16, ymid = 152, y1 = 283, gapX = 6, totW = x1 - x0 - gapX;
+  const M = A3.maatruimte, { x0, x1, y0, ymid, y1, gapX } = A3.veld, totW = x1 - x0 - gapX;
   const voorW = Math.max(totW * 0.5, Math.min(totW - 150, (totW * bv.wa) / (bv.wa + bz.wa))), zijW = totW - voorW;
   const maxS = Math.min((voorW - 2 * M) / bv.wa, (ymid - y0 - 2 * M) / bv.hb, (zijW - 2 * M) / bz.wa, (ymid - y0 - 2 * M) / bz.hb, (voorW - 2 * M) / bt.wa, (y1 - ymid - 2 * M) / bt.hb);
   const dS = kiesSchaal(maxS), s = 1 / dS;
@@ -362,7 +353,7 @@ function bladSamenstelling(res, sam, blad) {
   out += line(x0 + voorW + gapX / 2, 12, x0 + voorW + gapX / 2, ymid, 0.15, "stroke-dasharray='1.5 1'");
   out += line(12, ymid, x0 + voorW + gapX / 2, ymid, 0.15, "stroke-dasharray='1.5 1'");
   // isometrie met positienummers
-  const isoX0 = x0 + voorW + gapX, isoX1 = x1, isoY0 = ymid + 2, isoY1 = 236;
+  const isoX0 = x0 + voorW + gapX, isoX1 = x1, isoY0 = ymid + 2, isoY1 = A3.veld.isoY1;
   const bi = modelBBox(delen, VIEWS.iso);
   const si = Math.min((isoX1 - isoX0 - 60) / bi.wa, (isoY1 - isoY0 - 16) / bi.hb);
   const oxI = (isoX0 + isoX1 - 40) / 2 - ((bi.a0 + bi.a1) / 2) * si, oyI = (isoY0 + isoY1) / 2 + ((bi.b0 + bi.b1) / 2) * si + 2;
@@ -395,7 +386,7 @@ function bladSamenstelling(res, sam, blad) {
   const nL = (res.model.lijmnaden ?? []).filter((n) => set.has(n.a) && set.has(n.b)).length;
   if (nL) out += line(16, 276.5, 22, 276.5, 0.7, "stroke='#2e8b57'") + txt(24, 277.4, `lijmnaad (${nL}×): lijm op beide vlakken, klemmen, overtollige lijm na 30 min afsteken`, { size: 2.3 });
   out += txt(16, 282, `${sam.aantal}× te maken${nS ? ` · ${nS} schroeven` : ''}${nB ? ` · ${nB} bouten` : ''} per stuk${sam.toelichting ? ' · ' + sam.toelichting : ''}`.slice(0, 140), { size: 2.4, weight: 'bold' });
-  out += titelblok(res, 256, 238, 148, 46, { blad, totaal: '{T}', schaal: `1:${nl(dS)}`, titel: `Deeltekening: ${sam.naam}${sam.aantal > 1 ? ` (${sam.aantal}×)` : ''}` });
+  out += titelblok(res, A3.titelblok, { blad, totaal: TOTAAL, schaal: `1:${nl(dS)}`, titel: `Deeltekening: ${sam.naam}${sam.aantal > 1 ? ` (${sam.aantal}×)` : ''}` });
   return out;
 }
 
@@ -609,7 +600,7 @@ function bladenOnderdelen(res, start) {
   for (const n of notities.slice(0, 8)) { extra += txt(tx, ty, '• ' + n.slice(0, 80), { size: 2 }); ty += 3.2; }
   // voeg toe aan eerste blad; detailtekeningen beperkt tot links (breedte 250)
   const res2 = bladen.map((b, k) => kader() + b + (k === 0 ? extra : '') +
-    titelblok(res, 256, 238, 148, 46, { blad: start + k, totaal: '{T}', schaal: `1:${nl(1 / s)}`, titel: 'Onderdelen' }));
+    titelblok(res, A3.titelblok, { blad: start + k, totaal: TOTAAL, schaal: `1:${nl(1 / s)}`, titel: 'Onderdelen' }));
   return res2;
 }
 
@@ -680,18 +671,9 @@ function bladZaagplan(res, blad) {
     const regels = wrap(`${i + 1}. ${s}`, 150);
     for (const r of regels) { if (yy < 286) out += txt(16, yy, r, { size: 2.1 }); yy += 2.9; }
   });
-  out += titelblok(res, 256, 238, 148, 46, { blad, totaal: '{T}', schaal: '—', titel: 'Zaagplan & inkoop' });
+  out += titelblok(res, A3.titelblok, { blad, totaal: TOTAAL, schaal: '—', titel: 'Zaagplan & inkoop' });
   return out;
 }
-
-function wrap(s, n) {
-  const woorden = s.split(' '); const regels = []; let r = '';
-  for (const w of woorden) { if ((r + ' ' + w).length > n) { regels.push(r); r = '   ' + w; } else r = r ? r + ' ' + w : w; }
-  if (r) regels.push(r);
-  return regels;
-}
-
-function svgDoc(inner) { return inner; }
 
 /** Geeft een lijst van SVG-strings (één per blad). */
 export function maakTekeningen(res) {
@@ -699,13 +681,12 @@ export function maakTekeningen(res) {
     const fout = res.model.meldingen.filter((m) => m.type === 'fout').map((m) => m.tekst);
     let inner = kader() + txt(30, 60, 'Geen tekening: deze configuratie kan niet gebouwd worden.', { size: 6, weight: 'bold' });
     fout.forEach((f, i) => (inner += txt(30, 75 + i * 8, '• ' + f.slice(0, 120), { size: 3.5 })));
-    return [`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' width='${W}mm' height='${H}mm'>${inner}</svg>`];
+    return [svgBlad(A3, inner)];
   }
-  const b1 = bladOverzicht(res, 1, '{T}');
+  const b1 = bladOverzicht(res, 1, TOTAAL);
   const sams = (res.model.samenstellingen ?? []).map((sam, i) => bladSamenstelling(res, sam, 2 + i));
   const onder = bladenOnderdelen(res, 2 + sams.length);
   const zaag = bladZaagplan(res, 2 + sams.length + onder.length);
   const alle = [b1, ...sams, ...onder, zaag];
-  const T = alle.length;
-  return alle.map((inner) => `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' width='${W}mm' height='${H}mm'>${inner.replaceAll('{T}', T)}</svg>`);
+  return alsBladen(alle, A3, { vulTotaalIn: true });
 }

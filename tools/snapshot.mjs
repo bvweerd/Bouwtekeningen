@@ -172,7 +172,7 @@ if (isMainThread) {
 async function draaiGevallen(ids, alleen) {
   const { zoek, draai, rng, willekeurig, ROOT } = await import('./lib.mjs');
   const imp = (p) => import(pathToFileURL(path.join(ROOT, p)).href);
-  const tekenen = { ...(await imp('configurator/js/tekening2d.js')), ...(await imp('configurator/js/handleiding.js')) };
+  const tekenen = { ...(await imp('configurator/js/uitvoer/tekening2d.js')), ...(await imp('configurator/js/uitvoer/handleiding.js')) };
   const ce = console.error;
   return ids.map((id) => {
     const o = zoek(id), r = rng(SEED + [...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7));
