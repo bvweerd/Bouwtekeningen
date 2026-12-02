@@ -34,7 +34,7 @@ import { ontwerpen as tuin } from './tuin.js';
 import { ontwerpen as tuin2 } from './tuin2.js';
 import { ontwerpen as berging } from './berging.js';
 import tuinhuis from './tuinhuis.js';
-import { ontwerpen as overkapping } from './overkapping.js';
+import { ontwerpen as overkapping } from './overkapping/index.js';
 import { ontwerpen as kas } from './kas.js';
 import { ontwerpen as klein } from './klein.js';
 import { ontwerpen as meubels2 } from './meubels2.js';
