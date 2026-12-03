@@ -26,6 +26,7 @@ export function maakKast(preset) {
       { id: 'staander', label: 'Staanders', groep: 'Materiaal', type: 'keuze', standaard: '45x45', zichtbaar: (p) => p.constructie === 'massief', opties: [{ waarde: '45x45', label: '45 × 45 mm' }, { waarde: '45x70', label: '45 × 70 mm (70 in de diepte)' }] },
       { id: 'legplank', label: 'Legplanken', groep: 'Materiaal', type: 'keuze', standaard: s.legplank ?? '21x118', zichtbaar: (p) => p.constructie === 'massief', opties: ['21x95', '21x118', '45x95', '45x120'].map((m) => ({ waarde: m, label: m.replace('x', ' × ') + ' mm' + (m.startsWith('45') ? ' (constructiehout, robuust)' : ' (geschaafd grenen)') })) },
       { id: 'verlijmd', label: 'Legplanken verlijmen', groep: 'Materiaal', type: 'vink', standaard: false, zichtbaar: (p) => p.constructie === 'massief', hint: 'uit: losse planken met 3 mm spleet' },
+      { id: 'verbinding', label: 'Onderregel aan de staander', groep: 'Materiaal', type: 'keuze', standaard: 'klossen', zichtbaar: (p) => p.constructie === 'massief', opties: [{ waarde: 'klossen', label: 'hoekklossen (gelijmd en geschroefd)' }, { waarde: 'deuvels', label: 'deuvels + lijm (geen klossen in de hoeken)' }], hint: 'deuvels: 2 × Ø8 per regeleind, de lijm moet het houden; de stijfheid komt van achterwand en zijkanten' },
       { id: 'deuren', label: 'Deuren (klampdeur per kolom)', groep: 'Indeling', type: 'vink', standaard: !!s.deuren, zichtbaar: (p) => p.constructie === 'massief' },
       { id: 'zijkant', label: 'Zijkanten', groep: 'Indeling', type: 'keuze', standaard: s.zijkant ?? 'dicht', zichtbaar: (p) => p.constructie === 'massief', opties: [{ waarde: 'dicht', label: 'Dicht (verticale planken)' }, { waarde: 'open', label: 'Open (alleen staanders en latten)' }] },
       { id: 'kolommen', label: 'Kolommen', groep: 'Indeling', type: 'getal', min: 1, max: r.kolommen ?? 6, stap: 1, standaard: s.kolommen },
@@ -200,11 +201,23 @@ function massiefRomp(c) {
   for (const [y0, naam, sy] of [[yv, 'Onderregel voor', 1], [ya - 21, 'Onderregel achter', -1]]) {
     A.blok(naam, '21x69', [-X + ps, y0, zr0], [X - ps, y0 + 21, zbot]);
     const yk = sy > 0 ? y0 + 21 : y0 - 21;             // hoekklos achter de regel, tegen de staander
+    if (p.verbinding === 'deuvels') {
+      // 2 deuvels Ø8 × 50 per regeleind, 25 mm in de kopse kant van de regel en 25 mm in de staander
+      for (const sx of [-1, 1]) {
+        const xv = sx < 0 ? -X + ps : X - ps;
+        for (const z of [zr0 + 17, zbot - 17]) A.gat([xv - sx * 25, y0 + 10.5, z], [sx, 0, 0], { d: 8, L: 50, label: 'deuvel Ø8 × 50 + lijm (onderregel–staander, 25 mm in elk deel)' });
+        b.lijmLijn(A.p(xv, y0 + 10.5, zr0 + 3), A.p(xv, y0 + 10.5, zbot - 3));
+        b.lijmen(1);
+        c.nDeuvel = (c.nDeuvel ?? 0) + 2;
+      }
+      continue;
+    }
     for (const sx of [-1, 1]) {
       const xk = sx < 0 ? -X + ps : X - ps - 43;
       hoekklos(A, { van: [xk, yk, zr0], tot: [xk + 43, yk + 21, zbot], maat: '21x43', doelen: [{ dir: [sx, 0, 0], dikte: ps, label: 'onderregel–staander' }, { dir: [0, -sy, 0], dikte: 21, label: 'klos–onderregel' }] });
     }
   }
+  if (c.nDeuvel) b.artikel('houtdeuvel', c.nDeuvel, 'deuvels Ø8 × 50 onderregel–staander (geribbeld, met houtlijm)');
   // zijregels onder en boven (in het vlak van de zijkant, tussen voor- en achterstaander)
   const zZij = [zr0, zTop - rH]; if (zTop - zr0 > 1300) zZij.push(Math.round((zr0 + zTop) / 2 - rH / 2));
   // zijregels (alleen bij dichte zijkanten): de zijplanken zetten ze vast aan de staanders
@@ -257,13 +270,20 @@ function massiefTussenwanden(c) {
       A.schroef([x0 + tD / 2, y, zr0], [0, 0, 1], { door: rH + tp, ontvang: 300, inslag: 40, type: 'konstruktionsskruv6', label: 'dwarsregel–bodem–tussenwand (van onderaf, + lijm)' });
     }
     // bovenkant: hoekbalkjes onder het bovenblad (in de bovenhoek, zoals een kastbouwer dat doet)
+    // schroef naar het bovenblad: midden op een bladplank als hij anders in (of te dicht bij) een spleet valt
+    const blad = verdeling(yv - c.ov - (p.deuren ? 21 : 0), ya + (p.achterwand ? c.tb : 0), c.wp, c.gap, 'gelijk');
+    const opBlad = (y) => {
+      if (blad.some((q) => y >= q.a0 + 12 && y <= q.a1 - 12)) return y;
+      const m = blad.map((q) => (q.a0 + q.a1) / 2).filter((m2) => m2 > yv + 30 && m2 < yA - 30);
+      return m.length ? m.reduce((a2, m2) => (Math.abs(m2 - y) < Math.abs(a2 - y) ? m2 : a2)) : y;
+    };
     for (const [x1, d] of [[x0 - 45, 1], [x0 + tD, -1]]) for (const [z0, dz] of [[zb - 45, -1]]) {
       A.blok('Hoekbalkje', '45x45', [x1, yv + (p.deuren ? 20 : 21), z0], [x1 + 45, yA - 20, z0 + 45]);   // open kast: achter de voorregel
       const n = Math.max(2, Math.ceil((yA - yv - 40) / 250));
       for (let i = 0; i < n; i++) {
         const y = yv + 40 + (i * (yA - yv - 80)) / (n - 1);
         A.schroef([d > 0 ? x1 : x1 + 45, y, z0 + 22.5], [d, 0, 0], { door: 45, ontvang: tD, inslag: 35, type: 'traskruv', label: 'hoekbalkje–tussenwand (+ lijm)' });
-        A.schroef([x1 + 22.5, y + 12, dz > 0 ? z0 + 45 : z0], [0, 0, -dz], { door: 45, ontvang: tp, inslag: Math.max(9, tp - 6), type: 'konstruktionsskruv5', label: dz > 0 ? 'hoekbalkje–bodem' : 'hoekbalkje–bovenblad (van onderaf)' });
+        A.schroef([x1 + 22.5, opBlad(y + 12), dz > 0 ? z0 + 45 : z0], [0, 0, -dz], { door: 45, ontvang: tp, inslag: Math.max(9, tp - 6), type: 'konstruktionsskruv5', label: dz > 0 ? 'hoekbalkje–bodem' : 'hoekbalkje–bovenblad (van onderaf)' });
       }
       b.lijmen(1);
     }
@@ -425,7 +445,8 @@ function massiefSterkteEnInfo(c) {
   b.infoRegel('Legplank', `${p.legplank.replace('x', ' × ')}${bw < wp - 0.5 ? ` gerept op ${Math.round(bw)}` : ''}, ${p.verlijmd ? 'verlijmd' : 'losse planken'}; bodem en bovenblad lopen door`);
   if (preset.info) for (const [a, c2] of preset.info(p, cw, hr, D)) b.infoRegel(a, c2);
   b.stap('Zaag staanders, regels, draaglatten, hoekbalkjes en planken op lengte (zaaglijst). Rip op breedte waar nodig, schuur alles vóór montage (K120 → K180) en rond zichtkanten licht af.');
-  b.stap('Romp: zet de onderregels (voor/achter) met hoekklossen tussen de hoekstaanders, en de dwarsregels onder de bodem met hoekklossen tegen de onderregels.');
+  if (p.verbinding === 'deuvels') b.stap('Romp: boor per onderregeleind twee deuvelgaten Ø8 (deuvelmal of centreerpennen), 27 mm diep in de kopse kant en in de staander. Lijm in de gaten en op de kopse kant, deuvels erin en klemmen tot de lijm droog is. Zet daarna de dwarsregels onder de bodem met hoekklossen tegen de onderregels.');
+  else b.stap('Romp: zet de onderregels (voor/achter) met hoekklossen tussen de hoekstaanders, en de dwarsregels onder de bodem met hoekklossen tegen de onderregels.');
   b.stap('Leg de bodem op de regels en schroef hem van onderaf vast. ' + (k > 1 ? 'Zet de tussenwanden (verlijmde planken) op de bodem; schroef ze van onderaf door dwarsregel en bodem vast en bovenin met hoekbalkjes onder het bovenblad.' : ''));
   b.stap('Schroef per vak de draaglatten (+ lijm) en leg de legplanken erop; schroef ze van onderaf door de draaglatten vast.');
   if (p.achterwand) b.stap('Achterwand: staande planken (3 mm spleet) van binnenuit door de achterregels en staanders vastzetten – dit maakt de kast stijf.');

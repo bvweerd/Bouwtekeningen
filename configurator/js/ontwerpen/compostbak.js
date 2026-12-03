@@ -89,8 +89,13 @@ export default {
       // van 10 mm vóór de ene paal tot 10 mm vóór de volgende: 2,5 mm vrij van de afstandslat, 35 mm achter de voorlat
       const xa = xp[k] + pw - 10, xb = xp[k + 1] + 10;
       for (const r of vRijen) {
-        b.blok({ naam: 'Voorplank (los)', doorsnede: voorplank, rip: r.rip, ripSneden: 1, min: [xa, yv - ta, r.a0], max: [xb, yv - ta + tv, r.a1], los: 'schuift in de sponning achter de voorlatten', opmerking: 'los: er van boven uit te tillen' });
+        b.blok({ naam: 'Voorplank (los)', doorsnede: voorplank, rip: r.rip, ripSneden: 1, min: [xa, yv - ta, r.a0], max: [xb, yv - ta + tv, r.a1], los: 'schuift in de sponning achter de voorlatten', opmerking: 'los: er van boven uit te tillen; twee greepgaten' });
         nVoor++;
+        // twee greepgaten (2× Ø30 h.o.h. 70, ertussen uitzagen) bij de uiteinden: daar is het buigend moment klein
+        if (r.a1 - r.a0 < 80) continue;
+        const zm = (r.a0 + r.a1) / 2;
+        for (const xc of [xp[k] + pw + 25 + 110, xp[k + 1] - 25 - 110])
+          b.gat({ pos: [xc - 35, yv - ta, zm], dir: [0, 1, 0], d: 30, L: tv, tot: [xc + 35, yv - ta, zm], label: 'greepgat 30 × 100 (2× Ø30 hart op hart 70, ertussen uitzagen)' });
       }
     }
     void nVoor;
@@ -127,7 +132,7 @@ export default {
     b.stap('Zaag palen, planken, latten en afdekregels volgens de zaaglijst.');
     b.stap(`Bouw de gavels en tussenwanden plat op de grond: 2 palen, planken met ${g} mm spleet (een latje als afstandhouder), 2 schroeven per paal.`);
     b.stap('Zet de wanden rechtop op tegels of in grondhulzen, haaks en waterpas, en schroef de achterwandplanken achter op de achterpalen (de gavelplanken dekken de uiteinden).');
-    b.stap('Schroef per voorpaal een afstandslat en een voorlat op de voorkant: de voorplanken schuiven er van boven in.');
+    b.stap('Schroef per voorpaal een afstandslat en een voorlat op de voorkant: de voorplanken schuiven er van boven in. Boor in elke voorplank twee greepgaten (2× Ø30, ertussen uitzagen) ± 135 mm van de uiteinden, zodat je ze er uit kunt tillen.');
     if (p.afdek) b.stap('Schroef de afdekregels op de palen: eerst achter over de hele lengte, dan over elke wand tot aan de voorkant van de paal.');
     b.stap('Schuif de voorplanken in de sponningen. Vul het eerste vak; zet het om naar het tweede als het warm is geworden, en laat het rijpen in het derde.');
   },
