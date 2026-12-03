@@ -9,7 +9,7 @@
 //  - buitendeur: tröskel met afschot en waterhol, regenlat, tochtstrip, draait naar buiten (Zweeds)
 //  - raam: schuine onderdorpel met waterslag, draairaam 45 × 70, 2-glas tussen glaslatten 12 × 44
 import { VULLING, bouwDeur } from '../bouwstenen/deur.js';
-import { glasParameter, RAAMTYPES, bouwRaam } from '../bouwstenen/raam.js';
+import { glasParameter, sponningParameter, RAAMTYPES, bouwRaam } from '../bouwstenen/raam.js';
 import { afwerkingParameter } from '../bouwstenen/parameters.js';
 
 const GROEPEN = () => ['snickeri', 'planhyvlat', 'konstruktionsvirke', 'panel'];
@@ -51,7 +51,7 @@ export const buitendeur = deurOntwerp({ id: 'buitendeur', naam: 'Buitendeur met 
 
 export const raam = {
   id: 'raam', naam: 'Raam met kozijn', sv: 'Fönster med karm', categorie: 'Deuren & ramen', buiten: true,
-  beschrijving: 'Raamkozijn in Zweedse modulmaten: openslaand, uitzetraam, stolpraam of vast; enkel glas, 2-glas of 3-glas tussen glaslatten; schuine onderdorpel met waterslag. Voor tuinhuis, berging of schuur.',
+  beschrijving: 'Raamkozijn in Zweedse modulmaten: openslaand, uitzetraam, stolpraam of vast; enkel glas, 2-glas of 3-glas in een gefreesde sponning (of tussen glaslatten); schuine onderdorpel met waterslag. Voor tuinhuis, berging of schuur.',
   parameters: [
     { id: 'modulB', label: 'Breedte (modul)', groep: 'Afmetingen', type: 'keuze', standaard: '10', opties: modulOpties(5, 15) },
     { id: 'modulH', label: 'Hoogte (modul)', groep: 'Afmetingen', type: 'keuze', standaard: '10', opties: modulOpties(5, 15) },
@@ -60,6 +60,7 @@ export const raam = {
     { id: 'type', label: 'Soort raam', groep: 'Uitvoering', type: 'keuze', standaard: 'openslaand', opties: Object.entries(RAAMTYPES).map(([waarde, label]) => ({ waarde, label })) },
     { id: 'vakken', label: 'Vakken', groep: 'Uitvoering', type: 'keuze', standaard: 'auto', zichtbaar: (p) => p.type !== 'stolp', opties: [{ waarde: 'auto', label: 'automatisch (2 vanaf 1200 breed)' }, { waarde: '1', label: '1 vak' }, { waarde: '2', label: '2 vakken met middenpost' }] },
     glasParameter('dubbel'),
+    sponningParameter(),
     { id: 'droppbleck', label: 'Droppbleck boven het kozijn', groep: 'Uitvoering', type: 'vink', standaard: true, hint: 'afdekprofiel met druiprand; mag weg onder een ruim dakoverstek' },
     afwerkingParameter('lack'),
   ],

@@ -173,6 +173,7 @@ groepen:
       - {maat: 22x195, zekerheid: middel, type: fönsterbänk (furu), prijs_per_m: 119}
       - {maat: 22x245, zekerheid: middel, type: fönsterbänk (furu), prijs_per_m: 149}
       - {maat: 12x44,  zekerheid: hoog, type: foderlist smal, prijs_per_m: 19}
+      - {maat: 12x21,  zekerheid: middel, type: glaslist, prijs_per_m: 12}
 
   bastu:
     naam_nl: Saunalatten espen (asp) – harsvrij
