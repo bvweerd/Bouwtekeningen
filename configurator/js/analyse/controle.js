@@ -181,7 +181,8 @@ export function controleer(res) {
   }
   // 7. elk onderdeel zit ergens aan vast: schroef/bout erdoor, verlijmd, lijmnaad of (muur)gat
   if (!res.model.afgebroken && delen.length > 1) {
-    const vast = new Set(delen.filter((d) => d.verlijmd));
+    // los: uitneembaar deel dat in een sponning/geleider ligt (voorplanken compostbak) – bewust zonder bevestiging
+    const vast = new Set(delen.filter((d) => d.verlijmd || d.los));
     const markeer = (p, tol) => { for (const d of delen) if (!vast.has(d) && binnen(d, p, tol)) vast.add(d); };
     const pad = (p0, dir, L, tol = 0) => { for (let k = 0.5; k <= L; k += 3) markeer(add(p0, mul(dir, k)), tol); };
     for (const f of res.model.bevestiging) if (f.pos && f.dir) pad(f.pos, f.dir, f.L ?? f.klem ?? 0);

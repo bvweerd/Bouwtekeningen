@@ -40,6 +40,8 @@ export interface Deel {
   rip?: number;
   ripSneden?: number;
   verlijmd?: boolean;
+  /** Uitneembaar deel dat in een sponning of geleider ligt (bewust zonder bevestiging); de tekst zegt waarin. */
+  los?: string;
   /** Werkend hout (rabat, potdekselwerk): bewust 1 bevestiging per kruising. */
   werkt?: boolean;
   /** rondhout (groep rundstav): in 3D als cilinder langs U */

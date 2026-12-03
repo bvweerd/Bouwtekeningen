@@ -320,6 +320,7 @@ export class Bouwer {
     if (o.rip) { d.rip = o.rip; d.ripSneden = o.ripSneden ?? 1; }
     if (o.verlijmd) d.verlijmd = true;             // deel van een verlijmd paneel (lijmnaden op de tekening)
     if (o.werkt) d.werkt = true;                   // werkend hout (rabat, potdekselwerk): bewust 1 bevestiging per kruising
+    if (o.los) d.los = o.los;                      // uitneembaar, ligt in een sponning/geleider (geen bevestiging)
     if (groep === 'rundstav') d.rond = true;       // rondhout: in 3D als cilinder langs d.as (de 4-hoek blijft voor maten/controle)
     this._checkLengte(d);
     this._nieuwDeel(d);
