@@ -164,7 +164,7 @@ export const sponningParameter = (standaard = 'gefreesd') => ({
  * regel als hout (zaaglijst, de regel loopt 15 mm de sponning van de stijl in), de lip als vlak in houtkleur
  * (alleen 3D en tekening). Glas in de sponning, één glaslat 12 × 21 binnen in verstek.
  */
-function raamhoutGefreesd(b, { x0, x1, za, zc, y0, G, glas }) {
+function raamhoutGefreesd(b, { x0, x1, za, zc, y0, G, glas, sh = 0 }) {
   const diep = G.diep, g = GLAS[glas], sB = 15, sD = g.t + 16, lipD = diep - sD, kleur = '#efd6a4';
   const ops = `sponning ${sB} × ${sD} binnen gefreesd`;
   const balk = (naam, [a0, c0], [a1, c1], as, opmerking) => b.deel({ naam, doorsnede: G.ram, groepen: ['snickeri'], poly: [[a0, y0, c0], [a1, y0, c0], [a1, y0, c1], [a0, y0, c1]], n: [0, 1, 0], as, opmerking });
@@ -177,6 +177,15 @@ function raamhoutGefreesd(b, { x0, x1, za, zc, y0, G, glas }) {
   // glas in de sponning (3 mm speling rondom, kit buiten), glaslat binnen tegen de sponningwand
   const gx0 = x0 + 58, gx1 = x1 - 58, gz0 = za + 58, gz1 = zc - 58, yg = y0 + lipD + 3;
   b.bekleding({ naam: `Glas (${g.naam})`, poly: [[gx0, yg, gz0], [gx1, yg, gz0], [gx1, yg, gz1], [gx0, yg, gz1]], n: [0, 1, 0], as: [1, 0, 0], t: g.t, kleur: '#a9cfe0', kg: ((gx1 - gx0) * (gz1 - gz0) * g.kg) / 1e6 });
+  // klotsning: glasblokjes in de 3 mm speling houden de vleugel haaks (het glas werkt als schoor). Openslaand:
+  // draagblokjes onder aan de scharnierkant en boven aan de slotkant, afstandsblokjes in de andere twee hoeken;
+  // uitzet- en vast raam: twee draagblokjes onderaan.
+  const blokje = (xc, zb, soort) => b.bekleding({ naam: `Glasblokje (${soort})`, poly: [[xc - 40, yg, zb], [xc + 40, yg, zb], [xc + 40, yg, zb + 3], [xc - 40, yg, zb + 3]], n: [0, 1, 0], as: [1, 0, 0], t: g.t, kleur: '#3a3a3a', kg: 0 });
+  const xs = { [-1]: gx0 + 80, [1]: gx1 - 80 };
+  if (sh) {
+    blokje(xs[sh], gz0 - 3, 'draagblokje'); blokje(xs[-sh], gz1, 'draagblokje');
+    blokje(xs[-sh], gz0 - 3, 'afstandsblokje'); blokje(xs[sh], gz1, 'afstandsblokje');
+  } else { blokje(xs[-1], gz0 - 3, 'draagblokje'); blokje(xs[1], gz0 - 3, 'draagblokje'); }
   const yl = y0 + diep - 12, a = 21, sx0 = x0 + 55, sx1 = x1 - 55, sz0 = za + 55, sz1 = zc - 55;
   const L = (naam, pts, as, lengte, gat) => {
     b.deel({ naam: 'Glaslat binnen', doorsnede: '12x21', groepen: ['snickeri'], poly: pts.map(([x, z]) => [x, yl, z]), n: [0, 1, 0], as, lengte, hoekA: 45, hoekB: 45, opmerking: `${naam}, beide uiteinden 45° verstek` });
@@ -220,7 +229,7 @@ export function bouwRaam(p, b, { los = true } = {}) {
       const x0 = xa + (stolp && k === 1 ? 0 : 3), x1 = xc - (stolp && k === 0 ? 0 : 3), za = zBin + 3, zc = zTop - 3, y0 = -D / 2;
       if (x1 - x0 < 300 || zc - za < 300) { b.melding('fout', 'Raamvak te klein.'); b.afbreken(); b.eind(); return; }
       if (!gefreesd) for (const [a, c] of [[x0, x0 + 70], [x1 - 70, x1]]) b.blok({ naam: 'Raamstijl', doorsnede: G.ram, groepen: ['snickeri'], min: [a, y0, za], max: [c, y0 + diep, zc] });
-      else glasM2 += raamhoutGefreesd(b, { x0, x1, za, zc, y0, G, glas: p.glas ?? 'dubbel' });
+      else glasM2 += raamhoutGefreesd(b, { x0, x1, za, zc, y0, G, glas: p.glas ?? 'dubbel', sh: type === 'openslaand' || type === 'stolp' ? (xa < -1 ? -1 : 1) : 0 });
       for (const [naam, zr0] of /** @type {[string, number][]} */ ([['Raamregel onder', za], ['Raamregel boven', zc - 70]])) {
         if (!gefreesd) b.blok({ naam, doorsnede: G.ram, groepen: ['snickeri'], min: [x0 + 70, y0, zr0], max: [x1 - 70, y0 + diep, zr0 + 70] });
         for (const [xe, dir] of [[x0 + 70 + 40, -1], [x1 - 70 - 40, 1]]) b.gat({ pos: [xe, y0 + diep / 2, zr0 + 35], dir: [dir, 0, 0], d: 10, L: 80, label: 'deuvel Ø10 × 80 + lijm' });
@@ -269,5 +278,5 @@ export function bouwRaam(p, b, { los = true } = {}) {
     if (los) b.stap('Lijm en deuvel de ramen; laat de lijm drogen en controleer haaksheid. Schilder alles vóór het glas (ook de sponningen).');
     if (los) b.stap('Leg de bärklossar waterpas in de opening (75 mm van de hoeken' + (post ? ', en onder de middenpost' : '') + '), zet het kozijn erop (± 10 mm voeg rondom), stel met kilparen te lood, diagonalen gelijk, en schroef de karmskruv achter de stoplatten direct naast de kilen. Voeg vullen met drevremsa, binnen dampdicht afkitten.');
     if (los) b.stap('Waterslag onder de onderdorpel schuiven en vastzetten (40 mm voorbij het foder, druipkant). Droppbleck boven het kozijn. Foderlijsten 12 × 70 binnen en buiten, binnen ook onder het raam.');
-    if (los) b.stap(type === 'vast' ? (gefreesd ? 'Glas van binnen in de sponning plaatsen op glasblokjes, kit tussen glas en sponning; glaslat binnen nagelen.' : 'Glas plaatsen op glasblokjes, met kit; glaslatten nagelen.') + ' Raam met 4 verzonken schroeven in de karm vastzetten.' : (gefreesd ? 'Glas van binnen in de sponning plaatsen op glasblokjes, kit tussen glas en sponning; glaslat binnen nagelen. ' : 'Glas plaatsen op glasblokjes, met kit tussen glas en glaslatten; latten nagelen. ') + 'Ramen hangen, sluiting en ' + (type === 'uitzet' ? 'uitzetter' : 'stormhaak') + ' monteren' + (stolp ? '; stolplat op de rechter vleugel, kantschuiven op de linker.' : '.'));
+    if (los) b.stap(type === 'vast' ? (gefreesd ? 'Glas van binnen in de sponning plaatsen op glasblokjes, kit tussen glas en sponning; glaslat binnen nagelen.' : 'Glas plaatsen op glasblokjes, met kit; glaslatten nagelen.') + ' Raam met 4 verzonken schroeven in de karm vastzetten.' : (gefreesd ? 'Glas van binnen in de sponning plaatsen op glasblokjes (draagblokjes onder aan de scharnierkant en boven aan de slotkant: zo houdt het glas de vleugel haaks), kit tussen glas en sponning; glaslat binnen nagelen. ' : 'Glas plaatsen op glasblokjes, met kit tussen glas en glaslatten; latten nagelen. ') + 'Ramen hangen, sluiting en ' + (type === 'uitzet' ? 'uitzetter' : 'stormhaak') + ' monteren' + (stolp ? '; stolplat op de rechter vleugel, kantschuiven op de linker.' : '.'));
 }

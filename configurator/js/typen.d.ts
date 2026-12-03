@@ -125,6 +125,8 @@ export interface Beslag {
   draaias?: Vec3;
   groep?: string;
   pen?: Vec3;
+  /** samenstelling-id van het blad (deur/raam) als het scharnier buiten die samenstelling gezet is */
+  blad?: number;
 }
 
 export interface Melding {

@@ -361,7 +361,8 @@ function massiefBovenblad(c) {
   const { p, b, A, B, D, R, k, X, tb, tp, wp, ov, zTop, yv, ya, gap, filterRomp } = c;
   const yTa = ya + (p.achterwand ? tb : 0), xT = X + (p.zijkant === 'dicht' ? tb : 0) + ov;
   const yTv = yv - ov - (p.deuren ? 21 : 0);              // overstek ook vóór de opdekdeuren (21 mm)
-  laag(A, { naam: 'Bovenblad', zicht: 'boven', maat: p.legplank, s: [-xT, xT], r: [yTv, yTa], vlak: zTop, verdeling: 'gelijk', verlijmd: p.verlijmd, spleet: gap, label: 'bovenblad–staander/regel', filter: filterRomp, extra: { opmerking: 'randen afronden' } });
+  laag(A, { naam: 'Bovenblad', zicht: 'boven', maat: p.legplank, s: [-xT, xT], r: [yTv, yTa], vlak: zTop, verdeling: 'gelijk', verlijmd: p.verlijmd, spleet: gap, label: 'bovenblad–staander/regel', filter: /Staander|regel|Hoekbalkje|Draaglat/i,   // niet dwars door een (lage) tussenwand: daar zitten hoekbalkjes
+    extra: { opmerking: 'randen afronden' } });
   if (p.verlijmd) {
     b.lijmen(Math.ceil(((D / wp) * tp * B * 1e-6 * 200 * (R * k + 1)) / 5));
     b.stap('Verlijm bodem, legplanken en bovenblad elk tot een paneel (rip de randen recht), laat 24 uur drogen en schuur vlak.');
@@ -374,32 +375,38 @@ function massiefDeuren(c) {
   const { b, A, X, k, R, tD, tp, cw, zbot, zTop, xL, zPlank, yv } = c;
   const zd0 = zbot, zd1 = zTop - 3, yd = yv - 21;
   for (let j = 0; j < k; j++) {
-    const xa = (j === 0 ? -X : xL(j) - tD / 2) + 1.5, xb = (j === k - 1 ? X : xL(j) + cw + tD / 2) - 1.5;
-    const links = j % 2 === 0;
-    b.begin(`Deur (${Math.round(xb - xa)} × ${Math.round(zd1 - zd0)})`, 'staande planken op twee klampen aan de binnenkant');
-    const Ad = A.sub({ o: [0, yv, 0], u: [1, 0, 0], v: [0, -1, 0] });
-    const ka = xL(j) + 3, kb = xL(j) + cw - 3;
-    // klampen op een vrije hoogte: niet bij een legplank/draaglat of bij de hoekbalkjes van een tussenwand
-    const bezet = [[zbot, zbot + tp + 5], [zTop - 50, zTop + tp]];
-    for (let i = 1; i < R; i++) bezet.push([zPlank(i) - 48, zPlank(i) + tp + 5]);
-    const vrij = (z) => bezet.every(([lo, hi]) => z + 69 <= lo || z >= hi);
-    let zk0 = null, zk1 = null;
-    for (let z = zbot + tp + 20; z <= zTop - 69; z += 5) if (vrij(z)) { zk0 = z; break; }
-    for (let z = zTop - 69 - 20; z >= zbot; z -= 5) if (vrij(z)) { zk1 = z; break; }
-    const zk = zk0 !== null && zk1 !== null && zk1 >= zk0 + 69 + 15 ? [zk0, zk1] : zk0 !== null ? [zk0] : [];
-    if (zk.length < 2) b.melding('let op', zk.length ? 'Deur te laag voor twee klampen: één klamp + de planken onderling verlijmen.' : 'Geen plek voor een klamp (laag vak): de deurplanken worden tot een paneel verlijmd.');
-    for (const z of zk) A.blok('Deurklamp', '21x69', [ka, yv, z], [kb, yv + 21, z + 69]);
-    // de klampen liggen in het vlak v = 0 van Ad (voorkant romp); deurplanken ervoor, van binnenuit door de klampen
-    if (zk.length) paneel(Ad, { naam: 'Deurplank', maat: '21x95', s: [zd0, zd1], r: [xa, xb], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', spleet: 2, label: 'klamp–deurplank', filter: /Deurklamp/, extra: { opmerking: 'randen licht afschuinen (V-groef)' } });
-    else {                                            // geen plek voor een klamp: deur als verlijmd paneel
-      for (const d of paneel(Ad, { naam: 'Deurplank', maat: '21x95', s: [zd0, zd1], r: [xa, xb], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', spleet: 0, bevestiging: null })) d.verlijmd = true;
-      b.lijmen(1);
+    const xA = (j === 0 ? -X : xL(j) - tD / 2) + 1.5, xB = (j === k - 1 ? X : xL(j) + cw + tD / 2) - 1.5;
+    // breed vak (> 650): paar deuren, elk met de scharnieren aan zijn buitenkant (anders hangt een brede, lage deur
+    // aan twee scharnieren dicht bij elkaar en zakt uit – scharniertoets)
+    const paar = xB - xA > 650, xm = (xA + xB) / 2;
+    for (const [nr, xa, xb, links, ka, kb] of /** @type {[number, number, number, boolean, number, number][]} */ (paar
+      ? [[1, xA, xm - 1.5, true, xL(j) + 3, xm - 30], [2, xm + 1.5, xB, false, xm + 30, xL(j) + cw - 3]]
+      : [[0, xA, xB, j % 2 === 0, xL(j) + 3, xL(j) + cw - 3]])) {
+      const samD = b.begin(`Deur (${Math.round(xb - xa)} × ${Math.round(zd1 - zd0)})`, 'staande planken op twee klampen aan de binnenkant');
+      const Ad = A.sub({ o: [0, yv, 0], u: [1, 0, 0], v: [0, -1, 0] });
+      // klampen op een vrije hoogte: niet bij een legplank/draaglat of bij de hoekbalkjes van een tussenwand
+      const bezet = [[zbot, zbot + tp + 5], [zTop - 50, zTop + tp]];
+      for (let i = 1; i < R; i++) bezet.push([zPlank(i) - 48, zPlank(i) + tp + 5]);
+      const vrij = (z) => bezet.every(([lo, hi]) => z + 69 <= lo || z >= hi);
+      let zk0 = null, zk1 = null;
+      for (let z = zbot + tp + 20; z <= zTop - 69; z += 5) if (vrij(z)) { zk0 = z; break; }
+      for (let z = zTop - 69 - 20; z >= zbot; z -= 5) if (vrij(z)) { zk1 = z; break; }
+      const zk = zk0 !== null && zk1 !== null && zk1 >= zk0 + 69 + 15 ? [zk0, zk1] : zk0 !== null ? [zk0] : [];
+      if (zk.length < 2) b.melding('let op', zk.length ? 'Deur te laag voor twee klampen: één klamp + de planken onderling verlijmen.' : 'Geen plek voor een klamp (laag vak): de deurplanken worden tot een paneel verlijmd.');
+      for (const z of zk) A.blok('Deurklamp', '21x69', [ka, yv, z], [kb, yv + 21, z + 69]);
+      // de klampen liggen in het vlak v = 0 van Ad (voorkant romp); deurplanken ervoor, van binnenuit door de klampen
+      if (zk.length) paneel(Ad, { naam: 'Deurplank', maat: '21x95', s: [zd0, zd1], r: [xa, xb], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', spleet: 2, label: 'klamp–deurplank', filter: /Deurklamp/, extra: { opmerking: 'randen licht afschuinen (V-groef)' } });
+      else {                                            // geen plek voor een klamp: deur als verlijmd paneel
+        for (const d of paneel(Ad, { naam: 'Deurplank', maat: '21x95', s: [zd0, zd1], r: [xa, xb], vlak: 0, kant: 1, richting: 'staand', verdeling: 'gelijk', spleet: 0, bevestiging: null })) d.verlijmd = true;
+        b.lijmen(1);
+      }
+      b.eind();
+      // scharnieren op de binnenkant van de deur, 100 mm van boven en onder (lage deur: 15 %, min. 45); greep aan de andere kant
+      const xh = links ? xa + 20 : xb - 20, xg = links ? xb - 40 : xa + 40;
+      const dS = Math.max(45, Math.min(100, 0.15 * (zd1 - zd0)));   // lage deur: scharnieren dichter bij de rand, verder uit elkaar
+      for (const z of [zd0 + dS, zd1 - dS]) b.beslag({ id: 'gangjarn75', blad: samD, pos: [xh, yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [75, 35, 2], label: 'scharnier 75', toelichting: `deur ${j + 1}${nr ? (nr === 1 ? 'a' : 'b') : ''}: scharnier ${links ? 'links' : 'rechts'}` });
+      b.beslag({ id: 'dorrgrepp', pos: [xg, yd, Math.min(zd1 - 150, zbot + 900)], n: [0, -1, 0], as: [0, 0, 1], maat: [120, 20, 4], label: 'deurgreep', toelichting: 'knop/greep' });
     }
-    b.eind();
-    // scharnieren op de binnenkant van de deur, 100 mm van boven en onder; greep aan de andere kant
-    const xh = links ? xa + 20 : xb - 20, xg = links ? xb - 40 : xa + 40;
-    for (const z of [zd0 + 100, zd1 - 100]) b.beslag({ id: 'gangjarn75', pos: [xh, yv, z], n: [0, 1, 0], as: [0, 0, 1], maat: [75, 35, 2], label: 'scharnier 75', toelichting: `deur ${j + 1}: scharnier ${links ? 'links' : 'rechts'}` });
-    b.beslag({ id: 'dorrgrepp', pos: [xg, yd, Math.min(zd1 - 150, zbot + 900)], n: [0, -1, 0], as: [0, 0, 1], maat: [120, 20, 4], label: 'deurgreep', toelichting: 'knop/greep' });
   }
   b.melding('info', 'Klampdeuren: de klampen houden de planken recht en zitten binnen het vak. Een magneetsnapper bovenin houdt de deur dicht.');
 }

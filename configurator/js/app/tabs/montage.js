@@ -21,10 +21,20 @@ function sterkteHtml(st) {
     </tbody></table></div>`;
 }
 
+function scharnierHtml(st) {
+  if (!st?.length) return '';
+  return `<h2>Scharnieren (uitzakken)</h2>
+    <p class="hint" style="color:var(--zacht)">Het blad hangt aan het bovenste scharnier: trekkracht = (1,35 × eigen gewicht × afstand zwaartepunt + 1,5 × last aan de vrije hoek × breedte) / afstand tussen de scharnieren, getoetst aan het uittrekken van de scharnierschroeven (± 3 N/mm² × Ø × lengte per schroef). Last aan de vrije hoek: gebouwdeur 40 kg (iemand hangt aan de open deur), meubeldeur 10 kg, raam geen.</p>
+    <div class="tabelwrap"><table><thead><tr><th>Blad</th><th class="n">Gewicht</th><th class="n">Breedte</th><th class="n">Scharnieren h.o.h.</th><th class="n">Last vrije hoek</th><th class="n">Trekkracht / houdt</th><th></th></tr></thead><tbody>
+    ${st.map((r) => `<tr><td>${esc(r.naam)}</td><td class="n">${Math.round(r.kg)} kg</td><td class="n">${Math.round(r.breed)} mm</td><td class="n">${Math.round(r.a)} mm</td><td class="n">${Math.round(r.extra / 10)} kg</td><td class="n">${Math.round(r.H)} / ${Math.round(r.Rd)} N (${esc(r.schroeven)})</td><td>${r.ok ? '✅' : '❌ zakt uit'}</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+
 export function montageHtml(res, { ontwerp }) {
   const c = res.controle;
   return `<h2>Montagestappen – ${esc(ontwerp.naam)}</h2><ol class="stappen">${res.model.stappen.map((s) => `<li>${esc(s)}</li>`).join('')}</ol>
     ${sterkteHtml(res.model.sterkte ?? [])}
+    ${scharnierHtml(res.model.scharnierToets)}
     <h2>Automatische controle</h2>
     <p>Bij elke wijziging worden ${c.telling.delen} onderdelen, ${c.telling.bouten} bouten en ${c.telling.schroeven} schroeven nagelopen:</p>
     <ul class="stappen">

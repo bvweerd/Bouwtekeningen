@@ -102,7 +102,7 @@ export function raamwerkdeur(A, { u0: ua, u1: ub, z0, z1, v = 0, maat, scharnier
 
 /** Stijl-en-regeldeur (deurblad) tussen x0..x1, z0..z1, voorkant op y0, 45 dik. */
 export function deurblad(b, { x0, x1, z0, z1, y0, glas, buiten }) {
-  b.begin('Deurblad', 'stijl-en-regeldeur 45 mm: deuvels + lijm, vullingen tussen latten');
+  const sam = b.begin('Deurblad', 'stijl-en-regeldeur 45 mm: deuvels + lijm, vullingen tussen latten');
   const xs0 = x0 + 95, xs1 = x1 - 95;                       // binnenkant stijlen
   for (const [a, c] of [[x0, xs0], [xs1, x1]]) b.blok({ naam: 'Deurstijl', doorsnede: '45x95', groepen: ['snickeri'], min: [a, y0, z0], max: [c, y0 + 45, z1] });
   const zOnder = [z0, z0 + 145], zMid = [Math.max(z0 + 600, 1000 - (buiten ? 0 : 0) - 60), 0]; zMid[1] = zMid[0] + 120;
@@ -132,7 +132,7 @@ export function deurblad(b, { x0, x1, z0, z1, y0, glas, buiten }) {
     b.lijmen(4);
   }
   b.eind();
-  return { zMid };
+  return { zMid, sam };
 }
 
 /** Vlakke (stompe) binnendeur 40 mm: raamwerk 34 × 70, slotklos, hardboard 3 mm aan beide kanten gelijmd.
@@ -145,7 +145,7 @@ export const VULLING = {
 };
 function deurVlak(b, { x0, x1, z0, z1, y0, slotKant, vulling = 'ribben' }) {
   const V = VULLING[vulling] ?? VULLING.ribben, schuim = !!V.artikel;
-  b.begin('Deurblad (vlak)', schuim
+  const sam = b.begin('Deurblad (vlak)', schuim
     ? `raamwerk 34 × 70, ribben om de ≤ 600 mm, ${V.naam} met PU-lijm, slotklos, hardboard 3 mm aan beide kanten verlijmd`
     : 'raamwerk 34 × 70 met ribben (max. 200 mm uit elkaar) en slotklos, hardboard 3 mm aan beide kanten verlijmd');
   const yf = y0 + 3;                                       // raamwerk tussen de beplatingen
@@ -200,13 +200,13 @@ function deurVlak(b, { x0, x1, z0, z1, y0, slotKant, vulling = 'ribben' }) {
   b.lijmen(6);
   b.artikel('houtdeuvel', 8, 'raamwerk vlakke deur');
   b.eind();
-  return { zMid };
+  return { zMid, sam };
 }
 
 /** Geïsoleerde buitendeur 79 mm: raamwerk 45 × 95 met PIR 45, buiten staande planken 22 × 95 (van binnenuit
  *  door het raamwerk geschroefd), binnen multiplex 12 mm; optioneel 2- of 3-glas in het bovenvak. */
 function deurGeisoleerd(b, { x0, x1, z0, z1, y0, glas }) {
-  b.begin('Deurblad (geïsoleerd)', 'raamwerk 45 × 95 + PIR, buiten planken, binnen multiplex; glas tussen glaslatten');
+  const sam = b.begin('Deurblad (geïsoleerd)', 'raamwerk 45 × 95 + PIR, buiten planken, binnen multiplex; glas tussen glaslatten');
   const yf = y0 + 22, yb = yf + 45;                        // planken | raamwerk | multiplex
   const L = (naam, a, c, za, zc) => b.blok({ naam, doorsnede: '45x95', groepen: ['snickeri'], min: [a, yf, za], max: [c, yf + 45, zc] });
   const xs0 = x0 + 95, xs1 = x1 - 95;
@@ -248,7 +248,7 @@ function deurGeisoleerd(b, { x0, x1, z0, z1, y0, glas }) {
   if (met) glazing(b, { gx0: ox0, gx1: ox1, gz0: oz0, gz1: oz1, y0, diep: 79, glas });
   b.artikel('houtdeuvel', 12, 'raamwerk buitendeur');
   b.eind();
-  return { zMid };
+  return { zMid, sam };
 }
 
 /** Deur met kozijn (karm, blad, beslag). los = true: als eigen ontwerp (muur, maten, info, stappen);
@@ -266,13 +266,13 @@ export function bouwDeur(p, b, { buiten, los = true }) {
     const { xi, zBin, zTop } = karm(b, { B, Hk, D, onderdorpel: tr, stopY, schroefZ });
     const x0 = -xi + 3, x1 = xi - 3, z0 = (buiten ? zBin + 5 : 10), z1 = zTop - 3;
     const sk0 = p.draairichting === 'rechts' ? 1 : -1;
-    const { zMid } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0, vulling: p.vulling })
+    const { zMid, sam: bladSam } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0, vulling: p.vulling })
       : type === 'geisoleerd' ? deurGeisoleerd(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glasDeur })
         : deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: buiten ? false : p.glas, buiten });
     // beslag: 3 scharnieren aan de scharnierkant, slot + kruk op ± 1000 mm aan de andere kant
     const sk = p.draairichting === 'rechts' ? 1 : -1;
     // scharnieren op de scharnierkant van het blad (in de kier met de karm): 200 mm van boven en onder + midden
-    for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', pos: [sk > 0 ? x1 : x0, -D / 2 + dikte / 2, z], draaias: [0, 0, 1], groep: 'deur', n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
+    for (const z of [z1 - 200, (z0 + z1) / 2 + 100, z0 + 200]) b.beslag({ id: 'dorrgangjarn', blad: bladSam, pos: [sk > 0 ? x1 : x0, -D / 2 + dikte / 2, z], draaias: [0, 0, 1], groep: 'deur', n: [sk, 0, 0], as: [0, 0, 1], maat: [100, 30, 3], label: 'deurscharnier', toelichting: 'scharnieren 200 mm van boven en onder + midden' });
     // slot: insteekslot (låshus/låskista) als cassette in de slotkant van het blad, doornde 50 mm
     const zk = (zMid[0] + zMid[1]) / 2, xe = -sk * x1, xk = -sk * (x1 - 50), ym = -D / 2 + dikte / 2;
     const lot = buiten ? 'ytterlas' : 'innerlas', zc = zk - 45;   // cassette 180 hoog: 45 boven de kruk, 135 eronder

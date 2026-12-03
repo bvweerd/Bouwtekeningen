@@ -4,7 +4,7 @@ import { grenzen } from './kern/geo.js';
 import { maakStuklijst, maakZaagplan, maakBevestigingslijst, maakAfwerking, maakKosten, parseVoorraad } from './lijsten.js';
 import { controleer, lijmnaden } from './analyse/controle.js';
 import { verdubbelSchroeven, verbergSchroeven } from './analyse/correcties.js';
-import { gewicht, toetsKantelen } from './analyse/stabiliteit.js';
+import { gewicht, toetsKantelen, toetsScharnieren } from './analyse/stabiliteit.js';
 import { maakVerkoop } from './verkoop.js';
 
 export function standaardParams(ontwerp) {
@@ -46,6 +46,7 @@ export function bereken(ontwerp, params, cat, opties = {}) {
   res.gewicht = gewicht(b);
   if (b.delen.length) b.infoRegel('Gewicht', `ca. ${Math.round(res.gewicht)} kg`);
   toetsKantelen(b, res.gewicht);
+  toetsScharnieren(b);
   res.controle = controleer(res);
   for (const m of res.controle.meldingen) b.melding(m.type, m.tekst, m.code);
   res.verkoop = maakVerkoop(res, opties.verkoop);
