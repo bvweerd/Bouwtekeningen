@@ -1,5 +1,5 @@
 // Stoel met slanke rug: de rugstijlen staan binnen de achterpoten (de rug is niet breder dan de zitting), zoals bij
-// de meeste gekochte keukenstoelen. Naast de gewone `stoel` (rugstijlen buiten de poten).
+// de meeste gekochte keukenstoelen; de rugplanken zijn even breed als de zitting. Naast de gewone `stoel` (rugstijlen buiten de poten).
 //  - achterpoten lopen door tot de bovenkant van de zitting (kopse kant gelijk met de zitting, randen gebroken);
 //  - rugstijl 45 × 45 tegen de binnenkant van de achterpoot, van buiten door de poot geschroefd (verzonken, gestopt
 //    met een houtplugje) en verlijmd; bovenkant achter afgeschuind;
@@ -16,7 +16,7 @@ export default {
   naam: 'Stoel met slanke rug',
   sv: 'Köksstol',
   buiten: false,
-  beschrijving: 'Eetkamerstoel met de rugstijlen binnen de achterpoten: de rug is even breed als het onderstel en de stoel oogt slanker. Achterpoten tot in de zitting, verlijmde zitting, schuine rug; geen zichtbare schroeven (houtplugjes aan de buitenkant van de achterpoten).',
+  beschrijving: 'Eetkamerstoel met de rugstijlen binnen de achterpoten: de rugplanken zijn even breed als de zitting en de stoel oogt slanker. Achterpoten tot in de zitting, verlijmde zitting, schuine rug; geen zichtbare schroeven (houtplugjes aan de buitenkant van de achterpoten).',
   parameters: [
     { id: 'breedte', label: 'Breedte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 400, max: 520, stap: 10, standaard: 440 },
     { id: 'diepte', label: 'Diepte zitting', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 380, max: 480, stap: 10, standaard: 420 },
@@ -126,7 +126,7 @@ export default {
     b.eind();
 
     // ---- rugplanken vóór de stijlen, van achteren geschroefd ----
-    const d = [0, sb, cb], nV = [0, -cb, sb], XR = X - pp;
+    const d = [0, sb, cb], nV = [0, -cb, sb], XR = X;                    // rug even breed als de zitting (boven de zitting zit de poot er niet)
     for (let i = 0; i < nr; i++) {
       const sa = nr0 + i * (wr + sp), se = sa + wr;
       const Q = (s2, x) => [x, voorvlak(H) + s2 * d[1] + nV[1] * tr, H + s2 * d[2] + nV[2] * tr];
@@ -148,7 +148,7 @@ export default {
     b.maat('zij', [0, Ys0, 0], [0, yo, 0], 'h', 'onder', 0);
     b.maat('zij', [0, yo + 150, 0], [0, yo + 150, rugTop], 'v', 'rechts', 0);
     b.tekst('zij', [0, voorvlak(H) + 60, H + 90], `${p.rughoek}°`);
-    b.infoRegel('Rug', `${nr} planken ${rp.replace('x', ' × ')} tussen de achterpoten, ${p.rughoek}° t.o.v. de zitting, bovenkant ${Math.round(rugTop)} mm`);
+    b.infoRegel('Rug', `${nr} planken ${rp.replace('x', ' × ')} zo breed als de zitting, ${p.rughoek}° t.o.v. de zitting, bovenkant ${Math.round(rugTop)} mm`);
 
     b.stap('Zaag poten, zarges, hoekklossen (45 × 45 geript op 19), hoekbalkjes 21 × 33, zitplanken en rugdelen. Rugstijlen: onderkant onder de rughoek, bovenkant haaks en de achterhoek 12 mm afschuinen.');
     b.stap('Lijm de zitplanken tot een paneel (lijmklemmen) en lijm de gerepte strook achter tussen de stijlen ertegen; schuur vlak en rond de voorkant en zijkanten af.');
