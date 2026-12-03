@@ -53,7 +53,11 @@ afwerkingen:
     lagen: 3
     verpakkingen: [{l: 0.5, prijs: 219}]
 
+# Schuurschijven Ø125 voor de excenterschuurmachine (Bosch, Byggmax 2026-12-03). Geschaafd vuren: ± 1 schijf per
+# korrel per m² (K80 randen afronden, K120 glad), dus ± 2 schijven per m².
 schuurpapier:
-  naam_nl: Schuurpapier K80 + K120 (sliprondeller)
-  m2_per_pak: 3
-  prijs_per_pak: 89
+  naam_nl: Schuurschijven Ø125 K80 + K120 (sliprondeller)
+  schijven_per_m2: 2
+  verpakkingen:
+    - {naam: 25-pack, m2: 12.5, prijs: 199}
+    - {naam: 5-pack, m2: 2.5, prijs: 59.95}

@@ -281,7 +281,9 @@ export function maakBevestigingslijst(bev, cat, { lijm = 0, buiten = true, overi
     const l = buiten ? cat.bev.overig.lijm_buiten : cat.bev.overig.lijm_binnen;
     const ml = lijm * l.ml_per_verbinding;
     const n = Math.max(1, Math.ceil(ml / l.inhoud_ml));
-    regels.push({ naam: l.naam_nl, sv: '', mat: '', aantal: `${Math.round(ml)} ml`, kopen: `${n} × ${l.inhoud_ml} ml`, prijsSt: l.prijs, prijs: r1(n * l.prijs), toelichting: `± ${Math.round(ml)} ml` });
+    // klein flesje als dat volstaat en goedkoper is dan de grote verpakking
+    const k = l.klein && ml <= l.klein.inhoud_ml && l.klein.prijs < n * l.prijs ? l.klein : null;
+    regels.push({ naam: l.naam_nl, sv: '', mat: '', aantal: `${Math.round(ml)} ml`, kopen: k ? `1 × ${k.inhoud_ml} ml` : `${n} × ${l.inhoud_ml} ml`, prijsSt: k ? k.prijs : l.prijs, prijs: k ? k.prijs : r1(n * l.prijs), toelichting: `± ${Math.round(ml)} ml` });
   }
   return regels;
 }
@@ -308,9 +310,15 @@ export function maakAfwerking(delen, cat, afwerkingId) {
     for (let i = N; i > 0 && keuze[i]; i = keuze[i].j) telling.set(keuze[i].v.l, (telling.get(keuze[i].v.l) ?? 0) + 1);
     regels.push({ naam: a.naam_nl, aantal: `${r1(liter)} l`, kopen: [...telling].map(([l, n]) => `${n} × ${String(l).replace('.', ',')} l`).join(' + '), prijs: Math.round(best[N]), toelichting: `${r1(m2)} m² × ${a.lagen} lagen, ${a.dekking_m2_per_l} m²/l${a.opmerking ? ' – ' + a.opmerking : ''}` });
   }
-  const sp = cat.afw.schuurpapier;
-  const pakken = Math.max(1, Math.ceil(m2 / sp.m2_per_pak));
-  regels.push({ naam: sp.naam_nl, aantal: `${r1(m2)} m²`, kopen: `${pakken} pak`, prijs: pakken * sp.prijs_per_pak, toelichting: 'randen afronden, splinters weg' });
+  // schuurschijven: goedkoopste combinatie van verpakkingen die het oppervlak dekt (minstens één verpakking)
+  const sp = cat.afw.schuurpapier, [groot, klein = groot] = [...sp.verpakkingen].sort((x, y) => y.m2 - x.m2);
+  let kopen = null;
+  for (let nG = 0; nG <= Math.ceil(m2 / groot.m2); nG++) {
+    const nK = Math.max(nG ? 0 : 1, Math.ceil(Math.max(0, m2 - nG * groot.m2) / klein.m2 - 1e-9));
+    const prijs = nG * groot.prijs + nK * klein.prijs;
+    if (!kopen || prijs < kopen.prijs) kopen = { prijs, tekst: [nG && `${nG} × ${groot.naam}`, nK && `${nK} × ${klein.naam}`].filter(Boolean).join(' + ') };
+  }
+  regels.push({ naam: sp.naam_nl, aantal: `${r1(m2)} m²`, kopen: kopen.tekst, prijs: Math.round(kopen.prijs * 100) / 100, toelichting: `randen afronden, splinters weg; ± ${sp.schijven_per_m2} schijven per m² (K80 + K120)` });
   return { m2, regels };
 }
 
