@@ -41,6 +41,7 @@ documentatie: Nederlands.
      `afwerkingParameter`, `schroefType`), `blad.js`, `verdeel.js`, `kussens.js`, `verplaats.js`
    - `schoor.js` (schoor, korbeel), `deur.js` (kaderdeur, raamwerkdeur, kozijndeuren), `raam.js`, `dak.js`
      (dakbeschot, dakbedekking, druiprand), `deksel.js` (deksel, greepgat, scharnier), `frame.js` (regel, lattenbodem)
+   - `isolatie.js` (U-waarde van ramen, deuren en kozijnen: `uLagen`, `uHout`, `uGewogen`, `meldU`)
 3. **`node tools/review.mjs <id> [--variant "a=1&b=2"]`**: controle + gerichte sweep (300 instellingen), 3D vanuit 4
    hoeken, werktekeningen en UI-test (`tools/out/<id>/`). Bekijk de beelden zelf.
 4. **Vóór elke commit schoon** (ook in CI; los draaien, niet door een pijp):
@@ -181,7 +182,9 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   (binnen + buiten) met de karmskruv ernaast – scharnierkant bij de scharnieren, slotkant ook bij de sluitplaat,
   > 1200 breed ook boven in het midden; raam op bärklossar 75 mm van de hoeken (en onder een middenpost); voeg met
   drevremsa, binnen dampdicht afkitten (geen fogskum); foder dekt karm + voeg; waterslag ≥ 14° en 40 mm voorbij het
-  foder; droppbleck boven buitendeur/raam (kozijn-les).
+  foder; droppbleck boven buitendeur/raam (kozijn-les). Raamhout voor isolatieglas gelamineerd (2 × 45 × 70 verlijmd, 90 diep), glas op glasblokjes
+  (draagblokjes onder aan de scharnierkant, boven aan de slotkant); ramen en buitendeuren tonen hun U-waarde
+  (`isolatie.js`), boven 1,2 W/m²K (BBR) een info-melding (isolatie-les).
 
 **Handleiding**
 - [auto] **Laat zien hoe je het maakt**: elke samenstelling in deelstappen per soort onderdeel, ijzerwaren getekend en

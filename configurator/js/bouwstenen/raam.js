@@ -2,6 +2,7 @@
 // bärklossar, drevremsa en foder; droppbleck en waterslag; beglazing tussen glaslatten; het raam met kozijn als
 // geheel (bouwRaam) – los als ontwerp (kozijn.js) of ingebouwd in een groter ontwerp via verplaatst() (tuinhuis).
 // Voorkant (buiten) = −y; de muur ligt in het xz-vlak.
+import { uHout, uGewogen, meldU, PSI } from './isolatie.js';
 
 export const MUUR = '#cfcfcf';
 
@@ -120,11 +121,13 @@ export function muur(b, { D, z0 = 0, opening }) {
   if (oz0 > z0 + 1) blok(-ob / 2, ob / 2, z0, oz0);
 }
 
-// glas: dikte, gewicht en raamhout (diepte van het raam volgt het glas: glaslat 12 + glas + glaslat 12)
+// glas: dikte, gewicht, Ug (W/m²K; isolatieglas als energieglas: low-E + argon, zoals in Zweden gangbaar) en
+// raamhout: lamellen 45 × 70, bij 2- en 3-glas twee verlijmd tot 90 diep (gelamineerd raamhout: dieper = beter
+// isolerend en vormvaster)
 export const GLAS = {
-  enkel: { naam: 'enkel glas 4 mm', t: 4, kg: 10, artikel: 'enkelglas', ram: '45x70', diep: 45 },
-  dubbel: { naam: '2-glas 4-16-4 (24 mm)', t: 24, kg: 20, artikel: 'isolerglas', ram: '56x70', diep: 56 },
-  triple: { naam: '3-glas 4-12-4-12-4 (36 mm)', t: 36, kg: 30, artikel: 'isolerglas3', ram: '70x70', diep: 70 },
+  enkel: { naam: 'enkel glas 4 mm', t: 4, kg: 10, artikel: 'enkelglas', ram: '45x70', lam: 1, diep: 45, ug: 5.8 },
+  dubbel: { naam: '2-glas 4-16-4 (24 mm)', t: 24, kg: 20, artikel: 'isolerglas', ram: '45x70', lam: 2, diep: 90, ug: 1.1 },
+  triple: { naam: '3-glas 4-12-4-12-4 (36 mm)', t: 36, kg: 30, artikel: 'isolerglas3', ram: '45x70', lam: 2, diep: 90, ug: 0.6 },
 };
 export const glasParameter = (standaard = 'dubbel', opties = ['enkel', 'dubbel', 'triple']) => ({
   id: 'glas', label: 'Glas', groep: 'Uitvoering', type: 'keuze', standaard, opties: opties.map((k) => ({ waarde: k, label: GLAS[k].naam })),
@@ -148,13 +151,14 @@ export function klotsning(b, { gx0, gx1, gz0, gz1, yg, t, sh = 0 }) {
 /** Glas tussen glaslatten 12 × 44 aan beide kanten, in een opening gx0..gx1 × gz0..gz1 (vlak y0..y0+diep);
  *  3 mm speling rondom met glasblokjes (klotsning, sh = scharnierkant, zie klotsning). */
 export function glazing(b, { gx0, gx1, gz0, gz1, y0, diep, glas, sh = 0 }) {
-  const g = GLAS[glas], yg = y0 + 12 + (diep - 24 - g.t) / 2;
+  // glas tegen de vaste buitenlat (3 mm kit), binnenlat er direct achter (in een diep raamhout dus niet gelijk met de achterkant)
+  const g = GLAS[glas], yg = y0 + 15, ylB = Math.min(y0 + diep - 12, yg + g.t + 3);
   const [hx0, hx1, hz0, hz1] = [gx0 + 3, gx1 - 3, gz0 + 3, gz1 - 3];
   b.bekleding({ naam: `Glas (${g.naam})`, poly: [[hx0, yg, hz0], [hx1, yg, hz0], [hx1, yg, hz1], [hx0, yg, hz1]], n: [0, 1, 0], as: [1, 0, 0], t: g.t, kleur: '#a9cfe0', kg: ((hx1 - hx0) * (hz1 - hz0) * g.kg) / 1e6 });
   klotsning(b, { gx0: hx0, gx1: hx1, gz0: hz0, gz1: hz1, yg, t: g.t, sh });
   // buitenste lat vast gelijmd en genageld: vormt de sponning (glasfals); binnenste lat met RVS-schroefjes,
   // uitneembaar om het glas te vervangen. Glas op glasblokjes (klotsning), kit tussen glas en latten.
-  for (const yl of [y0, y0 + diep - 12]) {
+  for (const yl of [y0, ylB]) {
     const vast = yl === y0;
     // glaslatten in verstek (45° op de hoeken), zoals een sponning rondom
     const L = (naam, pts, as, lengte, gat) => {
@@ -185,7 +189,7 @@ export const sponningParameter = (standaard = 'gefreesd') => ({
 function raamhoutGefreesd(b, { x0, x1, za, zc, y0, G, glas, sh = 0 }) {
   const diep = G.diep, g = GLAS[glas], sB = 15, sD = g.t + 16, lipD = diep - sD, kleur = '#efd6a4';
   const ops = `sponning ${sB} × ${sD} binnen gefreesd`;
-  const balk = (naam, [a0, c0], [a1, c1], as, opmerking) => b.deel({ naam, doorsnede: G.ram, groepen: ['snickeri'], poly: [[a0, y0, c0], [a1, y0, c0], [a1, y0, c1], [a0, y0, c1]], n: [0, 1, 0], as, opmerking });
+  const balk = (naam, [a0, c0], [a1, c1], as, opmerking) => { for (let i = 0; i < G.lam; i++) b.deel({ naam, doorsnede: G.ram, groepen: ['snickeri'], poly: [[a0, y0 + 45 * i, c0], [a1, y0 + 45 * i, c0], [a1, y0 + 45 * i, c1], [a0, y0 + 45 * i, c1]], n: [0, 1, 0], as, ...(G.lam > 1 ? { verlijmd: true } : {}), opmerking: G.lam > 1 ? `${opmerking}; ${G.lam} lamellen verlijmd (${G.lam * 45} diep)` : opmerking }); };
   const lip = (a0, a1, c0, c1) => b.bekleding({ naam: 'Sponninglip (raamhout)', poly: [[a0, y0, c0], [a1, y0, c0], [a1, y0, c1], [a0, y0, c1]], n: [0, 1, 0], as: [1, 0, 0], t: lipD, kleur, kg: ((a1 - a0) * (c1 - c0) * lipD * 4.5e-7) });
   for (const [a, c] of [[x0, x0 + 55], [x1 - 55, x1]]) balk('Raamstijl', [a, za], [c, zc], [0, 0, 1], `${ops} (70 breed, 55 tot de sponning)`);
   balk('Raamregel onder', [x0 + 55, za], [x1 - 55, za + 55], [1, 0, 0], `${ops}; loopt 15 mm in de sponning van de stijlen`);
@@ -232,23 +236,27 @@ export function bouwRaam(p, b, { los = true } = {}) {
     b.artikel('fonsterbleck', Math.ceil((B + 60) / 100) / 10, 'waterslag op maat gezet, ± 17° afschot, 40 mm voorbij het foder, met druipkant');
     if (p.droppbleck !== false) droppbleck(b, { B: 2 * xi + 140, D, z: zTop + 5 + 70 });
     const vakken = post ? [[-xi, -22.5], [22.5, xi]] : stolp ? [[-xi, -1.5], [1.5, xi]] : [[-xi, xi]];
-    let glasM2 = 0;
+    let glasM2 = 0, vlA = 0, vlL = 0, zichtA = 0, zichtL = 0;   // vleugels, zichtbaar glas (m², m) voor de U-waarde
     for (const [k, [xa, xc]] of vakken.entries()) {
       const naamR = type === 'vast' ? 'Vast raam' : type === 'uitzet' ? 'Uitzetraam' : stolp ? `Stolpvleugel ${k === 0 ? 'links (vast)' : 'rechts (loopt)'}` : 'Openslaand raam';
-      b.begin(naamR, `stijlen en regels ${G.ram.replace('x', ' × ')} met deuvels + lijm, ${G.naam} ${gefreesd ? 'in de gefreesde sponning, glaslat 12 × 21 binnen' : 'tussen glaslatten 12 × 44'}`);
+      b.begin(naamR, `stijlen en regels ${G.lam > 1 ? `${G.lam} × 45 × 70 verlijmd` : G.ram.replace('x', ' × ')} met deuvels + lijm, ${G.naam} ${gefreesd ? 'in de gefreesde sponning, glaslat 12 × 21 binnen' : 'tussen glaslatten 12 × 44'}`);
       const x0 = xa + (stolp && k === 1 ? 0 : 3), x1 = xc - (stolp && k === 0 ? 0 : 3), za = zBin + 3, zc = zTop - 3, y0 = -D / 2;
       if (x1 - x0 < 300 || zc - za < 300) { b.melding('fout', 'Raamvak te klein.'); b.afbreken(); b.eind(); return; }
-      if (!gefreesd) for (const [a, c] of [[x0, x0 + 70], [x1 - 70, x1]]) b.blok({ naam: 'Raamstijl', doorsnede: G.ram, groepen: ['snickeri'], min: [a, y0, za], max: [c, y0 + diep, zc] });
+      const lamOpm = G.lam > 1 ? { verlijmd: true, opmerking: `${G.lam} lamellen 45 × 70 verlijmd (${diep} diep)` } : {};
+      if (!gefreesd) for (const [a, c] of [[x0, x0 + 70], [x1 - 70, x1]]) for (let i = 0; i < G.lam; i++) b.blok({ naam: 'Raamstijl', doorsnede: G.ram, groepen: ['snickeri'], min: [a, y0 + 45 * i, za], max: [c, y0 + 45 * (i + 1), zc], ...lamOpm });
       else glasM2 += raamhoutGefreesd(b, { x0, x1, za, zc, y0, G, glas: p.glas ?? 'dubbel', sh: type === 'openslaand' || type === 'stolp' ? (xa < -1 ? -1 : 1) : 0 });
       for (const [naam, zr0] of /** @type {[string, number][]} */ ([['Raamregel onder', za], ['Raamregel boven', zc - 70]])) {
-        if (!gefreesd) b.blok({ naam, doorsnede: G.ram, groepen: ['snickeri'], min: [x0 + 70, y0, zr0], max: [x1 - 70, y0 + diep, zr0 + 70] });
-        for (const [xe, dir] of [[x0 + 70 + 40, -1], [x1 - 70 - 40, 1]]) b.gat({ pos: [xe, y0 + diep / 2, zr0 + 35], dir: [dir, 0, 0], d: 10, L: 80, label: 'deuvel Ø10 × 80 + lijm' });
+        if (!gefreesd) for (let i = 0; i < G.lam; i++) b.blok({ naam, doorsnede: G.ram, groepen: ['snickeri'], min: [x0 + 70, y0 + 45 * i, zr0], max: [x1 - 70, y0 + 45 * (i + 1), zr0 + 70], ...lamOpm });
+        // één deuvel per lamel aan elk uiteinde
+        for (const [xe, dir] of [[x0 + 70 + 40, -1], [x1 - 70 - 40, 1]]) for (let i = 0; i < G.lam; i++) b.gat({ pos: [xe, y0 + 22.5 + 45 * i, zr0 + 35], dir: [dir, 0, 0], d: 10, L: 80, label: 'deuvel Ø10 × 80 + lijm' });
         b.lijmen(2);
       }
       if (!gefreesd) glasM2 += glazing(b, { gx0: x0 + 70, gx1: x1 - 70, gz0: za + 70, gz1: zc - 70, y0, diep, glas: p.glas ?? 'dubbel', sh: type === 'openslaand' || type === 'stolp' ? (xa < -1 ? -1 : 1) : 0 });
+      { const r = gefreesd ? 70 : 70 + 44, w = (x1 - x0 - 2 * r) / 1000, h = (zc - za - 2 * r) / 1000;
+        vlA += ((x1 - x0) * (zc - za)) / 1e6; vlL += (2 * (x1 - x0 + zc - za)) / 1000; zichtA += w * h; zichtL += 2 * (w + h); }
       const xm = (x0 + x1) / 2, grp = `raam ${k + 1}`;
       if (type === 'vast') {
-        for (const [x, z, d] of /** @type {[number, number, number[]][]} */ ([[x0, (za + zc) / 2, [-1, 0, 0]], [x1, (za + zc) / 2, [1, 0, 0]], [xm, za, [0, 0, -1]], [xm, zc, [0, 0, 1]]])) b.gat({ pos: [x - d[0] * 20, y0 + diep / 2, z - d[2] * 20], dir: d, d: 4, L: 20 + 45 + 30, label: 'schroef raam–karm (vast raam), verzonken' });
+        for (const [x, z, d] of /** @type {[number, number, number[]][]} */ ([[x0, (za + zc) / 2, [-1, 0, 0]], [x1, (za + zc) / 2, [1, 0, 0]], [xm, za, [0, 0, -1]], [xm, zc, [0, 0, 1]]])) b.gat({ pos: [x - d[0] * 20, y0 + 22.5, z - d[2] * 20], dir: d, d: 4, L: 20 + 45 + 30, label: 'schroef raam–karm (vast raam), verzonken' });
       } else if (type === 'uitzet') {
         // scharnieren boven (draaias langs x), uitzetter en sluiting onderaan in het midden
         for (const x of [x0 + 150, x1 - 150]) b.beslag({ id: 'fonstergangjarn', aantal: 0.5, pos: [x, y0 + diep / 2, zc], n: [0, 0, 1], as: [1, 0, 0], draaias: [1, 0, 0], pen: [x, y0, zc], groep: grp, maat: [80, 25, 3], label: 'raamscharnier (boven)', toelichting: '1 paar per raam' });
@@ -271,7 +279,12 @@ export function bouwRaam(p, b, { los = true } = {}) {
       b.buiging({ naam: 'Raamregel', L: x1 - x0 - 140, t: 70, w: diep, n: 1, P: 200 });
     }
     b.artikel(G.artikel, Math.ceil(glasM2 * 10) / 10, `${n} ruit(en) op maat`);
-    b.artikel('houtdeuvel', 4 * n + (post ? 4 : 0), 'ramen en middenpost');
+    // isolatiewaarde: kozijn (warmte door de muurdikte D), raamhout (door de diepte), glas en glasrand
+    { const Aw = (B * Hk) / 1e6, Ufk = uHout(D, 1.1), Ufv = uHout(diep);
+      const { U } = uGewogen([{ naam: 'kozijn', A: Aw - vlA, U: Ufk }, { naam: 'raamhout', A: vlA - zichtA, U: Ufv }, { naam: 'glas', A: zichtA, U: G.ug }], [{ l: zichtL, psi: G.t > 4 ? PSI.glasrand : 0 }, { l: vlL, psi: type === 'vast' ? 0 : PSI.kier }]);
+      meldU(b, { wat: 'raam', U, delen: [['kozijn Uf', Ufk], ['raamhout Uf', Ufv], [`glas Ug (${G.t > 4 ? 'energieglas, aangenomen' : 'enkel'})`, G.ug]] }); }
+    b.artikel('houtdeuvel', 4 * n * G.lam + (post ? 4 : 0), 'ramen en middenpost');
+    if (G.lam > 1) b.lijmen(4 * n);
     b.artikel('tatningslist', Math.ceil((n * 2 * ((xi * 2) / n + (zTop - zBin))) / 6000), 'tochtstrip tussen raam en stoplat');
     b.artikel('glasklossar', 1, 'glas op blokjes zetten (klotsning)');
     if (los) b.melding('info', 'Ramen draaien in Zweden naar buiten. Voeg rondom vullen met drevremsa (geen fogskum: dan kun je niet meer bijstellen), binnen dampdicht afkitten, buiten dampopen.');
@@ -281,9 +294,10 @@ export function bouwRaam(p, b, { los = true } = {}) {
     if (los) b.maat('zij', [0, -D / 2, z0 + Hk], [0, D / 2, z0 + Hk], 'h', 'boven', 0);
     if (los) b.infoRegel('Muuropening (modul)', `M${p.modulB} × ${p.modulH}: ${+p.modulB * 100} × ${+p.modulH * 100} mm, onderkant op ${z0} mm`);
     if (los) b.infoRegel('Kozijn buitenmaat', `${B} × ${Hk} mm, ${D} mm diep`);
-    if (los) b.infoRegel('Raam', `${RAAMTYPES[type]}, ${n} ${stolp ? 'vleugels' : n > 1 ? 'vakken' : 'vak'}; raamhout ${G.ram.replace('x', ' × ')}`);
+    if (los) b.infoRegel('Raam', `${RAAMTYPES[type]}, ${n} ${stolp ? 'vleugels' : n > 1 ? 'vakken' : 'vak'}; raamhout ${G.lam > 1 ? `${G.lam} × 45 × 70 verlijmd (${diep} diep)` : G.ram.replace('x', ' × ')}`);
     if (los) b.infoRegel('Glas', `${G.naam}, samen ${glasM2.toFixed(2).replace('.', ',')} m² (± ${Math.round(glasM2 * G.kg)} kg)`);
     if (los) b.stap('Zaag karm en raamhout (zaaglijst). Onderdorpel: bovenkant voor afschuinen (afschot naar buiten) en een waterhol in de onderkant frezen.');
+    if (los && G.lam > 1) b.stap(`Verlijm voor elk stuk raamhout twee lamellen 45 × 70 op elkaar (watervaste lijm D3/D4, klemmen om de 20 cm), 24 uur laten drogen en vlak schaven: ${diep} mm diep. Dat raamhout isoleert beter en trekt minder krom dan één dun stuk.`);
     if (los && gefreesd) b.stap(`Frees in stijlen en regels de sponning (glasfals) ${15} × ${GLAS[p.glas ?? 'dubbel'].t + 16} mm aan de binnenkant (bovenfrees met sponningfrees, of twee zaagsneden op de tafelzaag). De regels zijn 2 × 15 mm langer dan de dagmaat: ze lopen de sponning van de stijlen in.`);
     if (los) b.stap('Lijm en deuvel de ramen; laat de lijm drogen en controleer haaksheid. Schilder alles vóór het glas (ook de sponningen).');
     if (los) b.stap('Leg de bärklossar waterpas in de opening (75 mm van de hoeken' + (post ? ', en onder de middenpost' : '') + '), zet het kozijn erop (± 10 mm voeg rondom), stel met kilparen te lood, diagonalen gelijk, en schroef de karmskruv achter de stoplatten direct naast de kilen. Voeg vullen met drevremsa, binnen dampdicht afkitten.');

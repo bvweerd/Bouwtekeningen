@@ -10,6 +10,8 @@ import { parseMaat } from '../kern/catalogus.js';
 import { verdeling } from './basis.js';
 import { schoor } from './schoor.js';
 import { karm, droppbleck, muur, GLAS, glazing } from './raam.js';
+import { delenVan, vormenVan } from '../kern/model.js';
+import { LAMBDA, uLagen, uHout, uGewogen, meldU, PSI } from './isolatie.js';
 
 /**
  * Kaderdeur (Z-deur met kader): planken van v − t tot v (t = dikte van `maat`), het kader ervóór (kader 'buiten',
@@ -251,6 +253,26 @@ function deurGeisoleerd(b, { x0, x1, z0, z1, y0, glas }) {
   return { zMid, sam };
 }
 
+/**
+ * Isolatiewaarde van een buitendeur: blad (raamwerk, vulling en glas, oppervlakken uit de samenstelling van het
+ * blad), kozijn rondom (warmte door de muurdikte) en de kier blad–kozijn (tochtstrip).
+ */
+function deurU(b, { bladSam, type, vulling, glas, x0, x1, z0, z1, B, Hk, D }) {
+  const vlak = (d) => { const P = [...d.onder, ...d.boven]; const xs = P.map((q) => q[0]), zs = P.map((q) => q[2]); return [Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)]; };
+  const Ab = ((x1 - x0) * (z1 - z0)) / 1e6;
+  const houtA = delenVan(b, bladSam).filter((d) => /Deurstijl|regel|Slotklos|Rib/i.test(d.naam)).reduce((t, d) => { const [w, h] = vlak(d); return t + (w * h) / 1e6; }, 0);
+  const glazen = vormenVan(b, bladSam).filter((d) => /^Glas/.test(d.naam)).map(vlak);
+  const glasA = glazen.reduce((t, [w, h]) => t + (w * h) / 1e6, 0), glasL = glazen.reduce((t, [w, h]) => t + (2 * (w + h)) / 1000, 0);
+  const { hout, pir, eps, multiplex, hardboard, pu } = LAMBDA;
+  const [uVul, uRaam, vulNaam] = type === 'geisoleerd' ? [uLagen([[22, hout], [45, pir], [12, multiplex]]), uHout(79), 'PIR-vulling']
+    : type === 'vlak' ? [uLagen(vulling === 'pir' ? [[3, hardboard], [30, pir], [4, pu], [3, hardboard]] : vulling === 'eps' ? [[3, hardboard], [30, eps], [4, pu], [3, hardboard]] : [[3, hardboard], { R: 0.18 }, [3, hardboard]]), uHout(40), vulling === 'ribben' ? 'luchtspouw' : `${vulling.toUpperCase()}-vulling`]
+      : [uLagen([[15, hout]]), uHout(45), 'vulling 15 mm'];
+  const ug = glas && GLAS[glas] ? GLAS[glas].ug : GLAS.dubbel.ug, uK = uHout(D, 1.1);
+  const { U } = uGewogen([{ naam: 'kozijn', A: (B * Hk) / 1e6 - Ab, U: uK }, { naam: 'raamwerk', A: houtA, U: uRaam }, { naam: 'vulling', A: Ab - houtA - glasA, U: uVul }, { naam: 'glas', A: glasA, U: ug }],
+    [{ l: (2 * (x1 - x0 + z1 - z0)) / 1000, psi: PSI.kier }, { l: glasL, psi: PSI.glasrand }]);
+  meldU(b, { wat: 'deur', U, delen: [['kozijn Uf', uK], ['raamwerk', uRaam], [vulNaam, uVul], ...(glasA > 0 ? [['glas Ug', ug]] : [])] });
+}
+
 /** Deur met kozijn (karm, blad, beslag). los = true: als eigen ontwerp (muur, maten, info, stappen);
  *  los = false: ingebouwd in een groter ontwerp (tuinhuis), via verplaatst() op zijn plek gezet. */
 export function bouwDeur(p, b, { buiten, los = true }) {
@@ -269,6 +291,7 @@ export function bouwDeur(p, b, { buiten, los = true }) {
     const { zMid, sam: bladSam } = type === 'vlak' ? deurVlak(b, { x0, x1, z0, z1, y0: -D / 2, slotKant: -sk0, vulling: p.vulling })
       : type === 'geisoleerd' ? deurGeisoleerd(b, { x0, x1, z0, z1, y0: -D / 2, glas: p.glasDeur })
         : deurblad(b, { x0, x1, z0, z1, y0: -D / 2, glas: buiten ? false : p.glas, buiten });
+    if (buiten) deurU(b, { bladSam, type, vulling: p.vulling, glas: p.glasDeur, x0, x1, z0, z1, B, Hk, D });
     // beslag: 3 scharnieren aan de scharnierkant, slot + kruk op ± 1000 mm aan de andere kant
     const sk = p.draairichting === 'rechts' ? 1 : -1;
     // scharnieren op de scharnierkant van het blad (in de kier met de karm): 200 mm van boven en onder + midden
