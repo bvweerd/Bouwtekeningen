@@ -74,7 +74,7 @@ export const bankZonderRug = maakTafel({ // #5
 export const eetbank = maakTafel({ // #62
   id: 'eetbank', naam: 'Eetbank', sv: 'Matbänk', categorie: 'Keuken & eetkamer', zitten: true,
   beschrijving: 'Bank zonder leuning voor aan de eettafel: lengte ± tafellengte − 200 mm.',
-  std: { lengte: 1600, breedte: 340, hoogte: 450, overstek: 25, poot: '70x70', zarge: '45x95', bladType: 'verlijmd', bladDoorsnede: '45x145', bladRichting: 'lengte' },
+  std: { lengte: 1600, breedte: 340, hoogte: 450, overstek: 25, poot: '45x70', zarge: '21x95', bladType: 'verlijmd', bladDoorsnede: '21x118', bladRichting: 'lengte' },
   bereik: { lengte: [800, 2500], breedte: [280, 420], hoogte: [420, 480] }, last: zit,
 });
 
