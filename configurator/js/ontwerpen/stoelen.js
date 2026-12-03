@@ -56,7 +56,7 @@ function stoelRug(p, b, { xo, yo, py, px, hp, H, buiten }) {
 }
 
 export const stoel = maakTafel({ // #63
-  id: 'stoel', naam: 'Stoel', sv: 'Stol', categorie: 'Keuken & eetkamer', zitten: true, zijOverstek0: true, maxOverstek: 40,
+  id: 'stoel', naam: 'Stoel', sv: 'Stol', categorie: 'Keuken & eetkamer', zitten: true, geenDeuvels: true, zijOverstek0: true, maxOverstek: 40,
   overstekLabel: 'Overstek zitting (voor/achter)',
   beschrijving: 'Eenvoudige eetkamerstoel: onderstel als een kruk (zarge met hoekklossen, niets zichtbaar), verlijmde zitting en een schuine rug op aparte rugstijlen.',
   std: { lengte: 440, breedte: 420, hoogte: 450, overstek: 15, poot: '45x45', zarge: '21x69', bladType: 'verlijmd', bladDoorsnede: '21x95', bladRichting: 'lengte' },

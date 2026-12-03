@@ -32,6 +32,7 @@ export function maakTafel(preset) {
     ...(buiten ? [houtsoortParameter(MATERIAAL_BUITEN)] : []),
     { id: 'poot', label: 'Poten', groep: 'Materiaal', type: 'keuze', standaard: s.poot ?? (buiten ? '70x70' : '45x45'), opties: opt(buiten ? ['70x70', '95x95'] : ['45x45', '45x70', '70x70', '95x95']) },
     { id: 'zarge', label: 'Zarge (randregel)', groep: 'Materiaal', type: 'keuze', standaard: s.zarge ?? (buiten ? '45x95' : '21x69'), opties: opt(zarges) },
+    ...(!buiten && !preset.geenDeuvels ? [{ id: 'verbinding', label: 'Zarge aan de poot', groep: 'Materiaal', type: 'keuze', standaard: 'klossen', opties: [{ waarde: 'klossen', label: 'hoekklossen (gelijmd en geschroefd)' }, { waarde: 'deuvels', label: 'deuvels + lijm (geen klossen; zarge ≥ 69 hoog)' }], hint: 'deuvels: strakker van binnen, maar de lijm moet het houden – alleen binnen' }] : []),
     { id: 'onderplank', label: preset.onderplankLabel ?? 'Onderplank', groep: 'Opties', type: 'vink', standaard: !!s.onderplank },
     ...(buiten ? [bevMatParameter('rvs_a2')] : []),
     afwerkingParameter(s.afwerking ?? (buiten ? 'traolja' : 'mobelolja')),
@@ -47,8 +48,13 @@ export function maakTafel(preset) {
 
 function bouwTafel(p, b, preset) {
   const buiten = !!preset.buiten;
-  // de hoekklossen moeten naast de zarge nog ≥ 19 mm op de poot vallen: zo nodig dikkere poot
-  {
+  // deuvels i.p.v. hoekklossen (alleen binnen): 2 deuvels per zarge-eind, verspringend met die van de haakse zarge
+  // zodat ze elkaar in de poot niet raken; de zarge moet hoog genoeg zijn voor de hefboom (zitmeubels > 1 m: ≥ 95)
+  let deuvels = !buiten && p.verbinding === 'deuvels';
+  const minW = preset.zitten && p.lengte > 1000 ? 95 : 69;
+  if (deuvels && parseMaat(p.zarge).w < minW) { b.aangepast(`Zarge ${p.zarge} is te laag voor deuvels (≥ ${minW} mm nodig voor de stijfheid): hoekklossen gebruikt.`); deuvels = false; }
+  // de hoekklossen moeten naast de zarge nog ≥ 19 mm op de poot vallen: zo nodig dikkere poot (niet bij deuvels)
+  if (!deuvels || p.onderplank) {   // bij deuvels alleen nog klossen aan de onderregel
     const { t: t1, w: w1 } = parseMaat(p.poot), { t: tz1 } = parseMaat(p.zarge), m = Math.min(t1, w1);
     if (m - tz1 - Math.max(0, Math.min(5, m - tz1)) < 19) {
       const nieuw = tz1 + 24 <= 70 ? '70x70' : '95x95';
@@ -103,7 +109,21 @@ function bouwTafel(p, b, preset) {
   }
 
   const lx = 2 * xo - 2 * px, ly = 2 * yo - 2 * py;
-  const klosTekst = (metBlad) => `hoekklossen aan de binnenzijde${metBlad ? ' + hoekbalkje onder het blad' : ''} (lijmen en schroeven)`;
+  const klosTekst = (metBlad) => (deuvels && metBlad ? `2 deuvels + lijm per uiteinde in de poot${metBlad ? ' + hoekbalkje onder het blad' : ''}` : `hoekklossen aan de binnenzijde${metBlad ? ' + hoekbalkje onder het blad' : ''} (lijmen en schroeven)`);
+  // deuvels zarge–poot: Ø8 × 50 in een zarge van 21, Ø10 × 60 vanaf 28 dik; half in de kopse kant, half in de poot
+  let nDeuvel = 0;
+  const deuvelVerbinding = (lang, e, vlak, mid, z0, w, t) => {
+    const d = t <= 22 ? 8 : 10, Ld = t <= 22 ? 50 : 60, sprong = d + 8;
+    const zs = [z0 + 15, z0 + w - 15 - sprong].map((z) => z + (lang ? 0 : sprong));
+    for (const z of zs) {
+      const pos = lang ? [e * (vlak - Ld / 2), mid, z] : [mid, e * (vlak - Ld / 2), z], dir = lang ? [e, 0, 0] : [0, e, 0];
+      b.gat({ pos, dir, d, L: Ld, label: `deuvel Ø${d} × ${Ld} + lijm (zarge–poot, ${Ld / 2} mm in elk deel)` });
+      nDeuvel++;
+    }
+    const v = lang ? (z) => [e * vlak, mid, z] : (z) => [mid, e * vlak, z];
+    b.lijmLijn(v(z0 + 3), v(z0 + w - 3));
+    b.lijmen(1);
+  };
   const A = assen(b, {});
   // wat = 1 of -1: de korte zarge van dat zijframe; 'lang': de twee lange zarges tussen de zijframes
   const zarge = (z0, maat, naam, metBlad, wat) => {
@@ -129,6 +149,7 @@ function bouwTafel(p, b, preset) {
       const yIn = s > 0 ? y0 : y0 + t, xIn = s > 0 ? x0 : x0 + t;
       const kdY = Math.min(45, py - t - terug), kdX = Math.min(45, px - t - terug);
       for (const e of [1, -1]) {
+        if (deuvels && metBlad) { deuvelVerbinding(lang, e, lang ? lx / 2 : ly / 2, lang ? y0 + t / 2 : x0 + t / 2, z0, w, t); continue; }
         if (lang) {
           klos([e * (lx / 2 - 45), yIn - s * kdY, z0], [e * lx / 2, yIn, zk],
             [{ dir: [0, s, 0], dikte: t, label: `klos–${naam.toLowerCase()}` }, { dir: [e, 0, 0], dikte: px, label: 'klos–poot' }]);
@@ -181,17 +202,19 @@ function bouwTafel(p, b, preset) {
   if (p.onderplank && !metOnder) b.melding('let op', 'Geen ruimte voor een onderplank onder de zarge (te laag) – weggelaten.');
   // eerst de twee zijframes (2 poten + korte zarge [+ korte onderregel] met hoekklossen), dan de lange zarges
   for (const sx of [1, -1]) {
-    b.begin('Zijframe', `2 poten + korte zarge${metOnder ? ' + korte onderregel' : ''}, hoekklossen gelijmd en geschroefd`);
+    b.begin('Zijframe', `2 poten + korte zarge${metOnder ? ' + korte onderregel' : ''}, ${deuvels ? 'zarge met deuvels + lijm' + (metOnder ? ', onderregel met hoekklossen' : '') : 'hoekklossen gelijmd en geschroefd'}`);
     poten(sx);
     zarge(hp - wz, p.zarge, 'Zarge', true, sx);
     if (metOnder) zarge(zrOnder, regelOnder, 'Onderregel', false, sx);
     b.eind();
   }
   zarge(hp - wz, p.zarge, 'Zarge', true, 'lang');
+  if (nDeuvel) b.artikel('houtdeuvel', nDeuvel, `deuvels Ø${tz <= 22 ? 8 : 10} zarge–poot (geribbeld, met houtlijm)`);
   // delen van het blad die tussen de vaste schroefposities vallen (smalle plank, plank boven de hoek, klein blad):
   // van onderaf door het hoekbalkje eronder, en alleen als er geen balkje onder ligt door de zarge (verzonken gat,
   // Bouwer.vanAchter) – nooit een schroefkop in het blad
   const HBb = buiten ? HOEKBALKJE.buiten : HOEKBALKJE.binnen;
+  let nPootDeuvel = 0;
   for (const d of b.delen.slice(nBlad0, nBlad1)) {
     if (b.bevestiging.some((f) => f.pos && binnen(d, f.pos.map((v, i) => v + f.dir[i] * (f.L - 2))))) continue;
     const pts = [...d.onder, ...d.boven], lo = [0, 1].map((i) => Math.min(...pts.map((q) => q[i]))), hi = [0, 1].map((i) => Math.max(...pts.map((q) => q[i])));
@@ -201,6 +224,18 @@ function bouwTafel(p, b, preset) {
     // verlijmd blad: een plank buiten het balkje zit met lijmnaden aan de buren – geen lange schroef door de zarge
     if (!opBalkje.length && blad.type === 'verlijmd') continue;
     let n = 0;
+    // ligt de plank alleen op de kopse kant van de poten (dikke poot, smalle plank): een deuvel + lijm in elke poot
+    if (!rects.length) {
+      const dd = tt >= 28 ? 10 : 8, inBlad = Math.min(25, tt - 6);
+      for (const pt of b.delen.filter((q) => q.naam === 'Poot')) {
+        const qs = [...pt.onder, ...pt.boven], plo = [0, 1].map((i) => Math.min(...qs.map((q) => q[i]))), phi = [0, 1].map((i) => Math.max(...qs.map((q) => q[i])));
+        const o0 = [0, 1].map((i) => Math.max(lo[i], plo[i])), o1 = [0, 1].map((i) => Math.min(hi[i], phi[i]));
+        if (o1[0] - o0[0] < 2 * dd || o1[1] - o0[1] < 2 * dd) continue;
+        b.gat({ pos: [(o0[0] + o1[0]) / 2, (o0[1] + o1[1]) / 2, hp - 25], dir: [0, 0, 1], d: dd, L: 25 + inBlad, label: `deuvel Ø${dd} + lijm (${preset.zitten ? 'zitplank' : 'bladplank'} op de poot, ${inBlad} mm in de plank)` });
+        nPootDeuvel++;
+      }
+      continue;
+    }
     for (const [a0, a1] of rects) {
       // twee schroeven per plank: op één balkje uit elkaar langs het balkje, anders één per balkje/zarge
       const lang = a1[0] - a0[0] >= a1[1] - a0[1] ? 0 : 1, stuk = a1[lang] - a0[lang];
@@ -213,6 +248,8 @@ function bouwTafel(p, b, preset) {
       if (n >= 2 && blad.type === 'planken') break;
     }
   }
+
+  if (nPootDeuvel) { b.artikel('houtdeuvel', nPootDeuvel, 'deuvels bladplank–poot (met houtlijm)'); b.lijmen(nPootDeuvel); }
 
   // ---- onderplank ----
   if (metOnder) onderplank();
@@ -275,8 +312,14 @@ function bouwTafel(p, b, preset) {
   if (preset.info) for (const [k, v] of preset.info(p, L, B)) b.infoRegel(k, v);
 
   b.stap('Zaag poten, zarge en (indien gekozen) onderregels en latten volgens de zaaglijst. Schuur alles vóór montage (K120).');
-  b.stap(`Zaag de hoekklossen (45 × 45, zo nodig op dikte geript) en de hoekbalkjes (${buiten ? 'läkt 28 × 45' : 'grenen 21 × 33'}, van poot tot poot; de hoekklossen eindigen eronder). Boor ze voor: dwars naar zarge en poot, en verticaal voor de schroeven naar het ${preset.zitten ? 'zitvlak' : 'blad'}.`);
-  b.stap(`Maak twee zijframes: 2 poten + korte zarge (+ korte onderregel), zarge ${terug} mm terug van de buitenkant poot (afstandsklosje). Lijm en schroef in elke hoek een hoekklos aan de binnenkant: 2 schroeven in de zarge, 2 in de poot.`);
+  if (deuvels) {
+    const dd = tz <= 22 ? 8 : 10, Ld = tz <= 22 ? 50 : 60;
+    b.stap(`Zaag de hoekbalkjes (grenen 21 × 33, van poot tot poot)${p.onderplank ? ' en de hoekklossen voor de onderregels' : ''}. Boor de deuvelgaten Ø${dd} met een deuvelmal of centreerpennen, ${Ld / 2 + 2} mm diep in de kopse kant van de zarge en in de poot; die van de korte en de lange zarge verspringen ${dd + 8} mm in hoogte, zodat ze elkaar in de poot niet raken.`);
+    b.stap(`Maak twee zijframes: 2 poten + korte zarge${p.onderplank ? ' (+ korte onderregel met hoekklossen)' : ''}, zarge ${terug} mm terug van de buitenkant poot (afstandsklosje). Lijm in de gaten én op de kopse kant, deuvels erin, klemmen tot de lijm droog is.`);
+  } else {
+    b.stap(`Zaag de hoekklossen (45 × 45, zo nodig op dikte geript) en de hoekbalkjes (${buiten ? 'läkt 28 × 45' : 'grenen 21 × 33'}, van poot tot poot; de hoekklossen eindigen eronder). Boor ze voor: dwars naar zarge en poot, en verticaal voor de schroeven naar het ${preset.zitten ? 'zitvlak' : 'blad'}.`);
+    b.stap(`Maak twee zijframes: 2 poten + korte zarge (+ korte onderregel), zarge ${terug} mm terug van de buitenkant poot (afstandsklosje). Lijm en schroef in elke hoek een hoekklos aan de binnenkant: 2 schroeven in de zarge, 2 in de poot.`);
+  }
   b.stap('Verbind beide zijframes met de lange zargen. Controleer haaksheid (diagonalen gelijk) voordat de lijm droogt.');
   if (p.onderplank) b.stap('Schroef de latten van de onderplank op de onderregels (voorboren).');
   b.stap(`Leg het ${preset.zitten ? 'zitvlak' : 'blad'} met de goede kant naar beneden op een deken, zet het onderstel ondersteboven erop, centreer en schroef het van onderaf vast door de hoekbalkjes (bij een verlijmd blad de gaten in de balkjes dwars ovaal maken, zodat het blad kan werken).`);

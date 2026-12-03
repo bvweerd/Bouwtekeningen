@@ -138,11 +138,16 @@ export function glazing(b, { gx0, gx1, gz0, gz1, y0, diep, glas }) {
   // uitneembaar om het glas te vervangen. Glas op glasblokjes (klotsning), kit tussen glas en latten.
   for (const yl of [y0, y0 + diep - 12]) {
     const vast = yl === y0;
-    const L = (min, max, gat) => { b.blok({ naam: vast ? 'Glaslat buiten (vast)' : 'Glaslat binnen', doorsnede: '12x44', groepen: ['snickeri'], min, max }); b.gat({ ...gat, label: vast ? 'glaslat buiten: lijm + RVS-nagel (vaste sponning)' : 'glaslat binnen: RVS-schroefje 3 × 30, uitneembaar' }); };
-    L([gx0, yl, gz0], [gx0 + 44, yl + 12, gz1], { pos: [gx0 + 44, yl + 6, (gz0 + gz1) / 2], dir: [-1, 0, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-    L([gx1 - 44, yl, gz0], [gx1, yl + 12, gz1], { pos: [gx1 - 44, yl + 6, (gz0 + gz1) / 2], dir: [1, 0, 0], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-    L([gx0 + 44, yl, gz0], [gx1 - 44, yl + 12, gz0 + 44], { pos: [(gx0 + gx1) / 2, yl + 6, gz0 + 44], dir: [0, 0, -1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
-    L([gx0 + 44, yl, gz1 - 44], [gx1 - 44, yl + 12, gz1], { pos: [(gx0 + gx1) / 2, yl + 6, gz1 - 44], dir: [0, 0, 1], d: 1.6, L: 60, label: 'glaslat: RVS-nagel + kit' });
+    // glaslatten in verstek (45° op de hoeken), zoals een sponning rondom
+    const L = (naam, pts, as, lengte, gat) => {
+      b.deel({ naam: vast ? 'Glaslat buiten (vast)' : 'Glaslat binnen', doorsnede: '12x44', groepen: ['snickeri'], poly: pts.map(([x, z]) => [x, yl, z]), n: [0, 1, 0], as, lengte, hoekA: 45, hoekB: 45, opmerking: `${naam}, beide uiteinden 45° verstek` });
+      b.gat({ ...gat, label: vast ? 'glaslat buiten: lijm + RVS-nagel (vaste sponning)' : 'glaslat binnen: RVS-schroefje 3 × 30, uitneembaar' });
+    };
+    const a = 44;
+    L('links', [[gx0, gz0], [gx0 + a, gz0 + a], [gx0 + a, gz1 - a], [gx0, gz1]], [0, 0, 1], gz1 - gz0, { pos: [gx0 + a, yl + 6, (gz0 + gz1) / 2], dir: [-1, 0, 0], d: 1.6, L: 60 });
+    L('rechts', [[gx1 - a, gz0 + a], [gx1, gz0], [gx1, gz1], [gx1 - a, gz1 - a]], [0, 0, 1], gz1 - gz0, { pos: [gx1 - a, yl + 6, (gz0 + gz1) / 2], dir: [1, 0, 0], d: 1.6, L: 60 });
+    L('onder', [[gx0, gz0], [gx1, gz0], [gx1 - a, gz0 + a], [gx0 + a, gz0 + a]], [1, 0, 0], gx1 - gx0, { pos: [(gx0 + gx1) / 2, yl + 6, gz0 + a], dir: [0, 0, -1], d: 1.6, L: 60 });
+    L('boven', [[gx0 + a, gz1 - a], [gx1 - a, gz1 - a], [gx1, gz1], [gx0, gz1]], [1, 0, 0], gx1 - gx0, { pos: [(gx0 + gx1) / 2, yl + 6, gz1 - a], dir: [0, 0, 1], d: 1.6, L: 60 });
   }
   return ((gx1 - gx0) * (gz1 - gz0)) / 1e6;
 }
