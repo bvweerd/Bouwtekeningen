@@ -73,10 +73,10 @@ export default {
       const kant = -s, xFace = s > 0 ? xk : xk + 45;
       const R = Math.min(400, Math.abs(xFace) - xKett - 40), h45 = 95 * Math.SQRT2;
       const P = (dx, z) => [xFace + kant * dx, -22.5, z];
-      korbeel(b, { maat: fr, hoek: P(0, Hb), paal: [0, 0, -1], balk: [kant, 0, 0], r: R, n: [0, 1, 0], opmerking: 'één uiteinde verticaal, één horizontaal' });
-      b.schroef({ paar: true, pos: [s > 0 ? xk + 45 : xk, 0, Hb - R + h45 / 2], dir: [kant, 0, 0], door: 45, ontvang: 80, inslag: 45, type: 'konstruktionsskruv6', label: 'middenstijl–korbeel' });
-      for (const sy of [1, -1]) b.hoekijzer({ c: [xr + 22.5, sy * 45, Hb], nA: [0, 0, 1], nB: [0, sy, 0], toelichting: 'bovenbalk aan de kopregel' });
-      for (const sy of [1, -1]) b.hoekijzer({ c: [xFace + kant * (R - 30), sy * 22.5, Hb], nA: [0, sy, 0], nB: [0, 0, -1], been: [60, 20], toelichting: 'korbeel aan de balk' });
+      // korbeel: door het korbeel heen geschroefd in middenstijl en balk (elke balkhelft één), geen hoekijzers
+      korbeel(b, { maat: fr, hoek: P(0, Hb), paal: [0, 0, -1], balk: [kant, 0, 0], r: R, n: [0, 1, 0], opmerking: 'één uiteinde verticaal, één horizontaal',
+        bevestiging: { a: 45, k: 45, spreid: [-11, 11], paal: { type: 'konstruktionsskruv6', ontvang: 45, inslag: 35, label: 'korbeel–middenstijl (door het korbeel)' }, balk: { type: 'konstruktionsskruv6', ontvang: 195, inslag: 70, label: 'korbeel–bovenbalk (door het korbeel)' } } });
+      void h45;
       b.eind();
     }
     // ================= bovenbalk (dubbel, onderhoeken schuin afgezaagd) =================
@@ -84,6 +84,13 @@ export default {
       const y0 = sy > 0 ? 0 : -45, c = 100;
       const poly = [[-Xbalk + c, y0, Hb], [Xbalk - c, y0, Hb], [Xbalk, y0, Hb + 95], [Xbalk, y0, Hb + 195], [-Xbalk, y0, Hb + 195], [-Xbalk, y0, Hb + 95]];
       b.deel({ naam: 'Bovenbalk', doorsnede: balk, poly, n: [0, 1, 0], as: [1, 0, 0], lengte: 2 * Xbalk, opmerking: 'onderhoeken van de uiteinden schuin afzagen (100 × 95)' });
+    }
+    // bovenbalk op elk A-frame: tellerkopschroeven 8 × 280 van boven, per balkhelft één in de kopregel en één in de paalkop
+    if (p.metFrame) for (const s of [1, -1]) {
+      const xr = s > 0 ? Xp - pw - 45 : -Xp + pw, x0 = s > 0 ? Xp - pw : -Xp;
+      // de paal loopt naar onder schuin naar buiten: die schroef zo ver naar buiten dat hij in de paal blijft
+      const yP = Math.min(37, Math.ceil(45 * ta) + 8);
+      for (const sy of [1, -1]) for (const [x, y, inslag] of [[xr + 22.5, 18, 70], [x0 + pw / 2, yP, 45]]) b.schroef({ pos: [x, sy * y, Hb + 195], dir: [0, 0, -1], door: 195, ontvang: 145, inslag, type: 'konstruktionsskruv8', label: 'bovenbalk–A-frame (tellerkop van boven)' });
     }
     const nb = p.metFrame ? Math.max(4, Math.round((2 * Xbalk) / 400)) : 0;
     for (let i = 0; i < nb; i++) {
@@ -234,7 +241,7 @@ export default {
     if (p.metFrame) {
       b.stap('Zaag de palen: beide uiteinden parallel onder de spreidingshoek. Zaag er één, controleer die, en gebruik hem als mal. Zaag ook de uiteinden van dwars- en kopregel onder dezelfde hoek.');
       b.stap('Leg per A-frame twee palen op de grond, zet dwarsregel en kopregel erop (maten uit de tekening) en boor Ø11 voor de slotbouten. Bout de middenstijl aan de binnenkant tegen beide regels.');
-      b.stap('Zaag de onderhoeken van de bovenbalk-uiteinden schuin af en schroef de twee balkdelen tegen elkaar (constructieschroeven, versprongen). Zet de A-frames rechtop (met hulp!), leg de balk erop en zet vast met hoekbeslag. Plaats de korbelen tussen middenstijl en balk.');
+      b.stap('Zaag de onderhoeken van de bovenbalk-uiteinden schuin af en schroef de twee balkdelen tegen elkaar (constructieschroeven, versprongen). Zet de A-frames rechtop (met hulp!), leg de balk erop en zet hem per A-frame vast met 4 tellerkopschroeven 8 mm van boven (in kopregel en paalkoppen). Plaats de korbelen tussen middenstijl en balk en schroef ze door het korbeel heen in middenstijl en balk.');
       b.stap('Veranker de palen. Boor Ø13 door de bovenbalk voor de oogbouten, recht boven de zitregels.');
     }
     b.stap('Bouw de bank: zitregels met rugsteunen en armposten (slotbouten), langsregels, dan zit- en rugplanken. Schroef de armleuningen op de armposten en tegen de rugsteunen.');

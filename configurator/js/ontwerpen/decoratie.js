@@ -3,6 +3,7 @@ import { parseMaat } from '../kern/catalogus.js';
 import { afwerkingParameter, getal, maatKeuze } from '../bouwstenen/parameters.js';
 import { binnen, norm } from '../kern/geo.js';
 import { gelijkePlanken, ripMaat } from '../bouwstenen/verdeel.js';
+import { korbeel } from '../bouwstenen/schoor.js';
 
 export const fotolijst = { // #57
   id: 'fotolijst', naam: 'Fotolijst / spiegellijst', sv: 'Tavelram', categorie: 'Seizoen & decoratie', buiten: false,
@@ -63,7 +64,13 @@ export const kerstboom = { // #91
     b.blok({ naam: 'Middenpaal', doorsnede: paal, min: [-22.5, -22.5, 45], max: [22.5, 22.5, H] });
     b.schroef({ pos: [0, 0, 0], dir: [0, 0, 1], door: 45, ontvang: 200, inslag: 60, type: 'konstruktionsskruv6', label: 'voet–paal (van onderaf)' });
     for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [12, -s * 22.5, 22.5], dir: [0, s, 0], door: 45, ontvang: 100, inslag: 40, type: 'konstruktionsskruv5', label: 'voet lang–voet half' });
-    for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) b.hoekijzer({ c: [d[0] * 22.5, d[1] * 22.5, 45], nA: [0, 0, 1], nB: d, toelichting: 'paal op de kruisvoet' });
+    // vier schoortjes (45°) van de paal naar de voetarmen – geen hoekijzers (hoekijzer-les 2)
+    const rS = Math.min(160, Lv / 2 - 22.5 - 40);
+    for (const d of [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) {
+      const n = d[0] ? [0, 1, 0] : [1, 0, 0];
+      korbeel(b, { naam: 'Schoortje voet', maat: '21x43', hoek: [d[0] * 22.5 - n[0] * 10.5, d[1] * 22.5 - n[1] * 10.5, 45], paal: [0, 0, 1], balk: d, r: rS, n,
+        bevestiging: { a: 30, k: 25, paal: { type: 'traskruv', ontvang: 45, inslag: 30, label: 'schoortje–paal' }, balk: { type: 'traskruv', ontvang: 45, inslag: 30, label: 'schoortje–voet' } } });
+    }
     const z0 = 250, z1 = H - 80;
     if ((z1 - z0) / Math.max(1, n - 1) < 50) { b.melding('fout', `Te veel latten voor deze hoogte (min. 50 mm tussen de latten): max. ${Math.floor((z1 - z0) / 50) + 1}.`); b.afbreken(); return; }
     const vlakken = [[0, -1], [1, 0], [0, 1], [-1, 0]];     // lat tegen voorkant, rechts, achter, links van de paal
@@ -86,7 +93,7 @@ export const kerstboom = { // #91
     b.maat('voor', [-Bmax / 2, 0, 0], [-Bmax / 2, 0, H], 'v', 'links', 0);
     b.infoRegel('Afmeting', `${Bmax} breed × ${H} hoog`);
     b.stap('Zaag de voet (3 delen), de middenpaal en de latten (elke lat korter, zie stuklijst).');
-    b.stap('Maak de kruisvoet: schroef de halve stukken tegen het doorlopende stuk, zet de paal erop (schroef van onderaf + 4 hoekbeslagen).');
+    b.stap('Maak de kruisvoet: schroef de halve stukken tegen het doorlopende stuk, zet de paal erop (schroef van onderaf) en schroef de 4 schoortjes (45°) tussen paal en voetarmen.');
     b.stap('Schroef de latten om en om (voor, rechts, achter, links) op de paal, van groot naar klein.');
   },
 };

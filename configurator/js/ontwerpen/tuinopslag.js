@@ -92,20 +92,24 @@ export const houtopslag = { // #27
     const th = rad(p.helling), tt = Math.tan(th), ct = Math.cos(th), st = Math.sin(th);
     const y0 = -D / 2, y1 = D / 2;
     const zBV = Hv - 95 / ct - 22;                          // bovenkant voorste bovenbalk (onder spoor + dakbeschot)
-    const zBA = zBV - (D - 45) * tt;                         // bovenkant achterste bovenbalk
+    // bovenbalken tegen de binnenkant van de palen, met 2 slotbouten per paal (geen hoekijzers – hoekijzer-les 2);
+    // de sporen rusten op de achterkant van de voorbalk en de achterkant van de achterbalk
+    const yBV = y0 + 70, yBA = y1 - 70 - 45;                 // voorkant van de bovenbalken (palen 70 diep)
+    const zOnder = (y) => zBV - (y - (yBV + 45)) * tt;       // onderkant spoor
+    const zBA = zOnder(yBA + 45);                            // bovenkant achterste bovenbalk
     if (zBA - 145 < 600) { b.melding('fout', 'Te laag voor deze diepte en dakhelling.'); b.afbreken(); return; }
     const nVeld = Math.max(1, Math.ceil((L - 2 * pw) / 1600));
     const xs = Array.from({ length: nVeld + 1 }, (_, i) => -L / 2 + (i * (L - pw)) / nVeld); // linkerkant palen
     // palen
-    for (const x0 of xs) for (const [ya, zTop, naam] of [[y0, zBV - 145, 'Paal voor'], [y1 - pw, zBA - 145, 'Paal achter']]) {
+    // palen tot onder de sporen (bovenkant waterpas, raakt het spoor aan de achterkant van de paal)
+    for (const x0 of xs) for (const [ya, zTop, naam] of [[y0, zOnder(y0 + pw), 'Paal voor'], [y1 - pw, zOnder(y1), 'Paal achter']]) {
       b.blok({ naam, doorsnede: paal, min: [x0, ya, 0], max: [x0 + pw, ya + pw, zTop] });
     }
-    // bovenbalken op de palen (staand), voor en achter, uitgelijnd met de buitenkant
-    for (const [ya, zTop, naam] of [[y0, zBV, 'Bovenbalk voor'], [y1 - 45, zBA, 'Bovenbalk achter']]) {
-      b.blok({ naam, doorsnede: bovenbalk, min: [-L / 2, ya, zTop - 145], max: [L / 2, ya + 45, zTop] });
-      for (const x0 of xs) b.schroef({ pos: [x0 + pw / 2, ya + 22.5, zTop], dir: [0, 0, -1], door: 145, ontvang: 300, inslag: 50, type: 'konstruktionsskruv6', label: 'bovenbalk–paal' });
-      const voorRij = ya === y0;
-      for (const x0 of xs) b.hoekijzer({ c: [x0 + pw / 2, voorRij ? ya + 45 : ya, zTop - 145], nA: [0, 0, 1], nB: [0, voorRij ? 1 : -1, 0], toelichting: 'bovenbalk–paal (binnenzijde)' });
+    // bovenbalken (staand) tegen de binnenkant van de palen, 2 slotbouten M10 per paal
+    for (const [ya, zTop, naam, yPaal, dir] of [[yBV, zBV, 'Bovenbalk voor', y0, 1], [yBA, zBA, 'Bovenbalk achter', y1, -1]]) {
+      b.blok({ naam, doorsnede: bovenbalk, afschuin: { richting: [0, 0, -1], maat: 40 }, min: [-L / 2 - 60, ya, zTop - 145], max: [L / 2 + 60, ya + 45, zTop], opmerking: '60 mm voorbij de hoekpalen, onderhoek 45° afgeschuind' });
+      const zPaal = zOnder(dir > 0 ? y0 + pw : y1);
+      for (const x0 of xs) for (const z of [Math.min(zTop, zPaal) - 45, zTop - 105]) b.bout({ pos: [x0 + pw / 2, yPaal, z], dir: [0, dir, 0], klem: pw + 45, d: 10, label: 'paal–bovenbalk' });
     }
     // vloer: vloerbalken tussen de palen (per veld) + latten met ventilatiespleet
     for (let v = 0; v < nVeld; v++) {
@@ -122,15 +126,14 @@ export const houtopslag = { // #27
         for (const yy of [y0 + 22.5, y1 - 22.5]) b.schroef({ vanAchter: true, pos: [x0 + wq / 2, yy, 123], dir: [0, 0, -1], door: 28, ontvang: 95, type: 'trallskruv', label: 'vloerlat–vloerbalk' });
       }
     }
-    // sporen: schuin, rusten op binnenhoek voorbalk en buitenhoek achterbalk
-    const zOnder = (y) => zBV - (y - (y0 + 45)) * tt;        // onderkant spoor
+    // sporen: schuin, rusten op de achterhoek van voor- en achterbalk
     const yv = y0 - 150, ya = y1 + 100, hv = 95 / ct;
     const nSp = Math.max(2, Math.ceil(L / 600) + 1);
     const spX = Array.from({ length: nSp }, (_, i) => -L / 2 + (i * (L - 45)) / (nSp - 1));
     for (const x0 of spX) {
       const poly = [[x0, yv, zOnder(yv)], [x0, ya, zOnder(ya)], [x0, ya, zOnder(ya) + hv], [x0, yv, zOnder(yv) + hv]];
       b.deel({ naam: 'Spoor (dakbalk)', doorsnede: spoor, poly, n: [1, 0, 0], as: norm([0, 1, -tt]), lengte: (ya - yv) / ct + 95 * tt, hoekA: p.helling, hoekB: p.helling, opmerking: 'uiteinden verticaal in het werk (parallel)' });
-      for (const [yy, zz] of [[y0 + 38, zOnder(y0 + 38)], [y1 - 10, zOnder(y1 - 10)]]) b.schroef({ pos: [x0 + 22.5, yy, zz + hv], dir: [0, 0, -1], door: hv, ontvang: 145, inslag: 45, type: 'konstruktionsskruv6', label: 'spoor–bovenbalk' });
+      for (const [yy, zz] of [[yBV + 38, zOnder(yBV + 38)], [yBA + 38, zOnder(yBA + 38)]]) b.schroef({ pos: [x0 + 22.5, yy, zz + hv], dir: [0, 0, -1], door: hv, ontvang: 145, inslag: 45, type: 'konstruktionsskruv6', label: 'spoor–bovenbalk' });
     }
     // dakbeschot (råspont/panel) langs X op de sporen, in het schuine vlak
     const dak = '22x120', { t: td, w: wd } = parseMaat(dak);
@@ -180,7 +183,7 @@ export const houtopslag = { // #27
     b.infoRegel('Buitenmaat (L × D × H)', `${L + 200} × ${Math.round(ya - yv)} × ${Math.round(zOnder(yv) + hv + td)} mm`);
     b.infoRegel('Inhoud', `± ${(((L - 2 * pw) * (D - 90) * (zBA - 300)) / 1e9).toFixed(1).replace('.', ',')} m³ gestapeld hout`);
     b.stap('Zet de palen waterpas op poeren of grondschroeven; voorpalen hoger dan achterpalen (zie tekening).');
-    b.stap('Schroef de bovenbalken op de palen en zet ze extra vast met hoekbeslag.');
+    b.stap('Zet de bovenbalken tegen de binnenkant van de palen (zie tekening voor de hoogte), boor door paal en balk en zet ze vast met 2 slotbouten M10 per paal.');
     b.stap('Schroef de vloerbalken tussen de palen en leg de vloerlatten met 15 mm spleet.');
     b.stap('Zaag de sporen met verticale uiteinden onder de dakhelling en schroef ze op de bovenbalken (om de ± 600 mm).');
     b.stap('Schroef het dakbeschot op de sporen. Spijker eerst de druiprand langs de randen, leg dan het dakleer (vanaf de lage kant, 10 cm overlap) erover en nagel het vast.');

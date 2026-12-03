@@ -89,6 +89,7 @@ export const hoekloungebank = {
     const AA = (sw) => AX[sw ? 1 : 0];
     const P = (sw, u, v, z) => AA(sw).p(u, v, z);           // punt
     const R = (sw, u, v, z) => AA(sw).d(u, v, z);           // richting
+    let nTussenDeuvel = 0;
     const blok = (sw, naam, maat, a, c, extra = {}) => AA(sw).blok(naam, maat, a, c, extra);
     const schroef = (sw, pos, dir, o) => AA(sw).schroef(pos, dir, o);
     const ext = (sw, d, as) => AA(sw).omvang(d, as);
@@ -118,11 +119,13 @@ export const hoekloungebank = {
         regel(AA(sw), { naam: 'Dwarsregel', maat: REG70, van: [uc - 22.5, dv0, zr1 - 70], tot: [uc + 22.5, v1 - 45, zr1], langs: 'v', eindes: [[v1, -1], [vSteun !== null ? vSteun : v0, 1]], door: 45, zs: zs70, inslag: 70, label: 'regel–dwarsregel' });
         // tussenpoot náást de langsregel (binnenkant, naast de dwarsregel) tot onder de zitting, dwars geschroefd in de
         // zijkant van langsregel en dwarsregel – geen lange schroef in de kopse kant van de poot (rugleuning-les)
-        // met opslag eronder (steunlatten, deksels) is binnen geen plek: dan onder de langsregel, met 2 hoekijzers
+        // met opslag eronder (steunlatten, deksels) is binnen geen plek: dan onder de langsregel, met 2 deuvels (geen hoekijzers)
         if (u1 - u0 > 1300 && vSteun !== null) for (const vv of [v0, v1 - 70]) {
           blok(sw, 'Poot', P70, [uc - 35, vv, 0], [uc + 35, vv + 70, zr1 - hL]);
           const vr = vv === v0 ? v0 + 22.5 : v1 - 22.5;
-          for (const du of [-1, 1]) b.hoekijzer({ c: P(sw, uc + du * 35, vr, zr1 - hL), nA: R(sw, 0, 0, -1), nB: R(sw, du, 0, 0), toelichting: 'tussenpoot onder de langsregel (2 per poot)' });
+          // pen-en-gat met 2 deuvels Ø12 (40 mm in poot en regel): de poot draagt alleen druk, de deuvels houden hem op zijn plek
+          for (const du of [-1, 1]) b.gat({ pos: P(sw, uc + du * 15, vr, zr1 - hL - 40), dir: R(sw, 0, 0, 1), d: 12, L: 80, label: 'deuvel Ø12 × 80 (tussenpoot–langsregel, hardhout)' });
+          nTussenDeuvel += 2;
         }
         else if (u1 - u0 > 1300) for (const voor of [true, false]) {
           const va = voor ? v0 + 45 : v1 - 115, vb = va + 70, vIn = voor ? vb : va, dv = voor ? -1 : 1;
@@ -423,6 +426,7 @@ export const hoekloungebank = {
     b.infoRegel('Kussens', `zit lange kant ${Math.round(eindZ(La) - (kubus ? D : vS))} × ${zd}, korte kant ${Math.round(eindZ(Lb) - D)} × ${zd} mm; rugkussens ± ${Math.round((hTop - Hz) / cA)} mm hoog`);
     if (nDeksels) b.infoRegel('Kussenopslag', `${nDeksels} deksel(s) met greepgat; bodem van latten met spleten (water loopt weg)`);
     b.melding('info', 'Zet de bank op tegels of rubberen doppen. Alle planken worden van binnenuit door hoekbalkjes, palen en regels geschroefd: aan de buitenkant geen schroefkoppen. Kussens bij regen binnen of in de opslag.');
+    if (nTussenDeuvel) b.artikel('houtdeuvel', nTussenDeuvel, 'deuvels Ø12 hardhout: tussenpoten onder de langsregel (zonder lijm, buiten)');
     b.stap('Zaag palen, regels, hoekbalkjes, schuine rugstijlen (beide uiteinden horizontaal) en planken; rond zichtbare randen af en schuur.');
     b.stap('Maak de zitframes: palen op de hoeken met langs- en kopregels (2 constructieschroeven per eind), dwarsregels om de max. 60 cm' + (zitOpslag || hoekOpslag ? '; bij de opslag een steunregel onder de vaste achterste plank en steunlatten voor de deksels.' : '.'));
     if (kubus) b.stap('Bouw de opslagkubus: vier hoekbalkjes met regels, wanden van binnenuit door de balkjes schroeven, latten als bodem, deksel met twee klampen en scharnieren achter.');

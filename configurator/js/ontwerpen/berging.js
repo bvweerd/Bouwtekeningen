@@ -125,10 +125,13 @@ function fundering(c) {
 /** Regelwerk: voorstijlen met zijregel, tussenstijlen, achterstijlen, deurbalk en achterregel. */
 function regelwerk(c) {
   const { b, D, X, yv, ya, st, bal, zV, zF, zB, xc, hDb, lat, zDb, xs } = c;
+  // stijl op de vloer: 2 schuine constructieschroeven (20°) vanaf de buitenkant door vloer en fundering
+  // (de bekleding dekt de koppen af) – geen hoekijzers (hoekijzer-les 2)
+  const schuin = (xm, yFace, naarBinnen) => { for (const dx of [-11, 11]) b.schroef({ pos: [xm + dx, yFace, zV + 35], dir: [0, naarBinnen * 0.342, -0.94], door: 37, ontvang: 120, inslag: 63, type: 'konstruktionsskruv5', label: 'stijl–vloer–fundering (schuin)' }); };
   for (const s of [1, -1]) {
     const x0 = s > 0 ? X - 45 : -X;
     b.blok({ naam: 'Stijl voor', doorsnede: st, min: [x0, yv, zV], max: [x0 + 45, yv + 70, zDb] });
-    b.hoekijzer({ c: [s > 0 ? x0 : x0 + 45, yv + 35, zV], nA: [0, 0, 1], nB: [-s, 0, 0], toelichting: 'stijlen op de vloer' });
+    schuin(x0 + 22.5, yv, 1);
     // zijregel halverwege (spijkerregel voor de bekleding)
     const zm = Math.round((zV + zDb) / 2);
     b.blok({ naam: 'Zijregel', doorsnede: st, min: [x0, yv + 70, zm], max: [x0 + 45, ya - 70, zm + 70] });
@@ -136,12 +139,12 @@ function regelwerk(c) {
   }
   for (const x of xc) {
     b.blok({ naam: 'Tussenstijl voor', doorsnede: st, min: [x - 22.5, yv, zV], max: [x + 22.5, yv + 70, zDb] });
-    b.hoekijzer({ c: [x, yv + 70, zV], nA: [0, 0, 1], nB: [0, 1, 0], toelichting: 'stijlen op de vloer' });
+    schuin(x, yv, 1);
     b.schroef({ pos: [x, yv + 22.5, zF], dir: [0, 0, -1], door: hDb, ontvang: 400, inslag: 80, type: 'konstruktionsskruv6', label: 'deurbalk–tussenstijl' });
   }
   for (const x0 of xs) {
     b.blok({ naam: 'Stijl achter', doorsnede: st, min: [x0, ya - 70, zV], max: [x0 + 45, ya, zB - 95] });
-    b.hoekijzer({ c: [x0 + 22.5, ya - 70, zV], nA: [0, 0, 1], nB: [0, -1, 0], toelichting: 'stijlen op de vloer' });
+    schuin(x0 + 22.5, ya, -1);
   }
   // deurbalk (voor, op zijn kant) en achterregel
   b.blok({ naam: 'Deurbalk', doorsnede: lat, min: [-X, yv, zDb], max: [X, yv + 45, zF], opmerking: 'bovenkant afschuinen onder de dakhelling' });
@@ -150,7 +153,7 @@ function regelwerk(c) {
   for (const x0 of xs) b.schroef({ pos: [x0 + 22.5, ya - 22.5, zB], dir: [0, 0, -1], door: 95, ontvang: 400, inslag: 80, type: 'konstruktionsskruv6', label: 'achterregel–stijl' });
 }
 
-/** Spanten met hoekijzers, dakbeschot (råspont), onderlaag + shingles, druiprand en boeiboord. */
+/** Spanten met stormankers, dakbeschot (råspont), onderlaag + shingles, druiprand en boeiboord. */
 function spantenEnDak(c) {
   const { p, b, X, yv, ya, ta, ca, sa, bal, bekl, rasp, ov, zF, zU, zT, yAch, zB, xs } = c;
   const yf = yv - ov;                                 // voorkant spanten (loodrecht afgezaagd)
@@ -159,7 +162,7 @@ function spantenEnDak(c) {
     b.deel({ naam: 'Spant', doorsnede: bal, poly, n: [1, 0, 0], as: norm([0, 1, ta]), lengte: (yAch - yf) / ca + 95 * ta, hoekA: p.dakhelling, hoekB: p.dakhelling, opmerking: 'uiteinden loodrecht (verticaal in het werk)' });
     // hoekijzer aan de kant van het hok (het laatste spant aan zijn linkerkant: niet buiten de zijwand)
     const laatste = x0 === Math.max(...xs);
-    for (const [y, z] of [[yv + 22.5, zF], [ya - 22.5, zB]]) b.hoekijzer({ c: [laatste ? x0 : x0 + 45, y, z], nA: [0, 0, 1], nB: [laatste ? -1 : 1, 0, 0], toelichting: 'spanten op deurbalk en achterregel' });
+    for (const [y, z] of [[yv + 22.5, zF], [ya - 22.5, zB]]) b.hoekijzer({ c: [laatste ? x0 : x0 + 45, y, z], nA: [0, 0, 1], nB: [laatste ? -1 : 1, 0, 0], toelichting: 'stormanker (takstolsankare): spanten op deurbalk en achterregel' });
   }
   // ================= dakbeschot (råspont), shingles, boeiboord, windveren =================
   const dS = [0, ca, sa], nD = [0, -sa, ca];            // langs het dak omhoog / normaal naar boven
@@ -390,8 +393,8 @@ function sterkteEnInfo(c) {
   b.infoRegel('Binnenruimte', `${Math.round(B - 90)} × ${Math.round(D - 70 - 25)} mm diep`);
 
   b.stap('Leg betontegels of plintstenen waterpas op grind, 20 mm uit de gevel. Maak de fundering: voor- en achterbalk met vloerbalken ertussen (max. 600 h.o.h.), controleer de diagonalen. Schroef de vloerplanken erop.');
-  b.stap(`Zet de stijlen op de vloer (hoekijzers). Schuin de bovenkant van deurbalk en achterregel af onder ${p.dakhelling}° (cirkelzaag schuin gezet), plaats ze op de stijlen en schroef van bovenaf vast. Zet de zijregels tussen voor- en achterstijlen.`);
-  b.stap(`Zaag de spanten met beide uiteinden loodrecht (${p.dakhelling}°), leg ze op deurbalk en achterregel en zet ze vast met hoekijzers. Zet het geraamte met hoekijzers aan de gevel.`);
+  b.stap(`Zet de stijlen op de vloer: 2 schuine constructieschroeven per stijl vanaf de buitenkant door vloer en fundering. Schuin de bovenkant van deurbalk en achterregel af onder ${p.dakhelling}° (cirkelzaag schuin gezet), plaats ze op de stijlen en schroef van bovenaf vast. Zet de zijregels tussen voor- en achterstijlen.`);
+  b.stap(`Zaag de spanten met beide uiteinden loodrecht (${p.dakhelling}°), leg ze op deurbalk en achterregel en zet ze vast met stormankers (takstolsankare, aan de binnenkant). Zet het geraamte met hoekijzers aan de gevel.`);
   b.stap('Schroef het dakbeschot (råspont) op de spanten, met de messing naar boven (nok). Monteer boeiboord en windveren.');
   b.stap('Dak: druiplijst langs voorkant en zijkanten, onderlaag (YAP 2200) evenwijdig aan de voorrand met 10 cm overlap, vastnagelen. Shingles: begin met een startrij langs de voorrand, dan rij voor rij omhoog, 4 nagels per strook. Werk de bovenkant tegen de gevel af met een strook onderlaag die 10 cm tegen de gevel omhoog loopt, afgedekt met een muurlijst.');
   b.stap('Bekleed zijkanten en achterwand met verticale rabatdelen (3 mm spleet, onderkant 30 mm boven de grond, schuin afgezaagd tegen de windveer).');

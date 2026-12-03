@@ -12,8 +12,10 @@ export const palletbank = { // #14
   bouw(p, b) {
     const L = p.lengte, D = p.diepte, X = L / 2, ld = '22x95', reg = '45x95';
     const ns = 4, xs = Array.from({ length: ns }, (_, i) => -X + (i * (L - 45)) / (ns - 1));   // 4 liggers
+    // met rug lopen de liggers achter door tot achter de rug: de rugliggers staan ernaast, met slotbouten
+    const yAchter = p.rug ? D / 2 + 22 + 95 : D / 2;
     const pallet = (z0, label) => {
-      for (const x0 of xs) b.blok({ naam: 'Ligger', doorsnede: reg, afschuin: { richting: [0, 0, -1], maat: 15 },  min: [x0, -D / 2, z0 + 22], max: [x0 + 45, D / 2, z0 + 117], opmerking: 'kopse kanten afronden' });
+      for (const x0 of xs) b.blok({ naam: 'Ligger', doorsnede: reg, afschuin: { richting: [0, 0, -1], maat: 15 },  min: [x0, -D / 2, z0 + 22], max: [x0 + 45, yAchter, z0 + 117], opmerking: p.rug ? 'loopt achter door tot achter de rug; kopse kanten afronden' : 'kopse kanten afronden' });
       // onderdek: 3 planken in de lengte
       for (const y of [-D / 2, -47.5, D / 2 - 95]) {
         b.blok({ naam: 'Onderdekplank', doorsnede: ld, min: [-X, y, z0], max: [X, y + 95, z0 + 22] });
@@ -31,13 +33,19 @@ export const palletbank = { // #14
     if (p.rug) {
       // staande pallet achter de zitting: liggers verticaal, dekplanken naar voren
       const ya = D / 2, Hr = Math.max(Hs + 400, 750);
-      const xr = xs;
-      for (const x0 of xr) b.blok({ naam: 'Rugligger', doorsnede: reg, min: [x0, ya + 22, 0], max: [x0 + 45, ya + 117, Hr], opmerking: 'bovenkant afronden' });
-      for (const [z0, z1] of gelijkePlanken(0, Hr, 95, 25)) {
+      // rugliggers naast de liggers van de zitting (binnenkant), per laag 2 slotbouten M10 – geen hoekijzers
+      const xr = xs.map((x0) => (x0 < 0 ? x0 + 45 : x0 - 45));
+      for (const x0 of xr) b.blok({ naam: 'Rugligger', doorsnede: reg, min: [x0, ya + 22, 0], max: [x0 + 45, ya + 117, Hr], opmerking: 'naast de ligger van de zitting, gebout; bovenkant afronden' });
+      for (const [i, x0] of xs.entries()) for (let l = 0; l < p.lagen; l++) for (const dz of [30, 65]) {
+        const naarBinnen = x0 < 0 ? 1 : -1;
+        b.bout({ pos: [naarBinnen > 0 ? x0 : x0 + 45, ya + 22 + 47.5, l * 139 + 22 + dz], dir: [naarBinnen, 0, 0], klem: 90, d: 10, label: 'ligger–rugligger' });
+        void i;
+      }
+      // rugplanken boven de zitting (eronder vormen de liggerkoppen de achterkant)
+      for (const [z0, z1] of gelijkePlanken(Hs, Hr, 95, 25)) {
         b.blok({ naam: 'Rugplank', zicht: 'voor', doorsnede: ld, min: [-X, ya, z0], max: [X, ya + 22, z1], rip: ripMaat(z1 - z0, 95), ripSneden: 1, opmerking: 'randen afronden' });
         for (const x0 of xr) b.schroef({ vanAchter: true, pos: [x0 + 22.5, ya, (z0 + z1) / 2], dir: [0, 1, 0], door: 22, ontvang: 95, inslag: 30, type: 'trallskruv', label: 'rugplank–rugligger' });
       }
-      for (const x of [-X + 150, -X / 3, X / 3, X - 150]) b.hoekijzer({ c: [x, ya, Hs], nA: [0, 0, 1], nB: [0, -1, 0], toelichting: 'rug aan de zitting' });
       b.melding('info', `Rug ${Hr - Hs} mm boven de dekplanken; met een zitkussen van 10 cm en een rugkussen zit het als een loungebank.`);
       b.buiging({ naam: 'Rugplank (achterover leunen)', L: (L - 45) / (ns - 1), t: 22, w: 95, n: 2, P: 400 });
     }
@@ -50,8 +58,8 @@ export const palletbank = { // #14
     b.infoRegel('Zithoogte', `${Hs} mm + kussen`);
     b.stap('Zaag liggers en planken; rond alle randen en kopse kanten af (dat maakt het verschil met een echte pallet).');
     b.stap(`Bouw ${p.lagen} "pallets": onderdek, 4 liggers op hun kant, bovendek met 25 mm spleet.`);
-    if (p.rug) b.stap('Bouw de rug als staande pallet en zet hem met hoekijzers tegen de achterkant van de zitting.');
-    b.stap('Stapel de lagen, zet ze aan elkaar met hoekijzers en werk af. Leg er kussens op.');
+    b.stap('Stapel de lagen en zet ze aan de binnenkant aan elkaar met kleine hoekijzers (onzichtbaar). Werk af en leg er kussens op.');
+    if (p.rug) b.stap('Zet de rugliggers rechtop naast de achter doorlopende liggers van de zitting en bout ze vast (2 slotbouten M10 per laag). Schroef de rugplanken van voren op de rugliggers, boven de zitting.');
   },
 };
 

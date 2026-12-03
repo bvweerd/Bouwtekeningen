@@ -23,13 +23,16 @@ export default {
     const voet = '45x70', { t: tv, w: wv } = parseMaat(voet);
     const y0s = Math.max(3, sw / 2 - 30), R = Math.min(300, D / 2 - y0s - 10), h45 = 69 * Math.SQRT2;   // schoren aan de voet (bovenkant overlapt de staander 50 mm)
     for (const s of [1, -1]) {
-      b.begin('Zijframe', 'voetbalk, staander met 2 hoekijzers en schoren aan de voet');
+      b.begin('Zijframe', 'voetbalk, staander met schroeven van onderaf + deuvels en lijm, schoren aan de voet');
       const x0 = s > 0 ? B / 2 - st : -B / 2;
       // voetbalk (staand, 70 hoog) onder de staander
       b.blok({ naam: 'Voetbalk', zicht: 'boven', doorsnede: voet, afschuin: { richting: [0, 0, 1], maat: 25 },  min: [x0 + (st - tv) / 2, -D / 2, 0], max: [x0 + (st + tv) / 2, D / 2, wv] });
       b.blok({ naam: 'Staander', doorsnede: p.staander, min: [x0, -sw / 2, wv], max: [x0 + st, sw / 2, H] });
       for (const dy of [-sw / 4, sw / 4]) b.schroef({ pos: [x0 + st / 2, dy, 0], dir: [0, 0, 1], door: wv, ontvang: 200, inslag: 70, type: 'konstruktionsskruv6', label: 'voetbalk–staander (van onderaf)' });
-      for (const sy of [1, -1]) b.hoekijzer({ c: [x0 + st / 2, sy * sw / 2, wv], nA: [0, 0, 1], nB: [0, sy, 0], toelichting: 'staander op voetbalk (voor + achter)' });
+      // deuvel + lijm tussen de schroeven (geen hoekijzers in zicht – hoekijzer-les 2); de schoren nemen het wringen op
+      b.gat({ pos: [x0 + st / 2, 0, wv - 30], dir: [0, 0, 1], d: 10, L: 60, label: 'deuvel Ø10 × 60 + lijm (voetbalk–staander, tussen de twee schroeven)' });
+      b.lijmLijn([x0 + st / 2, -sw / 2 + 3, wv], [x0 + st / 2, sw / 2 - 3, wv]);
+      b.lijmen(1);
       // schoren (45°) aan de buitenkant van staander en voetbalk, voor en achter
       const xb = s > 0 ? B / 2 : -B / 2 - 21;
       for (const sy of [1, -1]) {
@@ -59,6 +62,7 @@ export default {
         for (const s of [1, -1]) b.schroef({ vanAchter: true, pos: [s * (B / 2 - st / 2), y0 + wpl / 2, wv + 22], dir: [0, 0, -1], door: 22, ontvang: wv, type: 'traskruv', label: 'onderplank–voetbalk' });
       }
     }
+    b.artikel('houtdeuvel', 2, 'deuvels Ø10 voetbalk–staander (met houtlijm)');
     b.buiging({ naam: 'Roede (kleding 15 kg)', L: B - 2 * st, t: 27, w: 27, n: 1, P: 150 * 0.625 });
     b.buiging({ naam: 'Staander (voor/achter duwen 10 kg bovenaan)', L: H - R, t: sw, w: st, n: 1, P: 100, soort: 'uitkraging' });
     b.maat('voor', [-B / 2, 0, H], [B / 2, 0, H], 'h', 'boven', 0);
@@ -67,7 +71,7 @@ export default {
     b.infoRegel('Buitenmaat (B × D × H)', `${B} × ${D} × ${H} mm`);
     b.infoRegel('Hangruimte', `± ${Math.round((B - 2 * st) / 45)} kledinghangers`);
     b.stap('Zaag voetbalken, staanders, roede en (onder)regels op lengte.');
-    b.stap('Schroef elke staander van onderaf door de voetbalk (constructieschroef 6 mm, voorboren), zet hem vast met 2 hoekbeslagen en schroef de schoren (45°) aan de buitenkant tegen staander en voetbalk.');
+    b.stap('Schroef elke staander van onderaf door de voetbalk (constructieschroef 6 mm, voorboren), met een deuvel Ø10 en lijm ertussen, en schroef de schoren (45°) aan de buitenkant tegen staander en voetbalk.');
     b.stap('Boor de roede vast: schroef van buiten door de staander in de kopse kant van het rondhout (voorboren, met lijm).');
     if (p.onderplank) b.stap('Schroef de langsregels tussen de staanders en leg de onderplank erop.');
   },

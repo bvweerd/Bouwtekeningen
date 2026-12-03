@@ -157,6 +157,10 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
 - [auto] **IJzerwaren met positie** (scharnier, slot, greep, hoekijzer, wiel, haak, oogbout, sluiting) via
   `b.beslag`/`b.hoekijzer`/`b.muuranker`: in 3D, in de bestellijst en gemaat op het onderdeel. `b.artikel` alleen
   voor losse waren zonder vaste plek (ketting, dakleer, lijm) – ijzerwaren-les.
+- **Hoekijzers alleen als verborgen of bouwbeslag** (muuranker, stormanker/takstolsankare, plankdrager, verborgen
+  achter een wand), niet als constructieve verbinding in zicht: balk op paal met een dubbele balk + slotbouten (of
+  inkeping + bout), korbelen geschroefd of gebout, meubelverbindingen halfhouts/deuvels/bouten, een staander in een
+  regelwerk van onderaf door de onderregel (hoekijzer-les 2).
 - [auto, regel 10] **IJzerwaren liggen helemaal op hout**: niets naast het meubel in de lucht; hoekijzer aan de
   binnenkant van het laatste spant/de laatste regel; muuranker-blad nooit langer dan het deel diep is (anders
   hoekijzer 40) – hoekijzer-les.
