@@ -3,7 +3,7 @@
 //  Blad 2+: onderdelen met maten, hoeken en boorgaten + stuklijst + bevestiging
 //  Blad n: zaagplan, inkooplijst, kosten, montagestappen
 
-import { dot, sub, add, mul, binnen, binnenStrikt } from '../kern/geo.js';
+import { dot, sub, add, mul, len, binnen, binnenStrikt } from '../kern/geo.js';
 import { VIEWS, proj, tekenVolgorde, verborgen } from './aanzicht.js';
 import { geld, huidigeValuta } from '../valuta.js';
 import { isHout, alleVormen, inVolgorde } from '../kern/model.js';
@@ -33,6 +33,7 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     if (dot(v.n, V.d) > -1e-6) continue; // achterkant
     const pts = v.pts.map(map).map(([x, y]) => `${f(x)},${f(y)}`).join(' ');
     if (d.beslag) { out += `<polygon points='${pts}' fill='#4a4a4a' stroke='#111' stroke-width='0.2' stroke-linejoin='round'/>`; continue; }
+    if (d.gat) { out += `<polygon points='${pts}' fill='#2a2622' stroke='#111' stroke-width='0.2' stroke-linejoin='round'/>`; continue; }
     const shade = vulling ? Math.round(255 - 18 * (1 - Math.abs(dot(v.n, V.d)))) : 255;
     out += `<polygon points='${pts}' fill='rgb(${shade},${shade},${Math.max(shade - 4, 0)})' stroke='#111' stroke-width='0.3' stroke-linejoin='round'/>`;
   }
@@ -63,6 +64,13 @@ function aanzicht(res, V, s, ox, oy, { vulling = true, bevestiging = true, delen
     for (const g of geheel ? res.model.gaten ?? [] : (res.model.gaten ?? []).filter((g) => delen.some((d) => binnenStrikt(d, add(g.pos, mul(g.dir, 2)), 0.6)))) {
       if (Math.abs(dot(g.dir, V.d)) < 0.98) continue;
       const [x, y] = map(g.pos), r = Math.max(0.8, (g.d * s) / 2);
+      if (g.tot) {
+        // sleuf (handgat): omtrek + de twee boorpunten
+        const [tx, ty] = map(g.tot), L2 = Math.hypot(tx - x, ty - y) || 1, nx = (-(ty - y) / L2) * r, ny = ((tx - x) / L2) * r;
+        out += `<path d='M${f(x + nx)},${f(y + ny)} L${f(tx + nx)},${f(ty + ny)} A${f(r)},${f(r)} 0 0 0 ${f(tx - nx)},${f(ty - ny)} L${f(x - nx)},${f(y - ny)} A${f(r)},${f(r)} 0 0 0 ${f(x + nx)},${f(y + ny)} Z' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>`;
+        for (const [cx, cy] of [[x, y], [tx, ty]]) out += line(cx - r * 0.5, cy, cx + r * 0.5, cy, 0.12, "stroke='#1d6b3a'") + line(cx, cy - r * 0.5, cx, cy + r * 0.5, 0.12, "stroke='#1d6b3a'");
+        continue;
+      }
       out += `<circle cx='${f(x)}' cy='${f(y)}' r='${f(r)}' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>` + line(x - r * 0.7, y, x + r * 0.7, y, 0.12, "stroke='#1d6b3a'") + line(x, y - r * 0.7, x, y + r * 0.7, 0.12, "stroke='#1d6b3a'");
     }
     for (const b of bev) {
@@ -230,7 +238,9 @@ function bladOverzicht(res, blad, totaal, opties) {
 
 // ---------- deeltekening per samenstelling ----------
 function bladSamenstelling(res, sam, blad, opties) {
-  const delen = inVolgorde(res.model, [...sam.delen, ...(sam.vormen ?? [])]), opt = { delen, bev: sam.bev, kettingen: false };
+  // openingen van gaten (handgat, invlieggat) in deze samenstelling tekenen mee
+  const openingen = alleVormen(res.model).filter((v) => v.gatIn && sam.delen.includes(v.gatIn) && !(sam.vormen ?? []).includes(v));
+  const delen = inVolgorde(res.model, [...sam.delen, ...(sam.vormen ?? []), ...openingen]), opt = { delen, bev: sam.bev, kettingen: false };
   const bv = modelBBox(delen, VIEWS.voor), bz = modelBBox(delen, VIEWS.zij), bt = modelBBox(delen, VIEWS.boven);
   const M = A3.maatruimte, { x0, x1, y0, ymid, y1, gapX } = A3.veld, totW = x1 - x0 - gapX;
   const voorW = Math.max(totW * 0.5, Math.min(totW - 150, (totW * bv.wa) / (bv.wa + bz.wa))), zijW = totW - voorW;
@@ -381,6 +391,16 @@ function detail(res, r, x, y, s, breedte) {
   for (const g of boorgaten) {
     const [gx, gy] = map([g.u, g.v]);
     const rr = Math.max(0.7, (g.b.d * s) / 2);
+    if (g.b.tot) {
+      // sleuf (handgat, greepgat): de hele uitsparing, met maten
+      const q = sub(g.b.tot, d.oorsprong), [tx, ty] = map([dot(q, d.U), dot(q, d.V)]);
+      const L2 = Math.hypot(tx - gx, ty - gy), ex = (tx - gx) / L2, ey = (ty - gy) / L2, nx = -ey * rr, ny = ex * rr;
+      out += `<path d='M${f(gx + nx)},${f(gy + ny)} L${f(tx + nx)},${f(ty + ny)} A${f(rr)},${f(rr)} 0 0 0 ${f(tx - nx)},${f(ty - ny)} L${f(gx - nx)},${f(gy - ny)} A${f(rr)},${f(rr)} 0 0 0 ${f(gx + nx)},${f(gy + ny)} Z' fill='#e9f3ec' stroke='#1d6b3a' stroke-width='0.35'/>`;
+      for (const [cx, cy] of [[gx, gy], [tx, ty]]) out += line(cx - 0.6, cy, cx + 0.6, cy, 0.12, "stroke='#1d6b3a'") + line(cx, cy - 0.6, cx, cy + 0.6, 0.12, "stroke='#1d6b3a'");
+      const lang = Math.round(len(sub(g.b.tot, g.b.pos)) + g.b.d);
+      out += txt((gx + tx) / 2 + ny * 1.6, (gy + ty) / 2 - Math.abs(nx) * 1.6 - 1.2, `${g.b.d} × ${lang}`, { size: 2, anchor: 'middle', fill: '#1d6b3a' });
+      continue;
+    }
     out += `<circle cx='${f(gx)}' cy='${f(gy)}' r='${f(rr)}' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>`;
   }
   // boorgaten die in het vlak van de tekening lopen (bv. verticaal door een regel): gestippeld (verborgen)

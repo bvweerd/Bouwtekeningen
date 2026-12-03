@@ -250,7 +250,7 @@ function bouwTafel(p, b, preset) {
     const pos = (mid, d) => (langsX ? [d, mid, H] : [mid, d, H]);
     const mid = kand.find((m) => [-50, 0, 50].every((d) => vrij(pos(m, d))));
     if (mid === undefined) b.aangepast('Geen handgat: er is onder de zitting geen vrije plek (zarge of te smalle planken).');
-    else for (const d of [-35, 35]) b.gat({ pos: pos(mid, d), dir: [0, 0, -1], d: 30, L: tt, label: 'handgat (2× Ø30, ertussen uitzagen, randen afronden)' });
+    else b.gat({ pos: pos(mid, -35), tot: pos(mid, 35), dir: [0, 0, -1], d: 30, L: tt, label: 'handgat 30 × 100 (2× Ø30 hart op hart 70, ertussen uitzagen, randen afronden)' });
   }
   const last = preset.last ?? { P: 500, naam: 'zittend kind / zware pot' };
   // losse planken dragen in hun eigen richting; verlijmd blad/plaat rust op alle vier de zarges → kortste overspanning

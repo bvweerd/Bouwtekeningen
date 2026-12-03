@@ -31,10 +31,11 @@ export const vogelhuisje = { // #33
     for (const s of [1, -1]) {
       const x0 = s > 0 ? Bi / 2 : -Bi / 2 - t;
       const poly = [[x0, -D / 2, 0], [x0, D / 2, 0], [x0, D / 2, r(D / 2)], [x0, -D / 2, r(-D / 2)]];
-      b.deel({ naam: s > 0 ? 'Zijkant' : 'Zijkant (opent, schoonmaken)', doorsnede: plank, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: r(D / 2), hoekA: p.dakhelling, hoekB: 0, opmerking: s > 0 ? 'bovenkant schuin onder de dakhelling' : 'draait om 2 spijkers bovenaan, onderaan een haakje', rip: D, ripSneden: 1 });
+      b.deel({ naam: s > 0 ? 'Zijkant' : 'Zijkant (opent, schoonmaken)', doorsnede: plank, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: r(D / 2), hoekA: p.dakhelling, hoekB: 0, opmerking: s > 0 ? 'bovenkant schuin onder de dakhelling' : 'draait om 2 spijkers bovenaan, onderaan een borgschroef voor en achter', rip: D, ripSneden: 1 });
       for (const [y, d] of [[yF, 1], [yB, -1]]) for (const z of [40, r(-D / 2) - 40]) {
-        if (s < 0 && z === 40) continue;                      // scharnierende zijkant: alleen bovenaan
-        b.schroef({ pos: [s * (Bi / 2 + t / 2), y, z], dir: [0, d, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label: s > 0 ? 'voor/achter–zijkant' : 'scharnierspijker (zijkant opent)' });
+        // scharnierende zijkant: bovenaan de draaipunten, onderaan een borgschroef die je eruit draait om te openen
+        const label = s > 0 ? 'voor/achter–zijkant' : z === 40 ? 'borgschroef (eruit draaien om de zijkant te openen)' : 'scharnierspijker (zijkant opent)';
+        b.schroef({ pos: [s * (Bi / 2 + t / 2), y, z], dir: [0, d, 0], door: t, ontvang: D, inslag: 20, type: 'traskruv', label });
       }
     }
     b.blok({ naam: 'Bodem', doorsnede: plank, min: [-Bi / 2, -D / 2, 5], max: [Bi / 2, D / 2, 5 + t], opmerking: '5 mm hoger (druiprand), 4 afwateringsgaatjes ø6', rip: Bi, ripSneden: 1 });
@@ -51,8 +52,8 @@ export const vogelhuisje = { // #33
     druiprand(b, Q, { s0: -5, s1: Ls, x0: -xd - 5, x1: xd + 5, hTop: t + 2, flap: 17, randen: ['begin', 'eind', 'links', 'rechts'], dir: d, artikel: false, label: 'Dakleer (omgevouwen rand)' });
     for (const x of [-w / 2 + t / 2, -w / 4, w / 4, w / 2 - t / 2]) for (const y of [yF + t / 2, D / 2 + t / 2]) b.schroef({ pos: Q((y - ya) / ct, x, t), dir: [0, st, -ct], door: t, ontvang: 40, inslag: 20, type: 'traskruv', label: 'dak–voor/achterkant' });
     // invlieggat (zichtbaar in 3D) en ophanglat achter
-    const zg = hf - 70, R = gat / 2;
-    b.bekleding({ naam: 'Invlieggat', poly: Array.from({ length: 16 }, (_, i) => [R * Math.cos((i * Math.PI) / 8), yF, zg + R * Math.sin((i * Math.PI) / 8)]), n: [0, -1, 0], as: [1, 0, 0], t: 1, kleur: '#1d1a17' });
+    const zg = hf - 70;
+    b.gat({ pos: [0, yF, zg], dir: [0, 1, 0], d: gat, L: t, label: `invlieggat Ø${gat} (gatenzaag)` });
     const zl0 = -100, zl1 = r(ye) + 100;
     b.blok({ naam: 'Ophanglat', doorsnede: '22x95', min: [-47.5, ye, zl0], max: [47.5, ye + t, zl1], opmerking: 'boven en onder een gat voor een RVS-schroef of boomband' });
     for (const z of [40, r(D / 2) - 40]) b.schroef({ pos: [0, ye + t, z], dir: [0, -1, 0], door: t, ontvang: t, inslag: 18, type: 'traskruv', label: 'ophanglat–achterkant' });
@@ -65,7 +66,7 @@ export const vogelhuisje = { // #33
     b.infoRegel('Binnenmaat', `${Bi} × ${D} mm (bodem), gat ø${gat} op ${zg} mm`);
     b.stap('Zaag voor- en achterkant, zijkanten (bovenkant schuin), bodem en dakplanken uit onbehandelde planken.');
     b.stap(`Boor het invlieggat ø${gat} met een gatenzaag; kras de binnenkant onder het gat op zodat de jongen eruit kunnen klimmen.`);
-    b.stap('Schroef voor- en achterkant op de vaste zijkant en de bodem (5 mm hoger, afwateringsgaatjes). Zet de andere zijkant met 2 spijkers bovenaan vast zodat hij kan draaien; onderaan een haakje.');
+    b.stap('Schroef voor- en achterkant op de vaste zijkant en de bodem (5 mm hoger, afwateringsgaatjes). Zet de andere zijkant met 2 spijkers bovenaan vast zodat hij kan draaien; onderaan voor en achter een borgschroef, die je eruit draait om de kast schoon te maken.');
     b.stap('Schroef de dakplanken erop en leg er een strook dakleer over (naad afdekken, omvouwen en vastnieten). Schroef de ophanglat op de achterkant.');
   },
 };

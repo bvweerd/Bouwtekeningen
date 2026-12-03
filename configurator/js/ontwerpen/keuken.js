@@ -42,7 +42,7 @@ export const dienblad = { // #69
     for (const s of [1, -1]) {
       const x0 = s > 0 ? L / 2 - tk : -L / 2;
       b.blok({ naam: 'Kopstuk met greep', doorsnede: '15x95', min: [x0, -W / 2, 0], max: [x0 + tk, W / 2, 95], opmerking: 'greepgat 25 × 110 mm (2 gaten Ø25 + decoupeerzaag), bovenkant afronden', rip: undefined });
-      for (const dy of [-35, 35]) b.gat({ pos: [s > 0 ? L / 2 : -L / 2, dy, 65], dir: [-s, 0, 0], d: 25, L: tk, label: 'greepgat (2× Ø25, ertussen uitzagen)' });
+      b.gat({ pos: [s > 0 ? L / 2 : -L / 2, -42.5, 65], tot: [s > 0 ? L / 2 : -L / 2, 42.5, 65], dir: [-s, 0, 0], d: 25, L: tk, label: 'greepgat 25 × 110 (2× Ø25 hart op hart 85, ertussen uitzagen)' });
       const y0 = s > 0 ? W / 2 - tk : -W / 2;
       b.blok({ naam: 'Zijrand', doorsnede: '15x69', min: [-L / 2 + tk, y0, 0], max: [L / 2 - tk, y0 + tk, 50], rip: 50, opmerking: 'gerept op 50 mm' });
       for (const sy of [1, -1]) for (const dz of [-8, 8]) b.gat({ pos: [s * (L / 2 - 4), sy * (W / 2 - tk / 2), 25 + dz], dir: [-s, 0, 0], d: 6, L: tk - 4 + 18, label: 'blinde deuvel Ø6 + lijm (kopstuk–zijrand)' });

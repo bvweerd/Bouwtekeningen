@@ -232,7 +232,44 @@ export class Bouwer {
   }
 
   /** Boorgat (komt op de tekeningen, niet in de bestellijst): pos = begin, dir = boorrichting, L = diepte. */
-  gat({ pos, dir, d, L, label }) { this.gaten.push({ soort: 'gat', pos, dir: norm(dir), d, L, gat: d, label }); }
+  /**
+   * Boorgat zonder bevestigingsmiddel. `tot`: tweede middelpunt → een sleuf (handgat/greepgat: 2 gaten Ø d, ertussen
+   * uitzagen). Gaten vanaf Ø20 (invlieggat, handgat, kabelgat) worden ook als opening getekend (3D en aanzichten):
+   * een donkere vorm op het intree- en uittreevlak van het deel waar het gat in zit.
+   */
+  gat({ pos, dir, d, L, label, tot }) {
+    /** @type {import('../typen').Gat} */
+    const g = { soort: 'gat', pos, dir: norm(dir), d, L, gat: d, label };
+    if (tot) g.tot = tot;
+    this.gaten.push(g);
+    if (d >= 20) this._gatOpening(g);
+  }
+
+  /** Opening van een gat (alleen weergave): de omtrek loodrecht op het gat, geprojecteerd op het zijvlak van het deel. */
+  _gatOpening(g) {
+    const deel = this.delen.find((dd) => dd.soort !== 'bekleding' && binnen(dd, add(g.pos, mul(g.dir, 1.5)), 0.3));
+    if (!deel) return;
+    const sl = g.tot ? len(sub(g.tot, g.pos)) : 0;
+    const hulp = Math.abs(g.dir[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0];
+    const e1 = sl ? norm(sub(g.tot, g.pos)) : norm(cross(g.dir, hulp)), e2 = norm(cross(g.dir, e1));
+    const r = g.d / 2, n = 12, omtrek = [];
+    if (!sl) for (let i = 0; i < 2 * n; i++) { const a = (i * Math.PI) / n; omtrek.push([r * Math.cos(a), r * Math.sin(a)]); }
+    else {
+      for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + (i * Math.PI) / n; omtrek.push([sl + r * Math.cos(a), r * Math.sin(a)]); }
+      for (let i = 0; i <= n; i++) { const a = Math.PI / 2 + (i * Math.PI) / n; omtrek.push([r * Math.cos(a), r * Math.sin(a)]); }
+    }
+    for (const [basis, sgn] of [[g.pos, -1], [add(g.pos, mul(g.dir, g.L ?? 0)), 1]]) {
+      // zijvlak van het deel waar het gat in- of uitkomt
+      const v = deel.vlakken.reduce((a, c) => (dot(c.n, g.dir) * sgn > dot(a.n, g.dir) * sgn ? c : a));
+      const c = dot(v.n, g.dir);
+      if (Math.abs(c) < 0.3 || Math.abs(dot(sub(basis, v.c), v.n)) > 2) continue;   // blind gat of geen vlak
+      const pts = omtrek.map(([a, b2]) => {
+        const p = add(basis, add(mul(e1, a), mul(e2, b2)));
+        return add(add(p, mul(g.dir, dot(sub(v.c, p), v.n) / c)), mul(v.n, 0.2));
+      });
+      this.bekleding({ naam: 'Opening', poly: pts, n: v.n, as: e1, t: 0.5, kleur: '#1d1a17', gat: true }).gatIn = deel;
+    }
+  }
 
   /** Lijmnaad als lijn (verstek, pen in een gat): komt op de tekeningen. */
   lijmLijn(p1, p2) { (this.lijmLijnen ??= []).push([p1, p2]); }
@@ -358,6 +395,7 @@ export class Bouwer {
     d.kleur = o.kleur ?? '#333333';
     d.kg = o.kg ?? 0;                               // gewicht expliciet (bv. shingles); 0 = verwaarloosbaar
     if (o.doorzicht != null) d.doorzicht = o.doorzicht;   // doorzichtig in 3D (glas, kanaalplaat)
+    if (o.gat) d.gat = true;                        // opening van een gat (alleen weergave)
     if (o.beslag) d.beslag = o.beslag;              // ijzerwaren: {id, label, vorm?} (komt in beslagVormen)
     this._nieuwDeel(d);
     return d;

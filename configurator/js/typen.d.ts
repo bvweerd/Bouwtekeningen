@@ -49,6 +49,10 @@ export interface Deel {
   /** Alleen bij soort 'bekleding'. */
   beslag?: { id: string; label: string; vorm?: boolean };
   kleur?: string;
+  /** opening van een gat (bekleding, alleen weergave) */
+  gat?: boolean;
+  /** het deel waar die opening in zit (deeltekeningen) */
+  gatIn?: Deel;
   kg?: number;
   doorzicht?: number;
   /** Positienummer, gezet door maakStuklijst. */
@@ -100,6 +104,8 @@ export interface Gat {
   L: number;
   gat: number;
   label?: string;
+  /** tweede middelpunt: een sleuf (handgat: 2 gaten Ø d, ertussen uitzagen) */
+  tot?: Vec3;
 }
 
 /** IJzerwaar met een vaste plaats (scharnier, greep, hoekijzer, …). */

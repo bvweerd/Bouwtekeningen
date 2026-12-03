@@ -43,7 +43,7 @@ function draaggreep(b, soort, { sx, L, hb, t, wand, buiten }) {
     if (!kand.length) { b.aangepast('Handgat past niet in de bovenste wandplanken (te smal): beugelgreep gebruikt.'); soort = 'greep'; }
     else {
       const zc = Math.max((kand[0].z[0] + kand[0].z[1]) / 2, kand[0].z[1] - 45);
-      for (const dy of [-35, 35]) b.gat({ pos: [sx * L / 2, dy, zc], dir: [-sx, 0, 0], d: 30, L: t, label: 'handgat (2× Ø30, ertussen uitzagen, randen afronden)' });
+      b.gat({ pos: [sx * L / 2, -35, zc], tot: [sx * L / 2, 35, zc], dir: [-sx, 0, 0], d: 30, L: t, label: 'handgat 30 × 100 (2× Ø30 hart op hart 70, ertussen uitzagen, randen afronden)' });
       return;
     }
   }

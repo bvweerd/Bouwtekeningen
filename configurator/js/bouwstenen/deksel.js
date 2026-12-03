@@ -46,7 +46,7 @@ export function deksel(A, {
  */
 export function greepgat(A, { pos: [u, v, z], L, dubbel = true }) {
   if (!dubbel) return A.gat([u, v, z], [0, 0, -1], { d: 30, L, label: 'greepgat Ø30' });
-  for (const du of [-35, 35]) A.gat([u + du, v, z], [0, 0, -1], { d: 30, L, label: 'greepgat (2× Ø30, ertussen uitzagen)' });
+  A.gat([u - 35, v, z], [0, 0, -1], { d: 30, L, tot: A.p(u + 35, v, z), label: 'greepgat 30 × 100 (2× Ø30 hart op hart 70, ertussen uitzagen)' });
 }
 
 /** Scharnieren die de deksels gebruiken: maat [lengte, breedte, dikte] en label. */
