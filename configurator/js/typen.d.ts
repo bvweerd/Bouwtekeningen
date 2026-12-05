@@ -44,6 +44,12 @@ export interface Deel {
   los?: string;
   /** Werkend hout (rabat, potdekselwerk): bewust 1 bevestiging per kruising. */
   werkt?: boolean;
+  /** Gebogen lamel (bouwsteen boog): deze vorm is de eerste van het stuk; lengte = ontwikkelde lengte. */
+  gebogen?: boolean;
+  /** Volgende vorm van een gebogen lamel: telt niet apart in de stuklijst, zit vast als het stuk vastzit. */
+  vervolgVan?: Deel;
+  /** Aantal stroken dat in de lengte uit één plank wordt gezaagd (zaagplan: n stroken per plank). */
+  stroken?: number;
   /** rondhout (groep rundstav): in 3D als cilinder langs U */
   rond?: boolean;
   afwerken?: boolean;

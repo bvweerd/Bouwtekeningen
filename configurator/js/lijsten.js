@@ -9,18 +9,20 @@ const r1 = (x) => Math.round(x * 10) / 10;
 // ---------- stuklijst ----------
 export function maakStuklijst(delen) {
   const map = new Map();
-  for (const d of delen) {
+  // een gebogen lamel bestaat uit meerdere rechte vormen; alleen de eerste (met de ontwikkelde lengte) telt als stuk
+  for (const d of delen.filter((x) => !x.vervolgVan)) {
     const hk = [Math.abs(d.hoekA), Math.abs(d.hoekB)].map((h) => h.toFixed(1)).sort().join('/');
     const key = d.soort === 'plaat'
       ? `P|${d.groep}|${d.t}|${rnd(d.plaat.b)}|${rnd(d.plaat.l)}|${d.naam}`
       : `B|${d.groep}|${d.doorsnede}|${rnd(d.lengte)}|${hk}|${d.naam}|${d.rip ? rnd(d.rip) : ''}`;
-    if (!map.has(key)) map.set(key, { key, naam: d.naam, soort: d.soort, groep: d.groep, doorsnede: d.doorsnede, t: d.t, w: d.w, lengte: d.lengte, hoekA: d.hoekA, hoekB: d.hoekB, plaat: d.plaat, rip: d.rip, opmerking: d.rip ? [`rippen tot ${rnd(d.rip)} mm breed`, d.opmerking].filter(Boolean).join(' · ') : d.opmerking, delen: [] });
+    if (!map.has(key)) map.set(key, { key, naam: d.naam, soort: d.soort, groep: d.groep, doorsnede: d.doorsnede, t: d.t, w: d.w, lengte: d.lengte, hoekA: d.hoekA, hoekB: d.hoekB, plaat: d.plaat, rip: d.rip, ...(d.stroken ? { stroken: d.stroken } : {}), opmerking: d.rip && !d.stroken ? [`rippen tot ${rnd(d.rip)} mm breed`, d.opmerking].filter(Boolean).join(' · ') : d.opmerking, delen: [] });
     map.get(key).delen.push(d);
   }
   const lijst = [...map.values()].sort((a, b) =>
     (a.soort === b.soort ? 0 : a.soort === 'plaat' ? 1 : -1) ||
     a.groep.localeCompare(b.groep) || b.t * b.w - a.t * a.w || b.lengte - a.lengte);
   lijst.forEach((r, i) => { r.pos = i + 1; r.aantal = r.delen.length; r.delen.forEach((d) => (d.pos = r.pos)); });
+  for (const d of delen) if (d.vervolgVan) d.pos = /** @type {any} */ (d.vervolgVan).pos;
   return lijst;
 }
 
@@ -54,7 +56,18 @@ export function maakZaagplan(stuklijst, cat, voorraadLijst = []) {
     const k = `${r.groep}|${r.doorsnede}`;
     if (!perSectie.has(k)) perSectie.set(k, { groep: r.groep, doorsnede: r.doorsnede, w: r.w, stukken: [] });
     const par = Math.abs(r.hoekA) > 0.05 && Math.abs(Math.abs(r.hoekA) - Math.abs(r.hoekB)) < 0.05;
+    if (r.stroken > 1) { (perSectie.get(k).stroken ??= []).push(...Array.from({ length: r.aantal }, () => ({ pos: r.pos, lengte: r.lengte, naam: r.naam, n: r.stroken }))); continue; }
     for (let i = 0; i < r.aantal; i++) perSectie.get(k).stukken.push({ pos: r.pos, lengte: r.lengte, naam: r.naam, hoek: par ? Math.abs(r.hoekA) : 0, hoekA: Math.abs(r.hoekA), hoekB: Math.abs(r.hoekB), w: r.w });
+  }
+  // stroken (lamellen) die in de lengte uit één plank worden gezaagd: per n even lange stroken één stuk plank
+  for (const sec of perSectie.values()) {
+    if (!sec.stroken) continue;
+    const st = sec.stroken.sort((a, b) => b.lengte - a.lengte);
+    for (let i = 0; i < st.length; i += st[i].n) {
+      const groep = st.slice(i, i + st[i].n);
+      sec.stukken.push({ pos: groep[0].pos, lengte: groep[0].lengte, naam: `${groep[0].naam} (${groep.length} stroken)`, hoek: 0, hoekA: 0, hoekB: 0, w: sec.w, stroken: groep.length });
+    }
+    delete sec.stroken;
   }
   // benodigde lengte als `s` na `vorige` op dezelfde plank komt
   const nodig = (vorige, s) => {

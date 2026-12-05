@@ -1,0 +1,431 @@
+// Tunnelkas (boogkas) met houten ladderbogen: halfronde bogen uit een buitenlat en een binnenlat, koud over een mal
+// gebogen, met klosjes ertussen (lat, klosjes, lat), op een syll 45 × 145 aan beide langszijden; gordingen 45 × 70 aan de binnenkant van de bogen,
+// windverbandstrips in de eindvakken; kopgevels met een stijlwerk 45 × 70 en een deur in beide gevels.
+// Bekleding: kasfolie in klemprofielen (standaard) of buigbaar polycarbonaat 10 mm met H-profielen op de bogen.
+// Assen: x = lengte (0 … L), y = breedte (0 … B), z = hoogte; de bogen staan in vlakken x = const.
+//
+// Opbouw: kiesBoog (belasting → boogafstand, latdikte, klosjes) → syll → bogen → gordingen → kopgevels (stijlwerk, deur,
+// gevelbekleding) → dakbekleding → windverband → verankering, sterkte, maten, info en stappen.
+import { binnen, norm, volume } from '../kern/geo.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, sneeuwParameter, windParameter } from '../bouwstenen/parameters.js';
+import { boog, boogKrachten, boogVorm, latDikte } from '../bouwstenen/boog.js';
+import { onderdeelOp } from '../bouwstenen/basis.js';
+import { kasdeur } from '../bouwstenen/deur.js';
+import { MAXL, kskr } from '../bouwstenen/balk.js';
+
+const MAT = {
+  douglas: { label: 'Douglas (onbehandeld)', groepen: ['douglas'] },
+  tryck: { label: 'Geïmpregneerd vuren (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'panel'] },
+};
+const SY = '45x145', RG = '45x70', LAT = '45x95';
+const KLOS = [70, 95, 120, 145];                       // klosjes uit 45 × 70 … 45 × 145 (hoogte = afstand tussen de latten)
+const ZC = 145;                                          // middelpunt van de boog: bovenkant syll
+const BX = 45;                                           // breedte van de boog (langs x)
+const kN = (v) => v.toFixed(1).replace('.', ',');
+const nl = (v, d = 2) => v.toFixed(d).replace('.', ',');
+const BEKLEDING = {
+  folie: { naam: 'Kasfolie', omschrijving: 'kasfolie 200 µm', t: 1, kleur: '#e9f2ef', doorzicht: 0.3, kgM2: 0.2, g: 0.05 },
+  pc: { naam: 'Kanaalplaat 10 mm', omschrijving: 'kanaalplaat 10 mm', t: 10, kleur: '#d9ecf2', doorzicht: 0.35, kgM2: 1.7, g: 0.1 },
+};
+
+/**
+ * Belastingen op één boog (N per mm booglengte, [verticaal omlaag, horizontaal +y]) en de toets van een ladderboog.
+ * Sneeuw op een cilindrisch dak (EN 1991-1-3 §5.3.5): geval i gelijkmatig μ1 = 0,8; geval ii asymmetrisch met
+ * μ3 = 0,2 + 10·h/b ≤ 2,0 (halve cirkel: 2,0), driehoekig, 0,5·μ3 aan de loefzijde; alleen waar de helling ≤ 60°.
+ * Wind (gewelfd dak, vereenvoudigd): loef onderste kwart cpe +0,6, midden −1,1, lij −0,4, loodrecht op de boog.
+ * Ladderboog: het moment geeft een trek-/drukkracht M/d in de latten (d = hart-op-hart van de latten), de
+ * dwarskracht buigt de latten tussen de klosjes (Vierendeel: V/2 per lat, momentennulpunt halverwege).
+ */
+function boogToets(p, { R, t, hk, hoh, gOpp, rho, elk = 2 }) {
+  const sk = +p.sneeuw, qp = p.wind === 'open' ? 0.75 : 0.55, h = 2 * t + hk;
+  const opp = (kNm2) => kNm2 * 1e-3 * hoh;              // kN/m² → N/mm per mm boog
+  const eigen = (rho * 9.81e-9 * BX * (2 * t + hk * 0.4)) + opp(gOpp);   // latten + klosjes (± 40 %) + bekleding
+  const in60 = (a) => a > Math.PI / 6 && a < (5 * Math.PI) / 6;
+  const ls = 2 * R * Math.cos(Math.PI / 6), mu1 = 0.8, mu3 = Math.min(2.0, 0.2 + 10 * (R / (2 * R)));
+  // sneeuw op het dak: volle last (Eurocode) of de grens bij vegen (gelijkmatig en aan één kant ≤ SVEGEN)
+  const winter = winterKeuze(p), s1 = winter === 'staan' ? mu1 * sk : winter === 'vegen' ? SVEGEN : 0, s3 = winter === 'staan' ? mu3 * sk : winter === 'vegen' ? SVEGEN : 0;
+  const S1 = (a) => (in60(a) ? opp(s1) * Math.sin(a) : 0);
+  const S2 = (a) => {
+    if (!in60(a)) return 0;
+    const u = -R * Math.cos(a) + ls / 2, q = ls / 4;
+    const mu = u < ls / 2 ? 0.5 * mu3 * (u < q ? u / q : (ls / 2 - u) / q) : mu3 * (u - ls / 2 < q ? (u - ls / 2) / q : (ls - u) / q);
+    return opp((mu / mu3) * s3) * Math.sin(a);
+  };
+  const cpe = (a) => (a < Math.PI / 4 ? 0.6 : a < (3 * Math.PI) / 4 ? -1.1 : -0.4);
+  const W = (a) => { const q = opp(cpe(a) * qp); return [-q * Math.sin(a), q * Math.cos(a)]; };   // druk naar binnen
+  const gevallen = [
+    { naam: 'sneeuw gelijkmatig', fmd: 12, f: (a) => [1.2 * eigen + 1.5 * S1(a), 0] },
+    { naam: 'sneeuw asymmetrisch', fmd: 12, f: (a) => [1.2 * eigen + 1.5 * S2(a), 0] },
+    { naam: 'wind dwars', fmd: 16, f: (a) => { const [v, hz] = W(a); return [0.9 * eigen + 1.5 * v, 1.5 * hz]; } },
+  ];
+  const Af = BX * t, Wf = (BX * t * t) / 6, d = t + hk, rm = R - h / 2;
+  const dphi = Math.PI / 37, vrij = elk * rm * dphi - 150;   // klosje op elk (tweede) segment, ± 150 lang
+  const kr = Math.min(1, 0.76 + (0.001 * (R - h)) / t);   // koud gebogen latten (EN 1995 6.4.2)
+  let slechtst = null;
+  for (const g of gevallen) {
+    const r = boogKrachten(rm, g.f);
+    const sigma = r.M.reduce((mx, m, i) => Math.max(mx, Math.abs(m) / (d * Af) + Math.max(Math.abs(r.H), r.Rmax) / (2 * Af) + ((r.V[i] / 2) * (vrij / 2)) / Wf), 0);
+    const fmd = g.fmd * kr;
+    if (!slechtst || sigma / fmd > slechtst.sigma / slechtst.fmd) slechtst = { ...g, ...r, sigma, fmd };
+  }
+  // doorbuiging (karakteristiek, asymmetrische sneeuw), half samenwerkende latten; grens overspanning/150
+  const EI = 11000 * (2 * (BX * t ** 3) / 12 + 0.5 * 2 * Af * (d / 2) ** 2);
+  const dk = boogKrachten(rm, (a) => [eigen + S2(a), 0], EI);
+  const ref = boogKrachten(rm, (a) => [eigen + S1(a), 0]);
+  return { ...slechtst, doorbuiging: dk.doorbuiging, max: (2 * R) / 150, Hk: ref.H, sk, qp, mu3, kr, s1, s3, winter, elk };
+}
+
+/** Boogafstand, latdikte en klosjeshoogte: de lichtste ladderboog die de sneeuw en wind houdt. */
+function kiesBoog(p, b) {
+  const B = p.breedte, R = B / 2 - 45;
+  const bek = BEKLEDING[p.bekleding], rho = b.cat.dichtheid(MAT[p.materiaal].groepen[0]);
+  let hoh = p.boogAfstand;
+  if (p.bekleding === 'pc' && hoh > 800) { b.aangepast(`Bogen om de ≤ 800 mm (i.p.v. ${hoh}): kanaalplaat 10 mm overspant tussen de bogen dwars op de kanalen.`); hoh = 800; }
+  const start = hoh, { t, stroken } = latDikte(R - 200);
+  const klos = KLOS.filter((hk) => b.cat.zoekDoorsnede(`45x${hk}`, MAT[p.materiaal].groepen));   // alleen koopbare maten
+  // eerst klosjes op elk tweede segment (± 40 cm, zoals gangbaar), dan dichter (± 20 cm), dan de bogen dichter
+  for (; hoh >= 500; hoh -= 50) {
+    for (const elk of [2, 1]) for (const hk of klos) {
+      const r = boogToets(p, { R, t, hk, hoh, gOpp: bek.g, rho, elk });
+      if (r.sigma <= r.fmd) {
+        if (hoh < start) b.aangepast(`Bogen om de ≤ ${hoh} mm (i.p.v. ${start}): de ladderboog haalt anders de ${r.naam} niet.`);
+        return { R, t, stroken, hk, elk, h: 2 * t + hk, hoh, toets: r };
+      }
+    }
+  }
+  const hk = klos[klos.length - 1], r = boogToets(p, { R, t, hk, hoh: 500, gOpp: bek.g, rho, elk: 1 });
+  b.melding('fout', `Sterkte: de ladderboog haalt de ${r.naam} niet (${nl(r.sigma, 1)} / ${nl(r.fmd, 1)} N/mm²), ook niet met klosjes van ${hk} mm om de ± 20 cm en bogen om de 500 mm. ${r.winter === 'staan' ? 'Kies "sneeuw vegen" of maak de tunnel smaller.' : 'Maak de tunnel smaller.'}`);
+  return { R, t, stroken, hk, elk: 1, h: 2 * t + hk, hoh: 500, toets: r };
+}
+
+/** Winter: 'vegen' (sneeuw van de tunnel vegen), 'folieEraf' (alleen bij folie) of 'staan' (volle sneeuwlast). */
+const winterKeuze = (p) => (p.winter === 'folieEraf' && p.bekleding !== 'folie' ? 'vegen' : p.winter);
+const SVEGEN = 0.5;                                      // kN/m²: ± 10 cm natte of 20 cm verse sneeuw
+
+/** Stukken tot MAXL langs x met de naad op een van de gegeven plekken (verspringend met `verschuif`). */
+function delen(x0, x1, plekken, verschuif = 0) {
+  const uit = []; let s = x0;
+  while (x1 - s > MAXL - verschuif) { const c = plekken.filter((c2) => c2 > s + 600 && c2 - s <= MAXL - verschuif).pop(); if (c === undefined) break; uit.push([s, c]); s = c; }
+  uit.push([s, x1]);
+  return uit;
+}
+
+export const tunnelkas = {
+  id: 'tunnelkas', naam: 'Tunnelkas met gebogen houten bogen', sv: 'Tunnelväxthus med böjda träbågar', categorie: 'Tuin & terras', buiten: true,
+  beschrijving: 'Halfronde tunnelkas: ladderbogen uit twee latten met klosjes ertussen, die je zelf over een mal buigt, op een syll aan beide langszijden, met gordingen en windverband. Kopgevels met een deur aan beide kanten; kasfolie in klemprofielen of buigbaar polycarbonaat.',
+  parameters: [
+    { id: 'lengte', label: 'Lengte', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 3000, max: 15000, stap: 10, standaard: 8000 },
+    { id: 'breedte', label: 'Breedte (buitenkant syll)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 4000, max: 6000, stap: 10, standaard: 5000, hint: 'halve cirkel: de hoogte is ± de halve breedte' },
+    { id: 'boogAfstand', label: 'Bogen h.o.h. (max.)', groep: 'Afmetingen', type: 'getal', eenheid: 'mm', min: 600, max: 1200, stap: 10, standaard: 1000 },
+    { id: 'bekleding', label: 'Bekleding', groep: 'Bekleding en deuren', type: 'keuze', standaard: 'folie', opties: [{ waarde: 'folie', label: 'kasfolie 200 µm in klemprofielen' }, { waarde: 'pc', label: 'polycarbonaat kanaalplaat 10 mm (gebogen)' }] },
+    { id: 'deurBreedte', label: 'Breedte deurblad', groep: 'Bekleding en deuren', type: 'getal', eenheid: 'mm', min: 700, max: 1000, stap: 10, standaard: 900, hint: 'een deur in beide kopgevels (doortocht en ventilatie)' },
+    { id: 'deurHoogte', label: 'Hoogte deurblad', groep: 'Bekleding en deuren', type: 'getal', eenheid: 'mm', min: 1600, max: 2100, stap: 10, standaard: 1950 },
+    { id: 'winter', label: 'Sneeuw in de winter', groep: 'Belasting', type: 'keuze', standaard: 'vegen', opties: [{ waarde: 'vegen', label: 'sneeuw vegen (max. ± 10 cm op de tunnel)' }, { waarde: 'folieEraf', label: 'folie eraf in de winter' }, { waarde: 'staan', label: 'sneeuw blijft liggen (volle sneeuwlast)' }], hint: 'een ladderboog draagt geen volle Zweedse sneeuwlast op een halfrond dak' },
+    sneeuwParameter(),
+    windParameter(),
+    houtsoortParameter(MAT, 'douglas'),
+    bevMatParameter('rvs_a2'),
+    afwerkingParameter('geen'),
+  ],
+  groepen: (p) => MAT[p.materiaal].groepen,
+  bouw(p, b) {
+    const L = p.lengte, B = p.breedte, ym = B / 2, bek = BEKLEDING[p.bekleding];
+    const keuze = kiesBoog(p, b);
+    const { R, t, stroken, hk, elk, h, hoh: hohMax, toets } = keuze;
+    if (p.winter === 'folieEraf' && p.bekleding !== 'folie') b.aangepast('Kanaalplaat blijft de hele winter zitten: gerekend met sneeuw vegen.');
+    const V = boogVorm({ ym, zc: ZC, R, h });
+    const rIn = V.rIn, yL = ym - rIn, yR = ym + rIn;   // binnenkant van de boogvoeten
+    const nB = Math.max(2, Math.ceil((L - BX) / hohMax - 1e-9)), hoh = (L - BX) / nB;
+    const xs = Array.from({ length: nB + 1 }, (_, i) => i * hoh), cs = xs.map((x) => x + BX / 2);
+
+    // ================= syll (langs beide zijden, op zijn kant), naden midden in een vak met een lasplaat =================
+    // de syll steekt 60 mm voorbij de eindbogen: bouten ≥ 4·d van de kopse kant
+    const midden = xs.slice(0, -1).map((x) => x + BX + (hoh - BX) / 2), SO = 60;
+    const Lp = Math.min(600, Math.floor(hoh - BX - 40));
+    for (const kant of [-1, 1]) {
+      const y0 = kant < 0 ? 0 : B - 45;
+      const stukken = delen(-SO, L + SO, midden, kant < 0 ? 0 : 900);
+      for (const [a, c] of stukken) b.blok({ naam: 'Syll', doorsnede: SY, min: [a, y0, 0], max: [c, y0 + 45, 145], opmerking: stukken.length > 1 ? 'naad midden in een vak, lasplaat aan de binnenkant; 60 mm voorbij de eindboog' : 'op poeren of een betonband, waterpas; 60 mm voorbij de eindboog' });
+      for (const [, c] of stukken.slice(0, -1)) {
+        b.blok({ naam: 'Lasplaat syll', doorsnede: SY, min: [c - Lp / 2, kant < 0 ? 45 : B - 90, 0], max: [c + Lp / 2, kant < 0 ? 90 : B - 45, 145], opmerking: 'tegen de binnenkant van de syll over de naad' });
+        for (const dx of [-Lp / 4, Lp / 4]) for (const z of [45, 100]) b.bout({ pos: [c + dx, kant < 0 ? 0 : B, z], dir: [0, -kant, 0], klem: 90, d: 10, label: 'syll–lasplaat' });
+      }
+    }
+
+    // ================= bogen =================
+    let boogInfo = null;
+    for (const x of xs) {
+      b.begin('Ladderboog', `buitenlat en binnenlat ${t} × 45 over de mal gebogen, klosjes 45 × ${hk} ertussen om de ± ${elk * 200} mm; naden op een klosje, verspringend`);
+      boogInfo = boog(b, { x0: x, ym, zc: ZC, R, t, hk, elk, maat: LAT, stroken, klosMaat: `45x${hk}` });
+      b.eind();
+      // boogvoet tegen de binnenkant van de syll: 2 slotbouten M10 per voet
+      for (const kant of [-1, 1]) for (const z of [45, 100]) b.bout({ pos: [x + BX / 2, kant < 0 ? 0 : B, z], dir: [0, -kant, 0], klem: 45 + h, d: 10, label: 'syll–boogvoet' });
+      // grondanker aan de binnenkant van elke boogvoet (spatkracht en opwaaien naar de poer)
+      // (bij een eindboog op de binnenkant van de voet: tegen de binnenkant zit de voetregel van de kopgevel)
+      const eind = x === xs[0] || x === xs[nB];
+      for (const kant of [-1, 1]) {
+        const yv = kant < 0 ? yL : yR;
+        if (eind) b.beslag({ id: 'fotplatta', pos: [x === 0 ? BX : x, yv + kant * h / 2, 55], n: [x === 0 ? 1 : -1, 0, 0], as: [0, 0, 1], maat: [90, 40, 3], label: 'grondanker boogvoet', toelichting: 'boogvoet en syll op de poer verankeren' });
+        else b.beslag({ id: 'fotplatta', pos: [x + BX / 2, yv, 55], n: [0, -kant, 0], as: [0, 0, 1], maat: [90, 40, 3], label: 'grondanker boogvoet', toelichting: 'boogvoet en syll op de poer verankeren' });
+      }
+    }
+
+    // ================= gordingen: 45 × 70 plat tegen de binnenkant van de bogen =================
+    const nRij = Math.max(2, Math.ceil((Math.PI * rIn) / 1300));
+    const rijen = [];
+    // op een segment met een klosje (even): de schroeven gaan door de binnenlat in het klosje
+    const even = (s) => 2 * Math.round(s / 2);
+    for (let k = 1; k < nRij; k++) { const s = k < nRij / 2 ? even(Math.floor((k * V.nS) / nRij)) : k === nRij / 2 ? (V.nS - 1) / 2 : V.nS - 1 - even(Math.floor(((nRij - k) * V.nS) / nRij)); if (!rijen.includes(s)) rijen.push(s); }
+    const gording = (s) => {
+      const f = V.binnenFacet(s, 0);
+      const Q = (x, u, w = 0) => [x, f.p[1] + f.tan[1] * u + f.nIn[1] * w, f.p[2] + f.tan[2] * u + f.nIn[2] * w];
+      return { f, Q };
+    };
+    for (const [j, s] of rijen.entries()) {
+      const { f, Q } = gording(s);
+      const stukken = delen(0, L, cs.slice(1, -1), (j % 2) * 1000);
+      for (const [a, c] of stukken) b.deel({ naam: 'Gording', doorsnede: RG, poly: [Q(a, -35), Q(c, -35), Q(c, 35), Q(a, 35)], n: f.nIn, as: [1, 0, 0], lengte: c - a, opmerking: stukken.length > 1 ? 'naad op het hart van een boog' : 'plat tegen de binnenkant van de bogen' });
+      for (const xc of cs) {
+        const naad = stukken.some(([a, c]) => Math.abs(a - xc) < 1 || Math.abs(c - xc) < 1);
+        const dir = f.nIn.map((v) => -v);
+        // twee schroeven per gordingstuk door de binnenlat in het klosje
+        const plekken = naad ? [[xc - 11.5, -15], [xc - 11.5, 15], [xc + 11.5, -15], [xc + 11.5, 15]] : [[xc - 12, 0], [xc + 12, 0]];
+        for (const [x, u] of plekken) b.schroef({ pos: Q(x, u, 45), dir, door: 45, ontvang: t + hk, inslag: t + 30, type: 'konstruktionsskruv5', label: 'gording–binnenlat–klosje' });
+      }
+    }
+    // y-bereik van de gordingen in het gevelvlak (stijlen eronder of ernaast)
+    const gordingY = rijen.map((s) => { const { Q } = gording(s); const ys = [Q(0, -35), Q(0, 35), Q(0, -35, 45), Q(0, 35, 45)].map((q) => q[1]); return { s, y0: Math.min(...ys), y1: Math.max(...ys), Q }; });
+
+    // ================= kopgevels: voetregel, stijlen, deurposten, bovendorpel, deur, gevelbekleding =================
+    const deurBlad = p.deurBreedte, dl = Math.round(ym - (deurBlad + 4) / 2), dr = dl + deurBlad + 4;
+    const z0d = 80;
+    // de deur moet onder de boog (en de gordingen) passen: bovendorpel 70 + 30 vrij
+    const vrijBoven = (y) => {
+      let z = V.zBinnen(y);
+      for (const g of gordingY) if (y >= g.y0 - 1 && y <= g.y1 + 1) z = Math.min(z, g.Q(0, -35, 45)[2], g.Q(0, 35, 45)[2]);
+      return z;
+    };
+    let deurH = p.deurHoogte;
+    const maxH = Math.floor(Math.min(vrijBoven(dl - 140), vrijBoven(dr + 140)) - 100 - z0d - 3);
+    if (maxH < deurH) {
+      if (maxH < 1500) b.melding('fout', `De deur past niet onder de boog: hooguit ${maxH} mm hoog bij ${deurBlad} mm breed. Maak de tunnel breder of de deur smaller.`);
+      else b.aangepast(`Deurblad ${maxH} mm hoog (i.p.v. ${deurH}): hoger past niet onder de boog bij ${deurBlad} mm breed.`);
+      deurH = Math.max(1200, maxH);
+    }
+    const z1d = z0d + deurH, zo = z1d + 3;                // onderkant bovendorpel
+    // stijlafstand: gevelstijl 45 × 70 (45 in de windrichting) op wind; deurposten dubbel
+    const qp = p.wind === 'open' ? 0.75 : 0.55, Hst = V.zBinnen(dl - 140) - 70;
+    // zelfde rekenregel als b.buiging: puntlast-equivalent 0,625·q·L in het midden, factor 1,5 en L/200
+    const stijlP = (a) => 0.625 * ((qp * 0.85 * a) / 1000) * Hst, I = (70 * 45 ** 3) / 12;
+    let sp = 600;
+    while (sp > 300 && ((1.5 * stijlP(sp) * Hst) / 4 / ((70 * 45 * 45) / 6) > 12 || (stijlP(sp) * Hst ** 3) / (48 * 9000 * I) > Hst / 200)) sp -= 25;
+    const stijlBoven = (y0, y1) => {
+      // bovenkant: onder een gording (evenwijdig aan de gording) of tegen het binnenvlak van de boog
+      for (const g of gordingY) if (y1 > g.y0 + 0.5 && y0 < g.y1 - 0.5) {      // (deels) onder een gording: onder de gording door
+        const { Q } = g, a = Q(0, -35, 45), c = Q(0, 35, 45);
+        const zOp = (y) => a[2] + ((y - a[1]) * (c[2] - a[2])) / (c[1] - a[1]);
+        return [zOp(y0), zOp(y1), true, g, zOp];
+      }
+      return [V.zBinnen(y0), V.zBinnen(y1), false];
+    };
+    // schuif een stijl opzij als hij half onder een gording valt
+    const vrijeY = (y) => {
+      for (let k = 0; k < 40; k++) {
+        const g = gordingY.find((q) => y + 70 > q.y0 + 0.5 && y < q.y1 - 0.5 && !(y >= q.y0 - 0.5 && y + 70 <= q.y1 + 0.5));
+        if (!g) return y;
+        y = y + 35 < (g.y0 + g.y1) / 2 ? g.y0 - 70 - 1 : g.y1 + 1;
+      }
+      return y;
+    };
+    const gevels = [{ xg: 0, nx: -1, naam: 'Kopgevel voor' }, { xg: L - BX, nx: 1, naam: 'Kopgevel achter' }];
+    for (const g of gevels) {
+      const { xg } = g, xm = xg + BX / 2, xBuiten = g.nx < 0 ? 0 : L;
+      b.begin(g.naam, `voetregel en stijlen 45 × 70 in het vlak van de eindboog, dubbele deurposten, bovendorpel; stijlen om de ≤ ${sp} mm`);
+      // voetregel; langer dan een standaardlengte: twee stukken met de naad onder de binnenste deurpost links
+      const naad = yR - yL > MAXL ? dl - 35 : null;
+      for (const [a, c] of naad ? [[yL, naad], [naad, yR]] : [[yL, yR]]) b.blok({ naam: 'Voetregel kopgevel', doorsnede: RG, min: [xg, a, 0], max: [xg + BX, c, 70], opmerking: `op zijn kant tussen de boogvoeten, op de fundering verankerd${naad ? '; naad onder de deurpost' : ''}` });
+      for (const [y, d] of [[yL + 40, -1], [yR - 40, 1]]) b.schroef({ paar: true, pos: [xm, y, 70], dir: norm([0, d * 0.8, -0.6]), door: 50, ontvang: h, inslag: 40, type: 'konstruktionsskruv5', label: 'voetregel–boogvoet (schuin)' });
+      for (const y of [yL + 250, yR - 250, ...(naad ? [naad - 200, naad + 200] : [])]) b.beslag({ id: 'fotplatta', pos: [xg + (g.nx < 0 ? BX : 0), y, 35], n: [-g.nx, 0, 0], as: [0, 1, 0], maat: [90, 40, 3], label: 'grondanker voetregel', toelichting: 'voetregel kopgevel op de fundering verankeren' });
+      // stijlen: vaste deurposten (dubbel) en daartussen gelijkmatig tot de boogvoet
+      const vast = [dl - 140, dl - 70, dr, dr + 70];
+      const ys = [];
+      const vul = (a, c) => { const n = Math.ceil((c - a) / sp - 1e-9); for (let q = 1; q < n; q++) ys.push(vrijeY(a + (q * (c - a)) / n - 35)); };
+      vul(yL, dl - 140); vul(dr + 140, yR);
+      const stijl = (y, zb, naam) => {
+        const y1 = y + 70, [zg0, zg1, onderGording, gd, zOp] = stijlBoven(y, y1);
+        let za = zg0, zc2 = zg1;
+        const poly = [[xg, y, zb], [xg, y1, zb], [xg, y1, zc2], [xg, y, za]];
+        const hoek = (Math.atan2(Math.abs(zc2 - za), 70) * 180) / Math.PI;
+        // half onder een gording: ingekeept – het vrije deel loopt door tot de boog (tweede convexe vorm)
+        const vrij = gd && !(y >= gd.y0 - 0.5 && y1 <= gd.y1 + 0.5) ? (y < gd.y0 ? [y, gd.y0] : [gd.y1, y1]) : null;
+        const kop = b.deel({ naam, doorsnede: RG, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: (vrij ? Math.max(V.zBinnen(vrij[0]), V.zBinnen(vrij[1])) : Math.max(za, zc2)) - zb, hoekB: Math.round(hoek * 10) / 10, opmerking: vrij ? `ingekeept voor de gording, rest ${nl(hoek, 1)}° schuin tegen de boog` : `bovenkant ${nl(hoek, 1)}° schuin ${onderGording ? 'onder de gording' : 'tegen de boog'}` });
+        if (vrij) {
+          const [fa, fb] = vrij;
+          const st = b.deel({ naam, doorsnede: RG, poly: [[xg, fa, zOp(fa)], [xg, fb, zOp(fb)], [xg, fb, V.zBinnen(fb)], [xg, fa, V.zBinnen(fa)]], n: [1, 0, 0], as: [0, 0, 1], lengte: 1 });
+          st.vervolgVan = kop;
+          if (fa === y) za = V.zBinnen(y); else zc2 = V.zBinnen(y1);
+        }
+        // onder: van onderaf door de voetregel of bovendorpel; boven: twee schuine schroeven in boog of gording
+        const lbl = zb > 100 ? 'bovendorpel–stijl' : 'voetregel–stijl';
+        if (zb < 100 && naad > y && naad < y1) for (const yy of [y + 17, y1 - 17]) b.schroef({ pos: [xm, yy, zb - 70], dir: [0, 0, 1], door: 70, ontvang: 1000, inslag: 70, type: kskr(140), label: lbl });
+        else b.schroef({ paar: true, pos: [xm, y + 35, zb - 70], dir: [0, 0, 1], door: 70, ontvang: 1000, inslag: 70, type: kskr(140), label: lbl });
+        for (const [yy, d, zt] of [[y, 1, za], [y1, -1, zc2]]) {
+          // schuin vanuit de zijkant van de stijl, de punt in de binnenlat of gording (steile voet: flauwer schuin)
+          // zoek een hoogte en hoek waarbij de hele schroef in hout zit en de punt in boog of gording
+          const L2 = 80, doel = /lat boog|Gording|Klosje/, hout = /lat boog|Gording|Klosje|stijl|Deurpost/;
+          const pad = (pos, q) => [...Array(38)].map((_, k) => pos.map((v, i) => v + q[i] * (3 + k * 2)));
+          const past = (p0, q) => { const pts = pad(p0, q); return !!onderdeelOp(b, pts[pts.length - 1], [], doel) && !!onderdeelOp(b, pts[1], [], /stijl|Deurpost/) && pts.every((pt) => b.delen.some((x) => hout.test(x.naam) && binnen(x, pt, 1))); };
+          let pos = [xm, yy, zt - 40], dir = norm([0, d * 0.45, 0.89]);
+          zoek: for (const dz of [40, 32, 50, 25, 60, 18]) for (const [a, c] of [[0.45, 0.89], [0.7, 0.71], [0.6, 0.8], [0.8, 0.6], [0.3, 0.95], [0.1, 0.99], [-0.3, 0.95], [-0.6, 0.8]]) {
+            const p0 = [xm, yy, zt - dz], q = norm([0, d * a, c]), pts = pad(p0, q);
+            if (past(p0, q)) { pos = p0; dir = q; break zoek; }
+          }
+          // geen ruimte vanaf de zijkant (deels onder een gording): schuin vanaf de binnenkant van de stijl
+          if (!past(pos, dir)) zoek2: for (const dz of [40, 30, 50, 60]) for (const [a, c] of [[0.5, 0.87], [0.35, 0.94], [0.65, 0.76]]) {
+            const p0 = [g.nx < 0 ? xg + BX : xg, yy + d * 15, zt - dz], q = norm([g.nx < 0 ? -a : a, 0, c]);
+            if (past(p0, q)) { pos = p0; dir = q; break zoek2; }
+          }
+          b.schroef({ pos, dir, door: 46, ontvang: 45, inslag: 35, type: 'konstruktionsskruv5', label: onderGording ? 'stijl–gording (schuin)' : 'stijl–boog (schuin)' });
+        }
+      };
+      for (const y of vast) stijl(y, 70, Math.abs(y - (dl - 70)) < 0.5 || Math.abs(y - dr) < 0.5 ? 'Deurpost' : 'Gevelstijl naast de deur');
+      for (const y of ys) stijl(y, 70, 'Gevelstijl');
+      // dubbele deurposten aan elkaar
+      for (const y of [dl - 140, dr + 140]) for (const z of [400, 1200, Math.min(2000, zo - 200)]) b.schroef({ pos: [xm, y, z], dir: [0, y < ym ? 1 : -1, 0], door: 70, ontvang: 70, inslag: 50, type: kskr(120), label: 'dubbele deurpost' });
+      // bovendorpel tussen de deurposten, stijlen erboven tot de boog
+      b.blok({ naam: 'Bovendorpel', doorsnede: RG, min: [xg, dl, zo], max: [xg + BX, dr, zo + 70], opmerking: 'op zijn kant tussen de deurposten' });
+      for (const [y, d] of [[dl - 70, 1], [dr + 70, -1]]) b.schroef({ paar: true, pos: [xm, y, zo + 35], dir: [0, d, 0], door: 70, ontvang: dr - dl, inslag: 60, type: 'konstruktionsskruv5', label: 'deurpost–bovendorpel' });
+      const boven = [];
+      { const n = Math.ceil((dr - dl) / sp - 1e-9); for (let q = 1; q < n; q++) boven.push(vrijeY(dl + (q * (dr - dl)) / n - 35)); }
+      for (const y of boven) if (Math.min(...stijlBoven(y, y + 70).slice(0, 2)) - (zo + 70) > 100) stijl(y, zo + 70, 'Gevelstijl boven de deur');
+      b.eind();
+      kasdeur(b, { xBuiten, nx: g.nx, dl, deurBlad, z0: z0d, z1: z1d, bekleding: bek });
+      // gevelbekleding (convexe stukken: links en rechts van de deur, boven de deur)
+      const vlak = (pts) => b.bekleding({ naam: `${bek.naam} kopgevel`, poly: pts.map(([y, z]) => [xBuiten, y, z]), n: [g.nx, 0, 0], as: [0, 1, 0], t: bek.t, kleur: bek.kleur, doorzicht: bek.doorzicht, kg: 0 });
+      const boogPunten = (ya, yb) => {                  // buitenkant van de boog tussen ya en yb (van links naar rechts)
+        const uit = []; const n = 24;
+        for (let q = 0; q <= n; q++) { const y = ya + ((yb - ya) * q) / n; uit.push([y, V.zBuiten(y)]); }
+        return uit;
+      };
+      const pa = dl - 35, pb = dr + 35, y0g = ym - R, y1g = ym + R;
+      vlak([[y0g, 0], [pa, 0], ...boogPunten(y0g, pa).reverse(), [y0g, ZC]].filter((q, i, l) => i === 0 || Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 0.5));
+      vlak([[pb, 0], [y1g, 0], [y1g, ZC], ...boogPunten(pb, y1g).reverse().slice(1)].filter((q, i, l) => i === 0 || Math.hypot(q[0] - l[i - 1][0], q[1] - l[i - 1][1]) > 0.5));
+      vlak([[pa, zo + 35], [pb, zo + 35], ...boogPunten(pa, pb).reverse()]);
+    }
+
+    // ================= dakbekleding: folie of kanaalplaat over de bogen =================
+    const Rb = R + 0.5;
+    for (let s = 0; s < V.nS; s++) {
+      const a = V.hoek(s), c = V.hoek(s + 1), P = (x, phi) => [x, ym - Rb * Math.cos(phi), ZC + Rb * Math.sin(phi)];
+      b.bekleding({ naam: `${bek.naam} dak`, poly: [P(0, a), P(L, a), P(L, c), P(0, c)], n: [0, -Math.cos((a + c) / 2), Math.sin((a + c) / 2)], as: [1, 0, 0], t: bek.t, kleur: bek.kleur, doorzicht: bek.doorzicht, kg: 0 });
+    }
+    const boogM = Math.PI * R;                             // booglengte buitenkant
+    let m2;
+    if (p.bekleding === 'folie') {
+      // folie over de syll heen en aan de buitenkant van de syll in het klemprofiel; onderrand ingegraven
+      for (const kant of [-1, 1]) {
+        const yb = kant < 0 ? 0 : B;
+        b.bekleding({ naam: 'Kasfolie over de syll', poly: [[0, kant < 0 ? 0 : B - 45, 145.5], [L, kant < 0 ? 0 : B - 45, 145.5], [L, kant < 0 ? 45 : B, 145.5], [0, kant < 0 ? 45 : B, 145.5]], n: [0, 0, 1], as: [1, 0, 0], t: 1, kleur: bek.kleur, doorzicht: bek.doorzicht, kg: 0 });
+        b.bekleding({ naam: 'Kasfolie langs de syll', poly: [[0, yb, 0], [L, yb, 0], [L, yb, 146], [0, yb, 146]], n: [0, kant, 0], as: [1, 0, 0], t: 1, kleur: bek.kleur, doorzicht: bek.doorzicht, kg: 0 });
+        b.bekleding({ naam: 'Klemprofiel syll', poly: [[0, yb + kant, 60], [L, yb + kant, 60], [L, yb + kant, 90], [0, yb + kant, 90]], n: [0, kant, 0], as: [1, 0, 0], t: 8, kleur: '#b9bdc1', kg: 0 });
+      }
+      const dakM2 = ((boogM + 2 * (145 + 150 + 45)) * (L + 400)) / 1e6;
+      const gevelM2 = 2 * ((Math.PI * R * R) / 2 + 2 * R * ZC + 0.6 * 2 * R) / 1e6;
+      m2 = dakM2 + gevelM2;
+      const eindBoog = 2 * (boogM + 2 * ZC), deurKader = 2 * (2 * deurH + deurBlad + 200), syll = 2 * L, voet = 2 * 2 * rIn;
+      const prof = (eindBoog + deurKader + syll + voet) / 1000;
+      b.artikel('kasfolie', Math.ceil(m2), `dak ${nl(dakM2, 1)} m² uit één stuk (${nl((boogM + 2 * 340) / 1000, 1)} × ${nl((L + 400) / 1000, 1)} m, 200 mm extra rondom), kopgevels ${nl(gevelM2, 1)} m²`);
+      b.artikel('klemprofiel', Math.ceil(prof), 'op de buitenkant van de syll, rond de eindbogen, langs de voetregel en rond de deuropening; om de 300 mm geschroefd');
+      b.artikel('zigzagveer', Math.ceil(prof + eindBoog / 1000), 'één per profiel, twee op de eindbogen (dak- en gevelfolie)');
+      b.artikel('hotspottape', Math.ceil(((nB + 1) * boogM) / 25000), 'op de buitenkant van elke boog onder de folie');
+    } else {
+      const dakM2 = (boogM * L) / 1e6, gevelM2 = 2 * ((Math.PI * R * R) / 2 + 2 * R * ZC - deurBlad * deurH) / 1e6;
+      m2 = dakM2 + gevelM2;
+      const prof = ((nB - 1) * boogM + 2 * (boogM + 2 * ZC) + 2 * L + 2 * (2 * deurH + deurBlad) + 2 * 2 * R) / 1000;
+      b.artikel('kanaalplaat10', Math.ceil(m2 * 1.1), `dak ${nl(dakM2, 1)} m² en kopgevels ${nl(gevelM2, 1)} m² + 10 % snijverlies; kanalen langs de boog`);
+      b.artikel('pcprofiel', Math.ceil(prof), 'H-profiel op elke tussenboog (naad), U-profiel + anti-stoftape aan de randen');
+      b.artikel('plaatschroef', Math.ceil((m2 * 6) / 100), '± 6 schroeven per m², gat 2 mm groter voorboren (uitzetten)');
+      if (Math.PI * R + 2 * ZC > 7000) b.melding('info', `Kanaalplaat: de boog is ${nl((Math.PI * R) / 1000, 1)} m lang; langer dan 7 m een horizontale naad met H-profiel op een gording.`);
+    }
+
+    // ================= windverband: kruislings in de eindvakken, tussen de gordingen, aan de binnenkant =================
+    let stripM = 0, nStrip = 0;
+    const strip = (pa, pc, label) => {
+      const d = [pc[0] - pa[0], pc[1] - pa[1], pc[2] - pa[2]], Ls = Math.hypot(...d), m = pa.map((v, i) => (v + pc[i]) / 2);
+      const nn = norm([0, ym - m[1], ZC - m[2]]);
+      b.beslag({ id: 'windverband', aantal: 0, pos: m, n: nn, as: norm(d), maat: [Ls, 40, 2], label, toelichting: 'aan de binnenkant van de bogen, strak gespannen, ± 10 kamnagels per eind' });
+      stripM += Ls / 1000; nStrip++;
+    };
+    const grensHoek = [0.12, ...rijen.map((s) => V.hoek(s + 0.5)), Math.PI - 0.12].sort((a2, c2) => a2 - c2);
+    const marge = (40 + 10) / rIn;
+    for (const [xa, xb] of [[xs[0] + 1, xs[1] + BX - 1], [xs[nB - 1] + 1, xs[nB] + BX - 1]]) {
+      for (let k = 0; k + 1 < grensHoek.length; k++) {
+        const a = grensHoek[k] + (k ? marge : 0), c = grensHoek[k + 1] - (k + 1 < grensHoek.length - 1 ? marge : 0);
+        if (c - a < 0.15 || (a < Math.PI / 2 && c > Math.PI / 2)) continue;   // niet over de kruin (daar zit een gording)
+        // van de binnenrand van de ene boog naar de rand van de volgende (vrij van het gevelstijlwerk)
+        const xa2 = xa < xs[1] ? xs[0] + BX - 3 : xs[nB - 1] + BX - 3, xb2 = xa < xs[1] ? xs[1] + 3 : xs[nB] + 3;
+        strip(V.opBinnen(xa2, a), V.opBinnen(xb2, c), 'windverbandstrip');
+        strip(V.opBinnen(xa2, c), V.opBinnen(xb2, a), 'windverbandstrip');
+      }
+    }
+    b.artikel('windverband', Math.ceil(stripM / 10), `${nStrip} strips, ${nl(stripM, 1)} m: kruislings in de eindvakken tussen syll, gordingen en kruin`);
+    b.artikel('kamnagel', Math.ceil((nStrip * 2 * 10 + 50) / 250), '± 10 kamnagels per stripeind');
+
+    // ================= sterkte, verankering =================
+    const r = toets;
+    (b.sterkte ??= []).push({ naam: `Ladderboog 2 × ${t} × 45 met klosjes ${hk} (${h} hoog) om de ${Math.round(hoh)} mm (${r.naam})`, L: 2 * R, soort: 'boog', P: Math.round((r.sk * 2 * R * hoh) / 1000), n: 1, doorbuiging: r.doorbuiging, max: r.max, sigma: Math.round(r.sigma * 10) / 10, fmd: Math.round(r.fmd * 10) / 10, ok: r.sigma <= r.fmd && r.doorbuiging <= r.max });
+    if (r.doorbuiging > r.max) b.melding('let op', `Sterkte: de boog vervormt ${Math.round(r.doorbuiging)} mm onder asymmetrische sneeuw (grens ${Math.round(r.max)} mm). Hogere klosjes of bogen dichter bij elkaar helpt.`, 'sterkte.doorbuiging');
+    b.buiging({ naam: `Gevelstijl 45 × 70 om de ${sp} mm op wind (qp ${nl(qp)} kN/m²)`, L: Hst, t: 45, w: 70, n: 1, P: stijlP(sp) });
+    let G = 0;
+    for (const d of b.delen) G += (volume(d) * 1e-9 * b.cat.dichtheid(d.groep) * 9.81) / 1000;
+    G += (m2 * bek.kgM2 * 9.81) / 1000;
+    const Up = Math.max(0, 1.5 * qp * 0.8 * ((L * B) / 1e6) - 0.9 * G), nAnker = 2 * (nB + 1) + 4;
+    if (Up / nAnker > 2.0) b.melding('let op', `Opwaaien: ${kN(Up)} kN netto opwaarts op ${nAnker} grondankers (${kN(Up / nAnker)} kN per stuk): gebruik zwaardere ankers of betonpoeren van ≥ 0,1 m³ onder de boogvoeten.`);
+
+    // ================= maten, info, meldingen, stappen =================
+    for (const d of b.delen) d.afwerkFactor = 1;
+    const Ztop = ZC + R;
+    b.maat('voor', [0, 0, 0], [0, B, 0], 'h', 'onder', 0);
+    b.maat('voor', [0, ym, 0], [0, ym, Ztop], 'v', 'rechts', 0);
+    b.maat('voor', [0, dl, z0d], [0, dr, z0d], 'h', 'onder', 1);
+    b.maat('voor', [0, dl - 140, z0d], [0, dl - 140, z1d], 'v', 'links', 0);
+    b.maat('zij', [0, 0, 0], [L, 0, 0], 'h', 'onder', 0);
+    for (let k = 1; k < xs.length; k++) b.maat('boven', [cs[k - 1], -150, 0], [cs[k], -150, 0], 'h', 'onder', 0);
+    b.tekst('voor', [0, ym, ZC + rIn / 2], `R ${Math.round(R)}`);
+
+    const vloer = (L * B) / 1e6, deurM2 = (2 * deurBlad * deurH) / 1e6;
+    b.infoRegel('Buitenmaat', `${Math.round(L)} × ${Math.round(B)} mm, hoogte ${Math.round(Ztop + bek.t)} mm (halve cirkel, R ${Math.round(R)} buiten)`);
+    b.infoRegel('Bogen', `${nB + 1} ladderbogen om de ${Math.round(hoh)} mm: buiten- en binnenlat ${t} × 45, klosjes 45 × ${hk} om de ± ${Math.round(2 * (R - h / 2) * V.dphi)} mm, ${h} mm hoog; binnenstraal ${Math.round(rIn)} mm`);
+    b.infoRegel('Latten', `${t} mm dik (± r/120, koud te buigen), ${stroken} per ${LAT.replace('x', ' × ')} gerept op de tafelzaag; per lat ${boogInfo.stukken[0]} stuk(ken), naden midden op een klosje`);
+    const sneeuwTekst = r.winter === 'staan' ? `sneeuw sk ${nl(r.sk, 1)} kN/m² blijft liggen (cilinderdak: μ1 0,8 gelijkmatig, μ3 ${nl(r.mu3, 1)} asymmetrisch)`
+      : r.winter === 'vegen' ? `sneeuw ≤ ${nl(SVEGEN, 1)} kN/m² op het dak (vegen; volle sneeuwlast zou sk ${nl(r.sk, 1)} zijn)` : 'geen sneeuw (folie eraf in de winter)';
+    b.infoRegel('Belasting', `${sneeuwTekst}; wind qp ${nl(r.qp)} kN/m²`);
+    if (r.winter === 'vegen') b.melding('let op', `Sneeuw vegen: de ladderboog is gerekend op hooguit ± 10 cm natte of 20 cm verse sneeuw (${nl(SVEGEN, 1)} kN/m²), niet op de volle sneeuwlast (sk ${nl(r.sk, 1)} kN/m²). Veeg de tunnel na elke sneeuwbui schoon (zachte bezem${p.bekleding === 'folie' ? ', van binnen tegen de folie kloppen), of haal de folie er in de winter af.' : ').'}`, 'winter');
+    else if (r.winter === 'folieEraf') b.melding('let op', 'Folie eraf: zonder folie draagt de tunnel geen sneeuw van betekenis; haal de folie eraf vóór de eerste sneeuw en span hem in het voorjaar opnieuw (nieuwe folie of voorzichtig opgerold).', 'winter');
+    b.infoRegel('Boog', `maatgevend ${r.naam}: ${nl(r.sigma, 1)} / ${nl(r.fmd, 1)} N/mm², spatkracht ± ${kN(Math.abs(r.Hk) / 1000)} kN per boogvoet (karakteristiek)`);
+    b.infoRegel('Gordingen', `${rijen.length} rijen 45 × 70 aan de binnenkant van de bogen`);
+    b.infoRegel('Ventilatie', `twee deuren ${deurBlad} × ${deurH}: ${Math.round((deurM2 / vloer) * 100)} % van de vloer`);
+    b.infoRegel('Verankering', `${nAnker} grondankers (boogvoeten en voetregels), eigen gewicht ± ${kN(G)} kN`);
+    b.infoRegel('Mal', `straal ${Math.round(rIn)} mm (binnenkant boog): klossen om de 300 mm op een vlakke vloer of OSB; binnenlat ertegen, klosjes, buitenlat erover`);
+    if (deurM2 / vloer < 0.1) b.melding('info', `Ventilatie: de twee deuren zijn samen ${Math.round((deurM2 / vloer) * 100)} % van het vloeroppervlak. In de zomer helpen oprolbare zijkanten (folie) of een extra luik in de kopgevel boven de deur.`);
+    b.melding('info', 'Doorrekening vereenvoudigd (Eurocode-achtig, indicatief): tweescharnierboog met gelijkmatige en asymmetrische sneeuw (cilinderdak) en wind. Laat bij twijfel een constructeur meekijken.');
+    b.melding('info', 'Fundering: een betonpoer (of doorlopende betonband) onder elke boogvoet en onder de voetregels, waterpas en haaks (diagonalen gelijk). De boogvoeten duwen naar buiten (spatkracht): veranker ze in de poer.');
+    if (p.bekleding === 'folie') b.melding('info', 'Kasfolie: span de folie op een warme, windstille dag (krimpt in de kou), eerst langs de syll aan één kant, dan over de tunnel en in het profiel aan de andere kant, daarna de eindbogen. Anti-hotspottape op de bogen; folie gaat ± 4–5 jaar mee.');
+    else b.melding('info', 'Kanaalplaat 10 mm: koud gebogen (min. straal ± 1750 mm), UV-zijde naar buiten, kanalen langs de boog; bovenkant dichtplakken met anti-stoftape, onderkant met geperforeerde tape.');
+
+    b.stap(`Maak de mal: teken op een vlakke vloer (of OSB-platen) een halve cirkel met straal ${Math.round(rIn)} mm plus de rechte voeten (${ZC} mm), schroef om de 300 mm een klos op de lijn (aan de binnenkant).`);
+    b.stap(`Rip de latten: ${stroken} stroken ${t} mm uit elke ${LAT.replace('x', ' × ')} (tafelzaag, blad 45 hoog) en zaag de klosjes 45 × ${hk} op lengte. Lat op lengte volgens de zaaglijst.`);
+    b.stap(`Maak elke boog op de mal: buig de binnenlat tegen de klossen (stuik midden op een klosje), schroef de klosjes erop (2 schroeven), buig de buitenlat erover en schroef hem van buiten in elk klosje. Na een paar dagen op de mal houdt de boog zijn vorm.`);
+    b.stap('Leg de fundering (poeren of betonband) en de syll aan beide zijden waterpas en haaks; naden met een lasplaat aan de binnenkant.');
+    b.stap('Zet de bogen overeind tegen de binnenkant van de syll (2 slotbouten M10 per voet), stel ze loodrecht en zet ze tijdelijk vast met latten. Veranker de boogvoeten.');
+    b.stap('Schroef de gordingen plat tegen de binnenkant van de bogen (2 schroeven per boog) en span de windverbandstrips kruislings in de eindvakken.');
+    b.stap('Maak de kopgevels: voetregel tussen de boogvoeten, dubbele deurposten, bovendorpel en gevelstijlen tot onder de boog of gording (bovenkant schuin, twee schuine schroeven).');
+    b.stap(p.bekleding === 'folie'
+      ? 'Plak anti-hotspottape op de bogen. Schroef de klemprofielen op de syll, de eindbogen, de voetregels en rond de deuren. Span de dakfolie en klem hem met de zigzagveer; daarna de gevelfolie.'
+      : 'Buig de kanaalplaten over de bogen (kanalen langs de boog, naden met een H-profiel op een boog), U-profiel aan de randen. Schroef om de ± 300 mm met EPDM-ring, gaten 2 mm groter.');
+    b.stap(`Maak de twee deuren (raamwerk 45 × 70 met Z-schoren, ${bek.omschrijving}) en hang ze met paumelles aan de deurposten; greep en overvalsluiting erop.`);
+  },
+};
+
+/** De ontwerpen in dit bestand (voor het register in index.js). */
+export const ontwerpen = [tunnelkas];

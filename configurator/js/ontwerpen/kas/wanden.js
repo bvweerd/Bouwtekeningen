@@ -1,7 +1,6 @@
 // Kas: langswanden met windschoren, kopgevels met deur en de beplating van de gevels.
-import { assen } from '../../bouwstenen/basis.js';
 import { korbeel } from '../../bouwstenen/schoor.js';
-import { raamwerkdeur } from '../../bouwstenen/deur.js';
+import { kasdeur } from '../../bouwstenen/deur.js';
 import { PLAAT } from './maten.js';
 
 /** Langswanden: voet- en bovenregel, stijlen op elk spant, windschoren in de eindvakken. */
@@ -81,24 +80,6 @@ function gevelRegelwerk(c, g, metDeur) {
   b.eind();
 }
 
-/** Kasdeur: raamwerkdeur met kanaalplaat aan de binnenkant, paumelles, greep en overvalsluiting. */
-function kasdeur(c, g, xBuiten) {
-  const { b, H, deurBlad, dl } = c;
-  const A = assen(b, { o: [xBuiten, 0, 0], u: [0, 1, 0], v: [-g.nx, 0, 0] });   // v = naar binnen
-  const z0 = 55, z1 = H - 48;
-  const ua = dl + 1, ub = ua + deurBlad;                                      // kier 1 mm scharnierkant, 3 mm slotkant
-  b.begin(`Kasdeur ${deurBlad} × ${Math.round(z1 - z0)}`, 'raamwerk 45 × 70 met Z-schoren, kanaalplaat 16 mm buiten op het raamwerk');
-  const { regels } = raamwerkdeur(A, { u0: ua, u1: ub, z0, z1, v: 0, maat: '45x70', scharnierLinks: true });
-  // kanaalplaat aan de binnenkant van het deurkader: buiten blijft het hout vlak (scharnieren, greep, sluiting)
-  const xIn = xBuiten - g.nx * 45;
-  b.bekleding({ naam: 'Kanaalplaat deur', poly: [[xIn, ua, z0], [xIn, ub, z0], [xIn, ub, z1], [xIn, ua, z1]], n: [-g.nx, 0, 0], as: [0, 1, 0], t: PLAAT, kleur: '#d9ecf2', doorzicht: 0.35, kg: ((ub - ua) * (z1 - z0) * 2.7) / 1e6 });
-  // paumelles op de kant van de deurstijl (tegenblad op de deurstijl van de gevel), draaias aan de buitenkant
-  for (const [r0, r1] of regels) b.beslag({ id: 'dorrgangjarn', pos: A.p(ua, 22.5, (r0 + r1) / 2), n: A.d(-1, 0, 0), as: A.d(0, 0, 1), draaias: [0, 0, 1], pen: A.p(ua, 0, (r0 + r1) / 2), maat: [100, 40, 3], label: 'paumelle (deurscharnier)', toelichting: 'op de kant van de deurstijl, ter hoogte van de deurregels; tegenblad op de deurstijl van de gevel' });
-  b.beslag({ id: 'dorrgrepp', pos: A.p(ub - 35, 0, 1000), n: A.d(0, -1, 0), as: A.d(0, 0, 1), maat: [150, 25, 4], label: 'deurgreep' });
-  b.beslag({ id: 'overfallshake', pos: A.p(ub + 1.5, 0, 1150), n: A.d(0, -1, 0), as: A.d(1, 0, 0), maat: [110, 35, 4], label: 'overvalsluiting', toelichting: 'met haak of hangslot, op deurstijl en deurstijl van de gevel' });
-  b.eind();
-}
-
 /** Kanaalplaat op een kopgevel (met of zonder deuropening). */
 function gevelBeplating(c, g, metDeur, xBuiten) {
   const { b, B, H, yr, Ztop, zt, dl, dr } = c;
@@ -127,7 +108,7 @@ export function kopgevels(c) {
     const metDeur = deurIn(k);
     const xBuiten = g.nx < 0 ? 0 : L;
     gevelRegelwerk(c, g, metDeur);
-    if (metDeur) kasdeur(c, g, xBuiten);
+    if (metDeur) kasdeur(b, { xBuiten, nx: g.nx, dl, deurBlad, z0: 55, z1: c.H - 48, bekleding: { naam: 'Kanaalplaat deur', omschrijving: 'kanaalplaat 16 mm', t: PLAAT, kleur: '#d9ecf2', doorzicht: 0.35 } });
     gevelBeplating(c, g, metDeur, xBuiten);
   }
 }

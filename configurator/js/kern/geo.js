@@ -35,7 +35,15 @@ export const deg = (r) => (r * 180) / Math.PI;
  * tol > 0 telt ook punten net buiten het oppervlak mee, tol < 0 eist dat p echt in het hout ligt.
  * @param {Deel} d @param {Vec3} p @param {number} [tol]
  */
+/** Omhullende per onderdeel (cache voor binnen; onderdelen veranderen na het maken niet van vorm). */
+const BB = new WeakMap();
 export function binnen(d, p, tol = 0.6) {
+  // snelle afwijzing buiten de omhullende (ruime marge bij tol > 0: bij een scherpe hoek ligt het vergrote lichaam
+  // verder buiten de omhullende dan tol)
+  let bb = BB.get(d);
+  if (!bb) { bb = omhullende(d); BB.set(d, bb); }
+  const m = tol > 0 ? tol * 50 + 1 : tol;
+  for (let i = 0; i < 3; i++) if (p[i] < bb[i][0] - m || p[i] > bb[i][1] + m) return false;
   return d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= tol);
 }
 

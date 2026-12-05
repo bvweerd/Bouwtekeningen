@@ -160,6 +160,13 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   plaatschroef: {naam_nl: "Schroeven voor kanaalplaat met EPDM-ring (100 st)", naam_sv: "Skruv för kanalplast med tätningsbricka 100 st", prijs_st: 199, opmerking: "indicatief; gat 2 mm groter voorboren"}
   windverband: {naam_nl: "Windverbandstrip geperforeerd 40 × 2 mm, verzinkt, rol 10 m", naam_sv: "Vindtrådsband / perforerat band 40x2 mm 10 m", prijs_st: 229, opmerking: "indicatief; per eind ± 10 kamnagels 4 × 40"}
   kamnagel:    {naam_nl: "Kamnagels (ankernagels) 4 × 40 mm, 250 stuks", naam_sv: "Ankarspik 4x40 mm 250 st", prijs_st: 189, opmerking: "indicatief"}
+  # tunnelkas (gebogen bogen): folie of buigbaar polycarbonaat – indicatief (växthusbutiker, Bauhaus, Granngården 2026-12)
+  kasfolie:     {naam_nl: "Kasfolie (växthusplast) UV-gestabiliseerd 200 µm, 4-seizoenen, per m²", naam_sv: "Växthusplast UV-stabiliserad 200 my per m²", prijs_st: 29, opmerking: "indicatief; bestel uit één stuk over de hele tunnel, kopgevels apart"}
+  klemprofiel:  {naam_nl: "Klemprofiel aluminium (kilprofil) voor kasfolie, buigbaar, per m", naam_sv: "Fästprofil aluminium för växthusplast per m", prijs_st: 59, opmerking: "indicatief; om de 300 mm geschroefd, folie vast met de zigzagveer"}
+  zigzagveer:   {naam_nl: "Zigzagveer (fjädertråd) PVC-gecoat voor klemprofiel, per m", naam_sv: "Fjädertråd plastad för fästprofil per m", prijs_st: 15, opmerking: "indicatief; 1 veer per profiel, 2 waar dak- en gevelfolie samenkomen"}
+  hotspottape:  {naam_nl: "Anti-hotspottape (wit schuimtape) op de bogen onder de folie, rol 25 m", naam_sv: "Anti hot spot-tejp växthus 25 m", prijs_st: 249, opmerking: "indicatief; voorkomt dat de folie op het warme hout verbrandt"}
+  kanaalplaat10: {naam_nl: "Polycarbonaat kanaalplaat 10 mm, koud buigbaar (R ≥ 1750 mm), per m²", naam_sv: "Kanalplast polykarbonat 10 mm per m²", prijs_st: 259, opmerking: "indicatief; kanalen langs de boog"}
+  pcprofiel:    {naam_nl: "Polycarbonaat H- en U-profiel voor kanaalplaat (buigbaar), per m", naam_sv: "H-/U-profil polykarbonat för kanalplast per m", prijs_st: 49, opmerking: "indicatief; H-profiel op elke boog, U-profiel + anti-stoftape aan de randen"}
   raamopener:   {naam_nl: "Automatische raamopener (wascilinder), tot 7 kg", naam_sv: "Automatisk fönsteröppnare växthus", prijs_st: 449, opmerking: "indicatief; opent vanaf ± 17 °C"}
   pir30:        {naam_nl: "Isolatieplaat PIR 30 mm, per m²", naam_sv: "PIR-isolering 30 mm per m²", prijs_st: 140, opmerking: "indicatief"}
   purlim:       {naam_nl: "Opschuimende PU-lijm voor isolatieplaten (cellplastlim), bus", naam_sv: "Cellplastlim PU-skum, burk", prijs_st: 129, opmerking: "indicatief"}

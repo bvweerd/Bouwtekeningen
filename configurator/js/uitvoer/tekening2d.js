@@ -362,7 +362,8 @@ function inPoly([x, y], poly) {
 
 function detail(res, r, x, y, s, breedte) {
   const d = r.delen[0];
-  const prof = d.profiel;
+  // gebogen lamel: vóór het buigen een rechte strook van de ontwikkelde lengte (gaten komen pas na het lamineren)
+  const prof = d.gebogen ? [[0, 0], [d.lengte, 0], [d.lengte, d.w], [0, d.w]] : d.profiel;
   const Lu = Math.max(...prof.map((p) => p[0])), Wv = Math.max(...prof.map((p) => p[1]));
   const hoogte = Wv * s;
   const top = r.opmerking ? 20 : 16;
@@ -384,7 +385,7 @@ function detail(res, r, x, y, s, breedte) {
   if (Math.abs(d.hoekA) > 0.05) out += txt(ox - 1, oy + 3.5, `∠${nl(Math.abs(d.hoekA))}°`, { size: 2.5, anchor: 'end', fill: '#a00' });
   if (Math.abs(d.hoekB) > 0.05) out += txt(ox + Lu * s + 1, oy + 3.5, `∠${nl(Math.abs(d.hoekB))}°`, { size: 2.5, fill: '#a00' });
   // gaten
-  const gaten = gatenInDeel(res, d);
+  const gaten = d.gebogen ? [] : gatenInDeel(res, d);
   const bouten = gaten.filter((g) => g.b.soort === 'bout');
   const schroeven = gaten.filter((g) => g.b.soort === 'schroef');
   const boorgaten = gaten.filter((g) => g.b.soort === 'gat');
@@ -404,7 +405,7 @@ function detail(res, r, x, y, s, breedte) {
     out += `<circle cx='${f(gx)}' cy='${f(gy)}' r='${f(rr)}' fill='#fff' stroke='#1d6b3a' stroke-width='0.3'/>`;
   }
   // boorgaten die in het vlak van de tekening lopen (bv. verticaal door een regel): gestippeld (verborgen)
-  for (const g of res.model.gaten ?? []) {
+  for (const g of d.gebogen ? [] : res.model.gaten ?? []) {
     if (Math.abs(dot(g.dir, d.n)) > 0.02) continue;
     const q = sub(g.pos, d.oorsprong), t0 = dot(q, d.n);
     if (t0 < -1 || t0 > d.t + 1) continue;
@@ -454,7 +455,7 @@ function detail(res, r, x, y, s, breedte) {
   // ijzerwaren op dit onderdeel: positie tekenen en maten vanaf het uiteinde (u = 0)
   // (van alle gelijke exemplaren: bv. scharnieren op de ene deurstijl, het slot op de andere)
   const beslag = [];
-  r.delen.forEach((dd) => { for (const e of beslagOpDeel(res, dd)) beslag.push({ ...e, exemplaar: dd }); });
+  if (!d.gebogen) r.delen.forEach((dd) => { for (const e of beslagOpDeel(res, dd)) beslag.push({ ...e, exemplaar: dd }); });
   for (const [k, e] of beslag.entries()) {
     const pts = e.hoeken.map(map);
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);

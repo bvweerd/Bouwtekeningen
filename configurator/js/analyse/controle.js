@@ -188,6 +188,9 @@ export function controleer(res) {
     for (const f of res.model.bevestiging) if (f.pos && f.dir) pad(f.pos, f.dir, f.L ?? f.klem ?? 0);
     for (const g of res.model.gaten ?? []) pad(g.pos, g.dir, g.L ?? 0);
     for (const [p1, p2] of res.model.lijmLijnen ?? []) { const d = sub(p2, p1), L = len(d); for (let k = 0; k <= L; k += 3) markeer(add(p1, mul(d, k / (L || 1))), 3); }
+    // een gebogen lamel (vervolgVan: vormen van één stuk) zit vast als één van zijn vormen vastzit
+    for (const d of delen) if (d.vervolgVan && vast.has(d)) vast.add(/** @type {any} */ (d.vervolgVan));
+    for (const d of delen) if (d.vervolgVan && vast.has(/** @type {any} */ (d.vervolgVan))) vast.add(d);
     const los = delen.filter((d) => !vast.has(d));
     if (los.length) melding('fout', `Controle: ${los.length} onderdeel/onderdelen zitten nergens aan vast (geen schroef, bout, lijm of gat): ${[...new Set(los.map(naam))].slice(0, 4).join(', ')}${los.length > 4 ? ' …' : ''}.`, 'controle.vast');
   }

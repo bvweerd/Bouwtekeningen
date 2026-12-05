@@ -8,7 +8,7 @@
 // Opbouw per bouwdeel: indeling.js (belasting, spanten) → wanden.js (langswanden, kopgevels, deur) → dak.js
 // (uitzetramen kiezen, spanten, ramen, beplating, dakvoetregels, klemlatten) → afwerking.js (sterkte, windverband,
 // maten, info, stappen). Gedeelde tussenwaarden staan in één object `c`.
-import { afwerkingParameter, bevMatParameter, houtsoortParameter } from '../../bouwstenen/parameters.js';
+import { afwerkingParameter, bevMatParameter, houtsoortParameter, sneeuwParameter, windParameter } from '../../bouwstenen/parameters.js';
 import { indeling } from './indeling.js';
 import { langswanden, kopgevels } from './wanden.js';
 import { kiesRamen, spanten, uitzetramen, beplating, dakvoetregels, klemlatten } from './dak.js';
@@ -34,8 +34,8 @@ export const kas = {
     { id: 'ramenDak', label: 'Ramen in', groep: 'Deur en ramen', type: 'keuze', standaard: 'beide', opties: [{ waarde: 'een', label: 'één dakvlak' }, { waarde: 'beide', label: 'beide dakvlakken (verspringend)' }] },
     { id: 'raamLengte', label: 'Lengte uitzetraam (langs het dak)', groep: 'Deur en ramen', type: 'getal', eenheid: 'mm', min: 500, max: 1200, stap: 10, standaard: 800 },
     { id: 'opener', label: 'Raamuitzetter', groep: 'Deur en ramen', type: 'keuze', standaard: 'automatisch', opties: [{ waarde: 'automatisch', label: 'automatische opener (wascilinder)' }, { waarde: 'stormhaak', label: 'stormhaak (met de hand)' }] },
-    { id: 'sneeuw', label: 'Sneeuwlast op de grond (sk)', groep: 'Belasting', type: 'keuze', standaard: '2.5', opties: [{ waarde: '2.5', label: 'Värmland: Karlstad, Hagfors e.o. (2,5 kN/m²)' }, { waarde: '3.0', label: 'Värmland noord / hoger gelegen (3,0 kN/m²)' }, { waarde: '2.0', label: 'Zweden 2,0 kN/m²' }, { waarde: '1.5', label: 'Zweden zuid/kust (1,5 kN/m²)' }, { waarde: '0.7', label: 'Nederland / België (0,7 kN/m²)' }], hint: 'kaart van Boverket (EKS) – controleer bij je kommun' },
-    { id: 'wind', label: 'Ligging (wind)', groep: 'Belasting', type: 'keuze', standaard: 'tuin', opties: [{ waarde: 'tuin', label: 'tuin, tussen bebouwing/bomen (qp 0,55 kN/m²)' }, { waarde: 'open', label: 'open veld of aan het water (qp 0,75 kN/m²)' }] },
+    sneeuwParameter(),
+    windParameter(),
     houtsoortParameter(MAT, 'douglas'),
     bevMatParameter('rvs_a2'),
     afwerkingParameter('geen'),

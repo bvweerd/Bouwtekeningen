@@ -41,6 +41,7 @@ documentatie: Nederlands.
      `afwerkingParameter`, `schroefType`), `blad.js`, `verdeel.js`, `kussens.js`, `verplaats.js`
    - `schoor.js` (schoor, korbeel), `deur.js` (kaderdeur, raamwerkdeur, kozijndeuren), `raam.js`, `dak.js`
      (dakbeschot, dakbedekking, druiprand), `deksel.js` (deksel, greepgat, scharnier), `frame.js` (regel, lattenbodem)
+   - `boog.js` (gebogen ladderboog: buitenlat + klosjes + binnenlat over een mal, `boogKrachten` voor een tweescharnierboog)
    - `isolatie.js` (U-waarde van ramen, deuren en kozijnen: `uLagen`, `uHout`, `uGewogen`, `meldU`)
 3. **`node tools/review.mjs <id> [--variant "a=1&b=2"]`**: controle + gerichte sweep (300 instellingen), 3D vanuit 4
    hoeken, werktekeningen en UI-test (`tools/out/<id>/`). Bekijk de beelden zelf.
@@ -150,6 +151,11 @@ door `analyse/controle.js` (regelnummer erbij) of een tool.
   geschroefd in het hout dat er echt achter zit; topgevel tot onder de råspont, windveer erover, opvulregel in het
   overstek; kozijnen uit `kozijn.js`/`deur.js`/`raam.js` via `verplaatst`, nooit opnieuw getekend. Friggebod: ≤ 15 m²
   en nok ≤ 3,0 m in de standaardinstelling (tuinhuis-les).
+- **Gebogen bogen zoals de bouwer ze maakt** (tunnelkas): een ladderboog – lat, klosjes, lat – geen veelvoudig
+  laminaat; latten gerept uit 45 × 95 en over een mal gebogen, naden verspringend en altijd op een klosje. Een ladder
+  bezwijkt op afschuiving tussen de klosjes (Vierendeel): klosjes dichter en hoger vóór de bogen dichter. Draagt hij
+  de volle sneeuwlast niet, dan een duidelijke melding "sneeuw vegen / folie eraf" i.p.v. stil een zwaardere boog
+  (tunnelkas-les).
 - **Thuis te maken**: alleen bouwmarktmaterialen en gewoon gereedschap – geen honingraatvulling of persmallen. Vlakke
   deur: raamwerk + ribben om de ≤ 200 mm onder het hardboard, of EPS/PIR 30 mm tussen ribben om de ≤ 600 mm met
   opschuimende PU-lijm; plaat ≤ 2 mm kier per kant in het raamwerk (vlakke-deur-les).
