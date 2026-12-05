@@ -64,15 +64,15 @@ export const klosSegmenten = (nS, elk = 2) => Array.from({ length: nS }, (_, s) 
 /**
  * Ladderboog als onderdelen. o: { x0, ym, zc, R, t (latdikte), hk (afstand tussen de latten), maat ('45x95'),
  * stroken, klosMaat ('45x95' …: 45 langs x, hk radiaal; hk = t: een stukje lat), elk (klosje op elk 2e of elk segment),
- * lk (lengte klosje langs de boog, max. het koord min 10) }. Geeft de vorm terug met h, de naden per lat, de stukken
+ * lk (lengte klosje langs de boog, max. het koord min 10), extraKlos (segmenten met een extra klosje) }. Geeft de vorm terug met h, de naden per lat, de stukken
  * en de ontwikkelde lengte van de buitenlat (Lt).
  */
-export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken = 1, klosMaat, nS = null, lk: lkWens = 150 }) {
+export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken = 1, klosMaat, nS = null, lk: lkWens = 150, extraKlos = [] }) {
   const h = 2 * t + hk, bx = parseMaat(maat).t;
   const V = boogVorm({ ym, zc, R, h, nS });
   const { nS: n, dphi, P, opKoord } = V;
   const xm = x0 + bx / 2;
-  const klossen = klosSegmenten(n, elk);
+  const klossen = [...new Set([...klosSegmenten(n, elk), ...extraKlos])].sort((a, c) => a - c);   // extra: bv. onder een dwarslat
   const lk = Math.min(lkWens, Math.floor(2 * (R - t - hk) * Math.sin(dphi / 2)) - 10);
   // klosje van de lat zelf (hk = t): een stukje gerepte lat, anders uit klosMaat
   const klosHout = hk === t ? { doorsnede: maat, rip: t, ripSneden: 1 } : { doorsnede: klosMaat };
@@ -141,17 +141,24 @@ export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken
   }
   // ---- schroeven: beide latten in elk klosje (2 per lat, 4 waar een naad op het klosje valt) ----
   // dun klosje (< 30): de schroef gaat door lat en klosje tot in de andere lat (punt 5 mm onder het oppervlak)
-  const dun = hk < 30, door = dun ? t + hk : t, ontvang = dun ? t : hk, inslag = dun ? t - 5 : Math.min(45, hk - 10);
+  const dun = hk < 30, door = dun ? t + hk : t, ontvang = dun ? t : hk;
+  let inslag = dun ? t - 5 : Math.min(45, hk - 10), type = kskr(door + inslag);
+  if (dun) {
+    // de kortste buitenschroef die ≥ 8 mm in de andere lat gaat en ≥ 3 mm onder het oppervlak blijft
+    const keus = [['trallskruv', [42, 55, 75]], ['konstruktionsskruv5', [50, 60, 70, 80]]]
+      .flatMap(([ty, ls]) => ls.map((L) => ({ ty, L }))).filter(({ L }) => L >= door + 8 && L <= 2 * t + hk - 3).sort((a, c) => a.L - c.L)[0];
+    if (keus) { type = keus.ty; inslag = keus.L - door; }
+  }
   for (const s of klossen) {
     const l = lkS(s);
     for (const [lat, r, nr] of [[0, R, -1], [1, R - h, 1]]) {   // buitenlat van buiten, binnenlat van binnen
       const us = naden[lat].includes(s) ? [-l / 2 + 20, -l / 2 + 50, l / 2 - 50, l / 2 - 20] : [-l / 4, l / 4];
       const pm = (s + 0.5) * dphi, naarBinnen = [0, Math.cos(pm), -Math.sin(pm)], d2 = nr < 0 ? naarBinnen : naarBinnen.map((v) => -v);
-      for (const u of us) b.schroef({ pos: opKoord(xm, s, r, u), dir: d2, door, ontvang, inslag, type: kskr(door + inslag), label: lat === 0 ? 'buitenlat–klosje' : 'binnenlat–klosje' });
+      for (const u of us) b.schroef({ pos: opKoord(xm, s, r, u), dir: d2, door, ontvang, inslag, type, label: lat === 0 ? 'buitenlat–klosje' : 'binnenlat–klosje' });
     }
   }
   for (const kant of [-1, 1]) for (const [r, d] of [[R, -kant], [R - h, kant]]) for (const z of [zc * 0.35, zc * 0.8]) {
-    b.schroef({ pos: [xm, ym + kant * r, z], dir: [0, d, 0], door, ontvang, inslag, type: kskr(door + inslag), label: 'lat–voetklos' });
+    b.schroef({ pos: [xm, ym + kant * r, z], dir: [0, d, 0], door, ontvang, inslag, type, label: 'lat–voetklos' });
   }
   const Lt = 2 * zc + n * (R - t / 2) * dphi;
   return { ...V, h, t, hk, naden, klossen, lk, stukken: latten.map((l) => l.stukken), Lt, xm };
@@ -160,17 +167,27 @@ export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken
 /**
  * Krachten in een tweescharnierboog (halve cirkel, scharnieren op hoogte zc), numeriek: belast(φ) geeft
  * [verticaal omlaag, horizontaal in +y] in N per mm booglengte. Geeft M (Nmm), dwarskracht V (N), spatkracht H,
- * oplegreacties en de grootste verticale verplaatsing (mm) bij buigstijfheid EI (reductiestelling).
+ * oplegreacties en de grootste verticale verplaatsing (mm) bij buigstijfheid EI (reductiestelling). Met trekY een
+ * dwarslat (trekband) tussen de twee boogpunten op die hoogte boven de scharnieren; T = trekkracht (0 als hij op druk
+ * zou komen: dan werkt hij niet mee).
  */
-export function boogKrachten(R, belast, EI = Infinity, N = 180) {
+export function boogKrachten(R, belast, EI = Infinity, N = 180, trekY = null) {
   const els = [];
   for (let i = 0; i < N; i++) { const a = (Math.PI * (i + 0.5)) / N; els.push({ a, x: -R * Math.cos(a), y: R * Math.sin(a), ds: (Math.PI * R) / N, Fv: 0, Fh: 0 }); }
   for (const e of els) { const [fv, fh] = belast(e.a); e.Fv = fv * e.ds; e.Fh = fh * e.ds; }
   const SFv = els.reduce((s, e) => s + e.Fv, 0), SFh = els.reduce((s, e) => s + e.Fh, 0);
   const VB = els.reduce((s, e) => s + e.Fv * (e.x + R) + e.Fh * e.y, 0) / (2 * R), VA = SFv - VB, HA = -SFh;
   const m0 = els.map((s2) => { let m = VA * (s2.x + R) - HA * s2.y; for (const e of els) if (e.x < s2.x - 1e-9) m += -e.Fv * (s2.x - e.x) + e.Fh * (e.y - s2.y); return m; });
-  const H = els.reduce((s, e, i) => s + m0[i] * e.y * e.ds, 0) / els.reduce((s, e) => s + e.y * e.y * e.ds, 0);
-  const M = els.map((e, i) => m0[i] - H * e.y);
+  let H = els.reduce((s, e, i) => s + m0[i] * e.y * e.ds, 0) / els.reduce((s, e) => s + e.y * e.y * e.ds, 0), T = 0;
+  if (trekY) {
+    // trekband (dwarslat) tussen de twee punten op hoogte trekY: tweede onbekende; alleen trek (een lange lat knikt)
+    const m1 = els.map((e) => e.y), m2 = els.map((e) => Math.max(0, e.y - trekY));
+    const dot = (a, c) => els.reduce((s, e, i) => s + a[i] * c[i] * e.ds, 0);
+    const a11 = dot(m1, m1), a12 = dot(m1, m2), a22 = dot(m2, m2), b1 = dot(m0, m1), b2 = dot(m0, m2), det = a11 * a22 - a12 * a12;
+    const H2 = (b1 * a22 - b2 * a12) / det, T2 = (a11 * b2 - a12 * b1) / det;
+    if (T2 > 0) { H = H2; T = T2; }
+  }
+  const M = els.map((e, i) => m0[i] - H * e.y - T * Math.max(0, e.y - (trekY ?? 0)));
   const V = M.map((m, i) => (i ? Math.abs(m - M[i - 1]) / els[i].ds : 0));
   let dMax = 0;
   if (Number.isFinite(EI)) for (const k of els.filter((_, i) => i % 6 === 3)) {
@@ -179,5 +196,5 @@ export function boogKrachten(R, belast, EI = Infinity, N = 180) {
     for (const [i, e] of els.entries()) d += (M[i] * (VAk * (e.x + R) - (e.x > k.x ? e.x - k.x : 0)) * e.ds) / EI;
     dMax = Math.max(dMax, Math.abs(d));
   }
-  return { M, V, Mmax: Math.max(...M.map(Math.abs)), Vmax: Math.max(...V), H, VA, VB, Rmax: Math.max(Math.abs(VA), Math.abs(VB)), doorbuiging: dMax };
+  return { M, V, Mmax: Math.max(...M.map(Math.abs)), Vmax: Math.max(...V), H, T, VA, VB, Rmax: Math.max(Math.abs(VA), Math.abs(VB)), doorbuiging: dMax };
 }
