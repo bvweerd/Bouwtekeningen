@@ -145,8 +145,7 @@ export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken
   let inslag = dun ? t - 5 : Math.min(45, hk - 10), type = kskr(door + inslag);
   if (dun) {
     // de kortste buitenschroef die ≥ 8 mm in de andere lat gaat en ≥ 3 mm onder het oppervlak blijft
-    const keus = [['trallskruv', [42, 55, 75]], ['konstruktionsskruv5', [50, 60, 70, 80]]]
-      .flatMap(([ty, ls]) => ls.map((L) => ({ ty, L }))).filter(({ L }) => L >= door + 8 && L <= 2 * t + hk - 3).sort((a, c) => a.L - c.L)[0];
+    const keus = [...[42, 55, 75].map((L) => ({ ty: 'trallskruv', L })), ...[50, 60, 70, 80].map((L) => ({ ty: 'konstruktionsskruv5', L }))].filter(({ L }) => L >= door + 8 && L <= 2 * t + hk - 3).sort((a, c) => a.L - c.L)[0];
     if (keus) { type = keus.ty; inslag = keus.L - door; }
   }
   for (const s of klossen) {
