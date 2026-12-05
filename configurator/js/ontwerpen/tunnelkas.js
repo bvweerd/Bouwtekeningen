@@ -16,6 +16,7 @@ import { MAXL, kskr } from '../bouwstenen/balk.js';
 const MAT = {
   douglas: { label: 'Douglas (onbehandeld)', groepen: ['douglas'] },
   tryck: { label: 'Geïmpregneerd vuren (tryckimpregnerat)', groepen: ['tryckimpregnerat', 'panel'] },
+  gran: { label: 'Onbehandeld vuren (verven/oliën)', groepen: ['konstruktionsvirke', 'panel', 'trall_gran', 'lakt'] },
 };
 const SY = '45x145', RG = '45x70', LAT = '45x95';
 const KLOS = [45, 70, 95, 120, 145];                   // klosjes uit 45 × 45 … 45 × 145 (hoogte = afstand tussen de latten); ook een stukje lat (hk = t)
@@ -579,6 +580,7 @@ export const tunnelkas = {
     if (ventM2 / vloer < 0.15) b.melding('info', `Ventilatie: de openingen zijn samen ${Math.round((ventM2 / vloer) * 100)} % van het vloeroppervlak (gangbaar 15–25 %). ${p.bekleding === 'folie' && !rol ? 'Oprolbare zijwanden helpen het meest.' : 'Zet in de zomer de deuren open; een ventilator of schaduwdoek helpt tegen hitte.'}`);
     b.melding('info', 'Doorrekening vereenvoudigd (Eurocode-achtig, indicatief): tweescharnierboog met gelijkmatige en asymmetrische sneeuw (cilinderdak) en wind. Laat bij twijfel een constructeur meekijken.');
     b.melding('info', 'Fundering: een betonpoer (of doorlopende betonband) onder elke boogvoet en onder de voetregels, waterpas en haaks (diagonalen gelijk). De boogvoeten duwen naar buiten (spatkracht): veranker ze in de poer.');
+    if (p.materiaal === 'gran') b.melding('info', 'Onbehandeld vuren: in de warme, vochtige kas rot het zonder behandeling in een paar jaar. Verf of olie alles vóór de montage (ook de kopse kanten), en neem de syll en de voetregels liever geïmpregneerd: die liggen op de grond.', 'hout');
     if (p.bekleding === 'folie') b.melding('info', 'Kasfolie: span de folie op een warme, windstille dag (krimpt in de kou), eerst langs de syll aan één kant, dan over de tunnel en in het profiel aan de andere kant, daarna de eindbogen. Anti-hotspottape op de bogen; folie gaat ± 4–5 jaar mee.');
     else b.melding('info', 'Kanaalplaat 10 mm: koud gebogen (min. straal ± 1750 mm), UV-zijde naar buiten, kanalen langs de boog; bovenkant dichtplakken met anti-stoftape, onderkant met geperforeerde tape.');
 
