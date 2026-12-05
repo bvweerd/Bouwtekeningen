@@ -63,16 +63,19 @@ export const klosSegmenten = (nS, elk = 2) => Array.from({ length: nS }, (_, s) 
 
 /**
  * Ladderboog als onderdelen. o: { x0, ym, zc, R, t (latdikte), hk (afstand tussen de latten), maat ('45x95'),
- * stroken, klosMaat ('45x95' …: 45 langs x, hk radiaal), elk (klosje op elk 2e of elk segment) }. Geeft de vorm terug met h, de naden per lat, de stukken
+ * stroken, klosMaat ('45x95' …: 45 langs x, hk radiaal; hk = t: een stukje lat), elk (klosje op elk 2e of elk segment),
+ * lk (lengte klosje langs de boog, max. het koord min 10) }. Geeft de vorm terug met h, de naden per lat, de stukken
  * en de ontwikkelde lengte van de buitenlat (Lt).
  */
-export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken = 1, klosMaat, nS = null }) {
+export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken = 1, klosMaat, nS = null, lk: lkWens = 150 }) {
   const h = 2 * t + hk, bx = parseMaat(maat).t;
   const V = boogVorm({ ym, zc, R, h, nS });
   const { nS: n, dphi, P, opKoord } = V;
   const xm = x0 + bx / 2;
   const klossen = klosSegmenten(n, elk);
-  const lk = Math.min(150, Math.floor(2 * (R - t - hk) * Math.sin(dphi / 2)) - 10);
+  const lk = Math.min(lkWens, Math.floor(2 * (R - t - hk) * Math.sin(dphi / 2)) - 10);
+  // klosje van de lat zelf (hk = t): een stukje gerepte lat, anders uit klosMaat
+  const klosHout = hk === t ? { doorsnede: maat, rip: t, ripSneden: 1 } : { doorsnede: klosMaat };
   // ---- naden: midden op een klosje, de buitenlat iets vóór en de binnenlat iets na het midden van de boog ----
   const cumTot = (rm, s) => zc + (s + 0.5) * rm * dphi;   // ontwikkelde lengte tot het midden van segment s
   const naadKeuze = (rm, verschuif) => {
@@ -125,25 +128,30 @@ export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken
   }
   // ---- klosjes tussen de latten (koorden van het segment), en een volle klos in elke voet ----
   const r1 = R - t, r2 = R - t - hk;   // binnenkant buitenlat, buitenkant binnenlat
+  // onder een naad een lang klosje (beide latuiteinden ± 75 mm erop)
+  const lkMax = Math.floor(2 * (R - t - hk) * Math.sin(dphi / 2)) - 10;
+  const lkS = (s) => (naden.some((nd) => nd.includes(s)) ? Math.min(150, lkMax) : lk);
   for (const s of klossen) {
-    const pm = (s + 0.5) * dphi;
-    b.deel({ naam: 'Klosje boog', doorsnede: klosMaat, poly: [opKoord(x0, s, r2, -lk / 2), opKoord(x0, s, r2, lk / 2), opKoord(x0, s, r1, lk / 2), opKoord(x0, s, r1, -lk / 2)], n: [1, 0, 0], as: [0, Math.sin(pm), Math.cos(pm)], lengte: lk, opmerking: 'tussen buiten- en binnenlat, nerf langs de boog' });
+    const pm = (s + 0.5) * dphi, l = lkS(s);
+    b.deel({ naam: 'Klosje boog', ...klosHout, poly: [opKoord(x0, s, r2, -l / 2), opKoord(x0, s, r2, l / 2), opKoord(x0, s, r1, l / 2), opKoord(x0, s, r1, -l / 2)], n: [1, 0, 0], as: [0, Math.sin(pm), Math.cos(pm)], lengte: l, opmerking: hk === t ? 'stukje lat tussen buiten- en binnenlat, nerf langs de boog' : 'tussen buiten- en binnenlat, nerf langs de boog' });
   }
   for (const kant of [-1, 1]) {
     const ya = ym + kant * r1, yb = ym + kant * r2;
-    b.deel({ naam: 'Voetklos boog', doorsnede: klosMaat, poly: [[x0, ya, 0], [x0, yb, 0], [x0, yb, zc], [x0, ya, zc]], n: [1, 0, 0], as: [0, 0, 1], lengte: zc, opmerking: 'volle klos tussen de latten in de voet (bouten door de syll)' });
+    b.deel({ naam: 'Voetklos boog', ...klosHout, poly: [[x0, ya, 0], [x0, yb, 0], [x0, yb, zc], [x0, ya, zc]], n: [1, 0, 0], as: [0, 0, 1], lengte: zc, opmerking: 'volle klos tussen de latten in de voet (bouten door de syll)' });
   }
   // ---- schroeven: beide latten in elk klosje (2 per lat, 4 waar een naad op het klosje valt) ----
-  const inslag = Math.min(45, hk - 10);
+  // dun klosje (< 30): de schroef gaat door lat en klosje tot in de andere lat (punt 5 mm onder het oppervlak)
+  const dun = hk < 30, door = dun ? t + hk : t, ontvang = dun ? t : hk, inslag = dun ? t - 5 : Math.min(45, hk - 10);
   for (const s of klossen) {
+    const l = lkS(s);
     for (const [lat, r, nr] of [[0, R, -1], [1, R - h, 1]]) {   // buitenlat van buiten, binnenlat van binnen
-      const us = naden[lat].includes(s) ? [-lk / 2 + 20, -lk / 2 + 50, lk / 2 - 50, lk / 2 - 20] : [-lk / 4, lk / 4];
+      const us = naden[lat].includes(s) ? [-l / 2 + 20, -l / 2 + 50, l / 2 - 50, l / 2 - 20] : [-l / 4, l / 4];
       const pm = (s + 0.5) * dphi, naarBinnen = [0, Math.cos(pm), -Math.sin(pm)], d2 = nr < 0 ? naarBinnen : naarBinnen.map((v) => -v);
-      for (const u of us) b.schroef({ pos: opKoord(xm, s, r, u), dir: d2, door: t, ontvang: hk, inslag, type: kskr(t + inslag), label: lat === 0 ? 'buitenlat–klosje' : 'binnenlat–klosje' });
+      for (const u of us) b.schroef({ pos: opKoord(xm, s, r, u), dir: d2, door, ontvang, inslag, type: kskr(door + inslag), label: lat === 0 ? 'buitenlat–klosje' : 'binnenlat–klosje' });
     }
   }
   for (const kant of [-1, 1]) for (const [r, d] of [[R, -kant], [R - h, kant]]) for (const z of [zc * 0.35, zc * 0.8]) {
-    b.schroef({ pos: [xm, ym + kant * r, z], dir: [0, d, 0], door: t, ontvang: hk, inslag, type: kskr(t + inslag), label: 'lat–voetklos' });
+    b.schroef({ pos: [xm, ym + kant * r, z], dir: [0, d, 0], door, ontvang, inslag, type: kskr(door + inslag), label: 'lat–voetklos' });
   }
   const Lt = 2 * zc + n * (R - t / 2) * dphi;
   return { ...V, h, t, hk, naden, klossen, lk, stukken: latten.map((l) => l.stukken), Lt, xm };
