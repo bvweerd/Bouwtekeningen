@@ -249,9 +249,15 @@ export const tunnelkas = {
     // stijlafstand: gevelstijl 45 × 70 (45 in de windrichting) op wind; deurposten dubbel
     const qp = p.wind === 'open' ? 0.75 : 0.55, Hst = V.zBinnen(dl - 140) - 70;
     // zelfde rekenregel als b.buiging: puntlast-equivalent 0,625·q·L in het midden, factor 1,5 en L/200
-    const stijlP = (a) => 0.625 * ((qp * 0.85 * a) / 1000) * Hst, I = (70 * 45 ** 3) / 12;
-    let sp = 600;
-    while (sp > 300 && ((1.5 * stijlP(sp) * Hst) / 4 / ((70 * 45 * 45) / 6) > 12 || (stijlP(sp) * Hst ** 3) / (48 * 9000 * I) > Hst / 200)) sp -= 25;
+    // gevelstijlen: 45 × 70 plat in de gevel of 45 × 95 op zijn kant (95 diep, naar binnen)
+    const stijlP = (a) => 0.625 * ((qp * 0.85 * a) / 1000) * Hst;
+    const stijlOk = (a, t, w) => (1.5 * stijlP(a) * Hst) / 4 / ((w * t * t) / 6) <= 12 && (stijlP(a) * Hst ** 3) / (48 * 9000 * ((w * t ** 3) / 12)) <= Hst / 200;
+    const afstand = (t, w) => { let a = 600; while (a > 300 && !stijlOk(a, t, w)) a -= 25; return a; };
+    const sp70 = afstand(45, 70), sp95 = afstand(95, 45);
+    // de lichtste oplossing (hout per meter gevel), en 45 × 70 alleen als die het haalt
+    const diep = !stijlOk(sp70, 45, 70) || (95 * 45) / sp95 < (70 * 45) / sp70;
+    const sp = diep ? sp95 : sp70;
+    const SW = diep ? 45 : 70;                           // breedte van een gewone gevelstijl in het gevelvlak
     const stijlBoven = (y0, y1) => {
       // bovenkant: onder een gording (evenwijdig aan de gording) of tegen het binnenvlak van de boog
       for (const g of gordingY) if (y1 > g.y0 + 0.5 && y0 < g.y1 - 0.5) {      // (deels) onder een gording: onder de gording door
@@ -264,16 +270,16 @@ export const tunnelkas = {
     // schuif een stijl opzij als hij half onder een gording valt
     const vrijeY = (y) => {
       for (let k = 0; k < 40; k++) {
-        const g = gordingY.find((q) => y + 70 > q.y0 + 0.5 && y < q.y1 - 0.5 && !(y >= q.y0 - 0.5 && y + 70 <= q.y1 + 0.5));
+        const g = gordingY.find((q) => y + SW > q.y0 + 0.5 && y < q.y1 - 0.5 && !(y >= q.y0 - 0.5 && y + SW <= q.y1 + 0.5));
         if (!g) return y;
-        y = y + 35 < (g.y0 + g.y1) / 2 ? g.y0 - 70 - 1 : g.y1 + 1;
+        y = y + SW / 2 < (g.y0 + g.y1) / 2 ? g.y0 - SW - 1 : g.y1 + 1;
       }
       return y;
     };
     const gevels = [{ xg: 0, nx: -1, naam: 'Kopgevel voor' }, { xg: L - BX, nx: 1, naam: 'Kopgevel achter' }];
     for (const g of gevels) {
       const { xg } = g, xm = xg + BX / 2, xBuiten = g.nx < 0 ? 0 : L;
-      b.begin(g.naam, `voetregel en stijlen 45 × 70 in het vlak van de eindboog, dubbele deurposten, bovendorpel; stijlen om de ≤ ${sp} mm`);
+      b.begin(g.naam, `voetregel en stijlen ${diep ? '45 × 95 op zijn kant' : '45 × 70'} in het vlak van de eindboog, dubbele deurposten 45 × 70, bovendorpel; stijlen om de ≤ ${sp} mm`);
       // voetregel; langer dan een standaardlengte: twee stukken met de naad onder de binnenste deurpost links
       const naad = yR - yL > MAXL ? dl - 35 : null;
       for (const [a, c] of naad ? [[yL, naad], [naad, yR]] : [[yL, yR]]) b.blok({ naam: 'Voetregel kopgevel', doorsnede: RG, min: [xg, a, 0], max: [xg + BX, c, 70], opmerking: `op zijn kant tussen de boogvoeten, op de fundering verankerd${naad ? '; naad onder de deurpost' : ''}` });
@@ -282,17 +288,19 @@ export const tunnelkas = {
       // stijlen: vaste deurposten (dubbel) en daartussen gelijkmatig tot de boogvoet
       const vast = [dl - 140, dl - 70, dr, dr + 70];
       const ys = [];
-      const vul = (a, c) => { const n = Math.ceil((c - a) / sp - 1e-9); for (let q = 1; q < n; q++) ys.push(vrijeY(a + (q * (c - a)) / n - 35)); };
+      const vul = (a, c) => { const n = Math.ceil((c - a) / sp - 1e-9); for (let q = 1; q < n; q++) ys.push(vrijeY(a + (q * (c - a)) / n - SW / 2)); };
       vul(yL, dl - 140); vul(dr + 140, yR);
-      const stijl = (y, zb, naam) => {
-        const y1 = y + 70, [zg0, zg1, onderGording, gd, zOp] = stijlBoven(y, y1);
+      const stijl = (y, zb, naam, sw = 70) => {
+        const y1 = y + sw, [zg0, zg1, onderGording, gd, zOp] = stijlBoven(y, y1);
         let za = zg0, zc2 = zg1;
         const poly = [[xg, y, zb], [xg, y1, zb], [xg, y1, zc2], [xg, y, za]];
-        const hoek = (Math.atan2(Math.abs(zc2 - za), 70) * 180) / Math.PI;
+        const hoek = (Math.atan2(Math.abs(zc2 - za), sw) * 180) / Math.PI;
         // half onder een gording: ingekeept – het vrije deel loopt door tot de boog (tweede convexe vorm)
         const vrij = gd && !(y >= gd.y0 - 0.5 && y1 <= gd.y1 + 0.5) ? (y < gd.y0 ? [y, gd.y0] : [gd.y1, y1]) : null;
-        const kop = b.deel({ naam, doorsnede: RG, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: (vrij ? Math.max(V.zBinnen(vrij[0]), V.zBinnen(vrij[1])) : Math.max(za, zc2)) - zb, hoekB: Math.round(hoek * 10) / 10, opmerking: vrij ? `ingekeept voor de gording, rest ${nl(hoek, 1)}° schuin tegen de boog` : `bovenkant ${nl(hoek, 1)}° schuin ${onderGording ? 'onder de gording' : 'tegen de boog'}` });
-        if (vrij) {
+        // 45 × 95 op zijn kant: zijvlak bij y, 95 diep naar binnen, schuine bovenkant via verschuif aan de achterkant
+        const x0 = g.nx < 0 ? xg : xg + BX - 95;
+        const kop = sw === 45 ? b.deel({ naam, doorsnede: '45x95', poly: [[x0, y, zb], [x0 + 95, y, zb], [x0 + 95, y, za], [x0, y, za]], n: [0, 1, 0], as: [0, 0, 1], verschuif: [[0, 0, 0], [0, 0, 0], [0, 0, zc2 - za], [0, 0, zc2 - za]], lengte: Math.max(za, zc2) - zb, hoekB: Math.round(hoek * 10) / 10, opmerking: `op zijn kant (95 diep, naar binnen), bovenkant ${nl(hoek, 1)}° schuin ${onderGording ? 'onder de gording' : 'tegen de boog'}` }) : b.deel({ naam, doorsnede: RG, poly, n: [1, 0, 0], as: [0, 0, 1], lengte: (vrij ? Math.max(V.zBinnen(vrij[0]), V.zBinnen(vrij[1])) : Math.max(za, zc2)) - zb, hoekB: Math.round(hoek * 10) / 10, opmerking: vrij ? `ingekeept voor de gording, rest ${nl(hoek, 1)}° schuin tegen de boog` : `bovenkant ${nl(hoek, 1)}° schuin ${onderGording ? 'onder de gording' : 'tegen de boog'}` });
+        if (vrij && sw === 70) {
           const [fa, fb] = vrij;
           const st = b.deel({ naam, doorsnede: RG, poly: [[xg, fa, zOp(fa)], [xg, fb, zOp(fb)], [xg, fb, V.zBinnen(fb)], [xg, fa, V.zBinnen(fa)]], n: [1, 0, 0], as: [0, 0, 1], lengte: 1 });
           st.vervolgVan = kop;
@@ -302,7 +310,7 @@ export const tunnelkas = {
         // onder: van onderaf door de voetregel of bovendorpel; boven: twee schuine schroeven in boog of gording
         const lbl = zb > 100 ? 'bovendorpel–stijl' : 'voetregel–stijl';
         if (zb < 100 && naad > y && naad < y1) for (const yy of [y + 17, y1 - 17]) b.schroef({ pos: [xm, yy, zb - 70], dir: [0, 0, 1], door: 70, ontvang: 1000, inslag: 70, type: kskr(140), label: lbl });
-        else b.schroef({ paar: true, pos: [xm, y + 35, zb - 70], dir: [0, 0, 1], door: 70, ontvang: 1000, inslag: 70, type: kskr(140), label: lbl });
+        else b.schroef({ paar: true, pos: [xm, y + sw / 2, zb - 70], dir: [0, 0, 1], door: 70, ontvang: 1000, inslag: 70, type: kskr(140), label: lbl });
         for (const [yy, d, zt] of [[y, 1, za], [y1, -1, zc2]]) {
                     // zoek een hoogte en hoek waarbij de hele schroef in hout zit en de punt in boog of gording
           const L2 = 80, doel = /lat boog|Gording|Klosje/, hout = /lat boog|Gording|Klosje|stijl|Deurpost/;
@@ -323,7 +331,7 @@ export const tunnelkas = {
         }
       };
       for (const y of vast) stijl(y, 70, Math.abs(y - (dl - 70)) < 0.5 || Math.abs(y - dr) < 0.5 ? 'Deurpost' : 'Gevelstijl naast de deur');
-      for (const y of ys) stijl(y, 70, 'Gevelstijl');
+      for (const y of ys) stijl(y, 70, 'Gevelstijl', SW);
       // dubbele deurposten aan elkaar
       for (const y of [dl - 140, dr + 140]) for (const z of [400, 1200, Math.min(2000, zo - 200)]) b.schroef({ pos: [xm, y, z], dir: [0, y < ym ? 1 : -1, 0], door: 70, ontvang: 70, inslag: 50, type: kskr(120), label: 'dubbele deurpost' });
       // bovendorpel tussen de deurposten, stijlen erboven tot de boog
@@ -332,7 +340,7 @@ export const tunnelkas = {
       if (!luik) {
         const boven = [];
         { const n = Math.ceil((dr - dl) / sp - 1e-9); for (let q = 1; q < n; q++) boven.push(vrijeY(dl + (q * (dr - dl)) / n - 35)); }
-        for (const y of boven) if (Math.min(...stijlBoven(y, y + 70).slice(0, 2)) - (zo + 70) > 100) stijl(y, zo + 70, 'Gevelstijl boven de deur');
+        for (const y of boven) if (Math.min(...stijlBoven(y, y + 70).slice(0, 2)) - (zo + 70) > 100) stijl(y, zo + 70, 'Gevelstijl boven de deur');   // kort: 45 × 70 volstaat
       } else {
         // vaste kopregel 45 × 45 tussen de deurposten, tegen de boog/gording; het luik hangt eraan
         b.blok({ naam: 'Kopregel luik', doorsnede: '45x45', min: [xg, dl, zK0], max: [xg + BX, dr, zK0 + 45], opmerking: 'tussen de deurposten, onder de boog; scharnieren van het luik erop' });
@@ -447,7 +455,7 @@ export const tunnelkas = {
     const r = toets;
     (b.sterkte ??= []).push({ naam: `Ladderboog 2 × ${t} × 45 met klosjes ${hk} (${h} hoog) om de ${Math.round(hoh)} mm (${r.naam})`, L: 2 * R, soort: 'boog', P: Math.round((r.sk * 2 * R * hoh) / 1000), n: 1, doorbuiging: r.doorbuiging, max: r.max, sigma: Math.round(r.sigma * 10) / 10, fmd: Math.round(r.fmd * 10) / 10, ok: r.sigma <= r.fmd && r.doorbuiging <= r.max });
     if (r.doorbuiging > r.max) b.melding('let op', `Sterkte: de boog vervormt ${Math.round(r.doorbuiging)} mm onder asymmetrische sneeuw (grens ${Math.round(r.max)} mm). Hogere klosjes of bogen dichter bij elkaar helpt.`, 'sterkte.doorbuiging');
-    b.buiging({ naam: `Gevelstijl 45 × 70 om de ${sp} mm op wind (qp ${nl(qp)} kN/m²)`, L: Hst, t: 45, w: 70, n: 1, P: stijlP(sp) });
+    b.buiging({ naam: `Gevelstijl ${diep ? '45 × 95 op zijn kant' : '45 × 70'} om de ${sp} mm op wind (qp ${nl(qp)} kN/m²)`, L: Hst, t: diep ? 95 : 45, w: diep ? 45 : 70, n: 1, P: stijlP(sp) });
     let G = 0;
     for (const d of b.delen) G += (volume(d) * 1e-9 * b.cat.dichtheid(d.groep) * 9.81) / 1000;
     G += (m2 * bek.kgM2 * 9.81) / 1000;
