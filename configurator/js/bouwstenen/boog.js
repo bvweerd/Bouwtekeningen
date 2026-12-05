@@ -62,6 +62,16 @@ export function boogVorm({ ym, zc, R, h, nS = null }) {
 export const klosSegmenten = (nS, elk = 2) => Array.from({ length: nS }, (_, s) => s).filter((s) => s % elk === 0);
 
 /**
+ * Schroef door lat en dun klosje (hk < 30) tot in de andere lat: de kortste buitenschroef die ≥ 8 mm in die lat gaat
+ * en ≥ 5 mm onder het oppervlak blijft. null als er geen past (dan kan dit klosje niet).
+ */
+export function latSchroef(t, hk) {
+  const door = t + hk;
+  return [...[42, 55, 75].map((L) => ({ type: 'trallskruv', L })), ...[50, 60, 70, 80].map((L) => ({ type: 'konstruktionsskruv5', L }))]
+    .filter(({ L }) => L >= door + 8 && L <= 2 * t + hk - 5).sort((a, c) => a.L - c.L)[0] ?? null;
+}
+
+/**
  * Ladderboog als onderdelen. o: { x0, ym, zc, R, t (latdikte), hk (afstand tussen de latten), maat ('45x95'),
  * stroken, klosMaat ('45x95' …: 45 langs x, hk radiaal; hk = t: een stukje lat), elk (klosje op elk 2e of elk segment),
  * lk (lengte klosje langs de boog, max. het koord min 10), extraKlos (segmenten met een extra klosje) }. Geeft de vorm terug met h, de naden per lat, de stukken
@@ -143,11 +153,7 @@ export function boog(b, { x0, ym, zc, R, t, hk, elk = 2, maat = '45x95', stroken
   // dun klosje (< 30): de schroef gaat door lat en klosje tot in de andere lat (punt 5 mm onder het oppervlak)
   const dun = hk < 30, door = dun ? t + hk : t, ontvang = dun ? t : hk;
   let inslag = dun ? t - 5 : Math.min(45, hk - 10), type = kskr(door + inslag);
-  if (dun) {
-    // de kortste buitenschroef die ≥ 8 mm in de andere lat gaat en ≥ 3 mm onder het oppervlak blijft
-    const keus = [...[42, 55, 75].map((L) => ({ ty: 'trallskruv', L })), ...[50, 60, 70, 80].map((L) => ({ ty: 'konstruktionsskruv5', L }))].filter(({ L }) => L >= door + 8 && L <= 2 * t + hk - 3).sort((a, c) => a.L - c.L)[0];
-    if (keus) { type = keus.ty; inslag = keus.L - door; }
-  }
+  if (dun) { const k = latSchroef(t, hk); if (k) { type = k.type; inslag = k.L - door; } }
   for (const s of klossen) {
     const l = lkS(s);
     for (const [lat, r, nr] of [[0, R, -1], [1, R - h, 1]]) {   // buitenlat van buiten, binnenlat van binnen

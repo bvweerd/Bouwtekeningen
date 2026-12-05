@@ -9,7 +9,7 @@
 import { binnen, norm, ruimteIndex, volume } from '../kern/geo.js';
 import { parseMaat } from '../kern/catalogus.js';
 import { afwerkingParameter, bevMatParameter, houtsoortParameter, sneeuwParameter, windParameter, WIND_QP } from '../bouwstenen/parameters.js';
-import { boog, boogKrachten, boogVorm, klosSegmenten, latDikte } from '../bouwstenen/boog.js';
+import { boog, boogKrachten, boogVorm, klosSegmenten, latDikte, latSchroef } from '../bouwstenen/boog.js';
 import { kasdeur } from '../bouwstenen/deur.js';
 import { MAXL, kskr } from '../bouwstenen/balk.js';
 
@@ -23,6 +23,8 @@ const KLOS = [45, 70, 95, 120, 145];                   // klosjes uit 45 × 45 �
 const VOET = 3;                                         // klosje op elk segment in de onderste 3 segmenten (grootste dwarskracht)
 const KLOS_L = [60, 100, 150];                           // lengte van een klosje langs de boog
 const FOLIE_B = [4000, 5000, 6000, 7000, 8000, 9000, 10000, 12000, 14000]; // gangbare rolbreedtes växthusplast
+const PC_B = 2100, PC_L = [2000, 3000, 4000, 5000, 6000, 7000];   // kanaalplaat 10 mm: breedte en lengtes (bouwmarkt)
+const PC_HOH = Math.floor((PC_B - 45 / 2) / 3 / 10) * 10;          // 690: 3 vakken per plaat, de eerste plaat vanaf de buitenkant van de eindboog
 const ZC = 145;                                          // middelpunt van de boog: bovenkant syll
 const BX = 45;                                           // breedte van de boog (langs x)
 const kN = (v) => v.toFixed(1).replace('.', ',');
@@ -91,12 +93,12 @@ function kiesBoog(p, b) {
   const B = p.breedte, R = B / 2 - 45;
   const bek = BEKLEDING[p.bekleding], rho = b.cat.dichtheid(MAT[p.materiaal].groepen[0]);
   let hoh = p.boogAfstand;
-  if (p.bekleding === 'pc' && hoh > 800) { b.aangepast(`Bogen om de ≤ 800 mm (i.p.v. ${hoh}): kanaalplaat 10 mm overspant tussen de bogen dwars op de kanalen.`); hoh = 800; }
+  if (p.bekleding === 'pc' && hoh > PC_HOH) { b.aangepast(`Bogen om de ≤ ${PC_HOH} mm (i.p.v. ${hoh}): een kanaalplaat van ${PC_B} breed gaat over 3 vakken (naad op een boog) en overspant dwars op de kanalen hooguit ± 800 mm.`); hoh = PC_HOH; }
   const start = hoh, { t, stroken } = latDikte(R - 200);
   // klosjes: een stukje lat (hk = t) of 45 × hk (koopbaar), lengte 60/100/150, op elk tweede of elk segment;
   // de dunste en dan de lichtste (minste klosjeshout per boog) die het haalt; pas als niets past de bogen dichter
-  // een stukje lat als klosje alleen als de boog ≥ 45 mm dik is (anders past er geen buitenschroef van 42 in)
-  const hks = [...(3 * t >= 45 ? [t] : []), ...KLOS.filter((hk) => b.cat.zoekDoorsnede(`45x${hk}`, MAT[p.materiaal].groepen))];
+  // een stukje lat als klosje alleen als er een buitenschroef in past (door lat en klosje tot in de andere lat)
+  const hks = [...(latSchroef(t, t) ? [t] : []), ...KLOS.filter((hk) => b.cat.zoekDoorsnede(`45x${hk}`, MAT[p.materiaal].groepen))];
   const opties = [];
   for (const elk of [2, 1]) for (const hk of hks) for (const lk of KLOS_L) opties.push({ elk, hk, lk, v: (elk === 2 ? 19 : 37) * hk * lk });
   opties.sort((a, c) => a.hk - c.hk || a.v - c.v || c.elk - a.elk);   // eerst zo dun mogelijk (zoals in de praktijk), dan het minste hout
@@ -507,13 +509,26 @@ export const tunnelkas = {
       }
       b.artikel('hotspottape', Math.ceil(((nB + 1) * boogM) / 25000), 'op de buitenkant van elke boog onder de folie');
     } else {
-      const dakM2 = (boogM * L) / 1e6, gevelM2 = 2 * ((Math.PI * R * R) / 2 + 2 * R * ZC - deurBlad * deurH) / 1e6;
+      // dak: platen van PC_B breed, kanalen langs de boog; elke plaat over k vakken, naad (H-profiel) midden op een boog
+      const k = Math.max(1, Math.floor((PC_B - BX / 2) / hoh)), naden = [];
+      for (let i = k; i < nB; i += k) naden.push(cs[i]);
+      const grenzen = [0, ...naden, L], breedtes = grenzen.slice(1).map((c, i) => c - grenzen[i]);
+      // van syll tot syll; langer dan 7 m: twee lengtes (zo kort mogelijk samen, naad dicht bij de kruin) met een horizontale naad
+      const Lb = boogM + 2 * ZC, plaatL = (l) => PC_L.find((x) => x >= l) ?? PC_L[PC_L.length - 1];
+      const stukken = Lb <= PC_L[PC_L.length - 1] ? [plaatL(Lb)]
+        : PC_L.flatMap((a) => PC_L.filter((c) => c >= a && a + c >= Lb).map((c) => [a, c])).sort((x, y) => x[0] + x[1] - y[0] - y[1] || x[1] - x[0] - (y[1] - y[0]))[0];
+      const gezaagd = breedtes.filter((w) => w < PC_B - 30).length;
+      const lTekst = stukken.length > 1 ? `(${PC_B} × ${stukken[0]} + ${PC_B} × ${stukken[1]})` : `${PC_B} × ${stukken[0]}`;
+      // kopgevels: verticale stroken van PC_B, hoogte tot onder de boog
+      const nStrook = Math.ceil((2 * R) / PC_B), gevelL = plaatL(ZC + R), nGevel = 2 * nStrook;
+      const dakM2 = (breedtes.length * PC_B * stukken.reduce((x, y) => x + y, 0)) / 1e6, gevelM2 = (nGevel * PC_B * gevelL) / 1e6;
       m2 = dakM2 + gevelM2;
-      const prof = ((nB - 1) * boogM + 2 * (boogM + 2 * ZC) + 2 * L + 2 * (2 * deurH + deurBlad) + 2 * 2 * R) / 1000;
-      b.artikel('kanaalplaat10', Math.ceil(m2 * 1.1), `dak ${nl(dakM2, 1)} m² en kopgevels ${nl(gevelM2, 1)} m² + 10 % snijverlies; kanalen langs de boog`);
-      b.artikel('pcprofiel', Math.ceil(prof), 'H-profiel op elke tussenboog (naad), U-profiel + anti-stoftape aan de randen');
+      const prof = (naden.length * Lb + (stukken.length > 1 ? breedtes.length * PC_B : 0) + 2 * (boogM + 2 * ZC) + 2 * L + 2 * (2 * deurH + deurBlad) + 2 * 2 * R + 2 * (nStrook - 1) * (ZC + R)) / 1000;
+      b.artikel('kanaalplaat10', Math.ceil(m2), `dak ${breedtes.length} × ${lTekst} (${k} vakken per plaat${gezaagd ? `, ${gezaagd} in de breedte gezaagd` : ''}${stukken.length > 1 ? ', horizontale naad op een gording' : ''}), kopgevels ${nGevel} platen ${PC_B} × ${gevelL}; kanalen langs de boog, verticaal in de gevel`);
+      b.artikel('pcprofiel', Math.ceil(prof), `H-profiel op de ${naden.length} plaatnaden (op een boog)${stukken.length > 1 ? ' en de horizontale naad' : ''} en in de gevel, U-profiel + anti-stoftape aan de randen`);
       b.artikel('plaatschroef', Math.ceil((m2 * 6) / 100), '± 6 schroeven per m², gat 2 mm groter voorboren (uitzetten)');
-      if (Math.PI * R + 2 * ZC > 7000) b.melding('info', `Kanaalplaat: de boog is ${nl((Math.PI * R) / 1000, 1)} m lang; langer dan 7 m een horizontale naad met H-profiel op een gording.`);
+      b.infoRegel('Kanaalplaat', `${PC_B} breed over ${k} vakken van ${Math.round(hoh)} mm; naden met een H-profiel op ${naden.length} bogen, op de andere bogen door de plaat geschroefd`);
+      if (Math.PI * R + 2 * ZC > 7000) b.melding('info', `Kanaalplaat: de boog is ${nl((Math.PI * R + 2 * ZC) / 1000, 1)} m lang (van syll tot syll); langer dan 7 m: twee platen met een horizontale naad (H-profiel) op een gording in de kruin.`);
     }
 
     // ================= windverband: kruislings in de eindvakken, tussen de gordingen, aan de binnenkant =================
@@ -595,7 +610,7 @@ export const tunnelkas = {
       ? (rol
         ? 'Plak anti-hotspottape op de bogen. Schroef de klemprofielen op de klemregels, de eindbogen, de voetregels en rond de deuren. Span de dakfolie van klemregel tot klemregel en klem hem met de zigzagveer; daarna de gevelfolie. Klem de rolfolie met een tweede veer in hetzelfde profiel op de klemregel, tape de onderrand om de rolbuis, zet de slinger erop en span het koord zigzag tussen de oogschroeven.'
         : 'Plak anti-hotspottape op de bogen. Schroef de klemprofielen op de syll, de eindbogen, de voetregels en rond de deuren. Span de dakfolie en klem hem met de zigzagveer; daarna de gevelfolie.')
-      : 'Buig de kanaalplaten over de bogen (kanalen langs de boog, naden met een H-profiel op een boog), U-profiel aan de randen. Schroef om de ± 300 mm met EPDM-ring, gaten 2 mm groter.');
+      : 'Buig de kanaalplaten over de bogen (kanalen langs de boog, platen van 2100 breed over een paar vakken, naden met een H-profiel midden op een boog), U-profiel aan de randen. Schroef om de ± 300 mm met EPDM-ring, gaten 2 mm groter.');
     b.stap(`Maak de twee deuren (raamwerk 45 × 70 met Z-schoren, ${bek.omschrijving}) en hang ze met paumelles aan de deurposten; greep en overvalsluiting erop.${luik ? ' Maak de luiken (kader 45 × 45, verlijmd) en hang ze met twee raamscharnieren aan de kopregel; uitzetter binnen.' : ''}`);
   },
 };
