@@ -2,7 +2,7 @@
 //  - verdubbelSchroeven: regel 6 (min. 2 schroeven per kruising bij planken ≥ 70 mm) als vangnet;
 //  - verbergSchroeven: geen schroefkoppen in zichtvlakken (omdraaien, klos of pocket hole).
 
-import { dot, sub, add, mul, cross, norm, len, binnen, doordringing } from '../kern/geo.js';
+import { dot, sub, add, mul, cross, norm, len, binnen, doordringing, ruimteIndex } from '../kern/geo.js';
 import { houtDelen } from '../kern/model.js';
 
 /**
@@ -12,14 +12,14 @@ import { houtDelen } from '../kern/model.js';
  * met kop en punt goed in hout vallen. Pocket-schroeven en bouten blijven ongemoeid.
  */
 export function verdubbelSchroeven(model) {
-  const delen = houtDelen(model);
+  const delen = houtDelen(model), idx = ruimteIndex(delen);   // index: zelfde uitkomst, sneller
   const ok = (f, pos, kop, ontv) => {
     const p1 = add(pos, mul(f.dir, 1)), pE = add(pos, mul(f.dir, f.L - 1));
     if (!binnen(kop, p1) || !binnen(ontv, pE)) return false;
     // zijwaarts min. 4 mm van elke rand (geen schroef op een naad tussen twee delen)
     for (const o of [kop.U, kop.V]) for (const s of [4, -4]) if (!binnen(kop, add(p1, mul(o, s))) || !binnen(ontv, add(pE, mul(o, s)))) return false;
     // niet door een derde onderdeel heen
-    for (let k = 2; k < f.L - 1; k += 3) { const p = add(pos, mul(f.dir, k)); if (delen.some((x) => x !== kop && x !== ontv && binnen(x, p, -0.5))) return false; }
+    for (let k = 2; k < f.L - 1; k += 3) { const p = add(pos, mul(f.dir, k)); if (idx.kandidaten(p, -0.5).some((x) => x !== kop && x !== ontv && binnen(x, p, -0.5))) return false; }
     // geen 2 schroeven op dezelfde plek en niet in een boorgat (oogbout, doorvoer)
     if (model.bevestiging.some((g) => g !== f && len(sub(g.pos, pos)) < 12)) return false;
     return !(model.gaten ?? []).some((g) => { const q = sub(pos, g.pos), a = dot(q, g.dir), r = len(sub(q, mul(g.dir, a))); return a > -f.L && a < g.L + f.L && r < g.d / 2 + 6; });
@@ -28,8 +28,8 @@ export function verdubbelSchroeven(model) {
   const info = [];
   for (const f of model.bevestiging) {
     if (f.soort !== 'schroef' || f.type === 'snedskruv' || /scharnier/i.test(f.label)) continue;   // scharnierpen: bewust één
-    const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
-    const ontv = kop && delen.find((x) => x !== kop && binnen(x, add(f.pos, mul(f.dir, f.L - 1))));
+    const kop = idx.op(add(f.pos, mul(f.dir, 1)));
+    const ontv = kop && idx.op(add(f.pos, mul(f.dir, f.L - 1)), 0.6, kop);
     if (!kop || !ontv || Math.abs(dot(f.dir, kop.n)) < 0.9) continue;
     if (kop.soort !== 'balk' || kop.verlijmd || kop.werkt || kop.t > 45 || (kop.rip ?? kop.w) < 70) continue;
     const k = `${delen.indexOf(kop)}|${delen.indexOf(ontv)}`;
@@ -79,17 +79,17 @@ export function verbergSchroeven(model) {
   const vrij = (p, ...behalve) => !actueel().some((x) => !behalve.includes(x) && binnen(x, p, -0.5));
   // 1. schroeven met de kop in een zichtvlak, gegroepeerd per kruising (plank + regel)
   const groepen = new Map();
+  const delen = actueel(), idx = ruimteIndex(delen);         // het model verandert pas na deze lus
   for (const f of model.bevestiging) {
     if (f.soort !== 'schroef' || f.type === 'snedskruv' || f.verborgen) continue;
-    const delen = actueel();
-    const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
+    const kop = idx.op(add(f.pos, mul(f.dir, 1)));
     if (!kop || kop.soort !== 'balk' || !kop.zicht) continue;
     const kopVoor = mul(f.dir, -1);
     if (kop.zicht !== 'voor' && kopVoor[2] < 0.7) continue;   // 'boven': alleen schroeven van bovenaf
     if (Math.abs(dot(f.dir, kop.n)) < 0.9) continue;
     const kopT = diepte(kop, add(f.pos, mul(f.dir, 0.5)), f.dir) + 0.5;
     const C = add(f.pos, mul(f.dir, kopT));
-    const ontv = delen.find((x) => x !== kop && binnen(x, add(C, mul(f.dir, 2))) && !binnen(x, add(C, mul(f.dir, -2))));   // echt eronder, niet een buurplank
+    const ontv = idx.kandidaten(add(C, mul(f.dir, 2))).find((x) => x !== kop && binnen(x, add(C, mul(f.dir, 2))) && !binnen(x, add(C, mul(f.dir, -2))));   // echt eronder, niet een buurplank
     if (!ontv) continue;
     const k = `${delen.indexOf(kop)}|${delen.indexOf(ontv)}`;
     if (!groepen.has(k)) groepen.set(k, { kop, ontv, kopT, lijst: [] });

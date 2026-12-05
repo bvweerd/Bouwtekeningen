@@ -1,5 +1,5 @@
 // Automatische controle van ontwerpen: standaardinstelling + N willekeurige instellingen per ontwerp,
-// parallel over alle processorkernen.
+// parallel over alle processorkernen (ook de runs van één ontwerp worden over de kernen verdeeld).
 //
 //   node tools/check.mjs                      alle ontwerpen, 40 runs elk
 //   node tools/check.mjs kast dressoir -n 300 alleen deze ontwerpen, 300 runs
@@ -18,13 +18,23 @@ if (isMainThread) {
   const n = opt('-n', 40), seed = opt('--seed', 1);
   const { ontwerpen } = await import('./lib.mjs');
   const ids = args.length ? args : ontwerpen.map((o) => o.id);
-  const kernen = Math.max(1, Math.min(os.cpus().length, ids.length));
-  const brokken = Array.from({ length: kernen }, (_, i) => ids.filter((_, j) => j % kernen === i));
+  // werk in stukken: (ontwerp, deel k van d); bij weinig ontwerpen krijgt elk ontwerp meerdere delen
+  const kernen = Math.max(1, os.cpus().length), delen = Math.max(1, Math.min(n + 1, Math.ceil(kernen / ids.length)));
+  const taken = ids.flatMap((id) => Array.from({ length: delen }, (_, k) => ({ id, k, d: delen })));
+  const brokken = Array.from({ length: Math.min(kernen, taken.length) }, (_, i) => taken.filter((_, j) => j % kernen === i));
   const t0 = Date.now();
-  const res = (await Promise.all(brokken.map((b) => new Promise((ok, nok) => {
-    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { ids: b, n, seed } });
+  const losse = (await Promise.all(brokken.map((b) => new Promise((ok, nok) => {
+    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { taken: b, n, seed } });
     w.on('message', ok); w.on('error', nok);
-  })))).flat().sort((a, c) => ids.indexOf(a.id) - ids.indexOf(c.id));
+  })))).flat();
+  // delen van hetzelfde ontwerp samenvoegen
+  const per = new Map();
+  for (const r of losse.sort((a, c) => a.k - c.k)) {
+    const t = per.get(r.id) ?? per.set(r.id, { id: r.id, std: [], fouten: {}, runs: 0 }).get(r.id);
+    t.std.push(...r.std); t.runs += r.runs;
+    for (const [k, v] of Object.entries(r.fouten)) { if (t.fouten[k]) t.fouten[k].aantal += v.aantal; else t.fouten[k] = v; }
+  }
+  const res = [...per.values()].sort((a, c) => ids.indexOf(a.id) - ids.indexOf(c.id));
   let slecht = 0;
   for (const r of res) {
     const regels = [];
@@ -38,19 +48,24 @@ if (isMainThread) {
 } else {
   const { zoek, draai, rng, willekeurig, isControleFout, sleutel } = await import('./lib.mjs');
   const uit = [];
-  for (const id of workerData.ids) {
+  for (const { id, k, d } of workerData.taken) {
     const o = zoek(id), r = rng(workerData.seed * 7919 + id.length * 31 + id.charCodeAt(0));
-    const std = draai(o, {});
+    // deel 0 draait de standaardinstelling; elk deel draait run i met i % d === k (zelfde reeks instellingen)
+    const std = k === 0 ? draai(o, {}) : { meldingen: [] };
     // bij de standaardinstelling telt elke rode melding (ook sterkte en kantelen): die moet foutloos zijn
     // en geen gele "instelling aangepast": de standaard moet zonder aanpassing kloppen
     const stdFout = std.exceptie ? [`EXCEPTIE ${std.exceptie.message}`] : std.meldingen.filter((m) => m.type === 'fout' || m.code === 'aangepast').map((m) => (m.code === 'aangepast' ? 'aangepast: ' : '') + m.tekst.slice(0, 200));
     const fouten = {};
+    let runs = k === 0 ? 1 : 0;
     for (let i = 0; i < workerData.n; i++) {
-      const p = willekeurig(o, r), x = draai(o, p);
+      const p = willekeurig(o, r);
+      if (i % d !== k) continue;
+      runs++;
+      const x = draai(o, p);
       const lijst = x.exceptie ? [`EXCEPTIE ${x.exceptie.message}`] : x.meldingen.filter(isControleFout).map((m) => m.tekst);
       for (const t of lijst) { const k = sleutel(t); (fouten[k] ??= { aantal: 0, voorbeeld: p }).aantal++; }
     }
-    uit.push({ id, std: stdFout, fouten, runs: workerData.n + 1 });
+    uit.push({ id, k, std: stdFout, fouten, runs });
   }
   parentPort.postMessage(uit);
 }

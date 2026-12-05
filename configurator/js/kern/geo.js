@@ -47,6 +47,42 @@ export function binnen(d, p, tol = 0.6) {
   return d.vlakken.every((v) => dot(sub(p, v.c), v.n) <= tol);
 }
 
+/**
+ * Ruimtelijke index over onderdelen (raster van `cel` mm): `kandidaten(p, tol)` geeft de onderdelen die p met
+ * `binnen(d, p, tol)` kunnen bevatten, in de volgorde van `delen` – dus `find`/`some` erop geeft dezelfde uitkomst als
+ * over alle delen, alleen sneller. Bij een tol waarvoor de marge van `binnen` groter is dan MARGE: alle delen.
+ * @param {Deel[]} delen @param {number} [cel]
+ */
+export function ruimteIndex(delen, cel = 300) {
+  const MARGE = 60;                                   // dekt binnen() tot tol 1 (marge tol·50 + 1)
+  /** @type {Map<string, number[]>} */
+  const cellen = new Map();
+  delen.forEach((d, i) => {
+    let bb = BB.get(d);
+    if (!bb) { bb = omhullende(d); BB.set(d, bb); }
+    const lo = bb.map(([a]) => Math.floor((a - MARGE) / cel)), hi = bb.map(([, c]) => Math.floor((c + MARGE) / cel));
+    for (let x = lo[0]; x <= hi[0]; x++) for (let y = lo[1]; y <= hi[1]; y++) for (let z = lo[2]; z <= hi[2]; z++) {
+      const k = `${x},${y},${z}`;
+      const l = cellen.get(k);
+      if (l) l.push(i); else cellen.set(k, [i]);
+    }
+  });
+  const leeg = /** @type {Deel[]} */ ([]);
+  /** @param {Vec3} p @param {number} [tol] @returns {Deel[]} */
+  const kandidaten = (p, tol = 0.6) => {
+    if (tol > 0 && tol * 50 + 1 > MARGE) return delen;
+    const l = cellen.get(`${Math.floor(p[0] / cel)},${Math.floor(p[1] / cel)},${Math.floor(p[2] / cel)}`);
+    return l ? l.map((i) => delen[i]) : leeg;
+  };
+  return {
+    kandidaten,
+    /** Eerste onderdeel (in volgorde van delen) dat p bevat, behalve `niet`. @param {Vec3} p @param {number} [tol] @param {Deel | null} [niet] */
+    op: (p, tol = 0.6, niet = null) => kandidaten(p, tol).find((d) => d !== niet && binnen(d, p, tol)),
+    /** Ligt p in een van de onderdelen? @param {Vec3} p @param {number} [tol] */
+    ergens: (p, tol = 0.6) => kandidaten(p, tol).some((d) => binnen(d, p, tol)),
+  };
+}
+
 /** Als `binnen`, maar strikt kleiner (de tekeningen gebruiken dit voor het zichtbaarheidsonderzoek). */
 export function binnenStrikt(d, p, tol) {
   return d.vlakken.every((v) => dot(sub(p, v.c), v.n) < tol);

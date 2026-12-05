@@ -13,7 +13,7 @@
 //  9. wat open moet heeft een greep; 10. ijzerwaren steken niet buiten het meubel uit
 // 11. een plank zit niet vast met een lange schroef dwars door een hoge regel (hoekbalkje gebruiken)
 
-import { dot, sub, add, mul, len, binnen, omhullende, doordringing } from '../kern/geo.js';
+import { dot, sub, add, mul, len, binnen, omhullende, doordringing, ruimteIndex } from '../kern/geo.js';
 import { delenVan, houtDelen, overigeVormen } from '../kern/model.js';
 
 function bboxOverlap(a, b, marge = 1) {
@@ -24,6 +24,7 @@ function bboxOverlap(a, b, marge = 1) {
 
 export function controleer(res) {
   const delen = houtDelen(res.model);   // dakbedekking, haken, wielen: alleen 3D/tekening
+  const idx = ruimteIndex(delen);       // zelfde uitkomst als zoeken over alle delen, maar sneller
   const fouten = [];
   const melding = (type, tekst, code) => { if (!fouten.some((f) => f.tekst === tekst)) fouten.push({ type, tekst, code }); };
   const naam = (d) => `${d.naam} (pos ${d.pos})`;
@@ -73,7 +74,7 @@ export function controleer(res) {
       let lucht = 0;
       for (let k = 0; k <= stappen; k++) {
         const p = add(f.pos, mul(f.dir, (f.klem * (k + 0.5)) / (stappen + 1)));
-        const d = delen.find((x) => binnen(x, p));
+        const d = idx.op(p);
         if (d) delenOpPad.add(d); else lucht++;
       }
       if (lucht > 1 || delenOpPad.size < 2) melding('fout', `Controle: bout (${f.label}) gaat niet volledig door hout.`, 'controle.bout');
@@ -109,9 +110,9 @@ export function controleer(res) {
       }
     } else {
       nS++;
-      const kop = delen.find((x) => binnen(x, add(f.pos, mul(f.dir, 1))));
+      const kop = idx.op(add(f.pos, mul(f.dir, 1)));
       const punt = add(f.pos, mul(f.dir, f.L - 1));
-      const ontvanger = delen.find((x) => x !== kop && binnen(x, punt));
+      const ontvanger = idx.op(punt, 0.6, kop);
       // regel 6: de plank kan het kop-deel zijn (schroef van boven) of het ontvangende deel (van onderaf, onzichtbaar)
       const isPlank = (x) => Math.abs(dot(f.dir, x.n)) > 0.9 && x.soort === 'balk' && x.t <= 45 && (x.rip ?? x.w) >= 70 && !x.verlijmd;
       const plank = kop && ontvanger && f.type !== 'snedskruv' && !/scharnier/i.test(f.label) ? (isPlank(kop) ? kop : f.verborgen && isPlank(ontvanger) ? ontvanger : null) : null;
@@ -123,7 +124,7 @@ export function controleer(res) {
         paren.set(k, { kop: plank, ontvanger: ander, n: (paren.get(k)?.n ?? 0) + 1, ruimte: (paren.get(k)?.ruimte ?? false) || ruimte });
       }
       // de schacht moet over de hele lengte in hout zitten (geen stuk door de lucht, langs een vlak of door een spleet)
-      if (kop && ontvanger) { let lucht = 0; for (let k = 1; k < f.L - 1; k += 2) if (!delen.some((x) => binnen(x, add(f.pos, mul(f.dir, k))))) lucht++; if (lucht >= 3) melding('fout', `Controle: schroef (${f.label}) loopt deels door de lucht (± ${lucht * 2} mm).`, 'controle.schroefLucht'); }
+      if (kop && ontvanger) { let lucht = 0; for (let k = 1; k < f.L - 1; k += 2) if (!idx.ergens(add(f.pos, mul(f.dir, k)))) lucht++; if (lucht >= 3) melding('fout', `Controle: schroef (${f.label}) loopt deels door de lucht (± ${lucht * 2} mm).`, 'controle.schroefLucht'); }
       if (!kop) melding('fout', `Controle: schroef (${f.label}) begint niet in hout.`, 'controle.schroefBegin');
       else if (!ontvanger) {
         const inKop = binnen(kop, punt);
@@ -183,7 +184,7 @@ export function controleer(res) {
   if (!res.model.afgebroken && delen.length > 1) {
     // los: uitneembaar deel dat in een sponning/geleider ligt (voorplanken compostbak) – bewust zonder bevestiging
     const vast = new Set(delen.filter((d) => d.verlijmd || d.los));
-    const markeer = (p, tol) => { for (const d of delen) if (!vast.has(d) && binnen(d, p, tol)) vast.add(d); };
+    const markeer = (p, tol) => { for (const d of idx.kandidaten(p, tol)) if (!vast.has(d) && binnen(d, p, tol)) vast.add(d); };
     const pad = (p0, dir, L, tol = 0) => { for (let k = 0.5; k <= L; k += 3) markeer(add(p0, mul(dir, k)), tol); };
     for (const f of res.model.bevestiging) if (f.pos && f.dir) pad(f.pos, f.dir, f.L ?? f.klem ?? 0);
     for (const g of res.model.gaten ?? []) pad(g.pos, g.dir, g.L ?? 0);
@@ -210,12 +211,12 @@ export function controleer(res) {
  * @returns {{ schroef: any, kop: any, punt: any, door: number }[]}
  */
 export function langeSchroeven(model, { minDoor = 80, maxPlank = 28 } = {}) {
-  const delen = houtDelen(model), uit = [];
+  const delen = houtDelen(model), idx = ruimteIndex(delen), uit = [];
   for (const s of model.bevestiging) {
     if (s.soort !== 'schroef' || !s.pos || !s.dir) continue;
     const op = (/** @type {number} */ k) => s.pos.map((/** @type {number} */ v, /** @type {number} */ i) => v + s.dir[i] * k);
-    const kop = delen.find((d) => binnen(d, op(2), 0.3));
-    const punt = kop && delen.find((d) => d !== kop && binnen(d, op(s.L - 3), 0.3));
+    const kop = idx.op(op(2), 0.3);
+    const punt = kop && idx.op(op(s.L - 3), 0.3, kop);
     if (!kop || !punt || punt.t > maxPlank) continue;
     let door = 2; while (door < s.L && binnen(kop, op(door + 1), 0.3)) door += 1;
     if (door >= minDoor) uit.push({ schroef: s, kop, punt, door });
