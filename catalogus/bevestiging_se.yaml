@@ -163,6 +163,10 @@ beslag:   # Byggmax 2026-11-30 (krok-och-ogla, katting, vinkeljarn); "från"-pri
   # tunnelkas (gebogen bogen): folie of buigbaar polycarbonaat – indicatief (växthusbutiker, Bauhaus, Granngården 2026-12)
   kasfolie:     {naam_nl: "Kasfolie (växthusplast) UV-gestabiliseerd 200 µm, 4-seizoenen, per m²", naam_sv: "Växthusplast UV-stabiliserad 200 my per m²", prijs_st: 29, opmerking: "indicatief; bestel uit één stuk over de hele tunnel, kopgevels apart"}
   klemprofiel:  {naam_nl: "Klemprofiel aluminium (kilprofil) voor kasfolie, buigbaar, per m", naam_sv: "Fästprofil aluminium för växthusplast per m", prijs_st: 59, opmerking: "indicatief; om de 300 mm geschroefd, folie vast met de zigzagveer"}
+  rolbuis:      {naam_nl: "Aluminium rolbuis Ø 32 mm voor oprolbare zijwand (insteekbaar), per m", naam_sv: "Rullrör aluminium 32 mm för sidovägg per m", prijs_st: 65, opmerking: "indicatief; folie met tape of klemband om de buis"}
+  rolslinger:   {naam_nl: "Oprolslinger met kardan voor zijwand (handbediening)", naam_sv: "Vev med kardan för rullbar sidovägg", prijs_st: 495, opmerking: "indicatief; één per zijwand"}
+  oogschroef:   {naam_nl: "Oogschroef verzinkt 6 × 60 mm", naam_sv: "Öglaskruv förzinkad 6 x 60", prijs_st: 6, opmerking: "indicatief"}
+  rolkoord:     {naam_nl: "Polyester koord Ø 6 mm (UV-bestendig), rol 50 m", naam_sv: "Polyesterlina 6 mm UV-beständig 50 m", prijs_st: 169, opmerking: "indicatief; zigzag over de opgerolde zijwand tegen opwaaien"}
   zigzagveer:   {naam_nl: "Zigzagveer (fjädertråd) PVC-gecoat voor klemprofiel, per m", naam_sv: "Fjädertråd plastad för fästprofil per m", prijs_st: 15, opmerking: "indicatief; 1 veer per profiel, 2 waar dak- en gevelfolie samenkomen"}
   hotspottape:  {naam_nl: "Anti-hotspottape (wit schuimtape) op de bogen onder de folie, rol 25 m", naam_sv: "Anti hot spot-tejp växthus 25 m", prijs_st: 249, opmerking: "indicatief; voorkomt dat de folie op het warme hout verbrandt"}
   kanaalplaat10: {naam_nl: "Polycarbonaat kanaalplaat 10 mm, koud buigbaar (R ≥ 1750 mm), per m²", naam_sv: "Kanalplast polykarbonat 10 mm per m²", prijs_st: 259, opmerking: "indicatief; kanalen langs de boog"}
